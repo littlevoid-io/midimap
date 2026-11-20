@@ -38,12 +38,12 @@ def text(target: int, field: int, value: str) -> Message:
 
 
 def start(controls: list[Control], relative: bool = False) -> list[Message]:
-    """Enables DAW mode, sets the encoder rows absolute or relative, and lets every encoder and fader show its name
-    and text value."""
+    """Enables DAW mode (off first: the device answers the enable message only on a change), sets the encoder rows
+    absolute or relative, and lets every encoder and fader show its name and text value."""
     rows = [(FEATURES, row, FULL if relative else 0) for row in RELATIVE_ROWS]
     displays = [sysex(CONFIGURE, control.index, NAME_VALUE) for control in controls
                 if control.kind != "button" and control.index is not None]
-    return [(*DAW, FULL), *rows, *displays]
+    return [(*DAW, 0), (*DAW, FULL), *rows, *displays]
 
 
 def stop() -> list[Message]:

@@ -11,8 +11,9 @@ def pageCount(rows: list[Row]) -> int:
 
 
 def onPage(rows: list[Row], page: int) -> list[Row]:
-    """Rows of `page` and rows without a page."""
-    return [row for row in rows if row.page in (None, page)]
+    """Rows of `page`, and the rows without a page whose control has no row of its own on `page`."""
+    paged = {row.control for row in rows if row.page == page}
+    return [row for row in rows if row.page == page or (row.page is None and row.control not in paged)]
 
 
 def layered(manual: list[Row], auto: list[Row], page: int) -> list[tuple[Row, bool]]:

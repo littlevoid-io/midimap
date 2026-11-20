@@ -1,0 +1,109 @@
+"""TouchDesigner side of map targets: finding a target's par, describing, reading and writing it, and binding the
+control pars of the `surface` COMP to their targets."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import littlelib.td as td
+from littlelib.midi.surface.surface_params import ACTION, Binding, Param
+from littlelib.midi.surface.surface_pars import controlPar
+from littlelib.midi.surface.surface_rows import PARAMETER
+from littlelib.utils.params.params import requirePar, setIfChanged
+
+if TYPE_CHECKING:
+    from littlelib.midi.surface.surface_profile import Control
+
+# Owner path of a target on the root COMP itself.
+ROOT = "."
+
+
+def find(root: COMP, target: str) -> Par | None:
+    """The par of a target `<owner path below root>:<par>`; None when the owner or the par is missing."""
+    owner, _, name = target.rpartition(PARAMETER)
+    host = root if owner in ("", ROOT) else root.op(owner)
+    return None if host is None else getattr(host.par, name, None)
+
+
+def ownerPath(root: COMP, owner: OP) -> str:
+    """Owner path of a target, relative to `root`."""
+    return ROOT if owner == root else owner.path.removeprefix(root.path + "/")
+
+
+def address(root: COMP, par: Par) -> str:
+    """The target that names `par` below `root`."""
+    return ownerPath(root, par.owner) + PARAMETER + par.name
+
+
+def describe(target: str, par: Par) -> Param | None:
+    """`par` as the mapping sees it; None for pars without a number (strings, operators)."""
+    page = par.page.name if par.page is not None else ""
+    if par.isMenu:
+        labels = tuple(par.menuLabels)
+        return Param(target, par.label, "menu", 0.0, float(max(len(labels) - 1, 0)), labels, page)
+    if par.isPulse or par.isMomentary:
+        return Param(target, par.label, "pulse", group=page)
+    if par.isToggle:
+        return Param(target, par.label, "toggle", group=page)
+    if not par.isNumber:
+        return None
+    return Param(target, par.label, "int" if par.isInt else "float", float(par.normMin), float(par.normMax), group=page)
+
+
+def read(par: Par) -> float:
+    return float(par.menuIndex if par.isMenu else par.eval())
+
+
+def write(par: Par, value: float) -> None:
+    """Sets a target. Pars driven by an expression or an export are left alone."""
+    if par.mode not in (td.ParMode.CONSTANT, td.ParMode.BIND):
+        return
+    if par.isPulse:
+        if value > 0:
+            par.pulse()
+    elif par.isMenu:
+        par.menuIndex = int(value)
+    else:
+        par.val = bool(value) if par.isToggle or par.isMomentary else int(value) if par.isInt else value
+
+
+def bindControls(comp: COMP, controls: list[Control], bindings: list[Binding], targets: dict[str, Par]) -> None:
+    """Binds each control par of `comp` to the target of its first binding, so edits of the target reach the
+    Parameter Execute DAT of the controls. Unbound controls, actions and pulses become constant 0."""
+    first: dict[str, Binding] = {}
+    for binding in bindings:
+        first.setdefault(binding.control, binding)
+    for control in controls:
+        par = requirePar(comp, controlPar(control.name))
+        binding = first.get(control.name)
+        target = targets.get(binding.target) if binding is not None and binding.mode != ACTION else None
+        if binding is None or target is None or target.isPulse:
+            _release(par, control.name if binding is None else f"{control.name}: {binding.label}")
+        else:
+            _bind(par, binding, target, control.name)
+
+
+def _bind(par: Par, binding: Binding, target: Par, control: str) -> None:
+    setIfChanged(par, "bindExpr", f"op('{target.owner.path}').par.{target.name}")
+    setIfChanged(par, "mode", td.ParMode.BIND)
+    setIfChanged(par, "label", f"{control}: {binding.label}")
+    setIfChanged(par, "normMin", min(binding.low, binding.high))
+    setIfChanged(par, "normMax", max(binding.low, binding.high))
+
+
+def _release(par: Par, label: str) -> None:
+    setIfChanged(par, "mode", td.ParMode.CONSTANT)
+    setIfChanged(par, "val", 0.0)
+    setIfChanged(par, "label", label)
+
+
+def cells(table: tableDAT) -> list[list[str]]:
+    return [[cell.val for cell in row] for row in table.rows()]
+
+
+def fill(table: tableDAT, rows: list[list[str]]) -> bool:
+    """Writes `rows` into a table when they differ; True when written."""
+    if cells(table) == rows:
+        return False
+    table.clear()
+    table.appendRows(rows)
+    return True

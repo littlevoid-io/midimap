@@ -1,0 +1,88 @@
+"""Device side of the `surface` COMP: driver choice, start and readiness, feedback through `midiout`."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import littlelib.midi.surface.surface_generic as generic
+import littlelib.midi.surface.surface_lcxl3 as lcxl3
+import littlelib.td as td
+from littlelib.midi.surface.surface_generic import Message, Report
+from littlelib.utils.params.params import setIfChanged
+
+if TYPE_CHECKING:
+    from littlelib.midi.surface.surface_profile import Control
+    from littlelib.midi.surface.surface_session import Input, State
+
+DRIVERS = {"lcxl3": lcxl3, "generic": generic}
+# Device modes in which the host owns the controls (XL3: DAW Mixer, DAW Control).
+HOST_MODES = (1, 2)
+SYSEX = 0xF0
+
+
+class Device:
+    def __init__(self, ownerComp: COMP):
+        self._comp = ownerComp
+        self._sent: dict[str, State] = {}
+        self._started = 0.0
+        # Input counts and feedback is sent only while ready.
+        self.ready = False
+
+    def start(self, controls: list[Control]) -> None:
+        """Starts or releases the device (`Active`). It is ready once it answered; a driver without a start message
+        is ready at once."""
+        self.ready, self._sent, self._started = False, {}, td.absTime.frame
+        if not self._comp.par.Active.eval():
+            self.send(self._driver().stop())
+            self._status("off")
+            return
+        messages = self._driver().start(controls, bool(self._comp.par.Relative.eval()))
+        self.send(messages)
+        self.ready = not messages
+        self._status("waiting for the device" if messages else "ready")
+
+    def decode(self, sources: dict[str, Control], message: Message) -> Input | Report | None:
+        return self._driver().decode(sources, message)
+
+    def report(self, report: Report) -> bool:
+        """Applies a device report; True when readiness changed. `daw`: the answer to the start message. `mode`: the
+        device entered or left its host modes. Reports from the frame of the start are leftovers of an earlier
+        session."""
+        ready = report.value in HOST_MODES if report.name == "mode" else bool(report.value)
+        if td.absTime.frame <= self._started or ready == self.ready:
+            return False
+        self.ready, self._sent = ready, {}
+        self._status("ready" if ready else "device left host mode")
+        return True
+
+    def forget(self) -> None:
+        """The next `show` sends every state again."""
+        self._sent = {}
+
+    def title(self, page: int, pages: int) -> None:
+        self.send(self._driver().title(self._comp.name, f"Page {page}/{pages}", ""))
+
+    def show(self, controls: list[Control], states: list[State], positions: list[tuple[str, float]]) -> None:
+        """Sends what changed since the last call, and the encoder `positions` (control, position)."""
+        if not self.ready:
+            return
+        driver = self._driver()
+        messages = driver.feedback(controls, self._sent, states)
+        byName = {control.name: control for control in controls}
+        for control, position in positions:
+            messages += driver.position(byName[control], position)
+        self.send(messages)
+        self._sent = {state.control: state for state in states}
+
+    def send(self, messages: list[Message]) -> None:
+        out = self._comp.opex("midiout").asType(td.midioutCHOP)
+        for message in messages:
+            if message[0] == SYSEX:
+                out.sendExclusive(*message[1:-1])
+            else:
+                out.send(*message)
+
+    def _driver(self):
+        return DRIVERS[self._comp.par.Driver.eval()]
+
+    def _status(self, text: str) -> None:
+        setIfChanged(self._comp.par.Status, "val", text)

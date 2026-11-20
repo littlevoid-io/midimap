@@ -49,3 +49,7 @@ def feedback(controls: list[Control], previous: dict[str, State], states: list[S
 
 def position(control: Control, value: float) -> list[Message]:
     return []
+
+
+def title(top: str, name: str, value: str) -> list[Message]:
+    return []

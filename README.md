@@ -2,7 +2,43 @@
 
 Maps the controls of a MIDI controller to parameters, with ranges, curves, pages, colors and display text. Plan, terms and decisions: [PLAN.md](PLAN.md).
 
-State: the TD-free core (phase 1). No COMP yet.
+State: `surface.tox` with map file, pages, colors and display text (phase 2). No learn, auto-map or screen map yet.
+
+## Use
+
+- Drop `surface.tox` into a project that has `/littlelib`. To follow library updates, set `externaltox` to `op.LITTLELIB.fileFolder + '/midi/surface/surface.tox'` and turn `reloadcustom` / `reloadbuiltin` off.
+- Set `Map File` to a tsv of the project; with an empty `Map File` the map lives in `table_map`.
+- Targets are `<owner path below Root>:<par>` (`geo1/noise1:Amp`; `.:Par` for a par of `Root`).
+
+| Par | Purpose |
+|---|---|
+| `Active` | Off: the device is released (the XL3 leaves DAW mode) |
+| `Driver`, `Inport`, `Outport` | Device protocol and MIDI port names (no MIDI Device Mapper entry needed) |
+| `Profile`, `Mapfile` | The two tables, synced with their files |
+| `Root` | COMP the target paths are relative to (default: the parent) |
+| `Page` | Current page; the device's `page.next` / `page.previous` buttons change it |
+| `Relative` | Encoders send ticks instead of positions |
+| `Reload` | Read the tables again and restart the device |
+| `Status`, `Missing` | Device state or a table error; targets that are not found |
+| Page `Controls` | One par per control, bound to its target on the current page: the live value of every control |
+
+## In TouchDesigner
+
+- The control pars are bound to their targets (the targets stay constant, editable pars). A change from the device, the target's own UI or a script reaches `parexec_surface`, which sends the feedback.
+- Toggles read 0 / 1 and menus their index on the control pars. Pulse targets are pulsed on press and not bound.
+- Targets driven by an expression or an export are not written.
+- A renamed or moved target owner, and a renamed par, keep their rows: the map table and file are rewritten. An owner rename is followed at once (`opexec_targets`), a par rename at the next bind (page change, table change, `Reload`).
+- A removed target is listed in `Missing`; its row stays and binds again when the target is back.
+- Input counts once the device answered the start message (`Status`: ready). A new MIDI In DAT replays messages TouchDesigner buffered earlier; they are ignored.
+- The device start runs one frame after `Load`: the MIDI ports follow `table_device` when they cook.
+
+```
+table_profile ─┐
+table_map ─────┼─ datexec_tables ── SurfaceExt.Load
+midiin ── midiin_callbacks ── SurfaceExt.Receive ── targets
+parexec_surface (control pars, setup pars) ── SurfaceExt.Flush / Bind ── midiout
+opexec_targets (target owners) ── SurfaceExt.Bind
+```
 
 ## Profile
 
@@ -34,7 +70,7 @@ pagedown	page.next
 | Column | Default | Content |
 |---|---|---|
 | `target` | | Parameter `<owner>:<parameter>`, or an action: `page.next`, `page.previous` |
-| `page` | every page | Page number from 1 |
+| `page` | every page | Page number from 1. A row with a page replaces the every-page rows of its control on that page |
 | `mode` | by parameter | `range`, `toggle` (press flips `min` / `max`), `pulse` (`max` while pressed) |
 | `min`, `max` | parameter range | Output range; `min` above `max` inverts |
 | `curve` | `Linear.None` | Easing of `utils/easing` (`Quadratic.In`) |
@@ -67,9 +103,14 @@ pagedown	page.next
 | `surface_pages.py` | `bindings` (rows of a page, manual over auto), `pageCount`, `missing` |
 | `surface_automap.py` | `autoRows` |
 | `surface_session.py` | `Session`: `bind`, `input` -> `Write` / `Action`, `states`, `syncs` |
+| `surface.py` | `SurfaceExt`: `Load`, `Bind`, `Receive`, `Flush`, `Turn` |
+| `surface_device.py` | `Device`: driver choice, start and readiness, feedback through `midiout` |
+| `surface_targets.py` | Target pars: `find`, `address`, `describe`, `read`, `write`, `bindControls` |
+| `surface_pars.py` | Pages `Surface` and `Controls` |
+| `midiin_callbacks.py`, `parexec_surface.py`, `datexec_tables.py`, `opexec_targets.py` | Callbacks of the COMP |
 | `surface_generic.py` | Driver for any profile: `decode`; no feedback |
 | `surface_lcxl3.py` | Launch Control XL 3 driver: `start`, `stop`, `decode`, `feedback`, `position`, `title`. Notes: [profiles/lcxl3.md](profiles/lcxl3.md) |
 | `spec/vectors.json` | Cases shared with the web port: values, texts, XL3 bytes, auto-map |
 
-- A driver is a module with `start`, `stop`, `decode`, `feedback` and `position`. Messages are tuples of bytes.
+- A driver is a module with `start`, `stop`, `decode`, `feedback`, `position` and `title`. Messages are tuples of bytes.
 - Tests: `tests/test_surface_*.py`.
