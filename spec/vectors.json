@@ -1,0 +1,102 @@
+{
+  "values": [
+    {"low": 0, "high": 1, "curve": "Linear.None", "stepped": false, "position": 0.25, "value": 0.25},
+    {"low": 0.1, "high": 0.6, "curve": "Quadratic.In", "stepped": false, "position": 0.5, "value": 0.225},
+    {"low": -1, "high": 1, "curve": "Cubic.Out", "stepped": false, "position": 0.5, "value": 0.75},
+    {"low": 0, "high": 10, "curve": "Sinusoidal.InOut", "stepped": false, "position": 0.5, "value": 5},
+    {"low": 1, "high": 0, "curve": "Linear.None", "stepped": false, "position": 0.25, "value": 0.75},
+    {"low": 0, "high": 3, "curve": "Linear.None", "stepped": true, "position": 0.4, "value": 1},
+    {"low": 0, "high": 3, "curve": "Linear.None", "stepped": true, "position": 0.5, "value": 2},
+    {"low": 0, "high": 5, "curve": "Linear.None", "stepped": true, "position": 0.5, "value": 3},
+    {"low": 0, "high": 1, "curve": "Linear.None", "stepped": false, "position": 1.5, "value": 1},
+    {"low": 0, "high": 1, "curve": "Linear.None", "stepped": false, "position": -0.5, "value": 0}
+  ],
+  "texts": [
+    {"mode": "range", "low": 0, "high": 1, "stepped": false, "options": [], "value": 0.4234, "text": "0.423"},
+    {"mode": "range", "low": 0, "high": 2000, "stepped": false, "options": [], "value": 1234.5, "text": "1235"},
+    {"mode": "range", "low": 0, "high": 8, "stepped": true, "options": [], "value": 3, "text": "3"},
+    {"mode": "range", "low": 0, "high": 2, "stepped": true, "options": ["Sine", "Saw", "Square"], "value": 1, "text": "Saw"},
+    {"mode": "toggle", "low": 0, "high": 1, "stepped": true, "options": [], "value": 1, "text": "On"},
+    {"mode": "pulse", "low": 0, "high": 1, "stepped": true, "options": [], "value": 0, "text": "Off"},
+    {"mode": "toggle", "low": 0.2, "high": 0.8, "stepped": false, "options": [], "value": 0.8, "text": "0.8"}
+  ],
+  "lcxl3_decode": [
+    {"bytes": [191, 13, 127], "input": ["k1", 1, false]},
+    {"bytes": [191, 36, 0], "input": ["k24", 0, false]},
+    {"bytes": [191, 5, 127], "input": ["s1", 1, false]},
+    {"bytes": [176, 37, 127], "input": ["b1", 1, false]},
+    {"bytes": [176, 37, 0], "input": ["b1", 0, false]},
+    {"bytes": [176, 52, 127], "input": ["b16", 1, false]},
+    {"bytes": [176, 106, 127], "input": ["pageup", 1, false]},
+    {"bytes": [176, 66, 127], "input": ["mute", 1, false]},
+    {"bytes": [182, 63, 127], "input": ["shift", 1, false]},
+    {"bytes": [191, 85, 65], "input": ["k9", 1, true]},
+    {"bytes": [191, 85, 63], "input": ["k9", -1, true]},
+    {"bytes": [191, 77, 67], "input": ["k1", 3, true]},
+    {"bytes": [182, 30, 2], "report": ["mode", 2]},
+    {"bytes": [159, 12, 127], "report": ["daw", 127]},
+    {"bytes": [182, 31, 2]},
+    {"bytes": [190, 13, 127]},
+    {"bytes": [176, 1, 64]}
+  ],
+  "lcxl3_feedback": [
+    {
+      "previous": null,
+      "state": ["k1", "Amplitude", "0.42", 0.5, "ff8000", false],
+      "messages": [
+        [240, 0, 32, 41, 2, 21, 1, 83, 13, 127, 64, 0, 247],
+        [240, 0, 32, 41, 2, 21, 6, 13, 0, 65, 109, 112, 108, 105, 116, 117, 100, 101, 247],
+        [240, 0, 32, 41, 2, 21, 6, 13, 1, 48, 46, 52, 50, 247]
+      ]
+    },
+    {
+      "previous": ["k1", "Amplitude", "0.42", 0.5, "ff8000", false],
+      "state": ["k1", "Amplitude", "0.5", 0.6, "ff8000", false],
+      "messages": [[240, 0, 32, 41, 2, 21, 6, 13, 1, 48, 46, 53, 247]]
+    },
+    {
+      "previous": ["k1", "Amplitude", "0.5", 0.6, "ff8000", false],
+      "state": ["k1", "Amplitude", "0.5", 0.6, "ff8000", false],
+      "messages": []
+    },
+    {
+      "previous": null,
+      "state": ["b1", "Flash", "Off", 0, "ffffff", false],
+      "messages": [[240, 0, 32, 41, 2, 21, 1, 83, 37, 19, 19, 19, 247]]
+    },
+    {
+      "previous": ["b1", "Flash", "Off", 0, "ffffff", false],
+      "state": ["b1", "Flash", "On", 1, "ffffff", false],
+      "messages": [[240, 0, 32, 41, 2, 21, 1, 83, 37, 127, 127, 127, 247]]
+    },
+    {
+      "previous": null,
+      "state": ["s1", "Size", "3", 0.2, "ffffff", false],
+      "messages": [
+        [240, 0, 32, 41, 2, 21, 6, 5, 0, 83, 105, 122, 101, 247],
+        [240, 0, 32, 41, 2, 21, 6, 5, 1, 51, 247]
+      ]
+    },
+    {
+      "previous": null,
+      "state": ["k2", "", "", null, null, false],
+      "messages": [
+        [240, 0, 32, 41, 2, 21, 1, 83, 14, 0, 0, 0, 247],
+        [240, 0, 32, 41, 2, 21, 6, 14, 0, 247],
+        [240, 0, 32, 41, 2, 21, 6, 14, 1, 247]
+      ]
+    },
+    {
+      "previous": null,
+      "state": ["shift", "Shift", "", null, "ffffff", false],
+      "messages": []
+    }
+  ],
+  "automap": [
+    {
+      "params": [["a:X", "float"], ["a:On", "toggle"], ["a:Shape", "menu"], ["a:Fire", "pulse"], ["b:W", "float"]],
+      "manual": [["k1", "b:W"], ["b1", "page.next"]],
+      "rows": [["k2", "a:X", 1], ["k3", "a:Shape", 1], ["b2", "a:On", 1], ["b3", "a:Fire", 1]]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+"""Novation Launch Control XL 3 driver, DAW mode (second USB port). Protocol and probe notes: `profiles/lcxl3.md`."""
+from __future__ import annotations
+
+from littlelib.midi.surface.surface_generic import FULL, Message, Report
+from littlelib.midi.surface.surface_generic import decode as decodeControl
+from littlelib.midi.surface.surface_profile import Control
+from littlelib.midi.surface.surface_session import Input, State
+from littlelib.midi.surface.surface_values import nearest
+
+HEADER = (0xF0, 0x00, 0x20, 0x29, 0x02, 0x15)
+END = 0xF7
+DAW = (0x9F, 0x0C)
+# Feature controls and mode reports: controllers on channel 7.
+FEATURES = 0xB6
+MODE = 30
+# One controller per encoder row switches it between absolute (0) and relative (127).
+RELATIVE_ROWS = (69, 72, 73)
+# Encoders and faders: controllers on channel 16. A relative encoder sends controller index + 64, value 64 + ticks.
+ANALOG = 0xBF
+RELATIVE_OFFSET = 64
+RGB = (0x01, 0x53)
+CONFIGURE, TEXT = 0x04, 0x06
+STATIONARY = 0x35
+# Display configs: name and text value, shown on change and touch; title, name and value; show.
+NAME_VALUE, TITLE_NAME_VALUE, SHOW = 0x61, 0x02, 0x7F
+# Brightness of a button whose position is 0.
+OFF_LEVEL = 0.15
+
+
+def sysex(*data: int) -> Message:
+    return (*HEADER, *data, END)
+
+
+def text(target: int, field: int, value: str) -> Message:
+    """Sets a display field; characters outside ASCII 20-7E hex become `?`."""
+    codes = [ord(char) if 0x20 <= ord(char) <= 0x7E else ord("?") for char in value]
+    return sysex(TEXT, target, field, *codes)
+
+
+def start(controls: list[Control], relative: bool = False) -> list[Message]:
+    """Enables DAW mode, sets the encoder rows absolute or relative, and lets every encoder and fader show its name
+    and text value."""
+    rows = [(FEATURES, row, FULL if relative else 0) for row in RELATIVE_ROWS]
+    displays = [sysex(CONFIGURE, control.index, NAME_VALUE) for control in controls
+                if control.kind != "button" and control.index is not None]
+    return [(*DAW, FULL), *rows, *displays]
+
+
+def stop() -> list[Message]:
+    return [(*DAW, 0)]
+
+
+def decode(sources: dict[str, Control], message: Message) -> Input | Report | None:
+    """Control input, relative encoder ticks, or a report: `daw` (the enable echo), `mode` (1, 2: DAW modes)."""
+    if len(message) != 3:
+        return None
+    status, number, value = message
+    if (status, number) == DAW:
+        return Report("daw", value)
+    if (status, number) == (FEATURES, MODE):
+        return Report("mode", value)
+    encoder = sources.get(f"ch16ctrl{number - RELATIVE_OFFSET}") if status == ANALOG else None
+    if encoder is not None and encoder.kind == "encoder":
+        return Input(encoder.name, float(value - RELATIVE_OFFSET), relative=True)
+    return decodeControl(sources, message)
+
+
+def feedback(controls: list[Control], previous: dict[str, State], states: list[State]) -> list[Message]:
+    """Messages that bring the device from the `previous` states (by control; empty: unknown) to `states`: colors of
+    buttons and encoders, names and value texts of encoders and faders. Unchanged fields send nothing."""
+    indexed = {control.name: control for control in controls if control.index is not None}
+    return [message for state in states if state.control in indexed
+            for message in _changes(indexed[state.control], previous.get(state.control), state)]
+
+
+def position(control: Control, value: float) -> list[Message]:
+    """Sets the position of an absolute encoder."""
+    return [] if control.index is None else [(ANALOG, control.index, nearest(value * FULL))]
+
+
+def title(top: str, name: str, value: str) -> list[Message]:
+    """Shows three lines on the stationary display."""
+    lines = [text(STATIONARY, field, line) for field, line in enumerate((top, name, value))]
+    return [sysex(CONFIGURE, STATIONARY, TITLE_NAME_VALUE), *lines, sysex(CONFIGURE, STATIONARY, SHOW)]
+
+
+def _changes(control: Control, before: State | None, state: State) -> list[Message]:
+    index = control.index or 0
+    messages: list[Message] = []
+    if control.kind != "fader" and (before is None or _lit(before, control.kind) != _lit(state, control.kind)):
+        messages.append(sysex(*RGB, index, *_lit(state, control.kind)))
+    if control.kind == "button":
+        return messages
+    if before is None or before.label != state.label:
+        messages.append(text(index, 0, state.label))
+    if before is None or before.text != state.text:
+        messages.append(text(index, 1, state.text))
+    return messages
+
+
+def _lit(state: State, kind: str) -> tuple[int, ...]:
+    """LED color (0-127 per channel): the state's color, dimmed on a button by its position; black when unbound."""
+    if state.color is None:
+        return (0, 0, 0)
+    level = 1.0 if kind != "button" or state.position is None else OFF_LEVEL + (1 - OFF_LEVEL) * state.position
+    return tuple(nearest(int(state.color[i:i + 2], 16) / 255 * FULL * level) for i in (0, 2, 4))
