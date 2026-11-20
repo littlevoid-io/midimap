@@ -2,7 +2,7 @@
 
 Maps the controls of a MIDI controller to parameters, with ranges, curves, pages, colors and display text. Plan, terms and decisions: [PLAN.md](PLAN.md).
 
-State: `surface.tox` with map file, pages, colors and display text (phase 2). No learn, auto-map or screen map yet.
+State: `surface.tox` with map file, pages, colors, display text, screen map and drop (phase 3). No learn or auto-map yet; layout and styling of the screen map are a later phase.
 
 ## Use
 
@@ -16,8 +16,9 @@ State: `surface.tox` with map file, pages, colors and display text (phase 2). No
 | `Driver`, `Inport`, `Outport` | Device protocol and MIDI port names (no MIDI Device Mapper entry needed) |
 | `Profile`, `Mapfile` | The two tables, synced with their files |
 | `Root` | COMP the target paths are relative to (default: the parent) |
-| `Page` | Current page; the device's `page.next` / `page.previous` buttons change it |
+| `Page`, `Pages` | Current page and page count; the device's `page.next` / `page.previous` buttons change the page |
 | `Relative` | Encoders send ticks instead of positions |
+| `Map`, `Mapport`, `Openmap` | Screen map on / off, its port on 127.0.0.1 (one per surface COMP), open it in a window |
 | `Reload` | Read the tables again and restart the device |
 | `Status`, `Missing` | Device state or a table error; targets that are not found |
 | Page `Controls` | One par per control, bound to its target on the current page: the live value of every control |
@@ -38,7 +39,20 @@ table_map ─────┼─ datexec_tables ── SurfaceExt.Load
 midiin ── midiin_callbacks ── SurfaceExt.Receive ── targets
 parexec_surface (control pars, setup pars) ── SurfaceExt.Flush / Bind ── midiout
 opexec_targets (target owners) ── SurfaceExt.Bind
+SurfaceExt.Flush ── table_state ── view (in_state ── datexec_state ── ViewExt.Send ── webserver ── page)
 ```
+
+## Screen map and drop
+
+- `view` (inside the COMP; `Open Map`, or any panel that shows it) draws the controls of the profile with label, value, position and color of the current page.
+- Click a control: it is selected; the footer shows its target and value. `Clear` removes its live rows on the current page (its rows of that page, or else its every-page rows).
+- Drop a parameter on a control: it is bound on the current page. The pars of a group (`Tint` r, g, b) go to that control and the controls of its kind after it.
+- A new row carries the current page number. It replaces the rows of that page that use the same control or target; rows without a page stay, and the page row covers them on its control.
+- The page after the last one is empty, to fill by drop. The `›` button of the map and the `Page` par reach it; the device's page buttons stay on pages with rows.
+- Every edit is written to `table_map`, and through it to the map file.
+- The page is served by a Web Server DAT on 127.0.0.1 only. Its socket needs the key of the session (`Key` on `view`, new on every start), so other local pages cannot send edits.
+- Page and TouchDesigner exchange JSON: `state` (the controls of `table_state`, `page`, `pages`, `selected`, `status`) and `hit` (`u`, `v`: which control is at this point) to the page; `select`, `clear`, `page` (`step`) and `hit` (`control`) from it. Cases: `snapshot` in `spec/vectors.json`.
+- `Map` off stops the server and the browser process of the Web Render TOP. The TOP cooks only while it is shown and the page changes.
 
 ## Profile
 
@@ -73,8 +87,8 @@ pagedown	page.next
 | `page` | every page | Page number from 1. A row with a page replaces the every-page rows of its control on that page |
 | `mode` | by parameter | `range`, `toggle` (press flips `min` / `max`), `pulse` (`max` while pressed) |
 | `min`, `max` | parameter range | Output range; `min` above `max` inverts |
-| `curve` | `Linear.None` | Easing of `utils/easing` (`Quadratic.In`) |
-| `label` | parameter label | Display name |
+| `curve` | `Linear.None` | Easing of `utils/easing`: `<Family>.<In, Out, InOut, OutIn>` (`Quadratic.In`) |
+| `label` | parameter label; `Next page`, `Previous page` | Display name |
 | `color` | white, auto rows blue | `rrggbb` |
 
 - Several rows of one control drive several targets; the first one is shown.
@@ -103,14 +117,20 @@ pagedown	page.next
 | `surface_pages.py` | `bindings` (rows of a page, manual over auto), `pageCount`, `missing` |
 | `surface_automap.py` | `autoRows` |
 | `surface_session.py` | `Session`: `bind`, `input` -> `Write` / `Action`, `states`, `syncs` |
-| `surface.py` | `SurfaceExt`: `Load`, `Bind`, `Receive`, `Flush`, `Turn` |
+| `surface_edit.py` | Row edits: `assign` (drop), `clear`, `span` |
+| `surface_snapshot.py` | `stateCells` (`table_state`), `snapshot` (message for the screen map) |
+| `surface.py` | `SurfaceExt`: `Load`, `Bind`, `Receive`, `Flush`, `Turn`, `Assign`, `Clear` |
+| `surface_mapping.py` | `Mapping`: `table_map`, its rows and target pars, `assign`, `clear`, rename following |
 | `surface_device.py` | `Device`: driver choice, start and readiness, feedback through `midiout` |
-| `surface_targets.py` | Target pars: `find`, `address`, `describe`, `read`, `write`, `bindControls` |
+| `surface_targets.py` | Target pars: `find`, `address`, `describe`, `read`, `write`, `bindControls`; table `cells`, `fill` |
 | `surface_pars.py` | Pages `Surface` and `Controls` |
 | `midiin_callbacks.py`, `parexec_surface.py`, `datexec_tables.py`, `opexec_targets.py` | Callbacks of the COMP |
+| `view/view.tox`, `view/view.py` | Screen map COMP and `ViewExt`: `Serve`, `Open`, `Send`, `Receive`, `Drop`, `Click`, `Show` |
+| `view/view.html`, `view/view.js` | The page: markup and styles, drawing and messages |
+| `view/*_callbacks.py`, `view/*exec_*.py` | Callbacks of `view`: web server, drop, click, state table, surface pars |
 | `surface_generic.py` | Driver for any profile: `decode`; no feedback |
 | `surface_lcxl3.py` | Launch Control XL 3 driver: `start`, `stop`, `decode`, `feedback`, `position`, `title`. Notes: [profiles/lcxl3.md](profiles/lcxl3.md) |
-| `spec/vectors.json` | Cases shared with the web port: values, texts, XL3 bytes, auto-map |
+| `spec/vectors.json` | Cases shared with the web port: values, texts, XL3 bytes, auto-map, edits, snapshot |
 
 - A driver is a module with `start`, `stop`, `decode`, `feedback`, `position` and `title`. Messages are tuples of bytes.
 - Tests: `tests/test_surface_*.py`.

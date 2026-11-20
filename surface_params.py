@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from littlelib.midi.surface.surface_rows import Row
+from littlelib.midi.surface.surface_rows import ACTIONS, Row
 
 LINEAR = "Linear.None"
 STYLES = ("float", "int", "toggle", "pulse", "menu")
@@ -55,5 +55,6 @@ def resolve(row: Row, param: Param, auto: bool = False) -> Binding:
 
 def action(row: Row) -> Binding:
     """The binding of an action row: a press runs the action named by the target."""
-    return Binding(row.control, row.target, ACTION, 0.0, 1.0, LINEAR, row.label or row.target, row.color, True, (), False)
+    label = row.label or ACTIONS[row.target]
+    return Binding(row.control, row.target, ACTION, 0.0, 1.0, LINEAR, label, row.color, True, (), False)
 

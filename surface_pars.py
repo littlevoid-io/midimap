@@ -9,8 +9,8 @@ if TYPE_CHECKING:
     from littlelib.midi.surface.surface_profile import Control
     from littlelib.utils.params.params import ParamManager
 
-SETUP_PARS = ("Active", "Driver", "Inport", "Outport", "Profile", "Mapfile", "Root", "Page", "Relative", "Reload",
-              "Status", "Missing")
+SETUP_PARS = ("Active", "Driver", "Inport", "Outport", "Profile", "Mapfile", "Root", "Page", "Pages", "Relative",
+              "Map", "Mapport", "Openmap", "Reload", "Status", "Missing")
 DRIVERS = ("lcxl3", "generic")
 CONTROLS_PAGE = "Controls"
 PROFILE = "op.LITTLELIB.fileFolder + '/midi/surface/profiles/lcxl3.tsv'"
@@ -22,7 +22,11 @@ HELP = {
     "Profile": "Device profile (tsv): the controls with kind, grid position, MIDI source and feedback index.",
     "Mapfile": "Map table file (tsv), synced both ways. Empty: the map lives in `table_map`.",
     "Root": "COMP the owner paths of the map targets are relative to.",
-    "Page": "Current page of the map.",
+    "Page": "Current page of the map. One past the last page is an empty page to fill.",
+    "Pages": "Number of pages, the empty page included while it is shown.",
+    "Map": "Screen map (`view`): a page in a Web Render TOP, served on 127.0.0.1. Off: no server, no browser process.",
+    "Mapport": "Port of the screen map. One per surface COMP.",
+    "Openmap": "Open the screen map in a window.",
     "Relative": "Encoders send ticks instead of positions (XL3). Off: the surface sets their positions.",
     "Reload": "Read the profile and the map again and restart the device.",
     "Status": "Device and table state.",
@@ -48,7 +52,12 @@ def buildPages(params: ParamManager) -> Page:
     ensure(page, "Mapfile", "File", "", label="Map File", help=HELP["Mapfile"])
     ensure(page, "Root", "COMP", defaultExpr="parent()", help=HELP["Root"])
     ensure(page, "Page", "Int", 1, min=1, clampMin=True, normMin=1, normMax=8, help=HELP["Page"])
+    ensure(page, "Pages", "Int", 1, readOnly=True, help=HELP["Pages"])
     ensure(page, "Relative", "Toggle", False, label="Relative Encoders", help=HELP["Relative"])
+    ensure(page, "Map", "Toggle", True, label="Screen Map", help=HELP["Map"])
+    ensure(page, "Mapport", "Int", 9981, label="Map Port", min=1024, max=65535, clampMin=True, clampMax=True,
+           help=HELP["Mapport"])
+    ensure(page, "Openmap", "Pulse", label="Open Map", help=HELP["Openmap"])
     ensure(page, "Reload", "Pulse", help=HELP["Reload"])
     ensure(page, "Status", "String", "", readOnly=True, help=HELP["Status"])
     ensure(page, "Missing", "String", "", readOnly=True, label="Missing Targets", help=HELP["Missing"])

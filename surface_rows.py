@@ -13,7 +13,8 @@ MAP_COLUMNS: tuple[str, ...] = ("control", "target", "page", "mode", "min", "max
 MODES = ("range", "toggle", "pulse")
 # A target with `:` is a parameter (`<owner>:<parameter>`); every other target is one of the actions.
 PARAMETER = ":"
-ACTIONS = ("page.next", "page.previous")
+# Action and its default label.
+ACTIONS = {"page.next": "Next page", "page.previous": "Previous page"}
 COLOR = re.compile(r"[0-9a-f]{6}$")
 
 
@@ -57,7 +58,7 @@ def _row(lineNumber: int, line: list[str]) -> Row:
     if not control or not target:
         raise ValueError(f"map line {lineNumber}: needs a control and a target")
     if isAction(target) and target not in ACTIONS:
-        raise ValueError(f"map line {lineNumber}: target {target!r} is neither a parameter (owner:name) nor one of {ACTIONS}")
+        raise ValueError(f"map line {lineNumber}: target {target!r} is neither a parameter (owner:name) nor one of {tuple(ACTIONS)}")
     if mode and mode not in MODES:
         raise ValueError(f"map line {lineNumber}: mode {mode!r} is not one of {MODES}")
     if curve and curve not in EASINGS:

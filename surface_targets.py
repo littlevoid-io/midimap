@@ -34,19 +34,25 @@ def address(root: COMP, par: Par) -> str:
     return ownerPath(root, par.owner) + PARAMETER + par.name
 
 
+def label(par: Par) -> str:
+    """Label of a par; a par of a group is named with its component (`Tint Red`)."""
+    return par.label if par.subLabel in ("", par.label) else f"{par.label} {par.subLabel}"
+
+
 def describe(target: str, par: Par) -> Param | None:
     """`par` as the mapping sees it; None for pars without a number (strings, operators)."""
     page = par.page.name if par.page is not None else ""
     if par.isMenu:
         labels = tuple(par.menuLabels)
-        return Param(target, par.label, "menu", 0.0, float(max(len(labels) - 1, 0)), labels, page)
+        return Param(target, label(par), "menu", 0.0, float(max(len(labels) - 1, 0)), labels, page)
     if par.isPulse or par.isMomentary:
-        return Param(target, par.label, "pulse", group=page)
+        return Param(target, label(par), "pulse", group=page)
     if par.isToggle:
-        return Param(target, par.label, "toggle", group=page)
+        return Param(target, label(par), "toggle", group=page)
     if not par.isNumber:
         return None
-    return Param(target, par.label, "int" if par.isInt else "float", float(par.normMin), float(par.normMax), group=page)
+    style = "int" if par.isInt else "float"
+    return Param(target, label(par), style, float(par.normMin), float(par.normMax), group=page)
 
 
 def read(par: Par) -> float:
@@ -96,14 +102,21 @@ def _release(par: Par, label: str) -> None:
     setIfChanged(par, "label", label)
 
 
-def cells(table: tableDAT) -> list[list[str]]:
+def cells(table: DAT) -> list[list[str]]:
     return [[cell.val for cell in row] for row in table.rows()]
 
 
 def fill(table: tableDAT, rows: list[list[str]]) -> bool:
-    """Writes `rows` into a table when they differ; True when written."""
-    if cells(table) == rows:
+    """Writes `rows` into a table when they differ: the changed rows, or the whole table when its shape changed.
+    True when written."""
+    current = cells(table)
+    if current == rows:
         return False
-    table.clear()
-    table.appendRows(rows)
+    if [len(row) for row in current] != [len(row) for row in rows]:
+        table.clear()
+        table.appendRows(rows)
+        return True
+    for index, row in enumerate(rows):
+        if current[index] != row:
+            table.replaceRow(index, row)
     return True

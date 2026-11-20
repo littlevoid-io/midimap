@@ -49,6 +49,8 @@ class State(NamedTuple):
     position: float | None
     color: str | None
     auto: bool
+    # Target of the first binding; empty when unbound.
+    target: str = ""
 
 
 class Session:
@@ -134,9 +136,10 @@ class Session:
         binding = bound[0]
         color = binding.color or (AUTO_COLOR if binding.auto else MANUAL_COLOR)
         if binding.mode == ACTION:
-            return State(control, binding.label, "", None, color, False)
+            return State(control, binding.label, "", None, color, False, binding.target)
         value = read(binding.target)
         position = held(self._positions.get((control, binding.target)), value, binding)
         if binding.mode != "range":
             position = 1.0 if isOn(value, binding) else 0.0
-        return State(control, binding.label, valueText(value, binding), position, color, binding.auto)
+        text = valueText(value, binding)
+        return State(control, binding.label, text, position, color, binding.auto, binding.target)

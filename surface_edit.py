@@ -1,0 +1,31 @@
+"""Edits of the map rows: binding targets to controls (drop) and clearing a control."""
+from __future__ import annotations
+
+from littlelib.midi.surface.surface_pages import onPage
+from littlelib.midi.surface.surface_profile import Control
+from littlelib.midi.surface.surface_rows import Row
+
+
+def span(controls: list[Control], start: str, count: int) -> list[str]:
+    """Up to `count` control names: `start`, then the controls of its kind after it in profile order."""
+    names = [control.name for control in controls]
+    if start not in names:
+        return []
+    first = names.index(start)
+    return [control.name for control in controls[first:] if control.kind == controls[first].kind][:count]
+
+
+def assign(rows: list[Row], controls: list[Control], start: str, targets: list[str], page: int) -> list[Row]:
+    """`rows` with `targets` bound on `page` to `start` and the controls of its kind after it. The new rows replace
+    the rows of `page` that use these controls or targets; rows without a page stay (a page row covers them).
+    Targets beyond the last control are left out."""
+    placed = dict(zip(span(controls, start, len(targets)), targets, strict=False))
+    used = set(placed.values())
+    kept = [row for row in rows if row.page != page or (row.control not in placed and row.target not in used)]
+    return kept + [Row(control, target, page) for control, target in placed.items()]
+
+
+def clear(rows: list[Row], control: str, page: int) -> list[Row]:
+    """`rows` without the live rows of `control` on `page`: its rows of that page, or else its every-page rows."""
+    live = [row for row in onPage(rows, page) if row.control == control]
+    return [row for row in rows if row not in live]
