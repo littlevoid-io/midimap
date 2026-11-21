@@ -12,6 +12,9 @@ SWITCHES = {"toggle": "toggle", "pulse": "pulse"}
 # Styles with whole-number values.
 STEPPED = ("int", "menu", "toggle", "pulse")
 ACTION = "action"
+# Colors of a binding without a color of its own: a row of the map, a row of the auto group.
+MANUAL_COLOR = "ffffff"
+AUTO_COLOR = "0050ff"
 
 
 class Param(NamedTuple):
@@ -44,6 +47,11 @@ class Binding(NamedTuple):
     group: str
     # True for a row of the auto group (in memory), False for a row of the map.
     auto: bool
+
+
+def tint(color: str | None, auto: bool) -> str:
+    """The color a binding shows in."""
+    return color or (AUTO_COLOR if auto else MANUAL_COLOR)
 
 
 def resolve(row: Row, param: Param, auto: bool = False) -> Binding:

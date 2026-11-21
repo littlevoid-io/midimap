@@ -20,9 +20,13 @@ State: `surface.tox` with map file, pages, colors, display text, screen map, dro
 | `Page`, `Pages` | Current page and page count; the device's `page.next` / `page.previous` buttons change the page |
 | `Relative` | Encoders send ticks instead of positions |
 | `Map`, `Mapport`, `Openmap` | Screen map on / off, its port on 127.0.0.1 (one per surface COMP), open it in a window |
+| `Mapremote`, `Mapurl`, `Mapqr` | On: other machines reach the screen map at `Mapurl` (read-only, with the key); `Mapqr` opens its QR code. Off (default): 127.0.0.1 only |
 | `Reload` | Read the tables again and restart the device |
 | `Status`, `Missing` | Device state or a table error; targets that are not found |
-| Page `Controls` | One par per control, bound to its target on the current page: the live value of every control |
+| Page `Controls` | One par per control, bound to its target on the current page: the live value of every control. A header per kind, a separator per row of the device |
+
+- Page `Surface` has the sections `Device`, `Map`, `Auto-map` and `Screen Map`.
+- A par is greyed out while it does nothing: `Relative` (driver other than `lcxl3`), `Closegaps` (`Follow` off and nothing auto-mapped), `Openmap` and `Mapremote` (`Map` off), `Mapurl` and `Mapqr` (`Map` or `Mapremote` off).
 
 ## In TouchDesigner
 
@@ -42,6 +46,7 @@ parexec_surface (control pars, setup pars) ── SurfaceExt.Flush / Bind ──
 opexec_targets (target owners) ── SurfaceExt.Bind
 lfo_poll ── chopexec_poll (while Follow is on or an operator is auto-mapped) ── Mapping.poll ── SurfaceExt.Bind
 SurfaceExt.Flush ── table_state ── view (in_state ── datexec_state ── ViewExt.Send ── webserver ── page)
+SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_state ── ViewExt.Publish ── webserver ── page)
 ```
 
 ## Mapping operators
@@ -68,13 +73,19 @@ SurfaceExt.Flush ── table_state ── view (in_state ── datexec_state �
 - Drop it on the left quarter of a control, or in the gap before it: it is inserted. The bindings from that control on move to the next controls of the kind, up to the first free one. Without a free control nothing happens.
 - Drag a bound control onto another one: its binding moves there, by the same two rules (replace, insert). Rows of the map and auto rows both move; a row without a page moves on every page. A row keeps its group.
 - Pars of the surface COMP are not bound.
-- While a parameter or an operator is dragged over the map, the control a drop would use is marked: outlined (replace, or the start of an operator), or with a bar on its left (insert).
+- While a parameter is dragged over the left quarter of a control or the gap before it, a bar on the left of the control marks the insert.
+- A point in a gap of the grid counts for the control right of it or below it, so a drag over the map always has a target. After a drop the marks stay until the new bindings arrive (at most 0.6 s).
+- During every drag (a parameter, an operator, a bound control, a group tab) the controls the drop would change get a dashed outline, in the color of the binding they would get; controls that would lose their binding are dimmed. The page asks TouchDesigner for this preview: the edit is planned, not applied.
 - Every edit (drop, move, clear, group move, save, remove) is a step on the undo stack of TouchDesigner (Ctrl+Z, Ctrl+Y): it brings back the rows of the map and the auto group. Steps from before a reload of the extension do nothing.
 - A new row carries the current page number. It replaces the rows of that page that use the same control or target; rows without a page stay, and the page row covers them on its control.
 - The page after the last one is empty, to fill by drop. The `›` button of the map and the `Page` par reach it; the device's page buttons stay on pages with rows.
 - Every edit is written to `table_map`, and through it to the map file.
 - The page is served by a Web Server DAT on 127.0.0.1 only. Its socket needs the key of the session (`Key` on `view`, new on every start), so other local pages cannot send edits.
-- Page and TouchDesigner exchange JSON: `state` (the controls of `table_state` with `group` and `auto`, `page`, `pages`, `selected`, `status`), `hover` (`u`, `v`, `insert`: mark the control at this point; without `u`: no mark) and `hit` (`u`, `v`: which control is at this point) to the page; `select`, `clear`, `page` (`step`), `move` (`source`, `control`, `insert`), `group` (`key`, `auto`, `action`: `keep`, `remove` or `move` to `control`) and `hit` (`control`, `insert`) from it. Cases: `snapshot` in `spec/vectors.json`.
+- `Mapremote` on: the server listens on every network address of the machine. Another machine opens the address of `Mapurl` (`http://<address>:<Mapport>/?key=<Key>`; the key changes with every start). Without the key the page shows `not connected` and no controls. `Mapqr` opens a window with the QR code of `Mapurl` at the cursor, moved so that all of it is on that display (`view/window_qr`; the code: `view/script_qr`, a Script TOP with the OpenCV of TouchDesigner, made on this machine). It does nothing while `Mapurl` is empty. The connection has no TLS: the key and the edits cross the network in plain text, so use it on a trusted network only. The page uses pointer events: drags work with a mouse, a finger and a pen.
+- `table_bindings` lists the first binding of each control on every page (`page`, `control`, `target`, `label`, `color`, `group`, `auto`), without values; `table_state` holds the page shown, with values.
+- Page and TouchDesigner exchange JSON. [spec/protocol.json](spec/protocol.json) (JSON Schema) defines every message; `core/protocol.py` holds the same shapes as typed dicts, and a test compares the two. Examples: `messages` in `spec/vectors.json`.
+- To the page: `state` (the page shown, with values, the selection and the status), `bindings` (every page, without values), `hover` / `leave` (a TouchDesigner drag is over a point, or gone), `locate` (which control is at this point: a drop), `changes` (the answer to a preview).
+- From the page: `select`, `page`, the edits `clear`, `move` and `group`, `hit` (the answer to `locate`), and `preview` (what would an edit change: one of the edits, or `drop` for the dragged items).
 - The page gets the left mouse button of the panel (`panelexec_view`): press, moves while held, release. It does not get hover.
 - A drop carries no modifier keys in TouchDesigner, and the page gets no keys: no edit depends on one.
 - The position of a TouchDesigner drag comes from the panel values `dragrollu` / `dragrollv` (`panelexec_view`); the drop callbacks say what is dragged.
@@ -137,12 +148,12 @@ pagedown	page.next
 
 | Path | Content |
 |---|---|
-| `core/` | No TouchDesigner. `tables` (tsv rules), `profile` (`Control`), `rows` (`Row`, `parseMap`, `toCells`, `renamed`), `params` (`Param`, `Binding`), `values`, `pages` (`bindings`, `layered`, `shown`), `automap` (`Group`, `lay`, `settled`), `edit` (`assign`, `clear`, `shifted`, `remapped`), `session` (`Session`), `snapshot` (`stateCells`, `snapshot`) |
+| `core/` | No TouchDesigner. `tables` (tsv rules), `profile` (`Control`), `rows` (`Row`, `parseMap`, `toCells`, `renamed`), `params` (`Param`, `Binding`), `values`, `pages` (`bindings`, `layered`, `shown`), `automap` (`Group`, `lay`, `settled`), `edit` (`assign`, `clear`, `shifted`, `remapped`), `session` (`Session`), `snapshot` (`stateCells`, `snapshot`, `bindingCells`, `bound`), `preview` (`changes`), `protocol` (the messages as typed dicts) |
 | `drivers/` | No TouchDesigner. `generic` (any profile, no feedback), `lcxl3` (Launch Control XL 3; notes: [profiles/lcxl3.md](profiles/lcxl3.md)) |
-| `comp/` | Parts of `SurfaceExt`. `mapping` (`Mapping`: `table_map`, target pars, `resolve`, `poll`, `state` / `apply`), `edits` (`Edits`: `assign`, `move`, `clear`, `group`, `regroup`, `remove`, `restart`, `release`; each an undo step), `followed` (`Followed`: the auto group, `offered` pars), `device` (`Device`), `targets` (`find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill`), `pars` (pages `Surface` and `Controls`) |
+| `comp/` | Parts of `SurfaceExt`. `help` (help texts of the pars), `mapping` (`Mapping`: `table_map`, target pars, `resolve`, `poll`, `state` / `apply`), `edits` (`Edits`: `assign`, `move`, `clear`, `group`, `regroup`, `remove`, `restart`, `release` each return a `Plan` and change nothing; `commit` applies one as an undo step), `plans` (`Plan`, `changed`: what a plan changes on a page), `followed` (`Followed`: the auto group, `offered` pars), `device` (`Device`), `targets` (`find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill`), `pars` (pages `Surface` and `Controls`: sections, enable expressions) |
 | `surface.py`, `*_callbacks.py`, `*exec_*.py` | `SurfaceExt` (`Load`, `Bind`, `Receive`, `Flush`, `Turn`; `Map`, `Edits`) and the callbacks of the COMP |
-| `view/` | Screen map COMP: `view.py` (`ViewExt`), `drops.py` (dropped items and tab actions as edits), callbacks, and the page (`view.html`, `view.js`, `drag.js`) |
-| `profiles/`, `spec/vectors.json` | Device profiles; cases shared with the web port: values, texts, XL3 bytes, auto-map, edits, shifts, snapshot |
+| `view/` | Screen map COMP: `view.py` (`ViewExt`), `clients.py` (the connected pages), `drops.py` (dropped items and the edits of the protocol as plans), `qr.py` (`qrImage`), callbacks, and the page (`view.html`, `view.js`, `render.js`, `drag.js`) |
+| `profiles/`, `spec/` | Device profiles; `protocol.json` (messages of page and host); `vectors.json`: cases shared with the web port (values, texts, XL3 bytes, auto-map, edits, shifts, snapshot, bindings, preview, messages) |
 
 - A driver is a module with `start`, `stop`, `decode`, `feedback`, `position` and `title`. Messages are tuples of bytes.
 - Tests: `tests/test_surface_*.py`.

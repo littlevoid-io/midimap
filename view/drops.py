@@ -1,4 +1,4 @@
-"""What the screen map asks of the surface: dropped items and the actions of a group tab, as edits of the map."""
+"""What the screen map asks of the surface: dropped items and the edits of the protocol, as plans."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, NamedTuple
@@ -7,6 +7,8 @@ import littlelib.td as td
 
 if TYPE_CHECKING:
     from littlelib.midi.surface.comp.edits import Edits
+    from littlelib.midi.surface.comp.plans import Plan
+    from littlelib.midi.surface.core.protocol import Edit, GroupAction
 
 
 class Dropped(NamedTuple):
@@ -30,22 +32,29 @@ def dropped(items: list[Any]) -> Dropped | None:
     return Dropped(pars, sources) if pars or sources else None
 
 
-def land(edits: Edits, items: Dropped, control: str, insert: bool) -> None:
+def planned(edits: Edits, edit: Edit, items: Dropped | None) -> Plan | None:
+    """The plan of an edit the page asks for. A `drop` is one of `items` (None: nothing is dragged)."""
+    if edit["type"] == "clear":
+        return edits.clear(edit["control"])
+    if edit["type"] == "move":
+        return edits.move(edit["source"], edit["control"], edit["insert"])
+    if edit["type"] == "group":
+        return regroup(edits, edit)
+    return None if items is None else land(edits, items, edit["control"], edit["insert"])
+
+
+def land(edits: Edits, items: Dropped, control: str, insert: bool) -> Plan | None:
     """Operators are written to the map as groups from `control` on (none: the first control), pars are bound to it."""
     if items.sources:
-        edits.group(items.sources, control)
-    elif control:
-        edits.assign(control, items.pars, insert)
+        return edits.group(items.sources, control)
+    return edits.assign(control, items.pars, insert) if control else None
 
 
-def regroup(edits: Edits, name: str, auto: bool, action: str, control: str) -> None:
-    """An action of a group tab: `move` (to `control`), `remove`, and for the auto group `keep` (write it to the
+def regroup(edits: Edits, edit: GroupAction) -> Plan | None:
+    """An action of a group tab: `move` (to its control), `remove`, and for the auto group `keep` (write it to the
     map)."""
-    if auto and action == "move":
-        edits.restart(control)
-    elif auto and action in ("keep", "remove"):
-        edits.release(keep=action == "keep")
-    elif action == "move":
-        edits.regroup(name, control)
-    elif action == "remove":
-        edits.remove(name)
+    if edit["action"] == "move":
+        return edits.restart(edit["control"]) if edit["auto"] else edits.regroup(edit["key"], edit["control"])
+    if edit["auto"]:
+        return edits.release(keep=edit["action"] == "keep")
+    return edits.remove(edit["key"]) if edit["action"] == "remove" else None

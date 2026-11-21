@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import NamedTuple
 
-from littlelib.midi.surface.core.params import ACTION, Binding
+from littlelib.midi.surface.core.params import ACTION, Binding, tint
 from littlelib.midi.surface.core.profile import Control
 from littlelib.midi.surface.core.values import (
     clamp,
@@ -21,8 +21,6 @@ Read = Callable[[str], float]
 STEP = 1 / 127
 # Soft takeover: a fader within this distance of the parameter's position picks it up.
 PICKUP = 0.03
-MANUAL_COLOR = "ffffff"
-AUTO_COLOR = "0050ff"
 
 
 class Input(NamedTuple):
@@ -137,7 +135,7 @@ class Session:
         if not bound:
             return State(control, "", "", None, None, "")
         binding = bound[0]
-        color = binding.color or (AUTO_COLOR if binding.auto else MANUAL_COLOR)
+        color = tint(binding.color, binding.auto)
         if binding.mode == ACTION:
             return State(control, binding.label, "", None, color, binding.group, binding.target)
         value = read(binding.target)

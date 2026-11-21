@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from littlelib.midi.surface.comp.device import Device
 from littlelib.midi.surface.comp.edits import Edits
 from littlelib.midi.surface.comp.mapping import Mapping
@@ -14,17 +16,21 @@ from littlelib.midi.surface.comp.targets import (
 from littlelib.midi.surface.core.pages import bindings, missing
 from littlelib.midi.surface.core.profile import Control, parseProfile
 from littlelib.midi.surface.core.session import Action, Session
-from littlelib.midi.surface.core.snapshot import stateCells
+from littlelib.midi.surface.core.snapshot import bindingCells, stateCells
 from littlelib.midi.surface.drivers.generic import Message, Report, bySource
 from littlelib.utils.extensions.little_ext import LittleExt
 from littlelib.utils.params.params import setIfChanged
 
+if TYPE_CHECKING:
+    from littlelib.midi.surface.core.params import Param
+
 
 class SurfaceExt(LittleExt):
     """MIDI controller mapped to parameters. `Load` reads the profile and map tables, `Bind` makes one page live,
-    `Receive` turns device messages into parameter writes, `Flush` sends colors, display text and encoder positions
-    and fills `table_state` (read by the screen map, `view`). `Map` holds the map; `Edits` changes it (`assign`,
-    `move`, `clear`, `group`, `regroup`, `remove`, `restart`, `release`), each as an undo step.
+    and fills `table_bindings` (every page), `Receive` turns device messages into parameter writes, `Flush` sends
+    colors, display text and encoder positions and fills `table_state` (the page shown, with values); the screen map
+    (`view`) reads both tables. `Map` holds the map; `Edits` plans its edits (`assign`, `move`, `clear`, `group`,
+    `regroup`, `remove`, `restart`, `release`) and commits a plan as an undo step.
     The control pars (page `Controls`) are bound to their targets: an edit anywhere reaches `parexec_surface`, which
     flushes. `opexec_targets` binds again after a rename or removal of a target owner; the map rows follow."""
 
@@ -69,7 +75,7 @@ class SurfaceExt(LittleExt):
         self.Bind()
 
     def Bind(self) -> None:
-        """Makes the page of `Page` live: session bindings, control pars, watched owners, device title."""
+        """Makes the page of `Page` live: session bindings, control pars, device title. Fills `table_bindings`."""
         mapping, pars = self.Map, self.ownerComp.par
         if mapping.retarget():
             return
@@ -78,15 +84,21 @@ class SurfaceExt(LittleExt):
         pages = max(mapping.pages(), page)
         setIfChanged(pars.Pages, "val", pages)
         setIfChanged(pars.Page, "val", page)
-        live = bindings(mapping.rows, mapping.auto.groups(), page, params)
-        self._session.bind(live)
-        bindControls(self.ownerComp, self._controls, live, mapping.targets)
+        paged = [bindings(mapping.rows, mapping.auto.groups(), number, params) for number in range(1, pages + 1)]
+        fill(self._table("table_bindings"), bindingCells(paged))
+        self._session.bind(paged[page - 1])
+        bindControls(self.ownerComp, self._controls, paged[page - 1], mapping.targets)
+        self._report(params)
+        self._device.title(page, pages)
+        self.Flush()
+
+    def _report(self, params: dict[str, Param]) -> None:
+        """Watches the owners of the targets; fills `Missing` and `Automapped`."""
+        mapping, pars = self.Map, self.ownerComp.par
         owners = " ".join(sorted({par.owner.path for par in mapping.targets.values()}))
         setIfChanged(self.ownerComp.opex("opexec_targets").asType(opexecuteDAT).par.op, "val", owners)
         setIfChanged(pars.Missing, "val", " ".join(missing(mapping.rows, params)))
         setIfChanged(pars.Automapped, "val", " ".join(group.key for group in mapping.auto.groups()))
-        self._device.title(page, pages)
-        self.Flush()
 
     def Receive(self, message: Message) -> None:
         """One device message (`midiin`). A report that changes readiness binds the page again; control input is

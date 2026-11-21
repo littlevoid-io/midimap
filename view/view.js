@@ -1,87 +1,28 @@
-// Screen map of the surface. Draws the `state` snapshots of the socket and reports clicks, drags and group actions.
-// `hover` marks the control under a point of the panel (a drag over it in TouchDesigner); `hit` asks for it (a drop).
-import { mark, watchDrags, zoneAt } from "./drag.js";
+// Screen map of the surface: draws the `state` snapshots of the socket and reports clicks, drags and group actions.
+// `hover` marks the control under a point of the panel (a drag over it in TouchDesigner); `locate` asks for it (a
+// drop). While something is dragged, `preview` asks what the drop would change. Messages: `spec/protocol.json`.
+import { mark, markChanges, watchDrags, zoneAt } from "./drag.js";
+import { render, tabGroup } from "./render.js";
 
-const HINT = "Drop a parameter or an operator on a control";
 const RETRY_MS = 2000;
-const grid = document.getElementById("grid");
-const tab = document.getElementById("tab");
-const cells = new Map();
+const SETTLE_MS = 600;
+const CLOSED = "not connected: the map is off, or the address lacks ?key= with the key of this session";
 let socket = null;
-let state = { controls: [], selected: "" };
+let selected = "";
+// The edit previewed last, as JSON, and the id of its request.
+let previewed = "null";
+let asked = 0;
+// The targets of the controls in the last state, as JSON; after a drop, those at the drop and the timer of `settle`.
+let targets = "";
+let dropped = null;
+let settling = 0;
 
 function send(message) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
 }
 
-function createCell(name) {
-  const cell = document.createElement("button");
-  cell.dataset.control = name;
-  cell.innerHTML = "<i></i><div><small></small><b></b></div><span></span>";
-  cell.addEventListener("click", () => send({ type: "select", control: name }));
-  grid.append(cell);
-  cells.set(name, cell);
-  return cell;
-}
-
-// Whether `control` is in the group of `lead`: the group of the map with its name, or the auto group.
-function inGroup(control, lead) {
-  return Boolean(lead?.group) && control.group === lead.group && control.auto === lead.auto;
-}
-
-function updateCell(cell, control, selected, grouped) {
-  cell.className = `cell ${control.kind}`;
-  cell.classList.toggle("bound", control.target !== "");
-  cell.classList.toggle("auto", control.auto);
-  cell.classList.toggle("grouped", grouped);
-  cell.classList.toggle("selected", selected);
-  cell.style.gridRow = control.row;
-  cell.style.gridColumn = control.column;
-  cell.style.setProperty("--color", control.color ? `#${control.color}` : "transparent");
-  cell.style.setProperty("--position", control.position ?? 0);
-  cell.querySelector("small").textContent = control.control;
-  cell.querySelector("b").textContent = control.label;
-  cell.querySelector("span").textContent = control.text;
-}
-
-function renderCells(next, lead) {
-  const names = new Set(next.controls.map((control) => control.control));
-  for (const [name, cell] of cells) {
-    if (names.has(name)) continue;
-    cell.remove();
-    cells.delete(name);
-  }
-  for (const control of next.controls) {
-    const cell = cells.get(control.control) ?? createCell(control.control);
-    const flags = [control.control === next.selected, inGroup(control, lead)];
-    const key = JSON.stringify([control, flags]);
-    if (cell.dataset.key !== key) updateCell(cell, control, ...flags);
-    cell.dataset.key = key;
-  }
-  grid.style.setProperty("--columns", Math.max(1, ...next.controls.map((control) => control.column)));
-  grid.style.setProperty("--rows", Math.max(1, ...next.controls.map((control) => control.row)));
-}
-
-// The tab of the group of the selected control (`lead`), on the first cell of the group.
-function renderTab(next, lead) {
-  const first = cells.get(next.controls.find((control) => inGroup(control, lead))?.control);
-  tab.hidden = !first;
-  if (!first) return;
-  tab.dataset.key = lead.group;
-  tab.classList.toggle("auto", lead.auto);
-  tab.querySelector("span").textContent = lead.group;
-  tab.style.left = `${first.offsetLeft}px`;
-  tab.style.top = `${first.offsetTop}px`;
-}
-
-function renderInfo(next, selected) {
-  document.getElementById("status").textContent = next.status;
-  document.getElementById("page").textContent = `Page ${next.page} / ${next.pages}`;
-  document.getElementById("control").textContent = selected?.control ?? "";
-  document.getElementById("target").textContent = selected ? selected.target || `not mapped. ${HINT}` : HINT;
-  const value = [selected?.label, selected?.text, selected?.auto ? "(auto)" : ""].filter(Boolean).join(" ");
-  document.getElementById("value").textContent = selected?.target ? value : "";
-  document.getElementById("clear").disabled = !selected?.target;
+function select(control) {
+  send({ type: "select", control });
 }
 
 // The zone at a point of the panel in TouchDesigner (u, v from its bottom left).
@@ -89,42 +30,90 @@ function panelZone(message) {
   return zoneAt(message.u * innerWidth, (1 - message.v) * innerHeight);
 }
 
+// Marks `changes` (none: no marks) and ends the wait of `settle`.
+function show(changes) {
+  clearTimeout(settling);
+  dropped = null;
+  markChanges(changes);
+}
+
+// Asks the host what `edit` would change (null: nothing is dragged); the answer marks those controls. The marks of
+// the preview before stay until it comes.
+function preview(edit) {
+  const key = JSON.stringify(edit);
+  if (key === previewed) return;
+  previewed = key;
+  asked += 1;
+  if (edit) send({ type: "preview", id: asked, edit });
+  else show([]);
+}
+
+// A drop: the marks stay until a state has other bindings (the edit arrived), at most SETTLE_MS. Without this the
+// map would show the bindings from before the edit for a moment.
+function settle() {
+  previewed = "null";
+  asked += 1;
+  dropped = targets;
+  settling = setTimeout(() => show([]), SETTLE_MS);
+}
+
+// A drag of TouchDesigner over the panel: `hover` (at a point), `leave`, or `locate` (dropped at a point).
+function hovered(message) {
+  const zone = message.type === "leave" ? null : panelZone(message);
+  const dragged = message.type === "hover";
+  mark(dragged ? zone : null, message.insert);
+  if (message.type === "locate") settle();
+  else preview(dragged ? { type: "drop", ...zone } : null);
+  if (message.type === "locate") send({ type: "hit", id: message.id, ...zone });
+}
+
 function receive(event) {
   const message = JSON.parse(event.data);
-  if (message.type === "hover") mark(message.u === undefined ? null : panelZone(message), message.insert);
-  if (message.type === "hit") {
-    mark(null);
-    send({ type: "hit", id: message.id, ...panelZone(message) });
-  }
+  if (["hover", "leave", "locate"].includes(message.type)) hovered(message);
+  if (message.type === "changes" && message.id === asked) show(message.changes);
   if (message.type !== "state") return;
-  state = message;
-  const selected = message.controls.find((control) => control.control === message.selected);
-  renderCells(message, selected);
-  renderTab(message, selected);
-  renderInfo(message, selected);
+  targets = JSON.stringify(message.controls.map((control) => control.target));
+  if (dropped !== null && targets !== dropped) show([]);
+  selected = message.selected;
+  render(message, select);
+}
+
+// No socket: the host is gone, or it closed a socket without the key of its session. The page tries again.
+function closed() {
+  document.getElementById("status").textContent = CLOSED;
+  setTimeout(connect, RETRY_MS);
 }
 
 function connect() {
   socket = new WebSocket(`ws://${location.host}/${location.search}`);
   socket.addEventListener("message", receive);
-  socket.addEventListener("close", () => setTimeout(connect, RETRY_MS));
+  socket.addEventListener("close", closed);
 }
 
-// An action of the tab on its group.
+// An action of the tab on its group, as an edit.
 function group(action, control = "") {
-  send({ type: "group", key: tab.dataset.key, auto: tab.classList.contains("auto"), action, control });
+  return { type: "group", ...tabGroup(), action, control };
 }
 
-function dropped(origin, zone) {
-  if (origin.group) group("move", zone.control);
-  else send({ type: "move", source: origin.source, ...zone });
-  send({ type: "select", control: zone.control });
+// The edit of a drag from `origin` (a bound cell or the tab) to `zone`; null when it lands nowhere.
+function dragEdit(origin, zone) {
+  if (!zone.control || zone.control === origin.source) return null;
+  return origin.source ? { type: "move", source: origin.source, ...zone } : group("move", zone.control);
+}
+
+// A drag inside the page moved to `zone` or, with `drop`, ended there. No origin: it ended.
+function dragged(origin, zone, drop) {
+  const edit = origin && dragEdit(origin, zone);
+  if (!drop || !edit) return preview(drop ? null : edit);
+  settle();
+  send(edit);
+  select(zone.control);
 }
 
 document.getElementById("previous").addEventListener("click", () => send({ type: "page", step: -1 }));
 document.getElementById("next").addEventListener("click", () => send({ type: "page", step: 1 }));
-document.getElementById("clear").addEventListener("click", () => send({ type: "clear", control: state.selected }));
-document.getElementById("keep").addEventListener("click", () => group("keep"));
-document.getElementById("unmap").addEventListener("click", () => group("remove"));
-watchDrags(dropped);
+document.getElementById("clear").addEventListener("click", () => send({ type: "clear", control: selected }));
+document.getElementById("keep").addEventListener("click", () => send(group("keep")));
+document.getElementById("unmap").addEventListener("click", () => send(group("remove")));
+watchDrags(dragged);
 connect();

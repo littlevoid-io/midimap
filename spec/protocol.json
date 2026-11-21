@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "surface protocol",
+  "description": "JSON messages between the map UI (the page) and its host. A message is one of ToPage or ToHost; `type` tells which.",
+  "$defs": {
+    "ControlState": {
+      "type": "object",
+      "description": "A control of the profile with its first binding on the page shown; unbound: empty cells.",
+      "properties": {
+        "control": {"type": "string"},
+        "kind": {"type": "string"},
+        "row": {"type": "integer"},
+        "column": {"type": "integer"},
+        "target": {"type": "string"},
+        "label": {"type": "string"},
+        "text": {"type": "string"},
+        "position": {"type": ["number", "null"]},
+        "color": {"type": ["string", "null"]},
+        "group": {"type": "string"},
+        "auto": {"type": "boolean"}
+      },
+      "required": ["control", "kind", "row", "column", "target", "label", "text", "position", "color", "group", "auto"],
+      "additionalProperties": false
+    },
+    "Snapshot": {
+      "type": "object",
+      "description": "The page shown, with values. Sent whenever one of them changes.",
+      "properties": {
+        "type": {"const": "state"},
+        "controls": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ControlState"}
+        },
+        "page": {"type": "integer"},
+        "pages": {"type": "integer"},
+        "selected": {"type": "string"},
+        "status": {"type": "string"}
+      },
+      "required": ["type", "controls", "page", "pages", "selected", "status"],
+      "additionalProperties": false
+    },
+    "Bound": {
+      "type": "object",
+      "description": "The first binding of a control on a page.",
+      "properties": {
+        "page": {"type": "integer"},
+        "control": {"type": "string"},
+        "target": {"type": "string"},
+        "label": {"type": "string"},
+        "color": {"type": "string"},
+        "group": {"type": "string"},
+        "auto": {"type": "boolean"}
+      },
+      "required": ["page", "control", "target", "label", "color", "group", "auto"],
+      "additionalProperties": false
+    },
+    "Bindings": {
+      "type": "object",
+      "description": "Every page of the map, without values. Sent when the map is bound.",
+      "properties": {
+        "type": {"const": "bindings"},
+        "bindings": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/Bound"}
+        }
+      },
+      "required": ["type", "bindings"],
+      "additionalProperties": false
+    },
+    "Hover": {
+      "type": "object",
+      "description": "Items of the host are dragged over the point (u, v) of the page, from its bottom left. `insert`: a drop on the left edge of a control inserts.",
+      "properties": {
+        "type": {"const": "hover"},
+        "u": {"type": "number"},
+        "v": {"type": "number"},
+        "insert": {"type": "boolean"}
+      },
+      "required": ["type", "u", "v", "insert"],
+      "additionalProperties": false
+    },
+    "Leave": {
+      "type": "object",
+      "description": "The drag of `Hover` left the page.",
+      "properties": {
+        "type": {"const": "leave"}
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
+    "Locate": {
+      "type": "object",
+      "description": "Items were dropped at (u, v): the page answers with `Hit`.",
+      "properties": {
+        "type": {"const": "locate"},
+        "id": {"type": "integer"},
+        "u": {"type": "number"},
+        "v": {"type": "number"}
+      },
+      "required": ["type", "id", "u", "v"],
+      "additionalProperties": false
+    },
+    "Change": {
+      "type": "object",
+      "description": "What an edit does to a control. It gets the binding of `target`: `added`, `moved` there from another control, or `replaced` (the binding it had leaves the page). Or its binding is `removed`.",
+      "properties": {
+        "control": {"type": "string"},
+        "kind": {"enum": ["added", "moved", "replaced", "removed"]},
+        "target": {"type": "string"},
+        "color": {"type": "string"},
+        "auto": {"type": "boolean"}
+      },
+      "required": ["control", "kind", "target", "color", "auto"],
+      "additionalProperties": false
+    },
+    "Changes": {
+      "type": "object",
+      "description": "The answer to `Preview`, on the page shown.",
+      "properties": {
+        "type": {"const": "changes"},
+        "id": {"type": "integer"},
+        "changes": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/Change"}
+        }
+      },
+      "required": ["type", "id", "changes"],
+      "additionalProperties": false
+    },
+    "ToPage": {
+      "description": "A message of the host to the page.",
+      "oneOf": [
+        {"$ref": "#/$defs/Snapshot"},
+        {"$ref": "#/$defs/Bindings"},
+        {"$ref": "#/$defs/Hover"},
+        {"$ref": "#/$defs/Leave"},
+        {"$ref": "#/$defs/Locate"},
+        {"$ref": "#/$defs/Changes"}
+      ]
+    },
+    "Select": {
+      "type": "object",
+      "properties": {
+        "type": {"const": "select"},
+        "control": {"type": "string"}
+      },
+      "required": ["type", "control"],
+      "additionalProperties": false
+    },
+    "Turn": {
+      "type": "object",
+      "description": "`step` pages forward (negative: back).",
+      "properties": {
+        "type": {"const": "page"},
+        "step": {"type": "integer"}
+      },
+      "required": ["type", "step"],
+      "additionalProperties": false
+    },
+    "Clear": {
+      "type": "object",
+      "properties": {
+        "type": {"const": "clear"},
+        "control": {"type": "string"}
+      },
+      "required": ["type", "control"],
+      "additionalProperties": false
+    },
+    "Move": {
+      "type": "object",
+      "description": "The binding of `source` goes to `control`.",
+      "properties": {
+        "type": {"const": "move"},
+        "source": {"type": "string"},
+        "control": {"type": "string"},
+        "insert": {"type": "boolean"}
+      },
+      "required": ["type", "source", "control", "insert"],
+      "additionalProperties": false
+    },
+    "GroupAction": {
+      "type": "object",
+      "description": "An action on the group `key` (`auto`: the auto group): `move` to `control`, `keep` (save the auto group to the map) or `remove`.",
+      "properties": {
+        "type": {"const": "group"},
+        "key": {"type": "string"},
+        "auto": {"type": "boolean"},
+        "action": {"enum": ["move", "keep", "remove"]},
+        "control": {"type": "string"}
+      },
+      "required": ["type", "key", "auto", "action", "control"],
+      "additionalProperties": false
+    },
+    "Drop": {
+      "type": "object",
+      "description": "The items of `Hover`, dropped on `control`. Only inside `Preview`.",
+      "properties": {
+        "type": {"const": "drop"},
+        "control": {"type": "string"},
+        "insert": {"type": "boolean"}
+      },
+      "required": ["type", "control", "insert"],
+      "additionalProperties": false
+    },
+    "Hit": {
+      "type": "object",
+      "description": "The answer to `Locate`: the control at its point (empty: none).",
+      "properties": {
+        "type": {"const": "hit"},
+        "id": {"type": "integer"},
+        "control": {"type": "string"},
+        "insert": {"type": "boolean"}
+      },
+      "required": ["type", "id", "control", "insert"],
+      "additionalProperties": false
+    },
+    "Edit": {
+      "description": "An edit of the map.",
+      "oneOf": [
+        {"$ref": "#/$defs/Clear"},
+        {"$ref": "#/$defs/Move"},
+        {"$ref": "#/$defs/GroupAction"},
+        {"$ref": "#/$defs/Drop"}
+      ]
+    },
+    "Preview": {
+      "type": "object",
+      "description": "Asks what `edit` would change; nothing is applied.",
+      "properties": {
+        "type": {"const": "preview"},
+        "id": {"type": "integer"},
+        "edit": {"$ref": "#/$defs/Edit"}
+      },
+      "required": ["type", "id", "edit"],
+      "additionalProperties": false
+    },
+    "ToHost": {
+      "description": "A message of the page to the host.",
+      "oneOf": [
+        {"$ref": "#/$defs/Select"},
+        {"$ref": "#/$defs/Turn"},
+        {"$ref": "#/$defs/Clear"},
+        {"$ref": "#/$defs/Move"},
+        {"$ref": "#/$defs/GroupAction"},
+        {"$ref": "#/$defs/Hit"},
+        {"$ref": "#/$defs/Preview"}
+      ]
+    }
+  }
+}

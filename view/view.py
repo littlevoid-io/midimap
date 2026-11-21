@@ -3,18 +3,20 @@ from __future__ import annotations
 import json
 import secrets
 from typing import Any
-from urllib.parse import parse_qs, urlsplit
 
+from littlelib.midi.surface.comp.plans import changed
 from littlelib.midi.surface.comp.targets import cells
-from littlelib.midi.surface.core.snapshot import snapshot
+from littlelib.midi.surface.core.protocol import Drop, ToHost
+from littlelib.midi.surface.core.snapshot import bound, snapshot
 from littlelib.midi.surface.surface import SurfaceExt
-from littlelib.midi.surface.view.drops import Dropped, dropped, land, regroup
+from littlelib.midi.surface.view.clients import Clients
+from littlelib.midi.surface.view.drops import Dropped, dropped, planned
 from littlelib.utils.extensions.extensions import requireExtension
 from littlelib.utils.extensions.little_ext import LittleExt
 from littlelib.utils.params.params import setIfChanged
 
 FILES = {"/": ("text_page", "text/html"), "/view.js": ("text_script", "text/javascript"),
-         "/drag.js": ("text_drag", "text/javascript")}
+         "/drag.js": ("text_drag", "text/javascript"), "/render.js": ("text_render", "text/javascript")}
 HELP = {
     "Selected": "Control selected on the map.",
     "Key": "Key of this session; a page needs it to open the socket (set on start).",
@@ -22,14 +24,16 @@ HELP = {
 
 
 class ViewExt(LittleExt):
-    """Screen map of the surface: a page in `webrender`, served by `webserver` on 127.0.0.1. `Send` gives it the state
-    snapshot (`in_state` and the surface pars); `Receive` applies its messages; `Drop` binds dropped pars and writes
-    dropped operators to the map at the control the page finds under the cursor, and `Hover` / `Point` let it mark
-    that control before the drop; `Mouse` hands it the held mouse."""
+    """Screen map of the surface: a page in `webrender`, served by `webserver`. The messages are those of
+    `core/protocol.py`. `Send` gives the page the state snapshot (`in_state` and the surface pars), `Publish` the
+    bindings of every page (`in_bindings`); `Receive` applies its messages and answers its previews; `Drop` binds
+    dropped pars and writes dropped operators to the map at the control the page finds under the cursor, and `Hover`
+    / `Point` let it mark that control before the drop; `Mouse` hands it the held mouse. `ShowQr` opens the QR code
+    of the address for another machine (`script_qr`, `window_qr`)."""
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
-        self._clients: set[str] = set()
+        self._clients = Clients(ownerComp)
         # What was dropped last, by the id of its hit test.
         self._drops: dict[int, Dropped] = {}
         self._drop = 0
@@ -56,43 +60,43 @@ class ViewExt(LittleExt):
 
     def Open(self, client: str, uri: str) -> None:
         """A page opened the socket: accepted with the key of this session, closed without."""
-        if parse_qs(urlsplit(uri).query).get("key") != [self.ownerComp.par.Key.eval()]:
-            self._server().webSocketClose(client)
-            return
-        self._clients.add(client)
-        self.Send()
+        if self._clients.open(client, uri):
+            self.Send()
+            self.Publish()
 
     def Close(self, client: str) -> None:
-        self._clients.discard(client)
+        self._clients.close(client)
 
     def Send(self) -> None:
         """Sends the state snapshot to the pages."""
         surface = parent.Surface.par
-        info = {"page": int(surface.Page.eval()), "pages": int(surface.Pages.eval()),
-                "status": surface.Status.eval(), "selected": self.ownerComp.par.Selected.eval()}
-        self._send(snapshot(cells(self.ownerComp.opex("in_state").asType(DAT)), **info))
+        state = cells(self.ownerComp.opex("in_state").asType(DAT))
+        self._clients.send(snapshot(state, int(surface.Page.eval()), int(surface.Pages.eval()),
+                                    self.ownerComp.par.Selected.eval(), surface.Status.eval()))
+
+    def Publish(self) -> None:
+        """Sends the bindings of every page to the pages."""
+        self._clients.send(bound(cells(self.ownerComp.opex("in_bindings").asType(DAT))))
 
     def Receive(self, client: str, data: str) -> None:
-        """One message of a page: `select`, `clear`, `page`, `move`, `group`, or `hit` (the answer to a drop)."""
+        """One message of a page (`ToHost`). A `preview` is answered with `changes`; an edit is applied."""
         if client not in self._clients:
             return
-        message = json.loads(data)
-        kind, control, insert = message.get("type"), str(message.get("control", "")), bool(message.get("insert"))
+        message: ToHost = json.loads(data)
         surface = requireExtension(parent.Surface, SurfaceExt)
-        if kind == "select":
-            setIfChanged(self.ownerComp.par.Selected, "val", control)
+        if message["type"] == "select":
+            setIfChanged(self.ownerComp.par.Selected, "val", message["control"])
             self.Send()
-        elif kind == "clear":
-            surface.Edits.clear(control)
-        elif kind == "page":
-            surface.Turn(1 if message.get("step", 1) > 0 else -1, extend=True)
-        elif kind == "move":
-            surface.Edits.move(str(message.get("source", "")), control, insert)
-        elif kind == "group":
-            name, action = str(message.get("key", "")), str(message.get("action", ""))
-            regroup(surface.Edits, name, bool(message.get("auto")), action, control)
-        elif kind == "hit" and message.get("id") in self._drops:
-            land(surface.Edits, self._drops.pop(message["id"]), control, insert)
+        elif message["type"] == "page":
+            surface.Turn(1 if message["step"] > 0 else -1, extend=True)
+        elif message["type"] == "preview":
+            found = changed(planned(surface.Edits, message["edit"], self._hover), surface.Map.page())
+            self._clients.send({"type": "changes", "id": message["id"], "changes": found})
+        elif message["type"] == "hit":
+            drop: Drop = {"type": "drop", "control": message["control"], "insert": message["insert"]}
+            surface.Edits.commit(planned(surface.Edits, drop, self._drops.pop(message["id"], None)))
+        else:
+            surface.Edits.commit(planned(surface.Edits, message, None))
 
     def Drop(self, items: list[Any], u: float, v: float) -> None:
         """Asks the page for the control at (u, v) of the panel; its `hit` answer binds the dropped pars and maps the
@@ -102,19 +106,19 @@ class ViewExt(LittleExt):
             return
         self._drop += 1
         self._drops = {self._drop: found}
-        self._send({"type": "hit", "id": self._drop, "u": u, "v": v})
+        self._clients.send({"type": "locate", "id": self._drop, "u": u, "v": v})
 
     def Hover(self, items: list[Any] | None) -> bool:
         """Items are dragged over the panel (None: no longer). True when a drop of them does something."""
         self._hover = None if items is None else dropped(items)
         if self._hover is None:
-            self._send({"type": "hover"})
+            self._clients.send({"type": "leave"})
         return self._hover is not None
 
     def Point(self, u: float, v: float) -> None:
         """The cursor of a drag over the panel: the page marks what a drop there does."""
         if self._hover is not None:
-            self._send({"type": "hover", "u": u, "v": v, "insert": not self._hover.sources})
+            self._clients.send({"type": "hover", "u": u, "v": v, "insert": not self._hover.sources})
 
     def Mouse(self, u: float, v: float, held: bool) -> None:
         """The left button over the panel, for the page: its press, the moves while it is held, its release."""
@@ -123,10 +127,8 @@ class ViewExt(LittleExt):
     def Show(self) -> None:
         self.ownerComp.openViewer()
 
-    def _send(self, message: dict[str, Any]) -> None:
-        text = json.dumps(message)
-        for client in self._clients:
-            self._server().webSocketSendText(client, text)
-
-    def _server(self) -> webserverDAT:
-        return self.ownerComp.opex("webserver").asType(webserverDAT)
+    def ShowQr(self) -> None:
+        """Opens the window of the QR code (`window_qr`: at the cursor, moved onto its display). Nothing while `Mapurl`
+        is empty (`Map` or `Mapremote` off)."""
+        if parent.Surface.par.Mapurl.eval():
+            self.ownerComp.opex("window_qr").asType(windowCOMP).par.winopen.pulse()
