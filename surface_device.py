@@ -7,12 +7,14 @@ import littlelib.midi.surface.surface_generic as generic
 import littlelib.midi.surface.surface_lcxl3 as lcxl3
 import littlelib.td as td
 from littlelib.midi.surface.surface_generic import Message, Report
+from littlelib.midi.surface.surface_targets import fill
 from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
     from littlelib.midi.surface.surface_profile import Control
     from littlelib.midi.surface.surface_session import Input, State
 
+DEVICE_HEADER = ("id", "indevice", "outdevice", "definition", "channel")
 DRIVERS = {"lcxl3": lcxl3, "generic": generic}
 # Device modes in which the host owns the controls (XL3: DAW Mixer, DAW Control).
 HOST_MODES = (1, 2)
@@ -26,6 +28,11 @@ class Device:
         self._started = 0.0
         # Input counts and feedback is sent only while ready.
         self.ready = False
+
+    def ports(self) -> bool:
+        """Writes `Inport` and `Outport` to `table_device`, which the MIDI operators read. True when they changed."""
+        device = ["1", self._comp.par.Inport.eval(), self._comp.par.Outport.eval(), "", "1"]
+        return fill(self._comp.opex("table_device").asType(td.tableDAT), [list(DEVICE_HEADER), device])
 
     def start(self, controls: list[Control]) -> None:
         """Starts or releases the device (`Active`). It is ready once it answered; a driver without a start message

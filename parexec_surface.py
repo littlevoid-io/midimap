@@ -6,7 +6,7 @@ from littlelib.utils.extensions.extensions import requireExtension
 
 # Pars of the `Surface` page that restart the device, and those that only bind the page again.
 RESTART = ("Active", "Driver", "Inport", "Outport", "Relative")
-BIND = ("Page", "Root")
+BIND = ("Page", "Root", "Closegaps")
 
 
 def onPulse(par: Par) -> None:

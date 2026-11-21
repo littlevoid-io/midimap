@@ -9,8 +9,8 @@ if TYPE_CHECKING:
     from littlelib.midi.surface.surface_profile import Control
     from littlelib.utils.params.params import ParamManager
 
-SETUP_PARS = ("Active", "Driver", "Inport", "Outport", "Profile", "Mapfile", "Root", "Page", "Pages", "Relative",
-              "Map", "Mapport", "Openmap", "Reload", "Status", "Missing")
+SETUP_PARS = ("Active", "Driver", "Inport", "Outport", "Profile", "Mapfile", "Root", "Follow", "Closegaps", "Automapped",
+              "Page", "Pages", "Relative", "Map", "Mapport", "Openmap", "Reload", "Status", "Missing")
 DRIVERS = ("lcxl3", "generic")
 CONTROLS_PAGE = "Controls"
 PROFILE = "op.LITTLELIB.fileFolder + '/midi/surface/profiles/lcxl3.tsv'"
@@ -22,6 +22,9 @@ HELP = {
     "Profile": "Device profile (tsv): the controls with kind, grid position, MIDI source and feedback index.",
     "Mapfile": "Map table file (tsv), synced both ways. Empty: the map lives in `table_map`.",
     "Root": "COMP the owner paths of the map targets are relative to.",
+    "Follow": "On: the current operator of the network editor is auto-mapped (blue), on the page shown.",
+    "Closegaps": "On: auto-mapped parameters move up into controls that were cleared or taken. Off: they stay.",
+    "Automapped": "Operators that are auto-mapped: their custom pars fill free controls, in memory only.",
     "Page": "Current page of the map. One past the last page is an empty page to fill.",
     "Pages": "Number of pages, the empty page included while it is shown.",
     "Map": "Screen map (`view`): a page in a Web Render TOP, served on 127.0.0.1. Off: no server, no browser process.",
@@ -51,6 +54,9 @@ def buildPages(params: ParamManager) -> Page:
     ensure(page, "Profile", "File", defaultExpr=PROFILE, help=HELP["Profile"])
     ensure(page, "Mapfile", "File", "", label="Map File", help=HELP["Mapfile"])
     ensure(page, "Root", "COMP", defaultExpr="parent()", help=HELP["Root"])
+    ensure(page, "Follow", "Toggle", False, label="Follow Selection", help=HELP["Follow"])
+    ensure(page, "Closegaps", "Toggle", False, label="Close Gaps", help=HELP["Closegaps"])
+    ensure(page, "Automapped", "String", "", readOnly=True, label="Auto-mapped", help=HELP["Automapped"])
     ensure(page, "Page", "Int", 1, min=1, clampMin=True, normMin=1, normMax=8, help=HELP["Page"])
     ensure(page, "Pages", "Int", 1, readOnly=True, help=HELP["Pages"])
     ensure(page, "Relative", "Toggle", False, label="Relative Encoders", help=HELP["Relative"])

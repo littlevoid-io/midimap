@@ -1,11 +1,14 @@
-// Screen map of the surface. Draws the `state` snapshots of the socket and reports clicks; `hit` asks for the control
-// under a point of the page (a drop on the panel in TouchDesigner).
-const HINT = "Drop a parameter on a control";
+// Screen map of the surface. Draws the `state` snapshots of the socket and reports clicks, drags and group actions.
+// `hover` marks the control under a point of the panel (a drag over it in TouchDesigner); `hit` asks for it (a drop).
+import { mark, watchDrags, zoneAt } from "./drag.js";
+
+const HINT = "Drop a parameter or an operator on a control. With Shift an operator is auto-mapped";
 const RETRY_MS = 2000;
 const grid = document.getElementById("grid");
+const tab = document.getElementById("tab");
 const cells = new Map();
 let socket = null;
-let state = { controls: [], selected: "" };
+let state = { controls: [], selected: "", groups: {} };
 
 function send(message) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
@@ -21,10 +24,11 @@ function createCell(name) {
   return cell;
 }
 
-function updateCell(cell, control, selected) {
+function updateCell(cell, control, selected, grouped) {
   cell.className = `cell ${control.kind}`;
   cell.classList.toggle("bound", control.target !== "");
-  cell.classList.toggle("auto", control.auto);
+  cell.classList.toggle("auto", control.group !== "");
+  cell.classList.toggle("grouped", grouped);
   cell.classList.toggle("selected", selected);
   cell.style.gridRow = control.row;
   cell.style.gridColumn = control.column;
@@ -35,7 +39,7 @@ function updateCell(cell, control, selected) {
   cell.querySelector("span").textContent = control.text;
 }
 
-function renderCells(next) {
+function renderCells(next, group) {
   const names = new Set(next.controls.map((control) => control.control));
   for (const [name, cell] of cells) {
     if (names.has(name)) continue;
@@ -44,37 +48,54 @@ function renderCells(next) {
   }
   for (const control of next.controls) {
     const cell = cells.get(control.control) ?? createCell(control.control);
-    const selected = control.control === next.selected;
-    const key = JSON.stringify([control, selected]);
-    if (cell.dataset.key !== key) updateCell(cell, control, selected);
+    const flags = [control.control === next.selected, group !== "" && control.group === group];
+    const key = JSON.stringify([control, flags]);
+    if (cell.dataset.key !== key) updateCell(cell, control, ...flags);
     cell.dataset.key = key;
   }
   grid.style.setProperty("--columns", Math.max(1, ...next.controls.map((control) => control.column)));
   grid.style.setProperty("--rows", Math.max(1, ...next.controls.map((control) => control.row)));
 }
 
-function renderInfo(next) {
-  const selected = next.controls.find((control) => control.control === next.selected);
+// The tab of the auto group of the selected control, on the first cell of the group.
+function renderTab(next, group) {
+  const first = cells.get(next.controls.find((control) => group !== "" && control.group === group)?.control);
+  tab.hidden = !first;
+  if (!first) return;
+  tab.dataset.key = group;
+  tab.querySelector("span").textContent = next.groups[group] ?? "";
+  tab.style.left = `${first.offsetLeft}px`;
+  tab.style.top = `${first.offsetTop}px`;
+}
+
+function renderInfo(next, selected) {
   document.getElementById("status").textContent = next.status;
   document.getElementById("page").textContent = `Page ${next.page} / ${next.pages}`;
   document.getElementById("control").textContent = selected?.control ?? "";
   document.getElementById("target").textContent = selected ? selected.target || `not mapped. ${HINT}` : HINT;
-  document.getElementById("value").textContent = selected?.target ? `${selected.label}: ${selected.text}` : "";
+  const value = [selected?.label, selected?.text, selected?.group ? "(auto)" : ""].filter(Boolean).join(" ");
+  document.getElementById("value").textContent = selected?.target ? value : "";
   document.getElementById("clear").disabled = !selected?.target;
 }
 
-function controlAt(u, v) {
-  const element = document.elementFromPoint(u * innerWidth, (1 - v) * innerHeight);
-  return element?.closest(".cell")?.dataset.control ?? "";
+// The zone at a point of the panel in TouchDesigner (u, v from its bottom left).
+function panelZone(message) {
+  return zoneAt(message.u * innerWidth, (1 - message.v) * innerHeight);
 }
 
 function receive(event) {
   const message = JSON.parse(event.data);
-  if (message.type === "hit") send({ type: "hit", id: message.id, control: controlAt(message.u, message.v) });
+  if (message.type === "hover") mark(message.u === undefined ? null : panelZone(message), message.insert);
+  if (message.type === "hit") {
+    mark(null);
+    send({ type: "hit", id: message.id, ...panelZone(message) });
+  }
   if (message.type !== "state") return;
   state = message;
-  renderCells(message);
-  renderInfo(message);
+  const selected = message.controls.find((control) => control.control === message.selected);
+  renderCells(message, selected?.group ?? "");
+  renderTab(message, selected?.group ?? "");
+  renderInfo(message, selected);
 }
 
 function connect() {
@@ -83,7 +104,20 @@ function connect() {
   socket.addEventListener("close", () => setTimeout(connect, RETRY_MS));
 }
 
+function group(action, key = tab.dataset.key, control = "") {
+  send({ type: "group", key, action, control });
+}
+
+function dropped(origin, zone) {
+  if (origin.group) group("move", origin.group, zone.control);
+  else send({ type: "move", source: origin.source, ...zone });
+  send({ type: "select", control: zone.control });
+}
+
 document.getElementById("previous").addEventListener("click", () => send({ type: "page", step: -1 }));
 document.getElementById("next").addEventListener("click", () => send({ type: "page", step: 1 }));
 document.getElementById("clear").addEventListener("click", () => send({ type: "clear", control: state.selected }));
+document.getElementById("keep").addEventListener("click", () => group("keep"));
+document.getElementById("unmap").addEventListener("click", () => group("remove"));
+watchDrags(dropped);
 connect();

@@ -42,7 +42,7 @@
   "lcxl3_feedback": [
     {
       "previous": null,
-      "state": ["k1", "Amplitude", "0.42", 0.5, "ff8000", false],
+      "state": ["k1", "Amplitude", "0.42", 0.5, "ff8000", ""],
       "messages": [
         [240, 0, 32, 41, 2, 21, 1, 83, 13, 127, 64, 0, 247],
         [240, 0, 32, 41, 2, 21, 6, 13, 0, 65, 109, 112, 108, 105, 116, 117, 100, 101, 247],
@@ -50,28 +50,28 @@
       ]
     },
     {
-      "previous": ["k1", "Amplitude", "0.42", 0.5, "ff8000", false],
-      "state": ["k1", "Amplitude", "0.5", 0.6, "ff8000", false],
+      "previous": ["k1", "Amplitude", "0.42", 0.5, "ff8000", ""],
+      "state": ["k1", "Amplitude", "0.5", 0.6, "ff8000", ""],
       "messages": [[240, 0, 32, 41, 2, 21, 6, 13, 1, 48, 46, 53, 247]]
     },
     {
-      "previous": ["k1", "Amplitude", "0.5", 0.6, "ff8000", false],
-      "state": ["k1", "Amplitude", "0.5", 0.6, "ff8000", false],
+      "previous": ["k1", "Amplitude", "0.5", 0.6, "ff8000", ""],
+      "state": ["k1", "Amplitude", "0.5", 0.6, "ff8000", ""],
       "messages": []
     },
     {
       "previous": null,
-      "state": ["b1", "Flash", "Off", 0, "ffffff", false],
+      "state": ["b1", "Flash", "Off", 0, "ffffff", ""],
       "messages": [[240, 0, 32, 41, 2, 21, 1, 83, 37, 19, 19, 19, 247]]
     },
     {
-      "previous": ["b1", "Flash", "Off", 0, "ffffff", false],
-      "state": ["b1", "Flash", "On", 1, "ffffff", false],
+      "previous": ["b1", "Flash", "Off", 0, "ffffff", ""],
+      "state": ["b1", "Flash", "On", 1, "ffffff", ""],
       "messages": [[240, 0, 32, 41, 2, 21, 1, 83, 37, 127, 127, 127, 247]]
     },
     {
       "previous": null,
-      "state": ["s1", "Size", "3", 0.2, "ffffff", false],
+      "state": ["s1", "Size", "3", 0.2, "ffffff", ""],
       "messages": [
         [240, 0, 32, 41, 2, 21, 6, 5, 0, 83, 105, 122, 101, 247],
         [240, 0, 32, 41, 2, 21, 6, 5, 1, 51, 247]
@@ -79,7 +79,7 @@
     },
     {
       "previous": null,
-      "state": ["k2", "", "", null, null, false],
+      "state": ["k2", "", "", null, null, ""],
       "messages": [
         [240, 0, 32, 41, 2, 21, 1, 83, 14, 0, 0, 0, 247],
         [240, 0, 32, 41, 2, 21, 6, 14, 0, 247],
@@ -88,7 +88,7 @@
     },
     {
       "previous": null,
-      "state": ["shift", "Shift", "", null, "ffffff", false],
+      "state": ["shift", "Shift", "", null, "ffffff", ""],
       "messages": []
     }
   ],
@@ -97,7 +97,48 @@
       "params": [["a:X", "float"], ["a:On", "toggle"], ["a:Shape", "menu"], ["a:Fire", "pulse"], ["b:W", "float"]],
       "manual": [["k1", "b:W"], ["b1", "page.next"]],
       "rows": [["k2", "a:X", 1], ["k3", "a:Shape", 1], ["b2", "a:On", 1], ["b3", "a:Fire", 1]]
+    },
+    {
+      "params": [["a:X", "float"], ["a:Y", "float"], ["a:On", "toggle"]],
+      "manual": [["k18", "b:W", 2]],
+      "start": "k17", "page": 2,
+      "rows": [["k17", "a:X", 2], ["k19", "a:Y", 2], ["b1", "a:On", 2]]
+    },
+    {
+      "params": [["a:X", "float"], ["a:Y", "float"], ["a:Z", "float"]],
+      "manual": [],
+      "start": "s7",
+      "rows": [["s7", "a:X", 1], ["s8", "a:Y", 1], ["k1", "a:Z", 2]]
+    },
+    {
+      "params": [["a:X", "float"], ["a:Y", "float"], ["a:Z", "float"], ["a:New", "float"]],
+      "manual": [["k9", "a:Y"]],
+      "before": [["k1", "a:X", 1], ["k2", "a:Y", 1], ["k4", "a:Gone", 1]],
+      "cleared": ["a:Z"],
+      "rows": [["k1", "a:X", 1], ["k2", "a:Y", 1], ["k3", "a:New", 1]]
+    },
+    {
+      "params": [["a:X", "float"], ["a:Y", "float"], ["a:Z", "float"], ["a:New", "float"]],
+      "manual": [["k9", "a:Y"]],
+      "before": [["k1", "a:X", 1], ["k2", "a:Y", 1], ["k4", "a:Gone", 1]],
+      "cleared": ["a:Z"],
+      "start": "k5", "compact": true,
+      "rows": [["k5", "a:X", 1], ["k6", "a:New", 1]]
+    },
+    {
+      "params": [["a:X", "float"], ["a:Y", "float"], ["a:Z", "float"], ["a:New", "float"], ["a:On", "toggle"]],
+      "manual": [],
+      "before": [["k3", "a:X", 1], ["k1", "a:Y", 1], ["s2", "a:Z", 1], ["b4", "a:On", 1]],
+      "start": "k9", "page": 2, "compact": true,
+      "rows": [["k9", "a:Y", 2], ["k10", "a:X", 2], ["k11", "a:Z", 2], ["k12", "a:New", 2], ["b1", "a:On", 2]]
     }
+  ],
+  "shifts": [
+    {"bound": ["k1", "k2", "k4"], "start": "k1", "count": 1, "moves": {"k1": "k2", "k2": "k3"}},
+    {"bound": ["k1", "k2", "k4"], "start": "k2", "count": 2, "moves": {"k2": "k4", "k4": "k5"}},
+    {"bound": ["k2"], "start": "k1", "count": 1, "moves": {}},
+    {"bound": ["k23", "k24", "s1"], "start": "k23", "count": 1, "moves": null},
+    {"bound": ["k1"], "start": "ghost", "count": 1, "moves": {}}
   ],
   "edits": [
     {
@@ -129,20 +170,20 @@
   "snapshot": [
     {
       "cells": [
-        ["control", "kind", "row", "column", "target", "label", "text", "position", "color", "auto"],
-        ["k1", "encoder", "1", "3", "a:X", "Size", "0.25", "0.5000", "ff8000", "0"],
-        ["b1", "button", "8", "3", "a:On", "Enable", "On", "1.0000", "0050ff", "1"],
-        ["k2", "encoder", "1", "4", "", "", "", "", "", "0"]
+        ["control", "kind", "row", "column", "target", "label", "text", "position", "color", "group"],
+        ["k1", "encoder", "1", "3", "a:X", "Size", "0.25", "0.5000", "ff8000", ""],
+        ["b1", "button", "8", "3", "a:On", "Enable", "On", "1.0000", "0050ff", "17"],
+        ["k2", "encoder", "1", "4", "", "", "", "", "", ""]
       ],
-      "info": {"page": 1, "pages": 2, "selected": "k1", "status": "ready"},
+      "info": {"page": 1, "pages": 2, "selected": "k1", "status": "ready", "groups": {"17": "demo"}},
       "message": {
         "type": "state",
         "controls": [
-          {"control": "k1", "kind": "encoder", "row": 1, "column": 3, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "auto": false},
-          {"control": "b1", "kind": "button", "row": 8, "column": 3, "target": "a:On", "label": "Enable", "text": "On", "position": 1, "color": "0050ff", "auto": true},
-          {"control": "k2", "kind": "encoder", "row": 1, "column": 4, "target": "", "label": "", "text": "", "position": null, "color": null, "auto": false}
+          {"control": "k1", "kind": "encoder", "row": 1, "column": 3, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": ""},
+          {"control": "b1", "kind": "button", "row": 8, "column": 3, "target": "a:On", "label": "Enable", "text": "On", "position": 1, "color": "0050ff", "group": "17"},
+          {"control": "k2", "kind": "encoder", "row": 1, "column": 4, "target": "", "label": "", "text": "", "position": null, "color": null, "group": ""}
         ],
-        "page": 1, "pages": 2, "selected": "k1", "status": "ready"
+        "page": 1, "pages": 2, "selected": "k1", "status": "ready", "groups": {"17": "demo"}
       }
     }
   ]

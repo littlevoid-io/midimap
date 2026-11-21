@@ -1,6 +1,7 @@
 """Pages and layers: which rows are live on a page, and their bindings."""
 from __future__ import annotations
 
+from littlelib.midi.surface.surface_automap import Group
 from littlelib.midi.surface.surface_params import Binding, Param, action, resolve
 from littlelib.midi.surface.surface_rows import Row, isAction
 
@@ -16,20 +17,27 @@ def onPage(rows: list[Row], page: int) -> list[Row]:
     return [row for row in rows if row.page == page or (row.page is None and row.control not in paged)]
 
 
-def layered(manual: list[Row], auto: list[Row], page: int) -> list[tuple[Row, bool]]:
-    """Live rows of `page` as (row, auto): the manual rows, then the auto rows whose control and target no manual row
-    of the page uses."""
-    live = onPage(manual, page)
-    controls = {row.control for row in live}
-    targets = {row.target for row in live}
-    free = [row for row in onPage(auto, page) if row.control not in controls and row.target not in targets]
-    return [(row, False) for row in live] + [(row, True) for row in free]
+def layered(manual: list[Row], groups: list[Group], page: int) -> list[tuple[Row, str]]:
+    """Live rows of `page` as (row, group key): the manual rows (key ``), then per group the auto rows whose control
+    and target no row before them uses."""
+    live = [(row, "") for row in onPage(manual, page)]
+    for group in groups:
+        controls = {row.control for row, _ in live}
+        targets = {row.target for row, _ in live}
+        free = [row for row in group.rows if row.page == page and row.control not in controls and row.target not in targets]
+        live += [(row, group.key) for row in free]
+    return live
 
 
-def bindings(manual: list[Row], auto: list[Row], page: int, params: dict[str, Param]) -> list[Binding]:
+def shown(manual: list[Row], group: Group) -> list[Row]:
+    """Rows of `group` that no manual row hides."""
+    return [row for row in group.rows if (row, group.key) in layered(manual, [group], row.page or group.page)]
+
+
+def bindings(manual: list[Row], groups: list[Group], page: int, params: dict[str, Param]) -> list[Binding]:
     """Bindings of `page`. Parameter rows whose target is not in `params` are left out (see `missing`)."""
-    live = layered(manual, auto, page)
-    return [_binding(row, isAuto, params) for row, isAuto in live if isAction(row.target) or row.target in params]
+    live = layered(manual, groups, page)
+    return [_binding(row, key, params) for row, key in live if isAction(row.target) or row.target in params]
 
 
 def missing(rows: list[Row], params: dict[str, Param]) -> list[str]:
@@ -38,5 +46,5 @@ def missing(rows: list[Row], params: dict[str, Param]) -> list[str]:
     return list(dict.fromkeys(targets))
 
 
-def _binding(row: Row, isAuto: bool, params: dict[str, Param]) -> Binding:
-    return action(row) if isAction(row.target) else resolve(row, params[row.target], isAuto)
+def _binding(row: Row, group: str, params: dict[str, Param]) -> Binding:
+    return action(row) if isAction(row.target) else resolve(row, params[row.target], group)

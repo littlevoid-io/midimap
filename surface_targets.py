@@ -34,6 +34,11 @@ def address(root: COMP, par: Par) -> str:
     return ownerPath(root, par.owner) + PARAMETER + par.name
 
 
+def within(comp: COMP, owner: OP) -> bool:
+    """True when `owner` is `comp` or inside it."""
+    return owner == comp or owner.path.startswith(comp.path + "/")
+
+
 def label(par: Par) -> str:
     """Label of a par; a par of a group is named with its component (`Tint Red`)."""
     return par.label if par.subLabel in ("", par.label) else f"{par.label} {par.subLabel}"

@@ -48,7 +48,8 @@ class State(NamedTuple):
     # None: unbound or an action.
     position: float | None
     color: str | None
-    auto: bool
+    # Key of the auto group of the first binding; empty for a row of the map.
+    group: str
     # Target of the first binding; empty when unbound.
     target: str = ""
 
@@ -132,14 +133,14 @@ class Session:
     def _state(self, control: str, read: Read) -> State:
         bound = self._bindings.get(control)
         if not bound:
-            return State(control, "", "", None, None, False)
+            return State(control, "", "", None, None, "")
         binding = bound[0]
-        color = binding.color or (AUTO_COLOR if binding.auto else MANUAL_COLOR)
+        color = binding.color or (AUTO_COLOR if binding.group else MANUAL_COLOR)
         if binding.mode == ACTION:
-            return State(control, binding.label, "", None, color, False, binding.target)
+            return State(control, binding.label, "", None, color, "", binding.target)
         value = read(binding.target)
         position = held(self._positions.get((control, binding.target)), value, binding)
         if binding.mode != "range":
             position = 1.0 if isOn(value, binding) else 0.0
         text = valueText(value, binding)
-        return State(control, binding.label, text, position, color, binding.auto, binding.target)
+        return State(control, binding.label, text, position, color, binding.group, binding.target)

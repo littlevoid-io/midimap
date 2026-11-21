@@ -1,5 +1,7 @@
-"""Edits of the map rows: binding targets to controls (drop) and clearing a control."""
+"""Edits of the map rows: binding targets to controls (drop), moving bindings, and clearing a control."""
 from __future__ import annotations
+
+from collections.abc import Sequence
 
 from littlelib.midi.surface.surface_pages import onPage
 from littlelib.midi.surface.surface_profile import Control
@@ -29,3 +31,28 @@ def clear(rows: list[Row], control: str, page: int) -> list[Row]:
     """`rows` without the live rows of `control` on `page`: its rows of that page, or else its every-page rows."""
     live = [row for row in onPage(rows, page) if row.control == control]
     return [row for row in rows if row not in live]
+
+
+def shifted(controls: list[Control], bound: set[str], start: str, count: int) -> dict[str, str] | None:
+    """The moves (control to control) that free `count` controls from `start` on: each bound control in the way goes
+    to the next control of the kind that is left, and so do the bound controls it lands on. None when the kind has no
+    room for them."""
+    names = span(controls, start, len(controls))
+    moves: dict[str, str] = {}
+    free = count
+    for index, name in enumerate(names):
+        if name not in bound:
+            continue
+        if index >= free:
+            break
+        if free >= len(names):
+            return None
+        moves[name] = names[free]
+        free += 1
+    return moves
+
+
+def remapped(rows: Sequence[Row], moves: dict[str, str], page: int) -> list[Row]:
+    """`rows` with the live rows of `page` on a control of `moves` (control to control) moved, all at once."""
+    live = [row for row in onPage(list(rows), page) if row.control in moves]
+    return [row._replace(control=moves[row.control]) if row in live else row for row in rows]

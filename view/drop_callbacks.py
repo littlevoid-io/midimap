@@ -7,11 +7,11 @@ from littlelib.utils.extensions.extensions import requireExtension
 
 
 def onHoverStartGetAccept(comp: PanelCOMP, info: dict[str, Any]) -> bool:
-    return True
+    return requireExtension(parent.View, ViewExt).Hover(info["dragItems"])
 
 
 def onHoverEnd(comp: PanelCOMP, info: dict[str, Any]) -> None:
-    return
+    requireExtension(parent.View, ViewExt).Hover(None)
 
 
 def onDropGetResults(comp: PanelCOMP, info: dict[str, Any]) -> dict[str, Any]:

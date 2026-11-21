@@ -6,7 +6,7 @@ from typing import Any
 from littlelib.midi.surface.surface_profile import Control
 from littlelib.midi.surface.surface_session import State
 
-STATE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "column", "target", "label", "text", "position", "color", "auto")
+STATE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "column", "target", "label", "text", "position", "color", "group")
 NUMBERS = ("row", "column")
 
 
@@ -18,7 +18,7 @@ def stateCells(controls: list[Control], states: list[State]) -> list[list[str]]:
 
 def snapshot(cells: list[list[str]], **info: Any) -> dict[str, Any]:
     """The message for the screen map: the controls of a state table, and `info` (page, pages, selected,
-    status)."""
+    status, groups)."""
     header, *rows = cells or [[]]
     return {"type": "state", "controls": [_control(dict(zip(header, row, strict=False))) for row in rows], **info}
 
@@ -26,14 +26,13 @@ def snapshot(cells: list[list[str]], **info: Any) -> dict[str, Any]:
 def _cells(control: Control, state: State | None) -> list[str]:
     layout = [control.name, control.kind, str(control.row), str(control.column)]
     if state is None:
-        return [*layout, "", "", "", "", "", "0"]
+        return [*layout, "", "", "", "", "", ""]
     position = "" if state.position is None else f"{state.position:.4f}"
-    return [*layout, state.target, state.label, state.text, position, state.color or "", str(int(state.auto))]
+    return [*layout, state.target, state.label, state.text, position, state.color or "", state.group]
 
 
 def _control(cells: dict[str, str]) -> dict[str, Any]:
-    control: dict[str, Any] = {name: int(cells[name]) if name in NUMBERS else cells[name] for name in STATE_COLUMNS[:7]}
+    control: dict[str, Any] = {name: int(cells[name]) if name in NUMBERS else cells[name] for name in STATE_COLUMNS}
     control["position"] = float(cells["position"]) if cells["position"] else None
     control["color"] = cells["color"] or None
-    control["auto"] = cells["auto"] == "1"
     return control

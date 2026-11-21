@@ -5,7 +5,7 @@ from littlelib.utils.extensions.extensions import requireExtension
 
 
 def onValueChange(par: Par, prev) -> None:
-    """`Page`, `Pages` or `Status` of the surface changed."""
+    """`Page`, `Pages`, `Status` or `Automapped` of the surface changed."""
     requireExtension(parent.View, ViewExt).Send()
 
 
