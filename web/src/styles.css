@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+
+/* Colors of the map. `static`: the scoped styles of the components read them as variables. */
+@theme static {
+  --color-ground: #0e1014;
+  --color-panel: #181b21;
+  --color-line: #2b303a;
+  --color-ink: #dfe3ea;
+  --color-dim: #7d8696;
+  --color-accent: #ffb000;
+  --color-auto: #0050ff;
+}
+
+@layer base {
+  body {
+    -webkit-touch-callout: none;
+  }
+}

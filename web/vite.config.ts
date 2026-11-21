@@ -1,0 +1,14 @@
+import tailwindcss from '@tailwindcss/vite'
+import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite'
+import { viteSingleFile } from 'vite-plugin-singlefile'
+
+// The Web Server DAT of the view in TouchDesigner (`Mapport`). The dev server hands the socket of the page on to it.
+const HOST = 'ws://127.0.0.1:9981'
+
+// Builds one file, `../view/view.html`, which TouchDesigner serves: scripts and styles are inlined.
+export default defineConfig({
+  plugins: [vue(), tailwindcss(), viteSingleFile()],
+  build: { outDir: '../view', emptyOutDir: false, modulePreload: false, rolldownOptions: { input: 'view.html' } },
+  server: { port: 5183, strictPort: true, proxy: { '^/\\?key=': { target: HOST, ws: true } } },
+})

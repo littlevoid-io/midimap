@@ -15,8 +15,6 @@ from littlelib.utils.extensions.extensions import requireExtension
 from littlelib.utils.extensions.little_ext import LittleExt
 from littlelib.utils.params.params import setIfChanged
 
-FILES = {"/": ("text_page", "text/html"), "/view.js": ("text_script", "text/javascript"),
-         "/drag.js": ("text_drag", "text/javascript"), "/render.js": ("text_render", "text/javascript")}
 HELP = {
     "Selected": "Control selected on the map.",
     "Key": "Key of this session; a page needs it to open the socket (set on start).",
@@ -50,12 +48,11 @@ class ViewExt(LittleExt):
         key.val = secrets.token_urlsafe(12)
 
     def Serve(self, uri: str, response: dict[str, Any]) -> dict[str, Any]:
-        """The HTTP response for one of `FILES`; 404 for anything else."""
-        if uri not in FILES:
+        """The HTTP response for the page (`/`: `text_page`, the file built from `web`); 404 for anything else."""
+        if uri != "/":
             return response
-        name, kind = FILES[uri]
-        response.update({"statusCode": 200, "statusReason": "OK", "content-type": kind})
-        response["data"] = self.ownerComp.opex(name).asType(textDAT).text
+        response.update({"statusCode": 200, "statusReason": "OK", "content-type": "text/html"})
+        response["data"] = self.ownerComp.opex("text_page").asType(textDAT).text
         return response
 
     def Open(self, client: str, uri: str) -> None:
