@@ -58,6 +58,21 @@ def settled(manual: list[Row], group: Group, params: list[Param], controls: list
     return rest + [row._replace(group=group.key) for row in placed]
 
 
+def gathered(manual: list[Row], key: str, params: list[Param], controls: list[Control], page: int) -> list[Row]:
+    """`manual` with the group `key` laid out again in the order of `params`, where it is: everything but switches
+    from the first encoder or fader the group has, switches from its first button (a row without a page counts as on
+    `page`; a kind the group has no control of: from the first one of `page`). Rows that strayed are back in line."""
+    rows = manual
+    for kinds, switch in ((CONTINUOUS, False), (SWITCH, True)):
+        slots = _slots(controls, kinds)
+        batch = [param for param in params if (param.style in SWITCHES) == switch]
+        held = [(row.page or page, slots.index(row.control)) for row in manual if row.group == key and row.control in slots]
+        first, slot = min(held, default=(page, 0))
+        if batch and slots:
+            rows = settled(rows, Group(key, slots[slot], first), batch, controls)
+    return rows
+
+
 def retargeted(group: Group, moved: dict[str, str]) -> Group:
     """`group` with the targets of `moved` (old to new) renamed."""
     emptied = frozenset(moved.get(target, target) for target in group.cleared)

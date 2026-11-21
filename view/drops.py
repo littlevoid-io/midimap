@@ -1,4 +1,5 @@
-"""What the screen map asks of the surface: dropped items and the edits of the protocol, as plans."""
+"""What the screen map asks of the surface: dropped items and the edits of the protocol, as plans of `Edits`
+(bindings) and `Groups`."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, NamedTuple
@@ -6,9 +7,9 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 import littlelib.td as td
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.edits import Edits
     from littlelib.midi.surface.comp.plans import Plan
-    from littlelib.midi.surface.core.protocol import Edit, GroupAction
+    from littlelib.midi.surface.core.protocol import Act, Edit, Update
+    from littlelib.midi.surface.surface import SurfaceExt
 
 
 class Dropped(NamedTuple):
@@ -32,29 +33,49 @@ def dropped(items: list[Any]) -> Dropped | None:
     return Dropped(pars, sources) if pars or sources else None
 
 
-def planned(edits: Edits, edit: Edit, items: Dropped | None) -> Plan | None:
+def planned(surface: SurfaceExt, edit: Edit, items: Dropped | None) -> Plan | None:
     """The plan of an edit the page asks for. A `drop` is one of `items` (None: nothing is dragged)."""
-    if edit["type"] == "clear":
-        return edits.clear(edit["control"])
-    if edit["type"] == "move":
-        return edits.move(edit["source"], edit["control"], edit["insert"])
-    if edit["type"] == "group":
-        return regroup(edits, edit)
-    return None if items is None else land(edits, items, edit["control"], edit["insert"])
+    if edit["type"] == "act":
+        return acted(surface, edit)
+    if edit["type"] == "update":
+        return updated(surface, edit)
+    return None if items is None else land(surface, items, edit["control"], edit["insert"])
 
 
-def land(edits: Edits, items: Dropped, control: str, insert: bool) -> Plan | None:
+def land(surface: SurfaceExt, items: Dropped, control: str, insert: bool) -> Plan | None:
     """Operators are written to the map as groups from `control` on (none: the first control), pars are bound to it."""
     if items.sources:
-        return edits.group(items.sources, control)
-    return edits.assign(control, items.pars, insert) if control else None
+        return surface.Groups.add(items.sources, control)
+    return surface.Edits.assign(control, items.pars, insert) if control else None
 
 
-def regroup(edits: Edits, edit: GroupAction) -> Plan | None:
-    """An action of a group tab: `move` (to its control), `remove`, and for the auto group `keep` (write it to the
-    map)."""
-    if edit["action"] == "move":
-        return edits.restart(edit["control"]) if edit["auto"] else edits.regroup(edit["key"], edit["control"])
-    if edit["auto"]:
-        return edits.release(keep=edit["action"] == "keep")
-    return edits.remove(edit["key"]) if edit["action"] == "remove" else None
+def acted(surface: SurfaceExt, edit: Act) -> Plan | None:
+    """An action on a binding, a group of the map or the auto group; None where the target has no such action."""
+    kind, name, action = edit["target"]["kind"], edit["target"]["name"], edit["action"]
+    if action == "move":
+        return moved(surface, edit)
+    if kind == "control":
+        return surface.Edits.clear(name) if action == "remove" else None
+    if kind == "auto":
+        return surface.Groups.resort() if action == "sort" else surface.Groups.release(keep=action == "keep")
+    if action == "sort":
+        return surface.Groups.sort(name)
+    return surface.Groups.remove(name) if action == "remove" else None
+
+
+def moved(surface: SurfaceExt, edit: Act) -> Plan | None:
+    """A move of the target of `edit` to its control; None without one."""
+    kind, name, control = edit["target"]["kind"], edit["target"]["name"], edit["control"]
+    if not control:
+        return None
+    if kind == "control":
+        return surface.Edits.move(name, control, edit["insert"])
+    return surface.Groups.restart(control) if kind == "auto" else surface.Groups.move(name, control)
+
+
+def updated(surface: SurfaceExt, edit: Update) -> Plan | None:
+    """Properties set on the rows of a binding or of a group of the map; None for the auto group or without any."""
+    kind, name, properties = edit["target"]["kind"], edit["target"]["name"], edit["properties"]
+    if kind == "auto" or "color" not in properties:
+        return None
+    return (surface.Edits if kind == "control" else surface.Groups).color(name, properties["color"])

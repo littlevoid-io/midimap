@@ -1,11 +1,11 @@
-"""Edits of the map rows: binding targets to controls (drop), moving bindings, and clearing a control."""
+"""Edits of the map rows: binding targets to controls (drop), moving, clearing and coloring bindings."""
 from __future__ import annotations
 
 from collections.abc import Sequence
 
 from littlelib.midi.surface.core.pages import onPage
 from littlelib.midi.surface.core.profile import Control
-from littlelib.midi.surface.core.rows import Row
+from littlelib.midi.surface.core.rows import COLOR, Row
 
 
 def span(controls: list[Control], start: str, count: int) -> list[str]:
@@ -27,10 +27,23 @@ def assign(rows: list[Row], controls: list[Control], start: str, targets: list[s
     return kept + [Row(control, target, page) for control, target in placed.items()]
 
 
+def live(rows: list[Row], control: str, page: int) -> list[Row]:
+    """The live rows of `control` on `page`: its rows of that page, or else its every-page rows."""
+    return [row for row in onPage(rows, page) if row.control == control]
+
+
 def clear(rows: list[Row], control: str, page: int) -> list[Row]:
-    """`rows` without the live rows of `control` on `page`: its rows of that page, or else its every-page rows."""
-    live = [row for row in onPage(rows, page) if row.control == control]
-    return [row for row in rows if row not in live]
+    """`rows` without the live rows of `control` on `page`."""
+    gone = live(rows, control, page)
+    return [row for row in rows if row not in gone]
+
+
+def colored(rows: list[Row], picked: list[Row], color: str) -> list[Row]:
+    """`rows` with the color of the rows of `picked` set to `color` (`rrggbb`; empty: the default color). Raises
+    ValueError on anything else."""
+    if color and not COLOR.match(color):
+        raise ValueError(f"color {color!r} is not rrggbb")
+    return [row._replace(color=color or None) if row in picked else row for row in rows]
 
 
 def shifted(controls: list[Control], bound: set[str], start: str, count: int) -> dict[str, str] | None:

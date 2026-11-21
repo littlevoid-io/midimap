@@ -6,7 +6,8 @@ export type Zone = Pick<Drop, 'control' | 'insert'>
 type Cell = HTMLElement & { dataset: { control: string } }
 
 const EDGE = 0.25
-const GAP = 8
+// The gap between the cells of the grid, px.
+export const GAP = 8
 // Where a cell is looked for around a point (x offset, y offset, in the gap before the cell): at the point, then, for
 // a point in a gap of the grid, right of it, below it and below right. So a drag never crosses a place without a
 // control between two cells.

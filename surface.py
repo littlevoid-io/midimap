@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from littlelib.midi.surface.comp.device import Device
 from littlelib.midi.surface.comp.edits import Edits
+from littlelib.midi.surface.comp.groups import Groups
 from littlelib.midi.surface.comp.mapping import Mapping
 from littlelib.midi.surface.comp.pars import buildControls, buildPages
 from littlelib.midi.surface.comp.targets import (
@@ -29,8 +30,9 @@ class SurfaceExt(LittleExt):
     """MIDI controller mapped to parameters. `Load` reads the profile and map tables, `Bind` makes one page live,
     and fills `table_bindings` (every page), `Receive` turns device messages into parameter writes, `Flush` sends
     colors, display text and encoder positions and fills `table_state` (the page shown, with values); the screen map
-    (`view`) reads both tables. `Map` holds the map; `Edits` plans its edits (`assign`, `move`, `clear`, `group`,
-    `regroup`, `remove`, `restart`, `release`) and commits a plan as an undo step.
+    (`view`) reads both tables. `Map` holds the map; `Edits` plans the edits of its bindings (`assign`, `move`,
+    `clear`, `color`) and commits a plan as an undo step; `Groups` plans the edits of its groups (`add`, `move`,
+    `sort`, `remove`, `color`) and of the auto group (`restart`, `resort`, `release`).
     The control pars (page `Controls`) are bound to their targets: an edit anywhere reaches `parexec_surface`, which
     flushes. `opexec_targets` binds again after a rename or removal of a target owner; the map rows follow."""
 
@@ -39,6 +41,7 @@ class SurfaceExt(LittleExt):
         self._device = Device(ownerComp)
         self.Map = Mapping(ownerComp, self.Bind)
         self.Edits = Edits(ownerComp, self.Map)
+        self.Groups = Groups(ownerComp, self.Map)
         self._controls: list[Control] = []
         self._sources: dict[str, Control] = {}
         self._session = Session([])

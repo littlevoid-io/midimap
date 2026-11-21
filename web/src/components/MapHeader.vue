@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { snapshot, status, turn } from '../state/map'
-import UiButton from './UiButton.vue'
+import IconButton from './IconButton.vue'
 </script>
 
 <template>
@@ -9,8 +9,12 @@ import UiButton from './UiButton.vue'
     <b class="text-sm">surface</b>
     <span class="text-dim">{{ status }}</span>
     <span class="grow" />
-    <UiButton aria-label="Previous page" @click="turn(-1)"><ChevronLeft class="size-4" /></UiButton>
+    <IconButton label="Previous page" class="border border-line bg-panel px-2.5 py-1" @click="turn(-1)">
+      <ChevronLeft class="size-4" />
+    </IconButton>
     <span v-if="snapshot">Page {{ snapshot.page }} / {{ snapshot.pages }}</span>
-    <UiButton aria-label="Next page" @click="turn(1)"><ChevronRight class="size-4" /></UiButton>
+    <IconButton label="Next page" class="border border-line bg-panel px-2.5 py-1" @click="turn(1)">
+      <ChevronRight class="size-4" />
+    </IconButton>
   </header>
 </template>

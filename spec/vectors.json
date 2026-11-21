@@ -165,6 +165,16 @@
       "rows": [["k1", "a:X"], ["k2", "a:W", 2]],
       "clear": {"control": "k1", "page": 2},
       "result": [["k2", "a:W", 2]]
+    },
+    {
+      "rows": [["k1", "a:X"], ["k1", "a:Y", 2], ["k2", "a:W", 2]],
+      "color": {"control": "k1", "page": 2, "color": "ff8000"},
+      "result": [["k1", "a:X"], ["k1", "a:Y", 2, null, null, null, null, null, "ff8000"], ["k2", "a:W", 2]]
+    },
+    {
+      "rows": [["k1", "a:X", null, null, null, null, null, null, "ff8000"], ["k2", "a:W", 2]],
+      "color": {"control": "k1", "page": 2, "color": ""},
+      "result": [["k1", "a:X"], ["k2", "a:W", 2]]
     }
   ],
   "snapshot": [
@@ -254,11 +264,13 @@
     {"to": "page", "message": {"type": "changes", "id": 7, "changes": [{"control": "k2", "kind": "moved", "target": "a:X", "color": "ffffff", "auto": false}]}},
     {"to": "host", "message": {"type": "select", "control": "k1"}},
     {"to": "host", "message": {"type": "page", "step": -1}},
-    {"to": "host", "message": {"type": "clear", "control": "k1"}},
-    {"to": "host", "message": {"type": "move", "source": "k1", "control": "k2", "insert": false}},
-    {"to": "host", "message": {"type": "group", "key": "geo1/noise1", "auto": false, "action": "move", "control": "k9"}},
+    {"to": "host", "message": {"type": "act", "action": "remove", "target": {"kind": "control", "name": "k1"}, "control": "", "insert": false}},
+    {"to": "host", "message": {"type": "act", "action": "move", "target": {"kind": "group", "name": "geo1/noise1"}, "control": "k9", "insert": false}},
+    {"to": "host", "message": {"type": "act", "action": "keep", "target": {"kind": "auto", "name": "geo1/noise1"}, "control": "", "insert": false}},
+    {"to": "host", "message": {"type": "update", "target": {"kind": "group", "name": "geo1/noise1"}, "properties": {"color": "ff8000"}}},
+    {"to": "host", "message": {"type": "update", "target": {"kind": "control", "name": "k1"}, "properties": {}}},
     {"to": "host", "message": {"type": "hit", "id": 3, "control": "", "insert": false}},
-    {"to": "host", "message": {"type": "preview", "id": 7, "edit": {"type": "move", "source": "k1", "control": "k2", "insert": true}}},
+    {"to": "host", "message": {"type": "preview", "id": 7, "edit": {"type": "act", "action": "move", "target": {"kind": "control", "name": "k1"}, "control": "k2", "insert": true}}},
     {"to": "host", "message": {"type": "preview", "id": 8, "edit": {"type": "drop", "control": "k2", "insert": false}}}
   ]
 }

@@ -157,38 +157,47 @@
       "required": ["type", "step"],
       "additionalProperties": false
     },
-    "Clear": {
+    "Target": {
       "type": "object",
+      "description": "What an action or a property applies to: the binding of the control `name`, the group `name` of the map, or the auto group (`name`: its key, not read).",
       "properties": {
-        "type": {"const": "clear"},
-        "control": {"type": "string"}
+        "kind": {"enum": ["control", "group", "auto"]},
+        "name": {"type": "string"}
       },
-      "required": ["type", "control"],
+      "required": ["kind", "name"],
       "additionalProperties": false
     },
-    "Move": {
+    "Act": {
       "type": "object",
-      "description": "The binding of `source` goes to `control`.",
+      "description": "An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from there on down. `remove`: a binding is cleared, a group loses its rows, the auto group ends. `sort`: a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map. A target without the action: nothing happens.",
       "properties": {
-        "type": {"const": "move"},
-        "source": {"type": "string"},
+        "type": {"const": "act"},
+        "action": {"enum": ["move", "remove", "sort", "keep"]},
+        "target": {"$ref": "#/$defs/Target"},
         "control": {"type": "string"},
         "insert": {"type": "boolean"}
       },
-      "required": ["type", "source", "control", "insert"],
+      "required": ["type", "action", "target", "control", "insert"],
       "additionalProperties": false
     },
-    "GroupAction": {
+    "Properties": {
       "type": "object",
-      "description": "An action on the group `key` (`auto`: the auto group): `move` to `control`, `keep` (save the auto group to the map) or `remove`.",
+      "description": "Cells of map rows. `color`: `rrggbb`, empty for the default color.",
       "properties": {
-        "type": {"const": "group"},
-        "key": {"type": "string"},
-        "auto": {"type": "boolean"},
-        "action": {"enum": ["move", "keep", "remove"]},
-        "control": {"type": "string"}
+        "color": {"type": "string"}
       },
-      "required": ["type", "key", "auto", "action", "control"],
+      "required": [],
+      "additionalProperties": false
+    },
+    "Update": {
+      "type": "object",
+      "description": "Sets `properties` on the rows of `target` in the map. The auto group has none.",
+      "properties": {
+        "type": {"const": "update"},
+        "target": {"$ref": "#/$defs/Target"},
+        "properties": {"$ref": "#/$defs/Properties"}
+      },
+      "required": ["type", "target", "properties"],
       "additionalProperties": false
     },
     "Drop": {
@@ -217,9 +226,8 @@
     "Edit": {
       "description": "An edit of the map.",
       "oneOf": [
-        {"$ref": "#/$defs/Clear"},
-        {"$ref": "#/$defs/Move"},
-        {"$ref": "#/$defs/GroupAction"},
+        {"$ref": "#/$defs/Act"},
+        {"$ref": "#/$defs/Update"},
         {"$ref": "#/$defs/Drop"}
       ]
     },
@@ -239,9 +247,8 @@
       "oneOf": [
         {"$ref": "#/$defs/Select"},
         {"$ref": "#/$defs/Turn"},
-        {"$ref": "#/$defs/Clear"},
-        {"$ref": "#/$defs/Move"},
-        {"$ref": "#/$defs/GroupAction"},
+        {"$ref": "#/$defs/Act"},
+        {"$ref": "#/$defs/Update"},
         {"$ref": "#/$defs/Hit"},
         {"$ref": "#/$defs/Preview"}
       ]

@@ -8,7 +8,6 @@ import { select } from '../state/map'
 const props = defineProps<{
   control: ControlState
   selected: boolean
-  grouped: boolean
   insert: boolean
   change?: Change
 }>()
@@ -22,14 +21,14 @@ const place = computed(() => ({
 }))
 
 function pressed(event: PointerEvent): void {
-  if (props.control.target) press({ source: props.control.control }, event)
+  if (props.control.target) press({ kind: 'control', name: props.control.control }, event)
 }
 </script>
 
 <template>
   <button
     class="cell"
-    :class="[control.kind, { bound: control.target, auto: control.auto, grouped, selected, insert }]"
+    :class="[control.kind, { bound: control.target, auto: control.auto, selected, insert }]"
     :style="place"
     :data-control="control.control"
     :data-change="change?.kind"
@@ -74,13 +73,6 @@ function pressed(event: PointerEvent): void {
 }
 .cell.auto {
   border-top-style: dashed;
-}
-.cell.grouped {
-  outline: 1px solid var(--color-dim);
-  outline-offset: 2px;
-}
-.cell.grouped:where(.auto) {
-  outline: 1px dashed var(--color-auto);
 }
 .cell.selected {
   outline: 2px solid var(--color-accent);

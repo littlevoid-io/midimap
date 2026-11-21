@@ -87,13 +87,13 @@ class ViewExt(LittleExt):
         elif message["type"] == "page":
             surface.Turn(1 if message["step"] > 0 else -1, extend=True)
         elif message["type"] == "preview":
-            found = changed(planned(surface.Edits, message["edit"], self._hover), surface.Map.page())
+            found = changed(planned(surface, message["edit"], self._hover), surface.Map.page())
             self._clients.send({"type": "changes", "id": message["id"], "changes": found})
         elif message["type"] == "hit":
             drop: Drop = {"type": "drop", "control": message["control"], "insert": message["insert"]}
-            surface.Edits.commit(planned(surface.Edits, drop, self._drops.pop(message["id"], None)))
+            surface.Edits.commit(planned(surface, drop, self._drops.pop(message["id"], None)))
         else:
-            surface.Edits.commit(planned(surface.Edits, message, None))
+            surface.Edits.commit(planned(surface, message, None))
 
     def Drop(self, items: list[Any], u: float, v: float) -> None:
         """Asks the page for the control at (u, v) of the panel; its `hit` answer binds the dropped pars and maps the

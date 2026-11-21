@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { clear, selected } from '../state/map'
-import UiButton from './UiButton.vue'
+import { selected } from '../state/map'
 
 const HINT = 'Drop a parameter or an operator on a control'
 const target = computed(() => (selected.value ? selected.value.target || `not mapped. ${HINT}` : HINT))
@@ -18,7 +17,5 @@ const value = computed(() => {
     <b>{{ selected?.control }}</b>
     <span class="text-dim">{{ target }}</span>
     <span>{{ value }}</span>
-    <span class="grow" />
-    <UiButton :disabled="!selected?.target" @click="clear">Clear</UiButton>
   </footer>
 </template>

@@ -1,29 +1,32 @@
 import { expect, test } from 'vitest'
 import { dragEdit } from '../src/edits'
+import type { Target } from '../src/protocol'
 
-const GROUP = { group: { key: 'geo1/noise1', auto: false } }
+const BINDING: Target = { kind: 'control', name: 'k1' }
+const GROUP: Target = { kind: 'group', name: 'geo1/noise1' }
 
 test('a cell dragged onto another control moves its binding', () => {
-  expect(dragEdit({ source: 'k1' }, { control: 'k2', insert: true })).toEqual({
-    type: 'move',
-    source: 'k1',
+  expect(dragEdit(BINDING, { control: 'k2', insert: true })).toEqual({
+    type: 'act',
+    action: 'move',
+    target: BINDING,
     control: 'k2',
     insert: true,
   })
 })
 
 test('a cell dragged onto itself or onto no control is no edit', () => {
-  expect(dragEdit({ source: 'k1' }, { control: 'k1', insert: false })).toBeNull()
-  expect(dragEdit({ source: 'k1' }, { control: '', insert: false })).toBeNull()
+  expect(dragEdit(BINDING, { control: 'k1', insert: false })).toBeNull()
+  expect(dragEdit(BINDING, { control: '', insert: false })).toBeNull()
 })
 
-test('a tab dragged onto a control moves its group there', () => {
+test('a tab dragged onto a control moves its group there, without an insert', () => {
   expect(dragEdit(GROUP, { control: 'k9', insert: true })).toEqual({
-    type: 'group',
-    key: 'geo1/noise1',
-    auto: false,
+    type: 'act',
     action: 'move',
+    target: GROUP,
     control: 'k9',
+    insert: false,
   })
   expect(dragEdit(GROUP, { control: '', insert: false })).toBeNull()
 })

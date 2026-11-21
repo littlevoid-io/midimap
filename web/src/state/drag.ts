@@ -2,8 +2,8 @@
 // tab of a group, dragged by its label, moves the group to start at a control. From the host: `hover`, `leave` and
 // `locate` (items of TouchDesigner over the panel). Every drag previews its edit.
 import { ref } from 'vue'
-import { dragEdit, type Origin } from '../edits'
-import type { Hover, Locate } from '../protocol'
+import { dragEdit } from '../edits'
+import type { Hover, Locate, Target } from '../protocol'
 import { panelZone, zoneAt, type Zone } from '../zones'
 import { send } from './host'
 import { select } from './map'
@@ -12,16 +12,16 @@ import { preview, settle } from './preview'
 const THRESHOLD = 6
 // The control with the insert bar: a drop inserts before it. '' for none.
 export const insert = ref('')
-let drag: { origin: Origin; x: number; y: number; active: boolean } | null = null
+let drag: { target: Target; x: number; y: number; active: boolean } | null = null
 
 // Marks `zone` as the place of an insert. No mark: null, or a drop that replaces (the preview marks what it changes).
 function mark(zone: Zone | null, inserts = true): void {
   insert.value = zone && inserts && zone.insert ? zone.control : ''
 }
 
-// A press on `origin`: it is dragged once the pointer is THRESHOLD away.
-export function press(origin: Origin, event: PointerEvent): void {
-  drag = { origin, x: event.clientX, y: event.clientY, active: false }
+// A press on `target`: it is dragged once the pointer is THRESHOLD away.
+export function press(target: Target, event: PointerEvent): void {
+  drag = { target, x: event.clientX, y: event.clientY, active: false }
 }
 
 function move(event: PointerEvent): void {
@@ -29,13 +29,13 @@ function move(event: PointerEvent): void {
   drag.active ||= Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > THRESHOLD
   if (!drag.active) return
   const zone = zoneAt(event.clientX, event.clientY)
-  mark(zone, 'source' in drag.origin)
-  preview(dragEdit(drag.origin, zone))
+  mark(zone, drag.target.kind === 'control')
+  preview(dragEdit(drag.target, zone))
 }
 
 // The pointer is released: a drag sends its edit and selects the control it ends on. Its marks stay (`settle`).
 function end(event: PointerEvent): void {
-  const edit = drag?.active ? dragEdit(drag.origin, zoneAt(event.clientX, event.clientY)) : null
+  const edit = drag?.active ? dragEdit(drag.target, zoneAt(event.clientX, event.clientY)) : null
   if (!edit) return cancel()
   drag = null
   mark(null)

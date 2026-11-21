@@ -110,29 +110,39 @@ class Turn(TypedDict):
     step: int
 
 
-class Clear(TypedDict):
-    type: Literal["clear"]
-    control: str
+class Target(TypedDict):
+    """What an action or a property applies to: the binding of the control `name`, the group `name` of the map, or
+    the auto group (`name`: its key, not read)."""
+
+    kind: Literal["control", "group", "auto"]
+    name: str
 
 
-class Move(TypedDict):
-    """The binding of `source` goes to `control`."""
+class Act(TypedDict):
+    """An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from
+    there on down. `remove`: a binding is cleared, a group loses its rows, the auto group ends. `sort`: a group is
+    laid out again in parameter order from its first control. `keep`: the auto group is saved to the map. A target
+    without the action: nothing happens."""
 
-    type: Literal["move"]
-    source: str
+    type: Literal["act"]
+    action: Literal["move", "remove", "sort", "keep"]
+    target: Target
     control: str
     insert: bool
 
 
-class GroupAction(TypedDict):
-    """An action on the group `key` (`auto`: the auto group): `move` to `control`, `keep` (save the auto group to the
-    map) or `remove`."""
+class Properties(TypedDict, total=False):
+    """Cells of map rows. `color`: `rrggbb`, empty for the default color."""
 
-    type: Literal["group"]
-    key: str
-    auto: bool
-    action: Literal["move", "keep", "remove"]
-    control: str
+    color: str
+
+
+class Update(TypedDict):
+    """Sets `properties` on the rows of `target` in the map. The auto group has none."""
+
+    type: Literal["update"]
+    target: Target
+    properties: Properties
 
 
 class Drop(TypedDict):
@@ -152,7 +162,7 @@ class Hit(TypedDict):
     insert: bool
 
 
-Edit = Clear | Move | GroupAction | Drop
+Edit = Act | Update | Drop
 
 
 class Preview(TypedDict):
@@ -163,4 +173,4 @@ class Preview(TypedDict):
     edit: Edit
 
 
-ToHost = Select | Turn | Clear | Move | GroupAction | Hit | Preview
+ToHost = Select | Turn | Act | Update | Hit | Preview

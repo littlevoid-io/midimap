@@ -10,5 +10,6 @@ const HOST = 'ws://127.0.0.1:9981'
 export default defineConfig({
   plugins: [vue(), tailwindcss(), viteSingleFile()],
   build: { outDir: '../view', emptyOutDir: false, modulePreload: false, rolldownOptions: { input: 'view.html' } },
-  server: { port: 5183, strictPort: true, proxy: { '^/\\?key=': { target: HOST, ws: true } } },
+  // `fs.allow`: the page imports `../spec/palette.json`.
+  server: { port: 5183, strictPort: true, fs: { allow: ['..'] }, proxy: { '^/\\?key=': { target: HOST, ws: true } } },
 })
