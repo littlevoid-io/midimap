@@ -80,10 +80,10 @@ class Followed:
             return False
         return not self.source.valid or tuple(address(root, par) for par in offered(self.source)) != self._offers
 
-    def lay(self, params: list[Param], controls: list[Control], manual: list[Row], compact: bool) -> None:
+    def lay(self, params: list[Param], controls: list[Control], manual: list[Row]) -> None:
         """Gives each of `params` a row on a control that `manual` leaves free."""
         if self.group is not None:
-            self.group = lay(self.group, params, controls, manual, compact or self._packed)
+            self.group = lay(self.group, params, controls, manual, self._packed)
         self._packed = False
 
     def retarget(self, moved: dict[str, str]) -> None:

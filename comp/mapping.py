@@ -53,7 +53,7 @@ class Mapping:
         self.targets = found | offers
         params = {name: param for name, par in self.targets.items() if (param := describe(name, par)) is not None}
         wanted = [params[name] for name in offers if name in params]
-        self.auto.lay(wanted, self.controls, self.rows, bool(self._comp.par.Closegaps.eval()))
+        self.auto.lay(wanted, self.controls, self.rows)
         return params
 
     def pages(self) -> int:

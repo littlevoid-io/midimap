@@ -16,14 +16,13 @@ if TYPE_CHECKING:
 SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Devicehead": ("Device", ("Active", "Driver", "Inport", "Outport", "Profile", "Relative", "Reload", "Status")),
     "Maphead": ("Map", ("Mapfile", "Root", "Page", "Pages", "Missing")),
-    "Autohead": ("Auto-map", ("Follow", "Closegaps", "Automapped")),
+    "Autohead": ("Auto-map", ("Follow", "Automapped")),
     "Viewhead": ("Screen Map", ("Map", "Mapport", "Openmap", "Mapremote", "Mapurl", "Mapqr")),
 }
 SETUP_PARS = tuple(name for header, (_, names) in SECTIONS.items() for name in (header, *names))
 # Pars that are greyed out while their expression is false: they do nothing then.
 ENABLED = {
     "Relative": "me.par.Driver == 'lcxl3'",
-    "Closegaps": "me.par.Follow or me.par.Automapped != ''",
     "Openmap": "me.par.Map",
     "Mapremote": "me.par.Map",
     "Mapurl": "me.par.Map and me.par.Mapremote",
@@ -79,7 +78,6 @@ def _map(page: Page, ensure: Ensure) -> None:
     ensure(page, "Pages", "Int", 1, readOnly=True, help=HELP["Pages"])
     ensure(page, "Missing", "String", "", readOnly=True, label="Missing Targets", help=HELP["Missing"])
     ensure(page, "Follow", "Toggle", False, label="Follow Selection", help=HELP["Follow"])
-    ensure(page, "Closegaps", "Toggle", False, label="Close Gaps", help=HELP["Closegaps"])
     ensure(page, "Automapped", "String", "", readOnly=True, label="Auto-mapped", help=HELP["Automapped"])
 
 
