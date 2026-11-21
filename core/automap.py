@@ -1,7 +1,6 @@
 """Auto-map: a group lays the parameters of a source onto free controls, page by page."""
 from __future__ import annotations
 
-import math
 from typing import NamedTuple
 
 from littlelib.midi.surface.core.params import SWITCHES, Param
@@ -31,12 +30,13 @@ def lay(group: Group, params: list[Param], controls: list[Control], blocked: lis
     then faders, from `start` on and on the pages after. Only controls with feedback are used. A control of `blocked`
     (the manual rows) is skipped on the pages of that row; a parameter `blocked` targets or that
     was cleared gets no row. Rows the group has stay where they are and new parameters follow the last one;
-    `compact` lays all of them out again from the start, in the order of their rows, which closes the gaps."""
+    `compact` lays all of them out again from the start, in parameter order: gaps close, and rows that were moved
+    by hand are back in the order of `params`."""
     offered = {param.target for param in params}
     kept = [] if compact else [row for row in group.rows if row.target in offered]
     taken = [*blocked, *kept]
     skipped = {row.target for row in taken} | group.cleared
-    pending = _ordered([param for param in params if param.target not in skipped], group.rows, controls)
+    pending = [param for param in params if param.target not in skipped]
     rows = list(kept)
     for kinds, switch in ((CONTINUOUS, False), (SWITCH, True)):
         slots = _slots(controls, kinds)
@@ -46,8 +46,8 @@ def lay(group: Group, params: list[Param], controls: list[Control], blocked: lis
 
 
 def settled(manual: list[Row], group: Group, params: list[Param], controls: list[Control]) -> list[Row]:
-    """`manual` with `params` written from the start of `group` on, as rows of the group (named by its key). Rows
-    that `manual` or the group have for them move there in their order, and the rows of `manual` keep their other
+    """`manual` with `params` written from the start of `group` on, in their order, as rows of the group (named by
+    its key). Rows that `manual` or the group have for them move there and the rows of `manual` keep their other
     cells; the other parameters get new rows. With the parameters of the rows of a group, it moves that group."""
     targets = {param.target for param in params}
     old = [row for row in manual if row.target in targets]
@@ -74,14 +74,6 @@ def cleared(group: Group, control: str, page: int) -> Group:
 def _slots(controls: list[Control], kinds: tuple[str, ...]) -> list[str]:
     """Controls of `kinds` with feedback: by kind, then in profile order."""
     return [control.name for kind in kinds for control in controls if control.kind == kind and control.index is not None]
-
-
-def _ordered(params: list[Param], rows: tuple[Row, ...], controls: list[Control]) -> list[Param]:
-    """`params` in the order of their rows (by page, then control); those without a row follow in their own order."""
-    slots = _slots(controls, CONTINUOUS + SWITCH)
-    rank = {row.target: (row.page or 0, slots.index(row.control) if row.control in slots else len(slots))
-            for row in reversed(rows)}
-    return sorted(params, key=lambda param: rank.get(param.target, (math.inf, 0)))
 
 
 def _origin(group: Group, kept: list[Row], slots: list[str]) -> tuple[int, int]:

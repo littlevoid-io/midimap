@@ -54,15 +54,15 @@ SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_st
 - Drop an operator on a control of the screen map: its custom pars (enabled, writable, constant mode) are written to the map from that control on, as a group. Dropped off a control, the layout starts at the first one.
 - Layout: toggles and pulses go on buttons, everything else on encoders, then faders; controls that are bound are skipped. Pars that find no control on the page go to the pages after.
 - A group is the rows with the same `group` cell. A dropped operator names its group by its owner path (`geo1/noise1`); the name follows a rename of the operator.
-- Rows the map has for these pars move into the group, in their order, and keep their other cells (curve, range, label, color). Dropping the operator again lays the group out from the new control on.
-- Select a control of a group: the group is outlined and gets a tab with its name. `Remove` deletes its rows from the map. Drag the tab by its label onto a control: the group moves there, in the order of its rows, without gaps. Rows whose target is missing stay.
+- Rows the map has for these pars move into the group and keep their other cells (curve, range, label, color). The group is laid out in the order of the pars of the operator. Dropping the operator again lays the group out from the new control on.
+- Select a control of a group: the group is outlined and gets a tab with its name. `Remove` deletes its rows from the map. Drag the tab by its label onto a control: the group moves there, without gaps and in the order of the pars of its operator: bindings that were moved inside the group are back in that order. Rows whose target is missing stay.
 - A par added to the operator later is not added to the group: drop the operator again.
 - `Follow` auto-maps the current operator of the network editor instead, on the page shown: the auto group. The next selection replaces it; operators without usable custom pars, the surface and its content are skipped.
 - The auto group lives in memory: gone with the project or a reload of the extension. Its controls show in blue with a dashed edge; `Automapped` names its operator.
 - The tab of the auto group has `Save to map` (its rows become a group of the map) and `Remove`. With `Follow` on, a removed auto group comes back at the next check while its operator is current.
 - A row of the map wins over an auto row on its page, by control and by target. The auto row is hidden, not moved, and shows again when the row of the map is cleared.
 - `Clear` on an auto control removes that binding; the par gets no control again in this group.
-- Auto rows stay where they are when another one is cleared, moved or hidden. A group that is moved is laid out again from its start, in the order of its rows.
+- Auto rows stay where they are when another one is cleared, moved or hidden. A group that is moved is laid out again from its start, in the order of the pars of its operator.
 - A par added to the auto-mapped operator gets the next free control after the last row; a removed par frees its control. Both are found by a check 4 times a second (as is the selection for `Follow`): TouchDesigner has no event for either. The check runs only while `Follow` is on or an operator is auto-mapped.
 
 ## Screen map and drop

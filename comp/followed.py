@@ -55,7 +55,7 @@ class Followed:
         return True
 
     def move(self, start: str, page: int) -> None:
-        """The group starts at `start` of `page`: the next layout lays its rows out again, in their order."""
+        """The group starts at `start` of `page`: the next layout lays its rows out again, in the order of the pars."""
         if self.group is not None:
             self.group, self._packed = self.group._replace(start=start, page=page), True
 

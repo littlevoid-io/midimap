@@ -34,6 +34,11 @@ def address(root: COMP, par: Par) -> str:
     return ownerPath(root, par.owner) + PARAMETER + par.name
 
 
+def dialogOrder(par: Par) -> tuple[str, bool, int, float, int]:
+    """Sort key: pars by owner, then as the parameter dialog lists them (built-in pages before custom ones)."""
+    return par.owner.path, par.isCustom, par.page.index, par.order, par.vecIndex
+
+
 def within(comp: COMP, owner: OP) -> bool:
     """True when `owner` is `comp` or inside it."""
     return owner == comp or owner.path.startswith(comp.path + "/")

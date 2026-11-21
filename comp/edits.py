@@ -10,6 +10,7 @@ from littlelib.midi.surface.comp.plans import Plan
 from littlelib.midi.surface.comp.targets import (
     address,
     describe,
+    dialogOrder,
     find,
     ownerPath,
     within,
@@ -65,8 +66,8 @@ class Edits:
 
     def group(self, sources: list[OP], start: str = "") -> Plan:
         """Writes the pars each of `sources` offers to the map from `start` on, as a group named by the owner path of
-        the operator. Rows the map has for these pars move there too, in their order. The content of the surface is
-        left out."""
+        the operator, in the order of its pars. Rows the map has for these pars move there too. The content of the
+        surface is left out."""
         before, root, page = self._map.state(), self._map.root(), self._map.page()
         rows = self._map.rows
         for source in sources:
@@ -76,12 +77,14 @@ class Edits:
         return self._plan("Map operator", before, rows)
 
     def regroup(self, name: str, start: str) -> Plan:
-        """Moves the group `name` of the map: its rows go to `start` and the controls after it, in their order. Rows
-        whose target is missing stay."""
+        """Moves the group `name` of the map: its rows go to `start` and the controls after it, in the order of the
+        parameter dialog of their operator (rows moved by hand are back in that order). Rows whose target is missing
+        stay."""
         before, root = self._map.state(), self._map.root()
-        targets = dict.fromkeys(row.target for row in self._map.rows if row.group == name)
-        found = {target: par for target in targets if (par := find(root, target)) is not None}
-        params = [param for target, par in found.items() if (param := describe(target, par)) is not None]
+        targets = {row.target for row in self._map.rows if row.group == name}
+        found = [(target, par) for target in targets if (par := find(root, target)) is not None]
+        found.sort(key=lambda item: dialogOrder(item[1]))
+        params = [param for target, par in found if (param := describe(target, par)) is not None]
         group = Group(name, start, self._map.page())
         return self._plan("Move group", before, settled(self._map.rows, group, params, self._map.controls))
 
@@ -91,7 +94,7 @@ class Edits:
         return self._plan("Remove group", before, [row for row in self._map.rows if row.group != name])
 
     def restart(self, start: str) -> Plan:
-        """Moves the auto group: its rows go to `start` and the controls after it, in their order."""
+        """Moves the auto group: its rows go to `start` and the controls after it, in the order of the pars."""
         before = self._map.state()
         self._map.auto.move(start, self._map.page())
         self._map.resolve()
