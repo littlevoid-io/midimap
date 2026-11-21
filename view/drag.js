@@ -1,6 +1,6 @@
 // Drags inside the map and the drop zones. A bound cell dragged onto another control moves its binding there: dropped
 // on the left edge of a cell, or in the gap before it, the binding is inserted; anywhere else on the cell it replaces
-// the binding. The tab of an auto group, dragged by its label, moves the group to start at a control.
+// the binding. The tab of a group, dragged by its label, moves the group to start at a control.
 const THRESHOLD = 6;
 const EDGE = 0.25;
 const GAP = 8;

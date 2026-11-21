@@ -5,8 +5,15 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.targets import address, describe, within
-from littlelib.midi.surface.core.automap import settled
+from littlelib.midi.surface.comp.followed import offered
+from littlelib.midi.surface.comp.targets import (
+    address,
+    describe,
+    find,
+    ownerPath,
+    within,
+)
+from littlelib.midi.surface.core.automap import Group, settled
 from littlelib.midi.surface.core.edit import assign, clear, remapped, shifted
 from littlelib.midi.surface.core.pages import shown
 
@@ -52,35 +59,47 @@ class Edits:
         before = self._map.state()
         self._commit("Clear binding", before, self._cleared(control, self._map.page()))
 
-    def automap(self, sources: list[OP], start: str = "", keep: bool = False) -> None:
-        """Auto-maps the pars of `sources` from `start` on; a source that is auto-mapped moves there. `keep` writes
-        them to the map instead: rows the map has for these pars move to `start` too, in their order."""
-        before = self._map.state()
-        keys = self._map.auto.add(sources, start, self._map.page())
+    def group(self, sources: list[OP], start: str = "") -> None:
+        """Writes the pars each of `sources` offers to the map from `start` on, as a group named by the owner path of
+        the operator. Rows the map has for these pars move there too, in their order. The content of the surface is
+        left out."""
+        before, root, page = self._map.state(), self._map.root(), self._map.page()
         rows = self._map.rows
-        offered = self._map.offered() if keep else {}
-        for group in self._map.auto.items:
-            if keep and group.key in keys:
-                rows = settled(rows, group, offered[group.key], self._map.controls)
-        self._map.auto.remove(keys if keep else [])
-        self._map.resolve()
+        for source in sources:
+            pars = [] if within(self._comp, source) else offered(source)
+            params = [param for par in pars if (param := describe(address(root, par), par)) is not None]
+            rows = settled(rows, Group(ownerPath(root, source), start, page), params, self._map.controls)
         self._commit("Map operator", before, rows)
 
-    def regroup(self, key: str, start: str) -> None:
-        """Moves the auto group `key`: its rows go to `start` and the controls after it, in their order."""
+    def regroup(self, name: str, start: str) -> None:
+        """Moves the group `name` of the map: its rows go to `start` and the controls after it, in their order. Rows
+        whose target is missing stay."""
+        before, root = self._map.state(), self._map.root()
+        targets = dict.fromkeys(row.target for row in self._map.rows if row.group == name)
+        found = {target: par for target in targets if (par := find(root, target)) is not None}
+        params = [param for target, par in found.items() if (param := describe(target, par)) is not None]
+        group = Group(name, start, self._map.page())
+        self._commit("Move group", before, settled(self._map.rows, group, params, self._map.controls))
+
+    def remove(self, name: str) -> None:
+        """Removes the rows of the group `name` from the map."""
         before = self._map.state()
-        self._map.auto.move([key], start, self._map.page())
+        self._commit("Remove group", before, [row for row in self._map.rows if row.group != name])
+
+    def restart(self, start: str) -> None:
+        """Moves the auto group: its rows go to `start` and the controls after it, in their order."""
+        before = self._map.state()
+        self._map.auto.move(start, self._map.page())
         self._map.resolve()
         self._commit("Move auto-map", before, self._map.rows)
 
-    def release(self, keys: list[str], keep: bool = False) -> None:
-        """Ends the auto groups `keys`. `keep` first writes their rows that no row of the map hides to the map."""
+    def release(self, keep: bool = False) -> None:
+        """Ends the auto group. `keep` first writes its rows that no row of the map hides to the map, as a group."""
         before = self._map.state()
         rows = list(self._map.rows)
-        for group in self._map.auto.items:
-            if keep and group.key in keys:
-                rows += shown(rows, group)
-        self._map.auto.remove(keys)
+        for group in self._map.auto.groups():
+            rows += shown(rows, group) if keep else []
+        self._map.auto.remove()
         self._commit("Save auto-map" if keep else "Remove auto-map", before, rows)
 
     def _cleared(self, control: str, page: int) -> list[Row]:
@@ -91,7 +110,8 @@ class Edits:
         return rows
 
     def _commit(self, name: str, before: State, rows: list[Row]) -> None:
-        """Applies an edit; when it changed the map or the groups, undo and redo bring `before` and the result back."""
+        """Applies an edit; when it changed the map or the auto group, undo and redo bring `before` and the result
+        back."""
         after = (rows, self._map.auto.save())
         if after != before:
             td.ui.undo.startBlock(name)

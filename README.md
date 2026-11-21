@@ -2,7 +2,7 @@
 
 Maps the controls of a MIDI controller to parameters, with ranges, curves, pages, colors and display text. Plan, terms and decisions: [PLAN.md](PLAN.md).
 
-State: `surface.tox` with map file, pages, colors, display text, screen map, drop, moves and auto-map (phase 4). No learn yet; layout and styling of the screen map are a later phase.
+State: `surface.tox` with map file, pages, colors, display text, screen map, drop, moves, groups and auto-map (phase 4). No learn yet; layout and styling of the screen map are a later phase.
 
 ## Use
 
@@ -16,7 +16,7 @@ State: `surface.tox` with map file, pages, colors, display text, screen map, dro
 | `Driver`, `Inport`, `Outport` | Device protocol and MIDI port names (no MIDI Device Mapper entry needed) |
 | `Profile`, `Mapfile` | The two tables, synced with their files |
 | `Root` | COMP the target paths are relative to (default: the parent) |
-| `Follow`, `Closegaps`, `Automapped` | Auto-map the current operator of the network editor; let auto rows move up into freed controls; the auto-mapped operators (read-only) |
+| `Follow`, `Closegaps`, `Automapped` | Auto-map the current operator of the network editor; let auto rows move up into freed controls; the auto-mapped operator (read-only) |
 | `Page`, `Pages` | Current page and page count; the device's `page.next` / `page.previous` buttons change the page |
 | `Relative` | Encoders send ticks instead of positions |
 | `Map`, `Mapport`, `Openmap` | Screen map on / off, its port on 127.0.0.1 (one per surface COMP), open it in a window |
@@ -46,16 +46,19 @@ SurfaceExt.Flush ── table_state ── view (in_state ── datexec_state �
 
 ## Mapping operators
 
-- Drop an operator on a control of the screen map: its custom pars (enabled, writable, constant mode) are written to the map from that control on. Rows the map has for these pars move there too, in their order, and keep their other cells (curve, range, label, color). Toggles and pulses go on buttons, everything else on encoders, then faders; controls that are bound are skipped. Pars that find no control on the page go to the pages after. Dropped off a control, the layout starts at the first one.
-- Drop it with Shift held: the pars are auto-mapped instead. Pars that are in the map stay there: a row of the map wins. `Follow` auto-maps the current operator of the network editor, on the page shown; the next selection replaces it. Operators without usable custom pars, the surface and its content are skipped.
-- An auto-mapped operator is a group in memory, not in the map: gone with the project or a reload of the extension. Its controls show in blue, with a dashed edge on the screen map. Several groups can be live; `Automapped` lists them.
-- Select a control of a group: the group is outlined and gets a tab. `Save to map` writes its rows to the map and ends the group; `Remove` ends it.
-- Drag the tab by its label onto a control: the group moves there. Its rows are laid out again from that control on, in their order, without gaps. A Shift-drop of an operator that is auto-mapped does the same.
+- Drop an operator on a control of the screen map: its custom pars (enabled, writable, constant mode) are written to the map from that control on, as a group. Dropped off a control, the layout starts at the first one.
+- Layout: toggles and pulses go on buttons, everything else on encoders, then faders; controls that are bound are skipped. Pars that find no control on the page go to the pages after.
+- A group is the rows with the same `group` cell. A dropped operator names its group by its owner path (`geo1/noise1`); the name follows a rename of the operator.
+- Rows the map has for these pars move into the group, in their order, and keep their other cells (curve, range, label, color). Dropping the operator again lays the group out from the new control on.
+- Select a control of a group: the group is outlined and gets a tab with its name. `Remove` deletes its rows from the map. Drag the tab by its label onto a control: the group moves there, in the order of its rows, without gaps. Rows whose target is missing stay.
+- A par added to the operator later is not added to the group: drop the operator again.
+- `Follow` auto-maps the current operator of the network editor instead, on the page shown: the auto group. The next selection replaces it; operators without usable custom pars, the surface and its content are skipped.
+- The auto group lives in memory: gone with the project or a reload of the extension. Its controls show in blue with a dashed edge; `Automapped` names its operator.
+- The tab of the auto group has `Save to map` (its rows become a group of the map) and `Remove`. With `Follow` on, a removed auto group comes back at the next check while its operator is current.
 - A row of the map wins over an auto row on its page, by control and by target. The auto row is hidden, not moved, and shows again when the row of the map is cleared.
 - `Clear` on an auto control removes that binding; the par gets no control again in this group.
 - Auto rows stay where they are when another one is cleared, moved or hidden. `Closegaps` on: the group is laid out again at every bind, in the order of its rows, which closes the gaps.
-- A par added to an auto-mapped operator gets the next free control after the last row of its group; a removed par frees its control. Both are found by a check 4 times a second (as is the selection for `Follow`): TouchDesigner has no event for either. The check runs only while `Follow` is on or an operator is auto-mapped.
-- A renamed or moved auto-mapped operator is kept.
+- A par added to the auto-mapped operator gets the next free control after the last row; a removed par frees its control. Both are found by a check 4 times a second (as is the selection for `Follow`): TouchDesigner has no event for either. The check runs only while `Follow` is on or an operator is auto-mapped.
 
 ## Screen map and drop
 
@@ -63,17 +66,17 @@ SurfaceExt.Flush ── table_state ── view (in_state ── datexec_state �
 - Click a control: it is selected; the footer shows its target and value. `Clear` removes its live rows on the current page (its rows of that page, or else its every-page rows), or else its auto row.
 - Drop a parameter on a control: it is bound on the current page, in place of what is bound there. The pars of a group (`Tint` r, g, b) go to that control and the controls of its kind after it.
 - Drop it on the left quarter of a control, or in the gap before it: it is inserted. The bindings from that control on move to the next controls of the kind, up to the first free one. Without a free control nothing happens.
-- Drag a bound control onto another one: its binding moves there, by the same two rules (replace, insert). Rows of the map and auto rows both move; a row without a page moves on every page.
+- Drag a bound control onto another one: its binding moves there, by the same two rules (replace, insert). Rows of the map and auto rows both move; a row without a page moves on every page. A row keeps its group.
 - Pars of the surface COMP are not bound.
 - While a parameter or an operator is dragged over the map, the control a drop would use is marked: outlined (replace, or the start of an operator), or with a bar on its left (insert).
-- Every edit (drop, move, clear, group move, save, remove) is a step on the undo stack of TouchDesigner (Ctrl+Z, Ctrl+Y): it brings back the rows of the map and the auto groups. Steps from before a reload of the extension do nothing.
+- Every edit (drop, move, clear, group move, save, remove) is a step on the undo stack of TouchDesigner (Ctrl+Z, Ctrl+Y): it brings back the rows of the map and the auto group. Steps from before a reload of the extension do nothing.
 - A new row carries the current page number. It replaces the rows of that page that use the same control or target; rows without a page stay, and the page row covers them on its control.
 - The page after the last one is empty, to fill by drop. The `›` button of the map and the `Page` par reach it; the device's page buttons stay on pages with rows.
 - Every edit is written to `table_map`, and through it to the map file.
 - The page is served by a Web Server DAT on 127.0.0.1 only. Its socket needs the key of the session (`Key` on `view`, new on every start), so other local pages cannot send edits.
-- Page and TouchDesigner exchange JSON: `state` (the controls of `table_state`, `page`, `pages`, `selected`, `status`, `groups`: operator name by group key) `hover` (`u`, `v`, `insert`: mark the control at this point; without `u`: no mark) and `hit` (`u`, `v`: which control is at this point) to the page; `select`, `clear`, `page` (`step`), `move` (`source`, `control`, `insert`), `group` (`key`, `action`: `keep`, `remove` or `move` to `control`) and `hit` (`control`, `insert`) from it. Cases: `snapshot` in `spec/vectors.json`.
+- Page and TouchDesigner exchange JSON: `state` (the controls of `table_state` with `group` and `auto`, `page`, `pages`, `selected`, `status`), `hover` (`u`, `v`, `insert`: mark the control at this point; without `u`: no mark) and `hit` (`u`, `v`: which control is at this point) to the page; `select`, `clear`, `page` (`step`), `move` (`source`, `control`, `insert`), `group` (`key`, `auto`, `action`: `keep`, `remove` or `move` to `control`) and `hit` (`control`, `insert`) from it. Cases: `snapshot` in `spec/vectors.json`.
 - The page gets the left mouse button of the panel (`panelexec_view`): press, moves while held, release. It does not get hover.
-- A drop carries no modifier keys in TouchDesigner, and the page gets no keys: Shift is the `shift` cell of the last key event of `keyboardin` (Keyboard In DAT). Its `Maximum Lines` counts the header: 3 keeps one event (`shift` and `lshift`).
+- A drop carries no modifier keys in TouchDesigner, and the page gets no keys: no edit depends on one.
 - The position of a TouchDesigner drag comes from the panel values `dragrollu` / `dragrollv` (`panelexec_view`); the drop callbacks say what is dragged.
 - `Map` off stops the server and the browser process of the Web Render TOP. The TOP cooks only while it is shown and the page changes.
 
@@ -98,7 +101,7 @@ shift	button	2	1	ch7ctrl63	-
 One row binds a control to a target. `-` or a missing trailing cell = default.
 
 ```
-control	target	page	mode	min	max	curve	label	color
+control	target	page	mode	min	max	curve	label	color	group
 k1	noise1:Amp
 k2	geo1:Size	2	-	0.1	0.6	Quadratic.In	Size	ff8000
 pagedown	page.next
@@ -113,9 +116,11 @@ pagedown	page.next
 | `curve` | `Linear.None` | Easing of `utils/easing`: `<Family>.<In, Out, InOut, OutIn>` (`Quadratic.In`) |
 | `label` | parameter label; `Next page`, `Previous page` | Display name |
 | `color` | white, auto rows blue | `rrggbb` |
+| `group` | none | Name of the group of the row |
 
 - Several rows of one control drive several targets; the first one is shown.
 - Rows of the map win over auto rows on their pages, by control and by target.
+- The header names the columns in this order. A file may lack the columns after `target`: the next edit writes them.
 
 ## Behavior
 
@@ -130,33 +135,14 @@ pagedown	page.next
 
 ## Code
 
-| File | Content |
+| Path | Content |
 |---|---|
-| `surface_tables.py` | Shared tsv rules |
-| `surface_profile.py` | `parseProfile`, `Control`, `sourceName` |
-| `surface_rows.py` | `parseMap`, `toCells`, `Row` |
-| `surface_params.py` | `Param` (what a host reports per parameter), `Binding`, `resolve` |
-| `surface_values.py` | `toValue`, `toPosition`, `held`, `valueText` |
-| `surface_pages.py` | `bindings` (rows of a page, map rows over auto groups), `layered`, `shown`, `pageCount`, `missing` |
-| `surface_automap.py` | `Group`, `lay`, `layout`, `settled` (an operator written to the map), `retargeted`, `cleared` |
-| `surface_session.py` | `Session`: `bind`, `input` -> `Write` / `Action`, `states`, `syncs` |
-| `surface_edit.py` | Row edits: `assign` (drop), `clear`, `span`, `shifted` (insert), `remapped` (move) |
-| `surface_snapshot.py` | `stateCells` (`table_state`), `snapshot` (message for the screen map) |
-| `surface.py` | `SurfaceExt`: `Load`, `Bind`, `Receive`, `Flush`, `Turn`; `Map` (the `Mapping`), `Edits` |
-| `surface_mapping.py` | `Mapping`: `table_map`, its rows and target pars, `resolve`, `poll`, `state` / `apply`, rename following |
-| `surface_edits.py` | `Edits`: `assign`, `move`, `clear`, `automap`, `regroup`, `release`, each an undo step |
-| `surface_groups.py` | `Groups`: the auto groups and their operators, `offered` pars, `add`, `move`, `follow` (selection), `stale` |
-| `surface_device.py` | `Device`: driver choice, start and readiness, feedback through `midiout` |
-| `surface_targets.py` | Target pars: `find`, `address`, `describe`, `read`, `write`, `bindControls`; table `cells`, `fill` |
-| `surface_pars.py` | Pages `Surface` and `Controls` |
-| `midiin_callbacks.py`, `parexec_surface.py`, `datexec_tables.py`, `opexec_targets.py`, `chopexec_poll.py` | Callbacks of the COMP |
-| `view/view.tox`, `view/view.py` | Screen map COMP and `ViewExt`: `Serve`, `Open`, `Send`, `Receive`, `Drop`, `Hover`, `Point`, `Mouse`, `Show` |
-| `view/view_edits.py` | Dropped items and group tab actions as edits: `dropped`, `land`, `regroup` |
-| `view/view.html`, `view/view.js`, `view/drag.js` | The page: markup and styles, drawing and messages, drags and drop zones |
-| `view/*_callbacks.py`, `view/*exec_*.py` | Callbacks of `view`: web server, drop and hover, mouse and drag position, state table, surface pars |
-| `surface_generic.py` | Driver for any profile: `decode`; no feedback |
-| `surface_lcxl3.py` | Launch Control XL 3 driver: `start`, `stop`, `decode`, `feedback`, `position`, `title`. Notes: [profiles/lcxl3.md](profiles/lcxl3.md) |
-| `spec/vectors.json` | Cases shared with the web port: values, texts, XL3 bytes, auto-map, edits, shifts, snapshot |
+| `core/` | No TouchDesigner. `tables` (tsv rules), `profile` (`Control`), `rows` (`Row`, `parseMap`, `toCells`, `renamed`), `params` (`Param`, `Binding`), `values`, `pages` (`bindings`, `layered`, `shown`), `automap` (`Group`, `lay`, `settled`), `edit` (`assign`, `clear`, `shifted`, `remapped`), `session` (`Session`), `snapshot` (`stateCells`, `snapshot`) |
+| `drivers/` | No TouchDesigner. `generic` (any profile, no feedback), `lcxl3` (Launch Control XL 3; notes: [profiles/lcxl3.md](profiles/lcxl3.md)) |
+| `comp/` | Parts of `SurfaceExt`. `mapping` (`Mapping`: `table_map`, target pars, `resolve`, `poll`, `state` / `apply`), `edits` (`Edits`: `assign`, `move`, `clear`, `group`, `regroup`, `remove`, `restart`, `release`; each an undo step), `followed` (`Followed`: the auto group, `offered` pars), `device` (`Device`), `targets` (`find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill`), `pars` (pages `Surface` and `Controls`) |
+| `surface.py`, `*_callbacks.py`, `*exec_*.py` | `SurfaceExt` (`Load`, `Bind`, `Receive`, `Flush`, `Turn`; `Map`, `Edits`) and the callbacks of the COMP |
+| `view/` | Screen map COMP: `view.py` (`ViewExt`), `drops.py` (dropped items and tab actions as edits), callbacks, and the page (`view.html`, `view.js`, `drag.js`) |
+| `profiles/`, `spec/vectors.json` | Device profiles; cases shared with the web port: values, texts, XL3 bytes, auto-map, edits, shifts, snapshot |
 
 - A driver is a module with `start`, `stop`, `decode`, `feedback`, `position` and `title`. Messages are tuples of bytes.
 - Tests: `tests/test_surface_*.py`.

@@ -1,4 +1,4 @@
-"""Auto-map: groups that lay the parameters of a source onto free controls, page by page."""
+"""Auto-map: a group lays the parameters of a source onto free controls, page by page."""
 from __future__ import annotations
 
 import math
@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 from littlelib.midi.surface.core.params import SWITCHES, Param
 from littlelib.midi.surface.core.profile import Control
-from littlelib.midi.surface.core.rows import Row
+from littlelib.midi.surface.core.rows import Row, renamed
 
 # Control kinds a parameter takes, in order of preference: everything but switches, and switches (toggle, pulse).
 CONTINUOUS = ("encoder", "fader")
@@ -14,7 +14,8 @@ SWITCH = ("button",)
 
 
 class Group(NamedTuple):
-    """The auto rows of one source (in TouchDesigner: an operator). Kept in memory, not in the map."""
+    """The rows of one source (in TouchDesigner: an operator), named by `key`. The auto group is kept in memory, not
+    in the map; `settled` writes a group to the map."""
 
     key: str
     # Control and page the layout starts at. A control that takes no parameter: the first one.
@@ -25,22 +26,10 @@ class Group(NamedTuple):
     cleared: frozenset[str] = frozenset()
 
 
-def layout(groups: list[Group], offers: dict[str, list[Param]], controls: list[Control], manual: list[Row],
-           packed: frozenset[str] = frozenset()) -> list[Group]:
-    """`groups` laid out in order with the parameters their sources offer (by key): the rows of a group block their
-    controls for the groups after it. The groups of `packed` (keys) are laid out again from their start."""
-    blocked = list(manual)
-    laid: list[Group] = []
-    for group in groups:
-        laid.append(lay(group, offers.get(group.key, []), controls, blocked, group.key in packed))
-        blocked += laid[-1].rows
-    return laid
-
-
 def lay(group: Group, params: list[Param], controls: list[Control], blocked: list[Row], compact: bool = False) -> Group:
     """`group` with a row for each of `params` (in parameter order): switches on buttons, everything else on encoders,
     then faders, from `start` on and on the pages after. Only controls with feedback are used. A control of `blocked`
-    (manual rows, rows of earlier groups) is skipped on the pages of that row; a parameter `blocked` targets or that
+    (the manual rows) is skipped on the pages of that row; a parameter `blocked` targets or that
     was cleared gets no row. Rows the group has stay where they are and new parameters follow the last one;
     `compact` lays all of them out again from the start, in the order of their rows, which closes the gaps."""
     offered = {param.target for param in params}
@@ -57,20 +46,22 @@ def lay(group: Group, params: list[Param], controls: list[Control], blocked: lis
 
 
 def settled(manual: list[Row], group: Group, params: list[Param], controls: list[Control]) -> list[Row]:
-    """`manual` with `params` written from the start of `group` on. Rows that `manual` or the group have for them
-    move there in their order, and the rows of `manual` keep their other cells; the other parameters get new rows."""
+    """`manual` with `params` written from the start of `group` on, as rows of the group (named by its key). Rows
+    that `manual` or the group have for them move there in their order, and the rows of `manual` keep their other
+    cells; the other parameters get new rows. With the parameters of the rows of a group, it moves that group."""
     targets = {param.target for param in params}
     old = [row for row in manual if row.target in targets]
     rest = [row for row in manual if row.target not in targets]
     laid = lay(group._replace(rows=(*group.rows, *old)), params, controls, rest, compact=True)
     first = {row.target: row for row in reversed(old)}
-    return rest + [first.get(row.target, row)._replace(control=row.control, page=row.page) for row in laid.rows]
+    placed = [first.get(row.target, row)._replace(control=row.control, page=row.page) for row in laid.rows]
+    return rest + [row._replace(group=group.key) for row in placed]
 
 
 def retargeted(group: Group, moved: dict[str, str]) -> Group:
     """`group` with the targets of `moved` (old to new) renamed."""
-    rows = tuple(row._replace(target=moved.get(row.target, row.target)) for row in group.rows)
-    return group._replace(rows=rows, cleared=frozenset(moved.get(target, target) for target in group.cleared))
+    emptied = frozenset(moved.get(target, target) for target in group.cleared)
+    return group._replace(rows=tuple(renamed(group.rows, moved)), cleared=emptied)
 
 
 def cleared(group: Group, control: str, page: int) -> Group:

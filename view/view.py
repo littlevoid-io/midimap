@@ -23,8 +23,8 @@ HELP = {
 
 class ViewExt(LittleExt):
     """Screen map of the surface: a page in `webrender`, served by `webserver` on 127.0.0.1. `Send` gives it the state
-    snapshot (`in_state`, the surface pars and its auto groups); `Receive` applies its messages; `Drop` binds dropped
-    pars and maps dropped operators at the control the page finds under the cursor, and `Hover` / `Point` let it mark
+    snapshot (`in_state` and the surface pars); `Receive` applies its messages; `Drop` binds dropped pars and writes
+    dropped operators to the map at the control the page finds under the cursor, and `Hover` / `Point` let it mark
     that control before the drop; `Mouse` hands it the held mouse."""
 
     def __init__(self, ownerComp: COMP):
@@ -68,8 +68,7 @@ class ViewExt(LittleExt):
     def Send(self) -> None:
         """Sends the state snapshot to the pages."""
         surface = parent.Surface.par
-        groups = requireExtension(parent.Surface, SurfaceExt).Map.auto.labels()
-        info = {"page": int(surface.Page.eval()), "pages": int(surface.Pages.eval()), "groups": groups,
+        info = {"page": int(surface.Page.eval()), "pages": int(surface.Pages.eval()),
                 "status": surface.Status.eval(), "selected": self.ownerComp.par.Selected.eval()}
         self._send(snapshot(cells(self.ownerComp.opex("in_state").asType(DAT)), **info))
 
@@ -90,14 +89,15 @@ class ViewExt(LittleExt):
         elif kind == "move":
             surface.Edits.move(str(message.get("source", "")), control, insert)
         elif kind == "group":
-            regroup(surface.Edits, str(message.get("key", "")), str(message.get("action", "")), control)
+            name, action = str(message.get("key", "")), str(message.get("action", ""))
+            regroup(surface.Edits, name, bool(message.get("auto")), action, control)
         elif kind == "hit" and message.get("id") in self._drops:
             land(surface.Edits, self._drops.pop(message["id"]), control, insert)
 
     def Drop(self, items: list[Any], u: float, v: float) -> None:
         """Asks the page for the control at (u, v) of the panel; its `hit` answer binds the dropped pars and maps the
         dropped operators there."""
-        found = dropped(items, self._shift())
+        found = dropped(items)
         if found is None:
             return
         self._drop += 1
@@ -122,12 +122,6 @@ class ViewExt(LittleExt):
 
     def Show(self) -> None:
         self.ownerComp.openViewer()
-
-    def _shift(self) -> bool:
-        """Shift at the last key event (`keyboardin`): TouchDesigner tells a drop no modifier keys."""
-        keys = self.ownerComp.opex("keyboardin").asType(keyboardinDAT)
-        last = keys[keys.numRows - 1, "shift"]
-        return keys.numRows > 1 and last is not None and last.val == "1"
 
     def _send(self, message: dict[str, Any]) -> None:
         text = json.dumps(message)

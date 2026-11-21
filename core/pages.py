@@ -17,27 +17,28 @@ def onPage(rows: list[Row], page: int) -> list[Row]:
     return [row for row in rows if row.page == page or (row.page is None and row.control not in paged)]
 
 
-def layered(manual: list[Row], groups: list[Group], page: int) -> list[tuple[Row, str]]:
-    """Live rows of `page` as (row, group key): the manual rows (key ``), then per group the auto rows whose control
-    and target no row before them uses."""
-    live = [(row, "") for row in onPage(manual, page)]
+def layered(manual: list[Row], groups: list[Group], page: int) -> list[tuple[Row, bool]]:
+    """Live rows of `page` as (row, auto): the manual rows, then per group the auto rows whose control and target no
+    row before them uses, named by their group (its key)."""
+    live = [(row, False) for row in onPage(manual, page)]
     for group in groups:
         controls = {row.control for row, _ in live}
         targets = {row.target for row, _ in live}
         free = [row for row in group.rows if row.page == page and row.control not in controls and row.target not in targets]
-        live += [(row, group.key) for row in free]
+        live += [(row._replace(group=group.key), True) for row in free]
     return live
 
 
 def shown(manual: list[Row], group: Group) -> list[Row]:
-    """Rows of `group` that no manual row hides."""
-    return [row for row in group.rows if (row, group.key) in layered(manual, [group], row.page or group.page)]
+    """Rows of `group` that no manual row hides, named by the group, page by page."""
+    pages = dict.fromkeys(row.page or group.page for row in group.rows)
+    return [row for page in pages for row, auto in layered(manual, [group], page) if auto]
 
 
 def bindings(manual: list[Row], groups: list[Group], page: int, params: dict[str, Param]) -> list[Binding]:
     """Bindings of `page`. Parameter rows whose target is not in `params` are left out (see `missing`)."""
     live = layered(manual, groups, page)
-    return [_binding(row, key, params) for row, key in live if isAction(row.target) or row.target in params]
+    return [_binding(row, auto, params) for row, auto in live if isAction(row.target) or row.target in params]
 
 
 def missing(rows: list[Row], params: dict[str, Param]) -> list[str]:
@@ -46,5 +47,5 @@ def missing(rows: list[Row], params: dict[str, Param]) -> list[str]:
     return list(dict.fromkeys(targets))
 
 
-def _binding(row: Row, group: str, params: dict[str, Param]) -> Binding:
-    return action(row) if isAction(row.target) else resolve(row, params[row.target], group)
+def _binding(row: Row, auto: bool, params: dict[str, Param]) -> Binding:
+    return action(row) if isAction(row.target) else resolve(row, params[row.target], auto)

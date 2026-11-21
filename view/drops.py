@@ -14,8 +14,6 @@ class Dropped(NamedTuple):
 
     pars: list[Par]
     sources: list[OP]
-    # Shift was held: the operators are auto-mapped, not written to the map.
-    auto: bool = False
 
 
 def droppedPars(item: Any) -> list[Par]:
@@ -25,24 +23,29 @@ def droppedPars(item: Any) -> list[Par]:
     return [item] if isinstance(item, td.Par) else []
 
 
-def dropped(items: list[Any], auto: bool = False) -> Dropped | None:
+def dropped(items: list[Any]) -> Dropped | None:
     """The pars and operators among `items`; None without any."""
     pars = [par for item in items for par in droppedPars(item)]
     sources = [item for item in items if isinstance(item, td.OP)]
-    return Dropped(pars, sources, auto) if pars or sources else None
+    return Dropped(pars, sources) if pars or sources else None
 
 
 def land(edits: Edits, items: Dropped, control: str, insert: bool) -> None:
-    """Operators are mapped from `control` on (none: the first control), pars are bound to it."""
+    """Operators are written to the map as groups from `control` on (none: the first control), pars are bound to it."""
     if items.sources:
-        edits.automap(items.sources, control, keep=not items.auto)
+        edits.group(items.sources, control)
     elif control:
         edits.assign(control, items.pars, insert)
 
 
-def regroup(edits: Edits, key: str, action: str, control: str) -> None:
-    """An action of a group tab: `move` (to `control`), `keep` (write to the map), `remove`."""
-    if action == "move":
-        edits.regroup(key, control)
-    elif action in ("keep", "remove"):
-        edits.release([key], keep=action == "keep")
+def regroup(edits: Edits, name: str, auto: bool, action: str, control: str) -> None:
+    """An action of a group tab: `move` (to `control`), `remove`, and for the auto group `keep` (write it to the
+    map)."""
+    if auto and action == "move":
+        edits.restart(control)
+    elif auto and action in ("keep", "remove"):
+        edits.release(keep=action == "keep")
+    elif action == "move":
+        edits.regroup(name, control)
+    elif action == "remove":
+        edits.remove(name)

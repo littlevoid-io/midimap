@@ -25,12 +25,15 @@
   .cell div { display: flex; align-items: baseline; gap: 6px; }
   .cell.bound { opacity: 1; border-top: 2px solid var(--color); }
   .cell.auto { border-top-style: dashed; }
-  .cell.grouped { outline: 1px dashed var(--auto); outline-offset: 2px; }
+  .cell.grouped { outline: 1px solid var(--dim); outline-offset: 2px; }
+  .cell.grouped:where(.auto) { outline: 1px dashed var(--auto); }
   .cell.selected, .cell.over { outline: 2px solid var(--accent); outline-offset: 1px; }
   .cell.before { box-shadow: -5px 0 0 -1px var(--accent); }
   .cell.over, .cell.before { opacity: 1; }
   #tab { position: absolute; z-index: 1; display: flex; align-items: center; gap: 4px; padding: 2px 3px 2px 8px;
-         transform: translateY(-75%); border-radius: 4px; background: var(--auto); font-size: 11px; }
+         transform: translateY(-75%); border-radius: 4px; background: var(--line); font-size: 11px; }
+  #tab.auto { background: var(--auto); }
+  #tab:not(.auto) #keep { display: none; }
   #tab[hidden] { display: none; }
   #tab span { cursor: grab; }
   #tab button { padding: 0 6px; }

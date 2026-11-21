@@ -170,20 +170,20 @@
   "snapshot": [
     {
       "cells": [
-        ["control", "kind", "row", "column", "target", "label", "text", "position", "color", "group"],
-        ["k1", "encoder", "1", "3", "a:X", "Size", "0.25", "0.5000", "ff8000", ""],
-        ["b1", "button", "8", "3", "a:On", "Enable", "On", "1.0000", "0050ff", "17"],
-        ["k2", "encoder", "1", "4", "", "", "", "", "", ""]
+        ["control", "kind", "row", "column", "target", "label", "text", "position", "color", "group", "auto"],
+        ["k1", "encoder", "1", "3", "a:X", "Size", "0.25", "0.5000", "ff8000", "a", ""],
+        ["b1", "button", "8", "3", "b:On", "Enable", "On", "1.0000", "0050ff", "b", "1"],
+        ["k2", "encoder", "1", "4", "", "", "", "", "", "", ""]
       ],
-      "info": {"page": 1, "pages": 2, "selected": "k1", "status": "ready", "groups": {"17": "demo"}},
+      "info": {"page": 1, "pages": 2, "selected": "k1", "status": "ready"},
       "message": {
         "type": "state",
         "controls": [
-          {"control": "k1", "kind": "encoder", "row": 1, "column": 3, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": ""},
-          {"control": "b1", "kind": "button", "row": 8, "column": 3, "target": "a:On", "label": "Enable", "text": "On", "position": 1, "color": "0050ff", "group": "17"},
-          {"control": "k2", "kind": "encoder", "row": 1, "column": 4, "target": "", "label": "", "text": "", "position": null, "color": null, "group": ""}
+          {"control": "k1", "kind": "encoder", "row": 1, "column": 3, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "a", "auto": false},
+          {"control": "b1", "kind": "button", "row": 8, "column": 3, "target": "b:On", "label": "Enable", "text": "On", "position": 1, "color": "0050ff", "group": "b", "auto": true},
+          {"control": "k2", "kind": "encoder", "row": 1, "column": 4, "target": "", "label": "", "text": "", "position": null, "color": null, "group": "", "auto": false}
         ],
-        "page": 1, "pages": 2, "selected": "k1", "status": "ready", "groups": {"17": "demo"}
+        "page": 1, "pages": 2, "selected": "k1", "status": "ready"
       }
     }
   ]

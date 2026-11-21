@@ -1,35 +1,34 @@
-"""The map of the `surface` COMP: the rows of `table_map`, the auto groups and the pars they name."""
+"""The map of the `surface` COMP: the rows of `table_map`, the auto group and the pars they name."""
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.groups import Groups, Saved
+from littlelib.midi.surface.comp.followed import Followed, Saved
 from littlelib.midi.surface.comp.targets import address, cells, describe, fill, find
-from littlelib.midi.surface.core.automap import layout
 from littlelib.midi.surface.core.pages import layered, pageCount
-from littlelib.midi.surface.core.rows import Row, isAction, parseMap, toCells
+from littlelib.midi.surface.core.rows import Row, isAction, parseMap, renamed, toCells
 
 if TYPE_CHECKING:
     from littlelib.midi.surface.core.params import Param
     from littlelib.midi.surface.core.profile import Control
 
-# The rows of the map and the auto groups: what an edit changes and an undo brings back.
+# The rows of the map and the auto group: what an edit changes and an undo brings back.
 State = tuple[list[Row], Saved]
 
 
 class Mapping:
     """New rows are written to `table_map`: `datexec_tables` then loads and binds again. Any other change (the auto
-    groups live in memory) calls `changed`. Edits: `comp/edits.py`."""
+    group lives in memory) calls `changed`. Edits: `comp/edits.py`."""
 
     def __init__(self, ownerComp: COMP, changed: Callable[[], None]):
         self._comp = ownerComp
         self._changed = changed
         self.rows: list[Row] = []
-        self.auto = Groups(ownerComp)
+        self.auto = Followed(ownerComp)
         self.controls: list[Control] = []
-        # Par of every parameter target that is found: of the rows (below `Root`), and of the auto-mapped operators.
+        # Par of every parameter target that is found: of the rows (below `Root`), and of the auto-mapped operator.
         self.targets: dict[str, Par] = {}
 
     def load(self, controls: list[Control]) -> None:
@@ -42,31 +41,23 @@ class Mapping:
         root = self.root()
         moved = {name: address(root, par) for name, par in self.targets.items() if par.valid}
         self.auto.retarget(moved)
-        rows = [row._replace(target=moved.get(row.target, row.target)) for row in self.rows]
+        rows = renamed(self.rows, moved)
         return rows != self.rows and fill(self._table(), toCells(rows))
 
     def resolve(self) -> dict[str, Param]:
-        """Finds the target pars and lays out the auto groups; returns what the mapping needs to know of each target."""
+        """Finds the target pars and lays out the auto group; returns what the mapping needs to know of each target."""
         root = self.root()
         names = {row.target for row in self.rows if not isAction(row.target)}
         offers = self.auto.offers(root)
         found = {name: par for name in names if (par := find(root, name)) is not None}
-        self.targets = found | {name: par for pars in offers.values() for name, par in pars.items()}
+        self.targets = found | offers
         params = {name: param for name, par in self.targets.items() if (param := describe(name, par)) is not None}
-        wanted = {key: [params[name] for name in pars if name in params] for key, pars in offers.items()}
-        packed = set(offers) if self._comp.par.Closegaps.eval() else self.auto.packed
-        self.auto.items = layout(self.auto.items, wanted, self.controls, self.rows, frozenset(packed))
-        self.auto.packed = set()
+        wanted = [params[name] for name in offers if name in params]
+        self.auto.lay(wanted, self.controls, self.rows, bool(self._comp.par.Closegaps.eval()))
         return params
 
-    def offered(self) -> dict[str, list[Param]]:
-        """The parameters each auto group offers, by key."""
-        offers = self.auto.offers(self.root())
-        return {key: [param for name, par in pars.items() if (param := describe(name, par)) is not None]
-                for key, pars in offers.items()}
-
     def pages(self) -> int:
-        return pageCount(self.rows + self.auto.rows())
+        return pageCount(self.rows + [row for group in self.auto.groups() for row in group.rows])
 
     def page(self) -> int:
         """`Page`, from 1 to the empty page after the last one."""
@@ -74,12 +65,12 @@ class Mapping:
 
     def bound(self, page: int) -> set[str]:
         """Controls with a live binding on `page`."""
-        return {row.control for row, _ in layered(self.rows, self.auto.items, page)}
+        return {row.control for row, _ in layered(self.rows, self.auto.groups(), page)}
 
     def poll(self) -> None:
-        """Follows the selection while `Follow` is on, and binds again when an auto-mapped operator changed its pars
+        """Follows the selection while `Follow` is on, and binds again when the auto-mapped operator changed its pars
         (`chopexec_poll`, 4 times a second: TouchDesigner has no event for either)."""
-        followed = bool(self._comp.par.Follow.eval()) and self.auto.follow(self.page())
+        followed = bool(self._comp.par.Follow.eval()) and self.auto.track(self.page())
         if followed or self.auto.stale(self.root()):
             self._changed()
 

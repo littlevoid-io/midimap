@@ -40,22 +40,24 @@ class Binding(NamedTuple):
     color: str | None
     stepped: bool
     options: tuple[str, ...]
-    # Key of the auto group the binding comes from; empty for a row of the map.
+    # Name of the group of the row; empty without one.
     group: str
+    # True for a row of the auto group (in memory), False for a row of the map.
+    auto: bool
 
 
-def resolve(row: Row, param: Param, group: str = "") -> Binding:
+def resolve(row: Row, param: Param, auto: bool = False) -> Binding:
     """The binding of a parameter row: cells left at their default follow `param`."""
     mode = row.mode or SWITCHES.get(param.style, "range")
     low = param.low if row.low is None else row.low
     high = param.high if row.high is None else row.high
     stepped = param.style in STEPPED
     return Binding(row.control, row.target, mode, low, high, row.curve or LINEAR, row.label or param.label, row.color,
-                   stepped, param.options, group)
+                   stepped, param.options, row.group or "", auto)
 
 
 def action(row: Row) -> Binding:
     """The binding of an action row: a press runs the action named by the target."""
     label = row.label or ACTIONS[row.target]
-    return Binding(row.control, row.target, ACTION, 0.0, 1.0, LINEAR, label, row.color, True, (), "")
+    return Binding(row.control, row.target, ACTION, 0.0, 1.0, LINEAR, label, row.color, True, (), row.group or "", False)
 

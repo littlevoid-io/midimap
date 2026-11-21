@@ -2,12 +2,16 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from typing import NamedTuple
 
 from littlelib.midi.surface.core.tables import DEFAULT, body, number, trimmed
 from littlelib.utils.easing.easing import EASINGS
 
-MAP_COLUMNS: tuple[str, ...] = ("control", "target", "page", "mode", "min", "max", "curve", "label", "color")
+MAP_COLUMNS: tuple[str, ...] = ("control", "target", "page", "mode", "min", "max", "curve", "label", "color",
+                                 "group")
+# A map may lack the columns after these (a file written before a column was added).
+REQUIRED = 2
 # `range`: the control's position, shaped by the curve, over `min`..`max`. `toggle`: a press flips between `min` and
 # `max`. `pulse`: `max` while pressed, `min` after.
 MODES = ("range", "toggle", "pulse")
@@ -30,6 +34,8 @@ class Row(NamedTuple):
     label: str | None = None
     # `rrggbb`
     color: str | None = None
+    # Name of the group the row belongs to. An operator dropped on the map is a group, named by its owner path.
+    group: str | None = None
 
 
 def isAction(target: str) -> bool:
@@ -39,7 +45,7 @@ def isAction(target: str) -> bool:
 def parseMap(cells: list[list[str]]) -> list[Row]:
     """Rows of the map table. Raises on a wrong header, a missing control or target, an unknown action, mode or curve,
     a bad number, page or color."""
-    return [_row(lineNumber, line) for lineNumber, line in body(cells, MAP_COLUMNS, "map")]
+    return [_row(lineNumber, line) for lineNumber, line in body(cells, MAP_COLUMNS, "map", REQUIRED)]
 
 
 def toCells(rows: list[Row]) -> list[list[str]]:
@@ -47,14 +53,22 @@ def toCells(rows: list[Row]) -> list[list[str]]:
     return [list(MAP_COLUMNS)] + [trimmed(_cells(row)) for row in rows]
 
 
+def renamed(rows: Iterable[Row], moved: dict[str, str]) -> list[Row]:
+    """`rows` with the targets of `moved` (old to new) renamed. A group named by an owner that moved follows it."""
+    owners = {old.rpartition(PARAMETER)[0]: new.rpartition(PARAMETER)[0] for old, new in moved.items()}
+    targeted = [row._replace(target=moved.get(row.target, row.target)) for row in rows]
+    return [row._replace(group=owners.get(row.group, row.group)) if row.group else row for row in targeted]
+
+
 def _cells(row: Row) -> list[str]:
     numbers = [DEFAULT if value is None else number(value) for value in (row.page, row.low, row.high)]
-    texts = [value or DEFAULT for value in (row.mode, row.curve, row.label, row.color)]
+    texts = [value or DEFAULT for value in (row.mode, row.curve, row.label, row.color, row.group)]
     return [row.control, row.target, numbers[0], texts[0], numbers[1], numbers[2], *texts[1:]]
 
 
 def _row(lineNumber: int, line: list[str]) -> Row:
-    control, target, page, mode, low, high, curve, label, color = (None if cell == DEFAULT else cell for cell in line)
+    cells = (None if cell == DEFAULT else cell for cell in line)
+    control, target, page, mode, low, high, curve, label, color, group = cells
     if not control or not target:
         raise ValueError(f"map line {lineNumber}: needs a control and a target")
     if isAction(target) and target not in ACTIONS:
@@ -65,7 +79,8 @@ def _row(lineNumber: int, line: list[str]) -> Row:
         raise ValueError(f"map line {lineNumber}: curve {curve!r} is not one of {tuple(EASINGS)}")
     if color and not COLOR.match(color):
         raise ValueError(f"map line {lineNumber}: color {color!r} is not rrggbb")
-    return Row(control, target, _page(lineNumber, page), mode, *_range(lineNumber, low, high), curve, label, color)
+    return Row(control, target, _page(lineNumber, page), mode, *_range(lineNumber, low, high), curve, label, color,
+               group)
 
 
 def _page(lineNumber: int, page: str | None) -> int | None:

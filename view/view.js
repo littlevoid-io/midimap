@@ -2,13 +2,13 @@
 // `hover` marks the control under a point of the panel (a drag over it in TouchDesigner); `hit` asks for it (a drop).
 import { mark, watchDrags, zoneAt } from "./drag.js";
 
-const HINT = "Drop a parameter or an operator on a control. With Shift an operator is auto-mapped";
+const HINT = "Drop a parameter or an operator on a control";
 const RETRY_MS = 2000;
 const grid = document.getElementById("grid");
 const tab = document.getElementById("tab");
 const cells = new Map();
 let socket = null;
-let state = { controls: [], selected: "", groups: {} };
+let state = { controls: [], selected: "" };
 
 function send(message) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
@@ -24,10 +24,15 @@ function createCell(name) {
   return cell;
 }
 
+// Whether `control` is in the group of `lead`: the group of the map with its name, or the auto group.
+function inGroup(control, lead) {
+  return Boolean(lead?.group) && control.group === lead.group && control.auto === lead.auto;
+}
+
 function updateCell(cell, control, selected, grouped) {
   cell.className = `cell ${control.kind}`;
   cell.classList.toggle("bound", control.target !== "");
-  cell.classList.toggle("auto", control.group !== "");
+  cell.classList.toggle("auto", control.auto);
   cell.classList.toggle("grouped", grouped);
   cell.classList.toggle("selected", selected);
   cell.style.gridRow = control.row;
@@ -39,7 +44,7 @@ function updateCell(cell, control, selected, grouped) {
   cell.querySelector("span").textContent = control.text;
 }
 
-function renderCells(next, group) {
+function renderCells(next, lead) {
   const names = new Set(next.controls.map((control) => control.control));
   for (const [name, cell] of cells) {
     if (names.has(name)) continue;
@@ -48,7 +53,7 @@ function renderCells(next, group) {
   }
   for (const control of next.controls) {
     const cell = cells.get(control.control) ?? createCell(control.control);
-    const flags = [control.control === next.selected, group !== "" && control.group === group];
+    const flags = [control.control === next.selected, inGroup(control, lead)];
     const key = JSON.stringify([control, flags]);
     if (cell.dataset.key !== key) updateCell(cell, control, ...flags);
     cell.dataset.key = key;
@@ -57,13 +62,14 @@ function renderCells(next, group) {
   grid.style.setProperty("--rows", Math.max(1, ...next.controls.map((control) => control.row)));
 }
 
-// The tab of the auto group of the selected control, on the first cell of the group.
-function renderTab(next, group) {
-  const first = cells.get(next.controls.find((control) => group !== "" && control.group === group)?.control);
+// The tab of the group of the selected control (`lead`), on the first cell of the group.
+function renderTab(next, lead) {
+  const first = cells.get(next.controls.find((control) => inGroup(control, lead))?.control);
   tab.hidden = !first;
   if (!first) return;
-  tab.dataset.key = group;
-  tab.querySelector("span").textContent = next.groups[group] ?? "";
+  tab.dataset.key = lead.group;
+  tab.classList.toggle("auto", lead.auto);
+  tab.querySelector("span").textContent = lead.group;
   tab.style.left = `${first.offsetLeft}px`;
   tab.style.top = `${first.offsetTop}px`;
 }
@@ -73,7 +79,7 @@ function renderInfo(next, selected) {
   document.getElementById("page").textContent = `Page ${next.page} / ${next.pages}`;
   document.getElementById("control").textContent = selected?.control ?? "";
   document.getElementById("target").textContent = selected ? selected.target || `not mapped. ${HINT}` : HINT;
-  const value = [selected?.label, selected?.text, selected?.group ? "(auto)" : ""].filter(Boolean).join(" ");
+  const value = [selected?.label, selected?.text, selected?.auto ? "(auto)" : ""].filter(Boolean).join(" ");
   document.getElementById("value").textContent = selected?.target ? value : "";
   document.getElementById("clear").disabled = !selected?.target;
 }
@@ -93,8 +99,8 @@ function receive(event) {
   if (message.type !== "state") return;
   state = message;
   const selected = message.controls.find((control) => control.control === message.selected);
-  renderCells(message, selected?.group ?? "");
-  renderTab(message, selected?.group ?? "");
+  renderCells(message, selected);
+  renderTab(message, selected);
   renderInfo(message, selected);
 }
 
@@ -104,12 +110,13 @@ function connect() {
   socket.addEventListener("close", () => setTimeout(connect, RETRY_MS));
 }
 
-function group(action, key = tab.dataset.key, control = "") {
-  send({ type: "group", key, action, control });
+// An action of the tab on its group.
+function group(action, control = "") {
+  send({ type: "group", key: tab.dataset.key, auto: tab.classList.contains("auto"), action, control });
 }
 
 function dropped(origin, zone) {
-  if (origin.group) group("move", origin.group, zone.control);
+  if (origin.group) group("move", zone.control);
   else send({ type: "move", source: origin.source, ...zone });
   send({ type: "select", control: zone.control });
 }

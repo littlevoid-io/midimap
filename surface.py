@@ -24,7 +24,7 @@ class SurfaceExt(LittleExt):
     """MIDI controller mapped to parameters. `Load` reads the profile and map tables, `Bind` makes one page live,
     `Receive` turns device messages into parameter writes, `Flush` sends colors, display text and encoder positions
     and fills `table_state` (read by the screen map, `view`). `Map` holds the map; `Edits` changes it (`assign`,
-    `move`, `clear`, `automap`, `regroup`, `release`), each as an undo step.
+    `move`, `clear`, `group`, `regroup`, `remove`, `restart`, `release`), each as an undo step.
     The control pars (page `Controls`) are bound to their targets: an edit anywhere reaches `parexec_surface`, which
     flushes. `opexec_targets` binds again after a rename or removal of a target owner; the map rows follow."""
 
@@ -78,13 +78,13 @@ class SurfaceExt(LittleExt):
         pages = max(mapping.pages(), page)
         setIfChanged(pars.Pages, "val", pages)
         setIfChanged(pars.Page, "val", page)
-        live = bindings(mapping.rows, mapping.auto.items, page, params)
+        live = bindings(mapping.rows, mapping.auto.groups(), page, params)
         self._session.bind(live)
         bindControls(self.ownerComp, self._controls, live, mapping.targets)
         owners = " ".join(sorted({par.owner.path for par in mapping.targets.values()}))
         setIfChanged(self.ownerComp.opex("opexec_targets").asType(opexecuteDAT).par.op, "val", owners)
         setIfChanged(pars.Missing, "val", " ".join(missing(mapping.rows, params)))
-        setIfChanged(pars.Automapped, "val", " ".join(mapping.auto.labels().values()))
+        setIfChanged(pars.Automapped, "val", " ".join(group.key for group in mapping.auto.groups()))
         self._device.title(page, pages)
         self.Flush()
 
