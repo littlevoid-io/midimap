@@ -18,6 +18,6 @@ def onValueChange(panelValue: PanelValue, prev: float) -> None:
     if panelValue.name.startswith("dragroll"):
         view.Point(panel.dragrollu.val, panel.dragrollv.val)
     elif held or panel.inside.val:
-        view.Mouse(panel.insideu.val, panel.insidev.val, held)
+        view.Mouse(panel.insideu.val, panel.insidev.val, held, bool(panel.ctrl.val), bool(panel.shift.val))
     else:
         view.Mouse(*REST, False)

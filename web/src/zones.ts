@@ -38,3 +38,17 @@ export function zoneAt(x: number, y: number): Zone {
 export function panelZone(u: number, v: number): Zone {
   return zoneAt(u * innerWidth, (1 - v) * innerHeight)
 }
+
+// A rectangle in pixels of the page.
+export type Box = { left: number; top: number; width: number; height: number }
+
+// The controls with a binding whose cell touches `box`, in the order of the page.
+export function boundIn(box: Box): string[] {
+  const cells = [...document.querySelectorAll('.bound')].filter(isCell)
+  return cells.filter((cell) => touches(cell.getBoundingClientRect(), box)).map((cell) => cell.dataset.control)
+}
+
+function touches(cell: DOMRect, box: Box): boolean {
+  const across = cell.left <= box.left + box.width && cell.right >= box.left
+  return across && cell.top <= box.top + box.height && cell.bottom >= box.top
+}

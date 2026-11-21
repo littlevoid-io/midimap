@@ -1,7 +1,8 @@
-"""Edits of the map rows: binding targets to controls (drop), moving, clearing and coloring bindings."""
+"""Edits of the map rows: binding targets to controls (drop), moving, clearing, coloring and grouping bindings."""
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
+from itertools import count
 
 from littlelib.midi.surface.core.pages import onPage
 from littlelib.midi.surface.core.profile import Control
@@ -44,6 +45,26 @@ def colored(rows: list[Row], picked: list[Row], color: str) -> list[Row]:
     if color and not COLOR.match(color):
         raise ValueError(f"color {color!r} is not rrggbb")
     return [row._replace(color=color or None) if row in picked else row for row in rows]
+
+
+def packed(controls: list[Control], sources: Collection[str], start: str) -> dict[str, str]:
+    """The moves (control to control) that take the controls of `sources`, in profile order, to `start` and the
+    controls of its kind after it, without gaps. Sources beyond the last control stay; so does one that is in
+    place."""
+    order = [control.name for control in controls if control.name in sources]
+    moves = zip(order, span(controls, start, len(order)), strict=False)
+    return {source: control for source, control in moves if source != control}
+
+
+def grouped(rows: list[Row], picked: list[Row], group: str | None) -> list[Row]:
+    """`rows` with the rows of `picked` in `group` (None: in no group)."""
+    return [row._replace(group=group) if row in picked else row for row in rows]
+
+
+def unused(rows: list[Row], stem: str = "group") -> str:
+    """A group name no row has: `stem` with the lowest number from 1."""
+    names = {row.group for row in rows}
+    return next(name for number in count(1) if (name := f"{stem}{number}") not in names)
 
 
 def shifted(controls: list[Control], bound: set[str], start: str, count: int) -> dict[str, str] | None:

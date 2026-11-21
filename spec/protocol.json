@@ -33,7 +33,7 @@
         },
         "page": {"type": "integer"},
         "pages": {"type": "integer"},
-        "selected": {"type": "string"},
+        "selected": {"type": "array", "items": {"type": "string"}},
         "status": {"type": "string"}
       },
       "required": ["type", "controls", "page", "pages", "selected", "status"],
@@ -127,6 +127,17 @@
       "required": ["type", "id", "changes"],
       "additionalProperties": false
     },
+    "Keys": {
+      "type": "object",
+      "description": "The keys held over the panel of the host, which passes none to the page: they count as held with the pointer events of the page.",
+      "properties": {
+        "type": {"const": "keys"},
+        "ctrl": {"type": "boolean"},
+        "shift": {"type": "boolean"}
+      },
+      "required": ["type", "ctrl", "shift"],
+      "additionalProperties": false
+    },
     "ToPage": {
       "description": "A message of the host to the page.",
       "oneOf": [
@@ -135,16 +146,18 @@
         {"$ref": "#/$defs/Hover"},
         {"$ref": "#/$defs/Leave"},
         {"$ref": "#/$defs/Locate"},
-        {"$ref": "#/$defs/Changes"}
+        {"$ref": "#/$defs/Changes"},
+        {"$ref": "#/$defs/Keys"}
       ]
     },
     "Select": {
       "type": "object",
+      "description": "The controls selected on the map, in place of those before.",
       "properties": {
         "type": {"const": "select"},
-        "control": {"type": "string"}
+        "controls": {"type": "array", "items": {"type": "string"}}
       },
-      "required": ["type", "control"],
+      "required": ["type", "controls"],
       "additionalProperties": false
     },
     "Turn": {
@@ -159,9 +172,9 @@
     },
     "Target": {
       "type": "object",
-      "description": "What an action or a property applies to: the binding of the control `name`, the group `name` of the map, or the auto group (`name`: its key, not read).",
+      "description": "What an action or a property applies to: the binding of the control `name`, the bindings of the selected controls (`name` is not read: the host holds the selection), the group `name` of the map, or the auto group (`name`: its key, not read).",
       "properties": {
-        "kind": {"enum": ["control", "group", "auto"]},
+        "kind": {"enum": ["control", "selection", "group", "auto"]},
         "name": {"type": "string"}
       },
       "required": ["kind", "name"],
@@ -169,10 +182,10 @@
     },
     "Act": {
       "type": "object",
-      "description": "An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from there on down. `remove`: a binding is cleared, a group loses its rows, the auto group ends. `sort`: a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map. A target without the action: nothing happens.",
+      "description": "An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from there on down, the bindings of a selection fill `control` and the controls after it. `remove`: bindings are cleared, a group loses its rows, the auto group ends. `sort`: a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map. `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are in no group. A target without the action: nothing happens.",
       "properties": {
         "type": {"const": "act"},
-        "action": {"enum": ["move", "remove", "sort", "keep"]},
+        "action": {"enum": ["move", "remove", "sort", "keep", "group", "ungroup"]},
         "target": {"$ref": "#/$defs/Target"},
         "control": {"type": "string"},
         "insert": {"type": "boolean"}
@@ -182,9 +195,10 @@
     },
     "Properties": {
       "type": "object",
-      "description": "Cells of map rows. `color`: `rrggbb`, empty for the default color.",
+      "description": "Cells of map rows. `color`: `rrggbb`, empty for the default color. `group`: the new name of a group; only a group has it.",
       "properties": {
-        "color": {"type": "string"}
+        "color": {"type": "string"},
+        "group": {"type": "string"}
       },
       "required": [],
       "additionalProperties": false

@@ -2,7 +2,9 @@
 import { computed } from 'vue'
 import type { Change, ControlState } from '../protocol'
 import { press } from '../state/drag'
-import { select } from '../state/map'
+import { keysOf } from '../state/keys'
+import { begin } from '../state/lasso'
+import { click, picked, SELECTION } from '../state/map'
 
 // `insert`: a drop inserts before this control. `change`: what the previewed edit does to it.
 const props = defineProps<{
@@ -20,8 +22,16 @@ const place = computed(() => ({
   '--change': props.change ? `#${props.change.color}` : undefined,
 }))
 
+// A press on a bound cell can start a drag: of its binding, or of every selected binding when it is one of several.
+// On a cell without a binding it can start the selection rectangle, which also takes its click.
 function pressed(event: PointerEvent): void {
-  if (props.control.target) press({ kind: 'control', name: props.control.control }, event)
+  if (!props.control.target) return begin(event, props.control.control)
+  const many = props.selected && picked.value.length > 1
+  press(many ? SELECTION : { kind: 'control', name: props.control.control }, event)
+}
+
+function clicked(event: MouseEvent): void {
+  if (props.control.target) click(props.control.control, keysOf(event))
 }
 </script>
 
@@ -32,7 +42,7 @@ function pressed(event: PointerEvent): void {
     :style="place"
     :data-control="control.control"
     :data-change="change?.kind"
-    @click="select(control.control)"
+    @click="clicked"
     @pointerdown="pressed"
   >
     <span class="fill" />

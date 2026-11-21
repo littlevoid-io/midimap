@@ -30,3 +30,14 @@ test('a tab dragged onto a control moves its group there, without an insert', ()
   })
   expect(dragEdit(GROUP, { control: '', insert: false })).toBeNull()
 })
+
+test('selected bindings dragged onto a control move there, also onto one of their own', () => {
+  const selection: Target = { kind: 'selection', name: '' }
+  expect(dragEdit(selection, { control: 'k9', insert: true })).toEqual({
+    type: 'act',
+    action: 'move',
+    target: selection,
+    control: 'k9',
+    insert: false,
+  })
+})

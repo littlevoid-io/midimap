@@ -43,3 +43,19 @@ def tinted(rows: list[Row], picked: list[Row], controls: list[Control], page: in
     others = [row for row in rows if row not in picked]
     color = held or fresh(others, controls, {row.control for row in picked}, page)
     return [row._replace(color=color) if row in picked and not row.color else row for row in rows]
+
+
+def loosened(rows: list[Row], picked: list[Row], controls: list[Control], page: int) -> list[Row]:
+    """`rows` with the rows of `picked` that are in a group in none, each with a color of its own: the freshest for
+    its control on `page`, one row after the other in profile order. The first row of a group that ends keeps the
+    color of the group."""
+    order = {control.name: index for index, control in enumerate(controls)}
+    leaving = sorted((row for row in picked if row.group), key=lambda row: order.get(row.control, len(order)))
+    held = {row.group for row in rows if row not in leaving}
+    for row in leaving:
+        index = rows.index(row)
+        others = rows[:index] + rows[index + 1:]
+        color = fresh(others, controls, {row.control}, page) if row.group in held else row.color
+        held.add(row.group)
+        rows = [*rows[:index], row._replace(group=None, color=color), *rows[index + 1:]]
+    return rows

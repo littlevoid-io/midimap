@@ -1,21 +1,27 @@
 <script setup lang="ts">
-import { ArrowDownUp, GripVertical, Save, Trash2, X } from '@lucide/vue'
+import { ArrowDownUp, Group, Save, Trash2, Ungroup, X } from '@lucide/vue'
 import { computed, onMounted, onUnmounted, onUpdated, ref, useTemplateRef } from 'vue'
-import { press } from '../state/drag'
-import { act, binding, group, grouped, recolor, selected } from '../state/map'
+import { act, binding, group, grouped, picked, recolor, selected, SELECTION } from '../state/map'
 import ColorMenu from './ColorMenu.vue'
+import GroupName from './GroupName.vue'
 import IconButton from './IconButton.vue'
 
-// The action bar of what is selected: the group of the selected control (dragged by its name), then its binding.
-// It sits above a cell, clear of the outlines of the selection and the group and outside the layout of the grid:
-// the first cell of the group, or else the selected cell.
+// The action bar of what is selected: the group every selected control is in (dragged by its name), then the
+// binding of the one selected control, or the bindings of several. It sits above a cell, clear of the outlines and
+// outside the layout of the grid: the first cell of the group, or else the first selected cell with a binding.
 const lead = computed(() => grouped.value[0])
-const anchor = computed(() => lead.value ?? (binding.value ? selected.value : undefined))
+const bound = computed(() => picked.value.filter((control) => control.target))
+const many = computed(() => picked.value.length > 1 && bound.value.length > 0)
+// The selected bindings of the map: an auto row is in no group of the map and has no color.
+const manual = computed(() => bound.value.filter((control) => !control.auto))
+const anchor = computed(() => lead.value ?? bound.value[0])
 // The grid area of the anchor cell. An absolute grid item ends at the edge of the grid unless its end lines are named.
 const place = computed(() => {
   const { row, column } = anchor.value ?? { row: 1, column: 1 }
   return { gridArea: `${row} / ${column} / ${row + 1} / ${column + 1}` }
 })
+// The line between the group part and the part after it.
+const DIVIDED = 'ml-1 border-l border-ink/30 pl-2'
 const area = useTemplateRef<HTMLElement>('area')
 const bar = useTemplateRef<HTMLElement>('bar')
 // The bar grows to the left of its cell where it would leave the grid on the right.
@@ -43,18 +49,16 @@ onUnmounted(() => removeEventListener('resize', fit))
       :class="[lead?.auto ? 'bg-auto' : 'bg-line', flipped ? 'right-0' : 'left-0']"
     >
       <template v-if="group && lead">
-        <span class="flex cursor-grab items-center pr-1" @pointerdown="press(group, $event)">
-          <GripVertical class="size-3.5 opacity-60" />{{ lead.group }}
-        </span>
+        <GroupName :group :name="lead.group" />
         <IconButton label="Sort by parameter order" class="p-0.5" @click="act('sort', group)">
           <ArrowDownUp class="size-3.5" />
         </IconButton>
-        <ColorMenu
-          v-if="group.kind === 'group'"
-          label="Color of the group"
-          :color="lead.color"
-          @pick="recolor(group, $event)"
-        />
+        <template v-if="group.kind === 'group'">
+          <ColorMenu label="Color of the group" :color="lead.color" @pick="recolor(group, $event)" />
+          <IconButton label="Ungroup" class="p-0.5" @click="act('ungroup', group)">
+            <Ungroup class="size-3.5" />
+          </IconButton>
+        </template>
         <IconButton v-else label="Save to map" class="p-0.5" @click="act('keep', group)">
           <Save class="size-3.5" />
         </IconButton>
@@ -62,8 +66,28 @@ onUnmounted(() => removeEventListener('resize', fit))
           <Trash2 class="size-3.5" />
         </IconButton>
       </template>
-      <template v-if="binding && selected">
-        <span class="px-1 opacity-70" :class="{ 'ml-1 border-l border-ink/30 pl-2': group }">
+      <template v-if="many">
+        <span class="px-1 opacity-70" :class="{ [DIVIDED]: group }">{{ bound.length }} bindings</span>
+        <template v-if="manual.length">
+          <IconButton label="Group bindings" class="p-0.5" @click="act('group', SELECTION)">
+            <Group class="size-3.5" />
+          </IconButton>
+          <IconButton
+            v-if="manual.some((control) => control.group)"
+            label="Ungroup bindings"
+            class="p-0.5"
+            @click="act('ungroup', SELECTION)"
+          >
+            <Ungroup class="size-3.5" />
+          </IconButton>
+          <ColorMenu label="Color of the bindings" :color="manual[0].color" @pick="recolor(SELECTION, $event)" />
+        </template>
+        <IconButton label="Clear bindings" class="p-0.5" @click="act('remove', SELECTION)">
+          <X class="size-3.5" />
+        </IconButton>
+      </template>
+      <template v-else-if="binding && selected">
+        <span class="px-1 opacity-70" :class="{ [DIVIDED]: group }">
           {{ selected.control }}
         </span>
         <ColorMenu

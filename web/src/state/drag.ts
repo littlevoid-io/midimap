@@ -1,4 +1,5 @@
-// Drags over the map. Inside the page: a bound cell dragged onto another control moves its binding there, and the
+// Drags over the map. Inside the page: a bound cell dragged onto another control moves its binding there (one of
+// several selected cells: all their bindings, to that control and the ones after it), and the
 // tab of a group, dragged by its label, moves the group to start at a control. From the host: `hover`, `leave` and
 // `locate` (items of TouchDesigner over the panel). Every drag previews its edit.
 import { ref } from 'vue'
@@ -9,7 +10,8 @@ import { send } from './host'
 import { select } from './map'
 import { preview, settle } from './preview'
 
-const THRESHOLD = 6
+// How far the pointer moves from its press before it drags, px.
+export const THRESHOLD = 6
 // The control with the insert bar: a drop inserts before it. '' for none.
 export const insert = ref('')
 let drag: { target: Target; x: number; y: number; active: boolean } | null = null
@@ -41,7 +43,7 @@ function end(event: PointerEvent): void {
   mark(null)
   settle()
   send(edit)
-  select(edit.control)
+  select([edit.control])
 }
 
 function cancel(): void {

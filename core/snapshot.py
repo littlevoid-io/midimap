@@ -19,8 +19,8 @@ def stateCells(controls: list[Control], states: list[State]) -> list[list[str]]:
     return [list(STATE_COLUMNS)] + [_cells(control, byControl.get(control.name)) for control in controls]
 
 
-def snapshot(cells: list[list[str]], page: int, pages: int, selected: str, status: str) -> Snapshot:
-    """The `state` message: the controls of a state table, the page shown, the selected control and the status."""
+def snapshot(cells: list[list[str]], page: int, pages: int, selected: list[str], status: str) -> Snapshot:
+    """The `state` message: the controls of a state table, the page shown, the selected controls and the status."""
     header, *rows = cells or [[]]
     controls = [_control(dict(zip(header, row, strict=False))) for row in rows]
     return {"type": "state", "controls": controls, "page": page, "pages": pages, "selected": selected, "status": status}

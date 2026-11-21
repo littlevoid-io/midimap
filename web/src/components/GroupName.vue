@@ -1,0 +1,43 @@
+<script setup lang="ts">
+import { GripVertical } from '@lucide/vue'
+import { nextTick, ref, useTemplateRef } from 'vue'
+import type { Target } from '../protocol'
+import { press } from '../state/drag'
+import { rename } from '../state/map'
+
+// The name of a group in the tab bar. Dragged, it moves the group. Clicked, the name of a group of the map is
+// edited in place: Enter, or leaving the field, renames the group; Escape leaves the name as it was.
+const props = defineProps<{ group: Target; name: string }>()
+// The name while it is edited.
+const draft = ref<string | null>(null)
+const field = useTemplateRef<HTMLInputElement>('field')
+
+async function edit(): Promise<void> {
+  if (props.group.kind !== 'group') return
+  draft.value = props.name
+  await nextTick()
+  field.value?.select()
+}
+
+function commit(): void {
+  const name = draft.value?.trim()
+  draft.value = null
+  if (name && name !== props.name) rename(props.group, name)
+}
+</script>
+
+<template>
+  <input
+    v-if="draft !== null"
+    ref="field"
+    v-model="draft"
+    aria-label="Name of the group"
+    class="field-sizing-content min-w-8 rounded-sm bg-panel px-1 outline-none select-text"
+    @keydown.enter="commit"
+    @keydown.escape="draft = null"
+    @blur="commit"
+  />
+  <span v-else class="flex cursor-grab items-center pr-1" @pointerdown="press(group, $event)" @click="edit">
+    <GripVertical class="size-3.5 opacity-60" />{{ name }}
+  </span>
+</template>

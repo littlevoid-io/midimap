@@ -16,7 +16,7 @@ from littlelib.utils.extensions.little_ext import LittleExt
 from littlelib.utils.params.params import setIfChanged
 
 HELP = {
-    "Selected": "Control selected on the map.",
+    "Selected": "Controls selected on the map, separated by spaces.",
     "Key": "Key of this session; a page needs it to open the socket (set on start).",
 }
 
@@ -37,6 +37,8 @@ class ViewExt(LittleExt):
         self._drop = 0
         # What is dragged over the panel.
         self._hover: Dropped | None = None
+        # Ctrl and Shift as the pages know them.
+        self._keys = (False, False)
 
     def onInitTD(self) -> None:
         self.Build()
@@ -69,7 +71,7 @@ class ViewExt(LittleExt):
         surface = parent.Surface.par
         state = cells(self.ownerComp.opex("in_state").asType(DAT))
         self._clients.send(snapshot(state, int(surface.Page.eval()), int(surface.Pages.eval()),
-                                    self.ownerComp.par.Selected.eval(), surface.Status.eval()))
+                                    self._selected(), surface.Status.eval()))
 
     def Publish(self) -> None:
         """Sends the bindings of every page to the pages."""
@@ -82,18 +84,21 @@ class ViewExt(LittleExt):
         message: ToHost = json.loads(data)
         surface = requireExtension(parent.Surface, SurfaceExt)
         if message["type"] == "select":
-            setIfChanged(self.ownerComp.par.Selected, "val", message["control"])
+            setIfChanged(self.ownerComp.par.Selected, "val", " ".join(message["controls"]))
             self.Send()
         elif message["type"] == "page":
             surface.Turn(1 if message["step"] > 0 else -1, extend=True)
         elif message["type"] == "preview":
-            found = changed(planned(surface, message["edit"], self._hover), surface.Map.page())
+            found = changed(planned(surface, message["edit"], self._hover, self._selected()), surface.Map.page())
             self._clients.send({"type": "changes", "id": message["id"], "changes": found})
         elif message["type"] == "hit":
             drop: Drop = {"type": "drop", "control": message["control"], "insert": message["insert"]}
-            surface.Edits.commit(planned(surface, drop, self._drops.pop(message["id"], None)))
+            surface.Edits.commit(planned(surface, drop, self._drops.pop(message["id"], None), []))
         else:
-            surface.Edits.commit(planned(surface, message, None))
+            surface.Edits.commit(planned(surface, message, None, self._selected()))
+
+    def _selected(self) -> list[str]:
+        return self.ownerComp.par.Selected.eval().split()
 
     def Drop(self, items: list[Any], u: float, v: float) -> None:
         """Asks the page for the control at (u, v) of the panel; its `hit` answer binds the dropped pars and maps the
@@ -117,9 +122,17 @@ class ViewExt(LittleExt):
         if self._hover is not None:
             self._clients.send({"type": "hover", "u": u, "v": v, "insert": not self._hover.sources})
 
-    def Mouse(self, u: float, v: float, held: bool) -> None:
-        """The left button over the panel, for the page: its press, the moves while it is held, its release."""
+    def Mouse(self, u: float, v: float, held: bool, ctrl: bool = False, shift: bool = False) -> None:
+        """The left button over the panel, for the page: its press, the moves while it is held, its release. `ctrl`
+        and `shift`: the keys held with it, sent to the page when they change (the panel passes it no keys)."""
+        if (ctrl, shift) != self._keys:
+            self._keys = (ctrl, shift)
+            self._clients.send({"type": "keys", "ctrl": ctrl, "shift": shift})
         self.ownerComp.opex("webrender").asType(webrenderTOP).interactMouse(u, v, left=held)
+
+    def Key(self, key: str, character: str, ctrl: bool = False, shift: bool = False) -> None:
+        """A key pressed while the panel has the focus, for the page: text typed into a field of it."""
+        self.ownerComp.opex("webrender").asType(webrenderTOP).sendKey(key, char=character, ctrl=ctrl, shift=shift)
 
     def Show(self) -> None:
         self.ownerComp.openViewer()

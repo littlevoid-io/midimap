@@ -15,8 +15,8 @@ from littlelib.midi.surface.comp.targets import (
     within,
 )
 from littlelib.midi.surface.core.automap import Group, gathered, settled
-from littlelib.midi.surface.core.colors import tinted
-from littlelib.midi.surface.core.edit import colored
+from littlelib.midi.surface.core.colors import loosened, tinted
+from littlelib.midi.surface.core.edit import colored, grouped
 from littlelib.midi.surface.core.pages import shown
 
 if TYPE_CHECKING:
@@ -64,6 +64,20 @@ class Groups:
         """Removes the rows of the group `name` from the map."""
         before = self._map.state()
         return plan(self._map, "Remove group", before, [row for row in self._map.rows if row.group != name])
+
+    def ungroup(self, name: str) -> Plan:
+        """Ends the group `name`: its rows stay in the map, in no group. The first keeps the color of the group, the
+        others get one of their own (`colors`)."""
+        before = self._map.state()
+        picked = [row for row in self._map.rows if row.group == name]
+        rows = loosened(self._map.rows, picked, self._map.controls, self._map.page())
+        return plan(self._map, "Ungroup", before, rows)
+
+    def rename(self, name: str, to: str) -> Plan | None:
+        """Names the group `name` `to`; with the name of another group the two are one. None without a name."""
+        before = self._map.state()
+        picked = [row for row in self._map.rows if row.group == name]
+        return plan(self._map, "Rename group", before, grouped(self._map.rows, picked, to)) if to else None
 
     def color(self, name: str, color: str) -> Plan:
         """Sets the color of every row of the group `name` (`rrggbb`; empty: the default color)."""

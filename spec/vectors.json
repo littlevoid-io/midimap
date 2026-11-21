@@ -185,7 +185,7 @@
         ["b1", "button", "8", "3", "b:On", "Enable", "On", "1.0000", "0050ff", "b", "1"],
         ["k2", "encoder", "1", "4", "", "", "", "", "", "", ""]
       ],
-      "info": {"page": 1, "pages": 2, "selected": "k1", "status": "ready"},
+      "info": {"page": 1, "pages": 2, "selected": ["k1"], "status": "ready"},
       "message": {
         "type": "state",
         "controls": [
@@ -193,7 +193,7 @@
           {"control": "b1", "kind": "button", "row": 8, "column": 3, "target": "b:On", "label": "Enable", "text": "On", "position": 1, "color": "0050ff", "group": "b", "auto": true},
           {"control": "k2", "kind": "encoder", "row": 1, "column": 4, "target": "", "label": "", "text": "", "position": null, "color": null, "group": "", "auto": false}
         ],
-        "page": 1, "pages": 2, "selected": "k1", "status": "ready"
+        "page": 1, "pages": 2, "selected": ["k1"], "status": "ready"
       }
     }
   ],
@@ -256,13 +256,14 @@
     }
   ],
   "messages": [
-    {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": "", "status": "ready"}},
+    {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": [], "status": "ready"}},
     {"to": "page", "message": {"type": "bindings", "bindings": []}},
     {"to": "page", "message": {"type": "hover", "u": 0.25, "v": 0.5, "insert": true}},
     {"to": "page", "message": {"type": "leave"}},
     {"to": "page", "message": {"type": "locate", "id": 3, "u": 0.25, "v": 0.5}},
     {"to": "page", "message": {"type": "changes", "id": 7, "changes": [{"control": "k2", "kind": "moved", "target": "a:X", "color": "ffffff", "auto": false}]}},
-    {"to": "host", "message": {"type": "select", "control": "k1"}},
+    {"to": "host", "message": {"type": "select", "controls": ["k1", "k2"]}},
+    {"to": "host", "message": {"type": "act", "action": "group", "target": {"kind": "selection", "name": ""}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "page", "step": -1}},
     {"to": "host", "message": {"type": "act", "action": "remove", "target": {"kind": "control", "name": "k1"}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "act", "action": "move", "target": {"kind": "group", "name": "geo1/noise1"}, "control": "k9", "insert": false}},
