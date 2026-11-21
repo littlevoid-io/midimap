@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from typing import NamedTuple
 
-from littlelib.midi.surface.surface_tables import DEFAULT, body, number, trimmed
+from littlelib.midi.surface.core.tables import DEFAULT, body, number, trimmed
 from littlelib.utils.easing.easing import EASINGS
 
 MAP_COLUMNS: tuple[str, ...] = ("control", "target", "page", "mode", "min", "max", "curve", "label", "color")

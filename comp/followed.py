@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import littlelib.td as td
-from littlelib.midi.surface.surface_automap import Group, cleared, retargeted
-from littlelib.midi.surface.surface_edit import remapped
-from littlelib.midi.surface.surface_rows import Row
-from littlelib.midi.surface.surface_targets import address, within
+from littlelib.midi.surface.comp.targets import address, within
+from littlelib.midi.surface.core.automap import Group, cleared, retargeted
+from littlelib.midi.surface.core.edit import remapped
+from littlelib.midi.surface.core.rows import Row
 
 # Groups, the operator of each by key, and the key of the group that follows the selection.
 Saved = tuple[tuple[Group, ...], dict[str, "OP"], str]

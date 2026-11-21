@@ -1,21 +1,21 @@
 from __future__ import annotations
 
-from littlelib.midi.surface.surface_device import Device
-from littlelib.midi.surface.surface_edits import Edits
-from littlelib.midi.surface.surface_generic import Message, Report, bySource
-from littlelib.midi.surface.surface_mapping import Mapping
-from littlelib.midi.surface.surface_pages import bindings, missing
-from littlelib.midi.surface.surface_pars import buildControls, buildPages
-from littlelib.midi.surface.surface_profile import Control, parseProfile
-from littlelib.midi.surface.surface_session import Action, Session
-from littlelib.midi.surface.surface_snapshot import stateCells
-from littlelib.midi.surface.surface_targets import (
+from littlelib.midi.surface.comp.device import Device
+from littlelib.midi.surface.comp.edits import Edits
+from littlelib.midi.surface.comp.mapping import Mapping
+from littlelib.midi.surface.comp.pars import buildControls, buildPages
+from littlelib.midi.surface.comp.targets import (
     bindControls,
     cells,
     fill,
     read,
     write,
 )
+from littlelib.midi.surface.core.pages import bindings, missing
+from littlelib.midi.surface.core.profile import Control, parseProfile
+from littlelib.midi.surface.core.session import Action, Session
+from littlelib.midi.surface.core.snapshot import stateCells
+from littlelib.midi.surface.drivers.generic import Message, Report, bySource
 from littlelib.utils.extensions.little_ext import LittleExt
 from littlelib.utils.params.params import setIfChanged
 

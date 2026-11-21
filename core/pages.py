@@ -1,9 +1,9 @@
 """Pages and layers: which rows are live on a page, and their bindings."""
 from __future__ import annotations
 
-from littlelib.midi.surface.surface_automap import Group
-from littlelib.midi.surface.surface_params import Binding, Param, action, resolve
-from littlelib.midi.surface.surface_rows import Row, isAction
+from littlelib.midi.surface.core.automap import Group
+from littlelib.midi.surface.core.params import Binding, Param, action, resolve
+from littlelib.midi.surface.core.rows import Row, isAction
 
 
 def pageCount(rows: list[Row]) -> int:

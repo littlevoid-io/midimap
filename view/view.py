@@ -5,10 +5,10 @@ import secrets
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+from littlelib.midi.surface.comp.targets import cells
+from littlelib.midi.surface.core.snapshot import snapshot
 from littlelib.midi.surface.surface import SurfaceExt
-from littlelib.midi.surface.surface_snapshot import snapshot
-from littlelib.midi.surface.surface_targets import cells
-from littlelib.midi.surface.view.view_edits import Dropped, dropped, land, regroup
+from littlelib.midi.surface.view.drops import Dropped, dropped, land, regroup
 from littlelib.utils.extensions.extensions import requireExtension
 from littlelib.utils.extensions.little_ext import LittleExt
 from littlelib.utils.params.params import setIfChanged

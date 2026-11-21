@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 from littlelib.utils.params.params import sortPage, sortPages
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.surface_profile import Control
+    from littlelib.midi.surface.core.profile import Control
     from littlelib.utils.params.params import ParamManager
 
 SETUP_PARS = ("Active", "Driver", "Inport", "Outport", "Profile", "Mapfile", "Root", "Follow", "Closegaps", "Automapped",

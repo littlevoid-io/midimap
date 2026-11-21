@@ -5,14 +5,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.surface_automap import settled
-from littlelib.midi.surface.surface_edit import assign, clear, remapped, shifted
-from littlelib.midi.surface.surface_pages import shown
-from littlelib.midi.surface.surface_targets import address, describe, within
+from littlelib.midi.surface.comp.targets import address, describe, within
+from littlelib.midi.surface.core.automap import settled
+from littlelib.midi.surface.core.edit import assign, clear, remapped, shifted
+from littlelib.midi.surface.core.pages import shown
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.surface_mapping import Mapping, State
-    from littlelib.midi.surface.surface_rows import Row
+    from littlelib.midi.surface.comp.mapping import Mapping, State
+    from littlelib.midi.surface.core.rows import Row
 
 
 class Edits:

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+from littlelib.midi.surface.comp.pars import CONTROLS_PAGE
 from littlelib.midi.surface.surface import SurfaceExt
-from littlelib.midi.surface.surface_pars import CONTROLS_PAGE
 from littlelib.utils.extensions.extensions import requireExtension
 
 # Pars of the `Surface` page that restart the device, and those that only bind the page again.

@@ -4,9 +4,9 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
-from littlelib.midi.surface.surface_params import SWITCHES, Param
-from littlelib.midi.surface.surface_profile import Control
-from littlelib.midi.surface.surface_rows import Row
+from littlelib.midi.surface.core.params import SWITCHES, Param
+from littlelib.midi.surface.core.profile import Control
+from littlelib.midi.surface.core.rows import Row
 
 # Control kinds a parameter takes, in order of preference: everything but switches, and switches (toggle, pulse).
 CONTINUOUS = ("encoder", "fader")

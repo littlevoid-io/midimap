@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 import littlelib.td as td
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.surface_edits import Edits
+    from littlelib.midi.surface.comp.edits import Edits
 
 
 class Dropped(NamedTuple):

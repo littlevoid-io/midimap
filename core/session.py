@@ -5,9 +5,9 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import NamedTuple
 
-from littlelib.midi.surface.surface_params import ACTION, Binding
-from littlelib.midi.surface.surface_profile import Control
-from littlelib.midi.surface.surface_values import (
+from littlelib.midi.surface.core.params import ACTION, Binding
+from littlelib.midi.surface.core.profile import Control
+from littlelib.midi.surface.core.values import (
     clamp,
     held,
     isOn,

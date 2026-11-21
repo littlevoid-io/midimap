@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from littlelib.midi.surface.surface_tables import DEFAULT, body
+from littlelib.midi.surface.core.tables import DEFAULT, body
 
 PROFILE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "col", "source", "index")
 KINDS = ("encoder", "fader", "button")

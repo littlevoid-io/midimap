@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from littlelib.midi.surface.surface_rows import ACTIONS, Row
+from littlelib.midi.surface.core.rows import ACTIONS, Row
 
 LINEAR = "Linear.None"
 STYLES = ("float", "int", "toggle", "pulse", "menu")
@@ -31,7 +31,7 @@ class Param(NamedTuple):
 class Binding(NamedTuple):
     control: str
     target: str
-    # A mode of `surface_rows.MODES`, or `action`.
+    # A mode of `rows.MODES`, or `action`.
     mode: str
     low: float
     high: float

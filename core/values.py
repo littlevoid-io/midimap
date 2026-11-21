@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from littlelib.midi.surface.surface_params import Binding
+from littlelib.midi.surface.core.params import Binding
 from littlelib.utils.easing.easing import EASINGS
 
 # Bisection steps of `toPosition`: 2^-40 of the control's travel.

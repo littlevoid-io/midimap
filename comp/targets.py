@@ -5,13 +5,13 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.surface_params import ACTION, Binding, Param
-from littlelib.midi.surface.surface_pars import controlPar
-from littlelib.midi.surface.surface_rows import PARAMETER
+from littlelib.midi.surface.comp.pars import controlPar
+from littlelib.midi.surface.core.params import ACTION, Binding, Param
+from littlelib.midi.surface.core.rows import PARAMETER
 from littlelib.utils.params.params import requirePar, setIfChanged
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.surface_profile import Control
+    from littlelib.midi.surface.core.profile import Control
 
 # Owner path of a target on the root COMP itself.
 ROOT = "."

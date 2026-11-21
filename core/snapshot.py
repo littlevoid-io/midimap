@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from littlelib.midi.surface.surface_profile import Control
-from littlelib.midi.surface.surface_session import State
+from littlelib.midi.surface.core.profile import Control
+from littlelib.midi.surface.core.session import State
 
 STATE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "column", "target", "label", "text", "position", "color", "group")
 NUMBERS = ("row", "column")

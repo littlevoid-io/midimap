@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from littlelib.midi.surface.surface_profile import NOTE_OFF, Control, sourceName
-from littlelib.midi.surface.surface_session import Input, State
+from littlelib.midi.surface.core.profile import NOTE_OFF, Control, sourceName
+from littlelib.midi.surface.core.session import Input, State
 
 # One MIDI message as its bytes.
 Message = tuple[int, ...]

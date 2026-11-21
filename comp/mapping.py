@@ -5,15 +5,15 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.surface_automap import layout
-from littlelib.midi.surface.surface_groups import Groups, Saved
-from littlelib.midi.surface.surface_pages import layered, pageCount
-from littlelib.midi.surface.surface_rows import Row, isAction, parseMap, toCells
-from littlelib.midi.surface.surface_targets import address, cells, describe, fill, find
+from littlelib.midi.surface.comp.groups import Groups, Saved
+from littlelib.midi.surface.comp.targets import address, cells, describe, fill, find
+from littlelib.midi.surface.core.automap import layout
+from littlelib.midi.surface.core.pages import layered, pageCount
+from littlelib.midi.surface.core.rows import Row, isAction, parseMap, toCells
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.surface_params import Param
-    from littlelib.midi.surface.surface_profile import Control
+    from littlelib.midi.surface.core.params import Param
+    from littlelib.midi.surface.core.profile import Control
 
 # The rows of the map and the auto groups: what an edit changes and an undo brings back.
 State = tuple[list[Row], Saved]
@@ -21,7 +21,7 @@ State = tuple[list[Row], Saved]
 
 class Mapping:
     """New rows are written to `table_map`: `datexec_tables` then loads and binds again. Any other change (the auto
-    groups live in memory) calls `changed`. Edits: `surface_edits`."""
+    groups live in memory) calls `changed`. Edits: `comp/edits.py`."""
 
     def __init__(self, ownerComp: COMP, changed: Callable[[], None]):
         self._comp = ownerComp

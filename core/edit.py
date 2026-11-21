@@ -3,9 +3,9 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from littlelib.midi.surface.surface_pages import onPage
-from littlelib.midi.surface.surface_profile import Control
-from littlelib.midi.surface.surface_rows import Row
+from littlelib.midi.surface.core.pages import onPage
+from littlelib.midi.surface.core.profile import Control
+from littlelib.midi.surface.core.rows import Row
 
 
 def span(controls: list[Control], start: str, count: int) -> list[str]:
