@@ -8,6 +8,7 @@ import littlelib.td as td
 from littlelib.midi.surface.comp.followed import Followed, Saved
 from littlelib.midi.surface.comp.targets import address, cells, describe, fill, find
 from littlelib.midi.surface.core.pages import layered, missing, pageCount
+from littlelib.midi.surface.core.paths import collapsed
 from littlelib.midi.surface.core.rows import Row, isAction, parseMap, renamed, toCells
 from littlelib.utils.params.params import setIfChanged
 
@@ -37,13 +38,16 @@ class Mapping:
         self.rows = parseMap(cells(self._table()))
         self.controls = controls
 
-    def retarget(self) -> bool:
-        """Renames the targets whose par was renamed or moved with its owner. True when the table was written."""
+    def retarget(self) -> None:
+        """Renames the targets whose par was renamed or moved with its owner, in the rows and in `table_map`. The rows
+        change at once, so the bind that follows names the new paths; `datexec_tables` then loads the same rows."""
         root = self.root()
         moved = {name: address(root, par) for name, par in self.targets.items() if par.valid}
         self.auto.retarget(moved)
         rows = renamed(self.rows, moved)
-        return rows != self.rows and fill(self._table(), toCells(rows))
+        if rows != self.rows:
+            self.rows = rows
+            fill(self._table(), toCells(rows))
 
     def resolve(self) -> dict[str, Param]:
         """Finds the target pars and lays out the auto group; returns what the mapping needs to know of each target."""
@@ -64,6 +68,13 @@ class Mapping:
         setIfChanged(self._comp.opex("opexec_targets").asType(td.opexecuteDAT).par.op, "val", owners)
         setIfChanged(pars.Missing, "val", " ".join(missing(self.rows, params)))
         setIfChanged(pars.Automapped, "val", " ".join(group.key for group in self.auto.groups()))
+
+    def collapse(self) -> None:
+        """Stores a constant `Mapfile` that is an absolute path inside the project folder relative to it; TouchDesigner
+        reads a relative file path from the project folder."""
+        par = self._comp.par.Mapfile
+        if par.mode == td.ParMode.CONSTANT:
+            setIfChanged(par, "val", collapsed(par.val, td.project.folder))
 
     def pages(self) -> int:
         return pageCount(self.rows + [row for group in self.auto.groups() for row in group.rows])

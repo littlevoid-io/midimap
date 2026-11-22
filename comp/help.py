@@ -3,11 +3,14 @@ from __future__ import annotations
 
 HELP = {
     "Active": "Off: the device is released (the XL3 leaves DAW mode) and input is ignored.",
-    "Driver": "Device protocol. `generic`: any controller by its profile, without feedback.",
+    "Driver": "Device protocol. `generic`: any controller by its profile, without feedback. A driver table on the "
+              "second input takes its place.",
     "Inport": "MIDI input port name. XL3: its second port (DAW).",
-    "Outport": "MIDI output port name. XL3: its second port (DAW).",
-    "Profile": "Device profile (tsv): the controls with kind, grid position, MIDI source and feedback index.",
-    "Mapfile": "Map table file (tsv), synced both ways. Empty: the map lives in `table_map`.",
+    "Outport": "MIDI output port name. XL3: its second port (DAW). Empty: no output (an input-only device).",
+    "Profile": "Device profile (tsv): the controls with kind, grid position, MIDI source and feedback index. A profile "
+               "table on the first input takes its place.",
+    "Mapfile": "Map table file (tsv), synced both ways. Empty: the map lives in `table_map`. A file inside the project "
+               "folder is stored relative to it.",
     "Root": "COMP the owner paths of the map targets are relative to.",
     "Follow": "On: the current operator of the network editor is auto-mapped (blue), from the control selected on the "
               "map, on the page shown. In memory only: off removes what was not saved to the map.",
@@ -33,7 +36,8 @@ HELP = {
     "Ledminbutton": "Brightness of the LED of a button that is off (XL3). Button LEDs look dimmer than encoder LEDs "
                     "at low levels.",
     "Relative": "Encoders send ticks instead of positions (XL3). Off: the surface sets their positions.",
-    "Reload": "Read the profile and the map again and restart the device.",
+    "Reload": "Read the profile and the map again and restart the device. The device also restarts by itself when a "
+              "device is connected to or disconnected from the computer.",
     "Status": "Device and table state.",
     "Missing": "Map targets that are not found below `Root`.",
 }

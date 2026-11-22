@@ -25,6 +25,8 @@ def onValueChange(par: Par, prev) -> None:
         surface.Bind()
     elif par.name in LED_PARS.values():
         surface.Relight()
+    elif par.name == "Mapfile":
+        surface.Map.collapse()
     elif par.name == "Follow" and not par.eval():
         # Auto-map ends with `Follow`: what was not saved to the map is gone.
         surface.Edits.commit(surface.Groups.release())

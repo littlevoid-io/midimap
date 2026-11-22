@@ -11,6 +11,8 @@ from littlelib.midi.surface.drivers.generic import decode as decodeControl
 
 # The name of the device on the screen map.
 NAME = "Launch Control XL 3"
+# The device answers the start: it is ready once it echoed the enable message.
+HANDSHAKE = True
 HEADER = (0xF0, 0x00, 0x20, 0x29, 0x02, 0x15)
 END = 0xF7
 DAW = (0x9F, 0x0C)

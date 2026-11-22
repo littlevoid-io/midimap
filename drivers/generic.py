@@ -1,21 +1,27 @@
-"""Generic driver: controllers and notes of any device by its profile. No feedback."""
+"""Generic driver: controllers and notes of any device by its profile, set up by `Settings` (a driver table). Without
+settings: no start message, absolute encoders, no feedback."""
 from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import NamedTuple
 
 from littlelib.midi.surface.core.events import Input, State
-from littlelib.midi.surface.core.profile import NOTE_OFF, Control, sourceName
+from littlelib.midi.surface.core.profile import (
+    NOTE_OFF,
+    Control,
+    sourceName,
+    sourceStatus,
+)
+from littlelib.midi.surface.core.values import nearest
+from littlelib.midi.surface.drivers.settings import ABSOLUTE, Message, Settings
 
-# One MIDI message as its bytes.
-Message = tuple[int, ...]
 FULL = 127
-# The name of the device on the screen map.
-NAME = "MIDI controller"
+# Relative encoders: 64 is no motion in `offset`, and bit 6 marks a move down in `twos` and `signed`.
+MIDDLE = 64
 
 
 class Report(NamedTuple):
-    """A device message that is no control input (`lcxl3`: `daw`, `mode`)."""
+    """A device message that is no control input (`lcxl3`: `daw`, `mode`; generic: `ready`)."""
 
     name: str
     value: int
@@ -38,22 +44,67 @@ def decode(sources: dict[str, Control], message: Message) -> Input | Report | No
     return Input(control.name, float(value > 0) if control.kind == "button" else value / FULL)
 
 
-def start(controls: list[Control], relative: bool = False) -> list[Message]:
-    return []
+def ticks(value: int, encoder: str) -> int:
+    """Ticks of a relative encoder message in the mode `encoder` (`offset`, `twos`, `signed`)."""
+    if encoder == "offset":
+        return value - MIDDLE
+    if value < MIDDLE:
+        return value
+    return value - 2 * MIDDLE if encoder == "twos" else MIDDLE - value
 
 
-def stop() -> list[Message]:
-    return []
+def level(state: State) -> int:
+    """Feedback value (0-127) of a control state: its position; full for an action, 0 when unbound."""
+    if state.color is None:
+        return 0
+    return FULL if state.position is None else nearest(state.position * FULL)
 
 
-def feedback(controls: list[Control], previous: dict[str, State], states: list[State],
-             floors: Mapping[str, float]) -> list[Message]:
-    return []
+class Generic:
+    """The driver interface of `lcxl3` (`NAME`, `HANDSHAKE`, `start`, `stop`, `decode`, `feedback`, `position`,
+    `title`) for any controller, from its `Settings`."""
+
+    def __init__(self, settings: Settings):
+        self.settings = settings
+        # The name of the device on the screen map; whether the device answers the start (`ready`).
+        self.NAME = settings.name
+        self.HANDSHAKE = settings.ready is not None
+
+    def start(self, controls: list[Control], relative: bool = False) -> list[Message]:
+        return list(self.settings.start)
+
+    def stop(self) -> list[Message]:
+        return list(self.settings.stop)
+
+    def decode(self, sources: dict[str, Control], message: Message) -> Input | Report | None:
+        """`ready` for the answer of the settings, ticks of a relative encoder, else the control input."""
+        ready = self.settings.ready
+        if ready is not None and message[:len(ready)] == ready:
+            return Report("ready", 1)
+        encoder = self.settings.encoder
+        control = sources.get(sourceName(message[0], message[1]) or "") if len(message) == 3 else None
+        if control is not None and control.kind == "encoder" and encoder != ABSOLUTE:
+            return Input(control.name, float(ticks(message[2], encoder)), relative=True)
+        return decode(sources, message)
+
+    def feedback(self, controls: list[Control], previous: dict[str, State], states: list[State],
+                 floors: Mapping[str, float]) -> list[Message]:
+        """With feedback `value`: the levels that changed since the `previous` states, each as the source message of
+        its control, number `index`. `floors` are not used: many devices light any value above 0 fully."""
+        if self.settings.feedback != "value":
+            return []
+        indexed = {control.name: control for control in controls if control.index is not None}
+        changed = [state for state in states if state.control in indexed
+                   and (state.control not in previous or level(previous[state.control]) != level(state))]
+        return [_echo(indexed[state.control], level(state)) for state in changed]
+
+    def position(self, control: Control, value: float) -> list[Message]:
+        """Nothing: feedback `value` sends encoder positions with the states."""
+        return []
+
+    def title(self, top: str, name: str, value: str) -> list[Message]:
+        return []
 
 
-def position(control: Control, value: float) -> list[Message]:
-    return []
-
-
-def title(top: str, name: str, value: str) -> list[Message]:
-    return []
+def _echo(control: Control, value: int) -> Message:
+    return (sourceStatus(control.source), control.index or 0, value)

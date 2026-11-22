@@ -26,15 +26,11 @@ from littlelib.utils.params.params import setIfChanged
 
 
 class SurfaceExt(LittleExt):
-    """MIDI controller mapped to parameters. `Load` reads the profile and map tables, `Bind` makes one page live,
-    and fills `table_bindings` (every page), `Receive` turns device messages into parameter writes, `Flush` sends
-    colors, display text and encoder positions and fills `table_state` (the page shown, with values); the screen map
-    (`view`) reads both tables. `Map` holds the map; `Edits` plans the edits of its bindings (`assign`, `move`,
-    `clear`, `color`) and commits a plan as an undo step; `Groups` plans the edits of its groups (`add`, `move`,
-    `sort`, `remove`, `color`) and of the auto group (`restart`, `resort`, `release`); `Pages` turns, adds and
-    removes pages; `Pins` pins and unpins bindings and groups.
-    The control pars (page `Controls`) are bound to their targets: an edit anywhere reaches `parexec_surface`, which
-    flushes. `opexec_targets` binds again after a rename or removal of a target owner; the map rows follow."""
+    """MIDI controller mapped to parameters. `Load` reads the profile, driver and map tables, `Bind` makes one page
+    live and fills `table_bindings` (every page), `Receive` turns device messages into parameter writes, `Flush` sends
+    feedback and fills `table_state` (the page shown); the screen map (`view`) reads both tables. `Map` holds the map;
+    `Edits`, `Groups`, `Pages` and `Pins` plan its edits (README, `Code`). The control pars (page `Controls`) are bound
+    to their targets: an edit anywhere reaches `parexec_surface`, which flushes."""
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
@@ -52,6 +48,7 @@ class SurfaceExt(LittleExt):
         self._session = Session([])
 
     def onInitTD(self) -> None:
+        self.Map.collapse()
         self.Load()
 
     def Build(self) -> None:
@@ -59,10 +56,11 @@ class SurfaceExt(LittleExt):
         self.Load()
 
     def Load(self, restart: bool = False) -> None:
-        """Reads both tables (an invalid one is reported in `Status` and nothing changes). The device is started when
-        it is not ready, its ports changed or `restart` is set; otherwise only the page is bound again."""
+        """Reads the tables (an invalid one is reported in `Status` and nothing changes). The device is started when it
+        is not ready, its ports or driver settings changed or `restart` is set; otherwise only the page is bound again."""
         try:
-            profile = parseProfile(cells(self._table("table_profile")))
+            profile = parseProfile(cells(self.ownerComp.opex("switch_profile").asType(DAT)))
+            settings = self._device.settings()
             controls = bindable(profile)
             self.Map.load(controls)
         except ValueError as error:
@@ -71,7 +69,7 @@ class SurfaceExt(LittleExt):
         self._profile, self._controls, self._sources = profile, controls, bySource(controls)
         buildControls(self._params, controls)
         self._session = Session(controls, physical=self._session.physical)
-        if self._device.ports() or restart or not self._device.ready:
+        if self._device.prepare(settings) or restart or not self._device.ready:
             # One frame later: the MIDI ports follow `table_device` when they cook.
             run("args[0].Start()", self, delayFrames=1)
             return
@@ -87,18 +85,21 @@ class SurfaceExt(LittleExt):
         self._device.start(self._controls)
         self.Bind()
 
+    def Reconnect(self) -> None:
+        """A device was connected or disconnected (`execute_devices`): the device starts again, keeping the map."""
+        self._device.reconnect(self.Load)
+
     def Bind(self) -> None:
         """Makes the page of `Page` live: session bindings, control pars, device title. Fills `table_bindings`."""
         mapping, pars = self.Map, self.ownerComp.par
-        if mapping.retarget():
-            return
+        mapping.retarget()
         params = mapping.resolve()
         page = mapping.page()
         pages = max(mapping.pages(), page)
         setIfChanged(pars.Pages, "val", pages)
         setIfChanged(pars.Page, "val", page)
         paged = [bindings(mapping.rows, mapping.auto.groups(), number, params) for number in range(1, pages + 1)]
-        fill(self._table("table_bindings"), bindingCells(paged))
+        fill(self.ownerComp.opex("table_bindings").asType(tableDAT), bindingCells(paged))
         self._session.bind(paged[page - 1])
         bindControls(self.ownerComp, self._controls, paged[page - 1], mapping.targets)
         self.Map.report(params)
@@ -135,9 +136,8 @@ class SurfaceExt(LittleExt):
             self.Bind()
             return
         states = self._session.states(self._read)
-        fill(self._table("table_state"), stateCells(self._profile, states))
-        relative = bool(self.ownerComp.par.Relative.eval())
-        self._device.show(self._controls, states, [] if relative else self._session.syncs(states))
+        fill(self.ownerComp.opex("table_state").asType(tableDAT), stateCells(self._profile, states))
+        self._device.show(self._controls, states, [] if self._device.relative() else self._session.syncs(states))
 
     def Relight(self) -> None:
         """Sends every LED, display text and position again (an `Ledmin<kind>` par changed)."""
@@ -146,6 +146,3 @@ class SurfaceExt(LittleExt):
 
     def _read(self, target: str) -> float:
         return read(self.Map.targets[target])
-
-    def _table(self, name: str) -> tableDAT:
-        return self.ownerComp.opex(name).asType(tableDAT)

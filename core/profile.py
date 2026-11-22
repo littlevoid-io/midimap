@@ -81,6 +81,14 @@ def sourceName(status: int, number: int) -> str | None:
     return f"ch{channel}n{number}" if kind in (NOTE_ON, NOTE_OFF) else None
 
 
+def sourceStatus(source: str) -> int:
+    """Status byte of a MIDI In channel name: a controller or a note on (`ch16ctrl13` -> `BF`)."""
+    match = SOURCE.match(source)
+    if match is None:
+        raise ValueError(f"source {source!r} is not a MIDI In channel name")
+    return (CONTROLLER if match[2] == "ctrl" else NOTE_ON) | (int(match[1]) - 1)
+
+
 def _controls(lineNumber: int, line: list[str]) -> list[Control]:
     columns = [expand(cell) for cell in line]
     count = max(len(column) for column in columns)
@@ -95,12 +103,17 @@ def _control(lineNumber: int, values: list[str]) -> Control:
     if kind not in KINDS + FIXED:
         raise ValueError(f"profile line {lineNumber}: kind {kind!r} is not one of {KINDS + FIXED}")
     fixed = kind in FIXED
-    if fixed != (source == DEFAULT) or not (fixed or SOURCE.match(source)):
-        rule = "is `-` for a fixed kind, else a MIDI In channel name"
+    if fixed != (source == DEFAULT) or not (fixed or _isSource(source)):
+        rule = "is `-` for a fixed kind, else a MIDI In channel name (channel 1-16, number 0-127)"
         raise ValueError(f"profile line {lineNumber}: source {source!r}: a source {rule}")
     row, column, index, width, height, size = _numbers(lineNumber, values)
     join, legend, icon = (value if value != DEFAULT else "" for value in (join, legend, icon))
     return Control(name, kind, row, column, "" if fixed else source, index, width, height, join, legend, icon, size)
+
+
+def _isSource(source: str) -> bool:
+    match = SOURCE.match(source)
+    return match is not None and 1 <= int(match[1]) <= 16 and int(match[3]) <= 127
 
 
 def _numbers(lineNumber: int, values: list[str]) -> tuple[int, int, int | None, int, int, int]:

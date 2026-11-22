@@ -25,9 +25,14 @@ SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
 }
 SETUP_PARS = tuple(name for header, (_, names) in SECTIONS.items() for name in (header, *names))
 # Pars that are greyed out while their expression is false: they do nothing then.
+# A table on `in_profile` or `in_driver` takes the place of `Profile` or of `Driver` and its settings.
+BUILTIN_DRIVER = "me.op('in_driver').numRows == 0"
+XL3 = f"me.par.Driver == 'lcxl3' and {BUILTIN_DRIVER}"
 ENABLED = {
-    "Relative": "me.par.Driver == 'lcxl3'",
-    **dict.fromkeys(LED_PARS.values(), "me.par.Driver == 'lcxl3'"),
+    "Driver": BUILTIN_DRIVER,
+    "Profile": "me.op('in_profile').numRows == 0",
+    "Relative": XL3,
+    **dict.fromkeys(LED_PARS.values(), XL3),
     "Closegaps": "me.par.Follow or me.par.Automapped != ''",
     "Openmap": "me.par.Map",
     "Maprebuild": "me.par.Map",
