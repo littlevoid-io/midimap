@@ -6,15 +6,19 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from littlelib.midi.surface.comp.help import HELP
+from littlelib.midi.surface.drivers.lcxl3 import LED_MIN, LIT
 from littlelib.utils.params.params import requirePar, setIfChanged, sortPage, sortPages
 
 if TYPE_CHECKING:
     from littlelib.midi.surface.core.profile import Control
     from littlelib.utils.params.params import ParamManager
 
+# The par of the LED brightness at position 0 of each kind with an LED (`Ledminencoder`).
+LED_PARS = {kind: f"Ledmin{kind}" for kind in LIT}
 # Header par of each section of the `Surface` page: its label and its pars, in order.
 SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
-    "Devicehead": ("Device", ("Active", "Driver", "Inport", "Outport", "Profile", "Relative", "Reload", "Status")),
+    "Devicehead": ("Device", ("Active", "Driver", "Inport", "Outport", "Profile", "Relative", *LED_PARS.values(),
+                              "Reload", "Status")),
     "Maphead": ("Map", ("Mapfile", "Root", "Page", "Pages", "Missing")),
     "Autohead": ("Auto-map", ("Follow", "Builtin", "Closegaps", "Pollalways", "Automapped")),
     "Viewhead": ("Screen Map", ("Map", "Mapport", "Openmap", "Mapremote", "Mapurl", "Mapqr")),
@@ -23,6 +27,7 @@ SETUP_PARS = tuple(name for header, (_, names) in SECTIONS.items() for name in (
 # Pars that are greyed out while their expression is false: they do nothing then.
 ENABLED = {
     "Relative": "me.par.Driver == 'lcxl3'",
+    **dict.fromkeys(LED_PARS.values(), "me.par.Driver == 'lcxl3'"),
     "Closegaps": "me.par.Follow or me.par.Automapped != ''",
     "Openmap": "me.par.Map",
     "Mapremote": "me.par.Map",
@@ -67,6 +72,9 @@ def _device(page: Page, ensure: Ensure) -> None:
     ensure(page, "Outport", "String", "MIDIOUT2 (LCXL3 1 MIDI)", label="MIDI Out Port", help=HELP["Outport"])
     ensure(page, "Profile", "File", defaultExpr=PROFILE, help=HELP["Profile"])
     ensure(page, "Relative", "Toggle", False, label="Relative Encoders", help=HELP["Relative"])
+    for kind, name in LED_PARS.items():
+        ensure(page, name, "Float", LED_MIN, label=f"LED Min {kind.capitalize()}", min=0, max=1, clampMin=True,
+               clampMax=True, help=HELP[name])
     ensure(page, "Reload", "Pulse", startSection=True, help=HELP["Reload"])
     ensure(page, "Status", "String", "", readOnly=True, help=HELP["Status"])
 

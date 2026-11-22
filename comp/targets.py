@@ -55,8 +55,10 @@ def describe(target: str, par: Par) -> Param | None:
     if par.isMenu:
         labels = tuple(par.menuLabels)
         return Param(target, label(par), "menu", 0.0, float(max(len(labels) - 1, 0)), labels, page)
-    if par.isPulse or par.isMomentary:
+    if par.isPulse:
         return Param(target, label(par), "pulse", group=page)
+    if par.isMomentary:
+        return Param(target, label(par), "momentary", group=page)
     if par.isToggle:
         return Param(target, label(par), "toggle", group=page)
     if not par.isNumber:

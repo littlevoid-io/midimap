@@ -1,6 +1,8 @@
 """Novation Launch Control XL 3 driver, DAW mode (second USB port). Protocol and probe notes: `profiles/lcxl3.md`."""
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from littlelib.midi.surface.core.events import Input, State
 from littlelib.midi.surface.core.profile import Control
 from littlelib.midi.surface.core.values import nearest
@@ -23,8 +25,14 @@ CONFIGURE, TEXT = 0x04, 0x06
 STATIONARY = 0x35
 # Display configs: name and text value, shown on change and touch; title, name and value; show.
 NAME_VALUE, TITLE_NAME_VALUE, SHOW = 0x61, 0x02, 0x7F
-# Brightness of a button whose position is 0.
-OFF_LEVEL = 0.15
+# Default brightness of an LED whose control is at position 0 (`Ledmin<kind>`): a button that is off, an encoder at
+# its minimum.
+LED_MIN = 0.15
+# The kinds with an LED: the faders of the XL3 have none.
+LIT = ("encoder", "button")
+# The brightness at position 0 per kind with an LED.
+Floors = Mapping[str, float]
+FLOORS: Floors = dict.fromkeys(LIT, LED_MIN)
 
 
 def sysex(*data: int) -> Message:
@@ -65,12 +73,14 @@ def decode(sources: dict[str, Control], message: Message) -> Input | Report | No
     return decodeControl(sources, message)
 
 
-def feedback(controls: list[Control], previous: dict[str, State], states: list[State]) -> list[Message]:
+def feedback(controls: list[Control], previous: dict[str, State], states: list[State],
+             floors: Floors = FLOORS) -> list[Message]:
     """Messages that bring the device from the `previous` states (by control; empty: unknown) to `states`: colors of
-    buttons and encoders, names and value texts of encoders and faders. Unchanged fields send nothing."""
+    buttons and encoders, names and value texts of encoders and faders. Unchanged fields send nothing. `floors`: the
+    brightness of an LED at position 0, per kind."""
     indexed = {control.name: control for control in controls if control.index is not None}
     return [message for state in states if state.control in indexed
-            for message in _changes(indexed[state.control], previous.get(state.control), state)]
+            for message in _changes(indexed[state.control], previous.get(state.control), state, floors)]
 
 
 def position(control: Control, value: float) -> list[Message]:
@@ -84,11 +94,12 @@ def title(top: str, name: str, value: str) -> list[Message]:
     return [sysex(CONFIGURE, STATIONARY, TITLE_NAME_VALUE), *lines, sysex(CONFIGURE, STATIONARY, SHOW)]
 
 
-def _changes(control: Control, before: State | None, state: State) -> list[Message]:
+def _changes(control: Control, before: State | None, state: State, floors: Floors) -> list[Message]:
     index = control.index or 0
     messages: list[Message] = []
-    if control.kind != "fader" and (before is None or _lit(before, control.kind) != _lit(state, control.kind)):
-        messages.append(sysex(*RGB, index, *_lit(state, control.kind)))
+    floor = floors.get(control.kind)
+    if floor is not None and (before is None or lit(before, floor) != lit(state, floor)):
+        messages.append(sysex(*RGB, index, *lit(state, floor)))
     if control.kind == "button":
         return messages
     if before is None or before.label != state.label:
@@ -98,9 +109,15 @@ def _changes(control: Control, before: State | None, state: State) -> list[Messa
     return messages
 
 
-def _lit(state: State, kind: str) -> tuple[int, ...]:
-    """LED color (0-127 per channel): the state's color, dimmed on a button by its position; black when unbound."""
+def brightness(position: float | None, floor: float) -> float:
+    """Brightness of an LED: from `floor` at position 0 to 1 at position 1; full without a position (an action)."""
+    return 1.0 if position is None else floor + (1 - floor) * position
+
+
+def lit(state: State, floor: float) -> tuple[int, ...]:
+    """LED color (0-127 per channel): the state's color at the brightness of its position (a button: off or on, an
+    encoder: its value); black when unbound."""
     if state.color is None:
         return (0, 0, 0)
-    level = 1.0 if kind != "button" or state.position is None else OFF_LEVEL + (1 - OFF_LEVEL) * state.position
+    level = brightness(state.position, floor)
     return tuple(nearest(int(state.color[i:i + 2], 16) / 255 * FULL * level) for i in (0, 2, 4))

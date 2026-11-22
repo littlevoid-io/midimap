@@ -46,5 +46,7 @@ test('a path rounds every corner and closes', () => {
     { x: 100, y: 50 },
     { x: 0, y: 50 },
   ]
-  expect(roundedPath(square, 10)).toBe('M0 10Q0 0 10 0L90 0Q100 0 100 10L100 40Q100 50 90 50L10 50Q0 50 0 40Z')
+  expect(roundedPath(square, [10, 10, 30, 10])).toBe(
+    'M0 10A10 10 0 0 1 10 0L90 0A10 10 0 0 1 100 10L100 25A25 25 0 0 1 75 50L10 50A10 10 0 0 1 0 40Z',
+  )
 })

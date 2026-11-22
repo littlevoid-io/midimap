@@ -6,11 +6,13 @@ from typing import NamedTuple
 from littlelib.midi.surface.core.rows import ACTIONS, Row
 
 LINEAR = "Linear.None"
-STYLES = ("float", "int", "toggle", "pulse", "menu")
+STYLES = ("float", "int", "toggle", "momentary", "pulse", "menu")
 # Styles a button drives by default, and their mode.
-SWITCHES = {"toggle": "toggle", "pulse": "pulse"}
+SWITCHES = {"toggle": "toggle", "momentary": "pulse", "pulse": "pulse"}
 # Styles with whole-number values.
-STEPPED = ("int", "menu", "toggle", "pulse")
+STEPPED = ("int", "menu", "toggle", "momentary", "pulse")
+# Styles a button in `range` mode steps through: one value per press, from the last back to the first.
+CYCLED = ("int", "menu")
 ACTION = "action"
 # Colors of a binding without a color of its own: a row of the map, a row of the auto group.
 MANUAL_COLOR = "ffffff"
@@ -49,6 +51,8 @@ class Binding(NamedTuple):
     auto: bool
     # True for a pinned row.
     pinned: bool = False
+    # The style of the parameter (`STYLES`); `action` for an action.
+    style: str = "float"
 
 
 def tint(color: str | None, auto: bool) -> str:
@@ -63,12 +67,12 @@ def resolve(row: Row, param: Param, auto: bool = False) -> Binding:
     high = param.high if row.high is None else row.high
     stepped = param.style in STEPPED
     return Binding(row.control, row.target, mode, low, high, row.curve or LINEAR, row.label or param.label, row.color,
-                   stepped, param.options, row.group or "", auto, row.pin)
+                   stepped, param.options, row.group or "", auto, row.pin, param.style)
 
 
 def action(row: Row) -> Binding:
     """The binding of an action row: a press runs the action named by the target."""
     label = row.label or ACTIONS[row.target]
     return Binding(row.control, row.target, ACTION, 0.0, 1.0, LINEAR, label, row.color, True, (), row.group or "", False,
-                   row.pin)
+                   row.pin, ACTION)
 

@@ -10,5 +10,5 @@ const place = computed(() => {
 </script>
 
 <template>
-  <div v-if="box" class="pointer-events-none fixed z-20 border border-accent bg-accent/10" :style="place" />
+  <div v-if="box" class="pointer-events-none fixed z-20 rounded-xs border border-ink-2/70 bg-ink-1/6" :style="place" />
 </template>

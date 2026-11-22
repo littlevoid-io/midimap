@@ -6,9 +6,10 @@ from typing import TYPE_CHECKING
 import littlelib.midi.surface.drivers.generic as generic
 import littlelib.midi.surface.drivers.lcxl3 as lcxl3
 import littlelib.td as td
+from littlelib.midi.surface.comp.pars import LED_PARS
 from littlelib.midi.surface.comp.targets import fill
 from littlelib.midi.surface.drivers.generic import Message, Report
-from littlelib.utils.params.params import setIfChanged
+from littlelib.utils.params.params import requirePar, setIfChanged
 
 if TYPE_CHECKING:
     from littlelib.midi.surface.core.events import Input, State
@@ -73,7 +74,8 @@ class Device:
         if not self.ready:
             return
         driver = self._driver()
-        messages = driver.feedback(controls, self._sent, states)
+        floors = {kind: float(requirePar(self._comp, name).eval()) for kind, name in LED_PARS.items()}
+        messages = driver.feedback(controls, self._sent, states, floors)
         byName = {control.name: control for control in controls}
         for control, position in positions:
             messages += driver.position(byName[control], position)

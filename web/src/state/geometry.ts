@@ -1,0 +1,29 @@
+// The map laid out in the pixels of the page: the place of every control, and the plate of what is selected.
+import { computed, ref } from 'vue'
+import { grid, place, type Placed } from '../geometry'
+import { enclose } from '../plate'
+import { controls, grouped, picked } from './map'
+
+// The size of the area the controls fill, and the width of the tab of the selection; set by the components that
+// own them.
+export const bounds = ref({ width: 0, height: 0 })
+export const tabWidth = ref(0)
+
+const layout = computed(() => grid(controls.value, bounds.value))
+// Every control with its place, in profile order; and the places by control.
+export const laid = computed(() =>
+  controls.value.map((control) => ({ control, place: place(control, controls.value, layout.value) })),
+)
+export const placed = computed(
+  () => new Map<string, Placed>(laid.value.map((cell) => [cell.control.control, cell.place])),
+)
+
+// What the plate holds: the group of the selection, else the selected bindings. The first one carries the tab.
+export const enclosed = computed(() =>
+  grouped.value.length ? grouped.value : picked.value.filter((control) => control.target),
+)
+
+export const enclosure = computed(() => {
+  const cells = enclosed.value.flatMap((control) => placed.value.get(control.control) ?? [])
+  return cells.length && tabWidth.value ? enclose(cells, tabWidth.value, bounds.value.width) : null
+})

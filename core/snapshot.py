@@ -3,20 +3,23 @@ state of every control on the page shown, and the bindings of every page."""
 from __future__ import annotations
 
 from littlelib.midi.surface.core.events import State
+from littlelib.midi.surface.core.lights import Light
 from littlelib.midi.surface.core.params import Binding, tint
 from littlelib.midi.surface.core.profile import Control
 from littlelib.midi.surface.core.protocol import Bindings, Bound, ControlState, Snapshot
 
-STATE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "column", "target", "label", "text", "position", "color", "group",
-                                   "auto", "pinned")
+STATE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "column", "width", "height", "join", "legend", "icon",
+                                   "size", "target", "label", "text", "position", "color", "group", "auto", "pinned", "type",
+                                   "steps", "index", "origin")
 BINDING_COLUMNS: tuple[str, ...] = ("page", "control", "target", "label", "color", "group", "auto")
 NUMBERS = ("row", "column")
 
 
-def stateCells(controls: list[Control], states: list[State]) -> list[list[str]]:
-    """The state table: one row per control of the profile, in profile order. Empty cell: no position, no color."""
+def stateCells(profile: list[Control], states: list[State]) -> list[list[str]]:
+    """The state table: one row per row of the profile (fixed kinds too), in profile order. Empty cell: no position,
+    color, step or origin."""
     byControl = {state.control: state for state in states}
-    return [list(STATE_COLUMNS)] + [_cells(control, byControl.get(control.name)) for control in controls]
+    return [list(STATE_COLUMNS)] + [_cells(control, byControl.get(control.name)) for control in profile]
 
 
 def snapshot(cells: list[list[str]], page: int, pages: int, selected: list[str], status: str) -> Snapshot:
@@ -45,19 +48,38 @@ def bound(cells: list[list[str]]) -> Bindings:
 
 
 def _cells(control: Control, state: State | None) -> list[str]:
-    layout = [control.name, control.kind, str(control.row), str(control.column)]
+    layout = [control.name, control.kind, str(control.row), str(control.column), str(control.width),
+              str(control.height), control.join, control.legend, control.icon, str(control.size)]
     if state is None:
-        return [*layout, "", "", "", "", "", "", "", ""]
-    position = "" if state.position is None else f"{state.position:.4f}"
+        return [*layout, *[""] * 12]
     flags = ["1" if flag else "" for flag in (state.auto, state.pinned)]
-    return [*layout, state.target, state.label, state.text, position, state.color or "", state.group, *flags]
+    binding = [state.target, state.label, state.text, _number(state.position), state.color or "", state.group, *flags]
+    return [*layout, *binding, *_light(state.light)]
+
+
+def _light(light: Light | None) -> list[str]:
+    if light is None:
+        return ["", "", "", ""]
+    index = "" if light.index is None else str(light.index)
+    return [light.form, str(light.steps) if light.steps else "", index, _number(light.origin)]
+
+
+def _number(value: float | None) -> str:
+    return "" if value is None else f"{value:.4f}"
+
+
+def _optional(cell: str) -> float | None:
+    return float(cell) if cell else None
 
 
 def _control(cells: dict[str, str]) -> ControlState:
     return ControlState(control=cells["control"], kind=cells["kind"], row=int(cells["row"]), column=int(cells["column"]),
-                        target=cells["target"], label=cells["label"], text=cells["text"],
-                        position=float(cells["position"]) if cells["position"] else None, color=cells["color"] or None,
-                        group=cells["group"], auto=cells["auto"] == "1", pinned=cells["pinned"] == "1")
+                        width=int(cells["width"]), height=int(cells["height"]), join=cells["join"],
+                        legend=cells["legend"], icon=cells["icon"], size=int(cells["size"]), target=cells["target"], label=cells["label"],
+                        text=cells["text"], position=_optional(cells["position"]), color=cells["color"] or None,
+                        group=cells["group"], auto=cells["auto"] == "1", pinned=cells["pinned"] == "1",
+                        type=cells["type"], steps=int(cells["steps"] or 0),
+                        index=int(cells["index"]) if cells["index"] else None, origin=_optional(cells["origin"]))
 
 
 def _bound(cells: dict[str, str]) -> Bound:

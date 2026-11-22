@@ -54,6 +54,14 @@ def held(position: float | None, value: float, binding: Binding) -> float:
     return toPosition(value, binding)
 
 
+def nextStep(value: float, binding: Binding) -> float:
+    """The whole value after `value` in the range of `binding` (either way round), back to its lowest after the
+    highest."""
+    low, high = sorted((nearest(binding.low), nearest(binding.high)))
+    following = nearest(value) + 1
+    return float(following if low <= following <= high else low)
+
+
 def isOn(value: float, binding: Binding) -> bool:
     """True when `value` is nearer to `high` than to `low`."""
     return abs(value - binding.high) < abs(value - binding.low)

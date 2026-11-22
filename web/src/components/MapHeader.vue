@@ -1,29 +1,38 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, Minus, Plus } from '@lucide/vue'
-import { snapshot, status, turn } from '../state/map'
+import { CircleQuestionMark, Minus, Plus } from '@lucide/vue'
+import { snapshot, status } from '../state/map'
+import { names, toggleNames } from '../state/names'
 import { addPage, removePage } from '../state/pages'
 import IconButton from './IconButton.vue'
 import PageOverview from './PageOverview.vue'
+
+const READY = 'ready'
 </script>
 
 <template>
-  <header class="flex min-h-10.5 items-center gap-3 px-3 py-2">
-    <b class="text-sm">surface</b>
-    <span class="text-dim">{{ status }}</span>
-    <span class="grow" />
-    <PageOverview />
-    <IconButton label="Previous page" class="border border-line bg-panel px-2.5 py-1" @click="turn(-1)">
-      <ChevronLeft class="size-4" />
-    </IconButton>
-    <span v-if="snapshot">Page {{ snapshot.page }} / {{ snapshot.pages }}</span>
-    <IconButton label="Next page" class="border border-line bg-panel px-2.5 py-1" @click="turn(1)">
-      <ChevronRight class="size-4" />
-    </IconButton>
-    <IconButton label="Add a page after this one" class="border border-line bg-panel px-2.5 py-1" @click="addPage">
-      <Plus class="size-4" />
-    </IconButton>
-    <IconButton label="Remove this page" class="border border-line bg-panel px-2.5 py-1" @click="removePage">
-      <Minus class="size-4" />
-    </IconButton>
+  <!-- The middle stays empty: the tab of a control in the first row grows into it. -->
+  <header class="flex h-9 shrink-0 items-center justify-between px-3">
+    <span class="flex min-w-0 items-center gap-1.75 text-value text-ink-3">
+      <i class="size-1.75 shrink-0 rounded-full" :class="snapshot && status === READY ? 'bg-online' : 'bg-ink-4'" />
+      <b class="font-medium text-ink-1">surface</b>
+      <span class="truncate">{{ status }}</span>
+    </span>
+    <span class="flex shrink-0 items-center gap-0.5">
+      <PageOverview class="mr-1.5" />
+      <IconButton label="Add a page after this one" class="size-6.5" @click="addPage"
+        ><Plus class="size-4"
+      /></IconButton>
+      <IconButton label="Remove this page" class="size-6.5" @click="removePage"><Minus class="size-4" /></IconButton>
+      <span class="mx-1.5 h-4 w-px bg-hair-2" />
+      <IconButton
+        label="Control names (?)"
+        class="size-6.5"
+        :class="{ 'bg-white/12 text-ink-1': names }"
+        :aria-pressed="names"
+        @click="toggleNames"
+      >
+        <CircleQuestionMark class="size-4" />
+      </IconButton>
+    </span>
   </header>
 </template>

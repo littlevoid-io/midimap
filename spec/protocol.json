@@ -5,12 +5,18 @@
   "$defs": {
     "ControlState": {
       "type": "object",
-      "description": "A control of the profile with its first binding on the page shown; unbound: empty cells. `pinned`: that binding is pinned.",
+      "description": "A row of the profile with its first binding on the page shown; unbound or of a fixed kind (`display`, `fixed`, `space`): empty cells. Layout: `width` x `height` grid cells from `row`, `column`; rows with the same `join` form one body; `legend` and `icon` (a Lucide name) are printed on the device; `size`: its width in px where it is narrower than its cells (0: its cells). `pinned`: that binding is pinned. Light: `type` (`float`, `int`, `menu`, `toggle`, `momentary`, `pulse`, `action`), `steps` of an `int` or a `menu` (else 0) with `index`, the step of the value, and `origin`, the position of zero of a `float` whose range crosses it.",
       "properties": {
         "control": {"type": "string"},
         "kind": {"type": "string"},
         "row": {"type": "integer"},
         "column": {"type": "integer"},
+        "width": {"type": "integer"},
+        "height": {"type": "integer"},
+        "join": {"type": "string"},
+        "legend": {"type": "string"},
+        "icon": {"type": "string"},
+        "size": {"type": "integer"},
         "target": {"type": "string"},
         "label": {"type": "string"},
         "text": {"type": "string"},
@@ -18,9 +24,13 @@
         "color": {"type": ["string", "null"]},
         "group": {"type": "string"},
         "auto": {"type": "boolean"},
-        "pinned": {"type": "boolean"}
+        "pinned": {"type": "boolean"},
+        "type": {"type": "string"},
+        "steps": {"type": "integer"},
+        "index": {"type": ["integer", "null"]},
+        "origin": {"type": ["number", "null"]}
       },
-      "required": ["control", "kind", "row", "column", "target", "label", "text", "position", "color", "group", "auto", "pinned"],
+      "required": ["control", "kind", "row", "column", "width", "height", "join", "legend", "icon", "size", "target", "label", "text", "position", "color", "group", "auto", "pinned", "type", "steps", "index", "origin"],
       "additionalProperties": false
     },
     "Snapshot": {

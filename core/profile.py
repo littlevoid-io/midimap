@@ -1,4 +1,6 @@
-"""Device profile: the controls of one controller with their kind, grid position, MIDI source and feedback index."""
+"""Device profile: the controls of one controller with their kind, grid position, MIDI source and feedback index, and
+the layout of the screen map: spans, joined shapes, printed legends and icons, natural widths. Rows of a fixed kind
+are drawn, never bound."""
 from __future__ import annotations
 
 import re
@@ -6,8 +8,14 @@ from dataclasses import dataclass
 
 from littlelib.midi.surface.core.tables import DEFAULT, body
 
-PROFILE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "col", "source", "index")
+PROFILE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "col", "source", "index", "width", "height", "join",
+                                    "legend", "icon", "size")
+# The columns every profile has; the layout columns after them are optional.
+REQUIRED = 6
 KINDS = ("encoder", "fader", "button")
+# `display`: the device screen, which shows the page; `fixed`: a part of the device without a control message;
+# `space`: an empty place, drawn as nothing (a control joined before it reaches to it, as to a narrow control).
+FIXED = ("display", "fixed", "space")
 # A cell range `[13-20]` expands the line: `k[1-8]` with `ch16ctrl[13-20]` is eight controls.
 RANGE = re.compile(r"\[(\d+)-(\d+)\]")
 # MIDI In channel names: `ch16ctrl13` (controller), `ch10n37` (note).
@@ -21,20 +29,38 @@ class Control:
     kind: str
     row: int
     column: int
+    # MIDI In channel name; empty for a fixed kind.
     source: str
     # Address of the control's LED and display on the device; None: no feedback.
     index: int | None
+    # Grid cells the control spans to the right and down.
+    width: int = 1
+    height: int = 1
+    # Controls with the same join form one body on the map (a split button, a row of buttons); empty: none.
+    join: str = ""
+    # Printed on the device: a text, and a Lucide icon name.
+    legend: str = ""
+    icon: str = ""
+    # Width on the map in px when it is narrower than its grid cells (a square button); 0: its cells.
+    size: int = 0
 
 
 def parseProfile(cells: list[list[str]]) -> list[Control]:
-    """Controls of the profile table, in table order. Raises on a wrong header, an unknown kind, a bad number or
-    source, ranges of different length in one line, or a control or source listed twice."""
-    controls = [control for number, line in body(cells, PROFILE_COLUMNS, "profile") for control in _controls(number, line)]
-    for label, values in (("controls", [c.name for c in controls]), ("sources", [c.source for c in controls])):
+    """Rows of the profile table, in table order. Raises on a wrong header, an unknown kind, a bad number or source,
+    ranges of different length in one line, or a control or source listed twice."""
+    lines = body(cells, PROFILE_COLUMNS, "profile", REQUIRED)
+    controls = [control for number, line in lines for control in _controls(number, line)]
+    sources = [control.source for control in controls if control.source]
+    for label, values in (("controls", [c.name for c in controls]), ("sources", sources)):
         duplicates = sorted({value for value in values if values.count(value) > 1})
         if duplicates:
             raise ValueError(f"profile: {label} listed twice {duplicates}")
     return controls
+
+
+def bindable(profile: list[Control]) -> list[Control]:
+    """The controls of a profile that take bindings: every row but those of a fixed kind."""
+    return [control for control in profile if control.kind in KINDS]
 
 
 def expand(cell: str) -> list[str]:
@@ -65,12 +91,25 @@ def _controls(lineNumber: int, line: list[str]) -> list[Control]:
 
 
 def _control(lineNumber: int, values: list[str]) -> Control:
-    name, kind, row, column, source, index = values
-    if kind not in KINDS:
-        raise ValueError(f"profile line {lineNumber}: kind {kind!r} is not one of {KINDS}")
-    if not SOURCE.match(source):
-        raise ValueError(f"profile line {lineNumber}: source {source!r} is not a MIDI In channel name")
+    name, kind, _, _, source, _, _, _, join, legend, icon, _ = values
+    if kind not in KINDS + FIXED:
+        raise ValueError(f"profile line {lineNumber}: kind {kind!r} is not one of {KINDS + FIXED}")
+    fixed = kind in FIXED
+    if fixed != (source == DEFAULT) or not (fixed or SOURCE.match(source)):
+        rule = "is `-` for a fixed kind, else a MIDI In channel name"
+        raise ValueError(f"profile line {lineNumber}: source {source!r}: a source {rule}")
+    row, column, index, width, height, size = _numbers(lineNumber, values)
+    join, legend, icon = (value if value != DEFAULT else "" for value in (join, legend, icon))
+    return Control(name, kind, row, column, "" if fixed else source, index, width, height, join, legend, icon, size)
+
+
+def _numbers(lineNumber: int, values: list[str]) -> tuple[int, int, int | None, int, int, int]:
+    """Row, column, index (None: `-`), width and height (1: `-`) and size (0: `-`) of a line."""
+    row, column, index, width, height, size = values[2], values[3], values[5], values[6], values[7], values[11]
     try:
-        return Control(name, kind, int(row), int(column), source, None if index == DEFAULT else int(index))
+        spans = [1 if value == DEFAULT else int(value) for value in (width, height)]
+        natural = 0 if size == DEFAULT else int(size)
+        return int(row), int(column), None if index == DEFAULT else int(index), spans[0], spans[1], natural
     except ValueError:
-        raise ValueError(f"profile line {lineNumber}: row / col / index {[row, column, index]} are not numbers") from None
+        raise ValueError(f"profile line {lineNumber}: row / col / index / width / height / size "
+                         f"{[row, column, index, width, height, size]} are not numbers") from None

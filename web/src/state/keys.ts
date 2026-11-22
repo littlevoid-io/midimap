@@ -2,6 +2,7 @@
 import type { Keys } from '../protocol'
 import type { Held } from '../select'
 import { act, SELECTION } from './map'
+import { toggleNames } from './names'
 
 let host: Held = { ctrl: false, shift: false }
 
@@ -13,10 +14,11 @@ export function keysOf(event: MouseEvent): Held {
   return { ctrl: event.ctrlKey || event.metaKey || host.ctrl, shift: event.shiftKey || host.shift }
 }
 
-// Delete or Backspace, outside a text field: the selected bindings are cleared.
+// Outside a text field: Delete or Backspace clears the selected bindings, `?` shows or hides the control names.
 function pressed(event: KeyboardEvent): void {
   if (event.target instanceof HTMLInputElement) return
   if (event.key === 'Delete' || event.key === 'Backspace') act('remove', SELECTION)
+  if (event.key === '?') toggleNames()
 }
 
 export function watchKeys(): void {

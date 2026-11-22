@@ -5,13 +5,15 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from littlelib.midi.surface.core.events import Action, Input, State, Write
-from littlelib.midi.surface.core.params import ACTION, Binding, tint
+from littlelib.midi.surface.core.lights import light
+from littlelib.midi.surface.core.params import ACTION, CYCLED, Binding, tint
 from littlelib.midi.surface.core.profile import Control
 from littlelib.midi.surface.core.values import (
     clamp,
     held,
     isOn,
     nearest,
+    nextStep,
     toValue,
     valueText,
 )
@@ -75,6 +77,10 @@ class Session:
         return self._move(event, binding, read)
 
     def _press(self, event: Input, binding: Binding, read: Read) -> Write | None:
+        """A toggle flips on a press; a menu or an int steps to its next value on a press; else the value follows the
+        button (`high` pressed, `low` released)."""
+        if binding.mode == "range" and binding.style in CYCLED:
+            return Write(binding.target, nextStep(read(binding.target), binding)) if event.value > 0 else None
         if binding.mode != "toggle":
             return Write(binding.target, binding.high if event.value > 0 else binding.low)
         if event.value <= 0:
@@ -111,11 +117,12 @@ class Session:
         binding = bound[0]
         color = tint(binding.color, binding.auto)
         if binding.mode == ACTION:
-            return State(control, binding.label, "", None, color, binding.group, binding.target, False, binding.pinned)
+            return State(control, binding.label, "", None, color, binding.group, binding.target, False, binding.pinned,
+                         light(binding, 0.0))
         value = read(binding.target)
         position = held(self._positions.get((control, binding.target)), value, binding)
         if binding.mode != "range":
             position = 1.0 if isOn(value, binding) else 0.0
         text = valueText(value, binding)
         return State(control, binding.label, text, position, color, binding.group, binding.target, binding.auto,
-                     binding.pinned)
+                     binding.pinned, light(binding, value))

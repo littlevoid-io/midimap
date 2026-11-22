@@ -6,13 +6,23 @@ from typing import Literal, TypedDict
 
 
 class ControlState(TypedDict):
-    """A control of the profile with its first binding on the page shown; unbound: empty cells. `pinned`: that
-    binding is pinned."""
+    """A row of the profile with its first binding on the page shown; unbound or of a fixed kind (`display`, `fixed`, `space`):
+    empty cells. Layout: `width` x `height` grid cells from `row`, `column`; rows with the same `join` form one body;
+    `legend` and `icon` (a Lucide name) are printed on the device; `size`: its width in px where it is narrower than
+    its cells (0: its cells). `pinned`: that binding is pinned. Light: `type`
+    (`float`, `int`, `menu`, `toggle`, `momentary`, `pulse`, `action`), `steps` of an `int` or a `menu` (else 0) with
+    `index`, the step of the value, and `origin`, the position of zero of a `float` whose range crosses it."""
 
     control: str
     kind: str
     row: int
     column: int
+    width: int
+    height: int
+    join: str
+    legend: str
+    icon: str
+    size: int
     target: str
     label: str
     text: str
@@ -21,6 +31,10 @@ class ControlState(TypedDict):
     group: str
     auto: bool
     pinned: bool
+    type: str
+    steps: int
+    index: int | None
+    origin: float | None
 
 
 class Snapshot(TypedDict):

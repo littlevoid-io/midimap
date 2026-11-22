@@ -1,6 +1,7 @@
 """Generic driver: controllers and notes of any device by its profile. No feedback."""
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import NamedTuple
 
 from littlelib.midi.surface.core.events import Input, State
@@ -43,7 +44,8 @@ def stop() -> list[Message]:
     return []
 
 
-def feedback(controls: list[Control], previous: dict[str, State], states: list[State]) -> list[Message]:
+def feedback(controls: list[Control], previous: dict[str, State], states: list[State],
+             floors: Mapping[str, float]) -> list[Message]:
     return []
 
 

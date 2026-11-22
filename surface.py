@@ -17,7 +17,7 @@ from littlelib.midi.surface.comp.targets import (
 )
 from littlelib.midi.surface.core.events import Action
 from littlelib.midi.surface.core.pages import bindings, pageNote
-from littlelib.midi.surface.core.profile import Control, parseProfile
+from littlelib.midi.surface.core.profile import Control, bindable, parseProfile
 from littlelib.midi.surface.core.session import Session
 from littlelib.midi.surface.core.snapshot import bindingCells, stateCells
 from littlelib.midi.surface.drivers.generic import Message, Report, bySource
@@ -46,6 +46,8 @@ class SurfaceExt(LittleExt):
         self.Pins = Pins(self.Map, self.Groups)
         self._joins = Joins(ownerComp, self.Map)
         self._controls: list[Control] = []
+        # Every row of the profile, fixed kinds too: the rows of `table_state`.
+        self._profile: list[Control] = []
         self._sources: dict[str, Control] = {}
         self._session = Session([])
 
@@ -60,12 +62,13 @@ class SurfaceExt(LittleExt):
         """Reads both tables (an invalid one is reported in `Status` and nothing changes). The device is started when
         it is not ready, its ports changed or `restart` is set; otherwise only the page is bound again."""
         try:
-            controls = parseProfile(cells(self._table("table_profile")))
+            profile = parseProfile(cells(self._table("table_profile")))
+            controls = bindable(profile)
             self.Map.load(controls)
         except ValueError as error:
             setIfChanged(self.ownerComp.par.Status, "val", str(error))
             return
-        self._controls, self._sources = controls, bySource(controls)
+        self._profile, self._controls, self._sources = profile, controls, bySource(controls)
         buildControls(self._params, controls)
         self._session = Session(controls)
         if self._device.ports() or restart or not self._device.ready:
@@ -128,9 +131,14 @@ class SurfaceExt(LittleExt):
             self.Bind()
             return
         states = self._session.states(self._read)
-        fill(self._table("table_state"), stateCells(self._controls, states))
+        fill(self._table("table_state"), stateCells(self._profile, states))
         relative = bool(self.ownerComp.par.Relative.eval())
         self._device.show(self._controls, states, [] if relative else self._session.syncs(states))
+
+    def Relight(self) -> None:
+        """Sends every LED, display text and position again (an `Ledmin<kind>` par changed)."""
+        self._device.forget()
+        self.Flush()
 
     def _read(self, target: str) -> float:
         return read(self.Map.targets[target])

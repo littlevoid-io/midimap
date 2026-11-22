@@ -1,4 +1,5 @@
-// The outline of a set of grid cells: one closed loop around every patch of cells that share an edge.
+// The outline of a set of grid cells: one closed loop around every patch of cells that share an edge, and its path
+// with rounded corners.
 
 // A cell of the grid, counted from 1.
 export type Spot = { row: number; column: number }
@@ -76,19 +77,32 @@ export function loops(spots: Spot[]): Point[][] {
   return found
 }
 
-// The point `distance` from `from` on the way to `to`, at most half way.
-function toward(from: Point, to: Point, distance: number): Point {
-  const length = Math.hypot(to.x - from.x, to.y - from.y)
-  const share = Math.min(distance, length / 2) / length
-  return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }
+// True where a clockwise loop turns right at `point` (from `before` to `after`): an outer corner.
+export function convex(before: Point, point: Point, after: Point): boolean {
+  return (point.x - before.x) * (after.y - point.y) - (point.y - before.y) * (after.x - point.x) > 0
 }
 
-// The SVG path of a closed loop through `points`, its corners rounded by `radius`.
-export function roundedPath(points: Point[], radius: number): string {
+// The radius that fits at a corner: at most half of each edge to it.
+function fitted(before: Point, point: Point, after: Point, radius: number): number {
+  const edges = [Math.hypot(point.x - before.x, point.y - before.y), Math.hypot(after.x - point.x, after.y - point.y)]
+  return Math.min(radius, ...edges.map((edge) => edge / 2))
+}
+
+function toward(from: Point, to: Point, distance: number): Point {
+  const length = Math.hypot(to.x - from.x, to.y - from.y)
+  return { x: from.x + ((to.x - from.x) * distance) / length, y: from.y + ((to.y - from.y) * distance) / length }
+}
+
+// The SVG path of a closed clockwise loop through `points`, each corner rounded by a circle of its radius in `radii`.
+export function roundedPath(points: Point[], radii: number[]): string {
   const parts = points.map((point, index) => {
-    const start = toward(point, points[(index + points.length - 1) % points.length], radius)
-    const end = toward(point, points[(index + 1) % points.length], radius)
-    return `${index ? 'L' : 'M'}${start.x} ${start.y}Q${point.x} ${point.y} ${end.x} ${end.y}`
+    const before = points[(index + points.length - 1) % points.length]
+    const after = points[(index + 1) % points.length]
+    const radius = fitted(before, point, after, radii[index])
+    const start = toward(point, before, radius)
+    const end = toward(point, after, radius)
+    const sweep = convex(before, point, after) ? 1 : 0
+    return `${index ? 'L' : 'M'}${start.x} ${start.y}A${radius} ${radius} 0 0 ${sweep} ${end.x} ${end.y}`
   })
   return `${parts.join('')}Z`
 }

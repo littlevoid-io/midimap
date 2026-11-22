@@ -1,29 +1,20 @@
 import { expect, test } from 'vitest'
 import type { ControlState } from '../src/protocol'
 import { ranged, swept, toggled } from '../src/select'
+import { control } from './controls'
 
-function control(name: string, row: number, column: number, target = 'a:X'): ControlState {
-  const empty = {
-    kind: 'encoder',
-    label: '',
-    text: '',
-    position: null,
-    color: null,
-    group: '',
-    auto: false,
-    pinned: false,
-  }
-  return { control: name, row, column, target, ...empty }
+function bound(name: string, row: number, column: number, target = 'a:X'): ControlState {
+  return control(name, { row, column, target })
 }
 
 // Two rows of three; k5 has no binding.
 const CONTROLS = [
-  control('k1', 1, 1),
-  control('k2', 1, 2),
-  control('k3', 1, 3),
-  control('k4', 2, 1),
-  control('k5', 2, 2, ''),
-  control('k6', 2, 3),
+  bound('k1', 1, 1),
+  bound('k2', 1, 2),
+  bound('k3', 1, 3),
+  bound('k4', 2, 1),
+  bound('k5', 2, 2, ''),
+  bound('k6', 2, 3),
 ]
 
 test('a Shift click selects the bound controls of the rows and columns between two controls', () => {

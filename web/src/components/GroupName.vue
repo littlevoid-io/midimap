@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GripVertical } from '@lucide/vue'
+import { Pencil } from '@lucide/vue'
 import { nextTick, ref, useTemplateRef } from 'vue'
 import type { Target } from '../protocol'
 import { press } from '../state/drag'
@@ -33,18 +33,19 @@ function commit(): void {
     ref="field"
     v-model="draft"
     aria-label="Name of the group"
-    class="field-sizing-content min-w-8 rounded-sm bg-panel px-1 outline-none select-text"
+    class="field-sizing-content h-6 min-w-8 rounded-control bg-ground/60 px-1.75 text-label font-medium outline-none select-text"
     @keydown.enter="commit"
     @keydown.escape="draft = null"
     @blur="commit"
   />
   <span
     v-else
-    class="flex items-center rounded-sm pr-1 hover:bg-ink/15 active:bg-ink/25"
+    class="flex h-6 items-center gap-1.5 rounded-control px-1.75 text-label font-medium hover:bg-white/12 active:bg-white/20"
     :class="pinned ? 'cursor-default' : 'cursor-grab'"
+    :title="`Rename ${name}`"
     @pointerdown="pinned || press(group, $event)"
     @click="edit"
   >
-    <GripVertical class="size-3.5 opacity-60" />{{ name }}
+    {{ name }}<Pencil class="size-3.25 text-ink-3" />
   </span>
 </template>

@@ -1,0 +1,75 @@
+import { expect, test } from 'vitest'
+import { iconLightOf, lightOf, windowed } from '../src/lights'
+import { control } from './controls'
+
+test('a window of segments follows the item and says what it leaves out', () => {
+  expect(windowed(4, 3, 5)).toEqual({ start: 0, size: 4, before: false, after: false })
+  expect(windowed(9, 0, 5)).toEqual({ start: 0, size: 5, before: false, after: true })
+  expect(windowed(9, 4, 5)).toEqual({ start: 2, size: 5, before: true, after: true })
+  expect(windowed(9, 8, 5)).toEqual({ start: 4, size: 5, before: true, after: false })
+})
+
+test('a menu lights its item; beyond the limit of the kind its window fades at the cut ends', () => {
+  const small = lightOf(control('b1', { kind: 'button', target: 'a:M', type: 'menu', steps: 4, index: 1 }))
+  expect(small).toEqual({
+    shape: 'segments',
+    segments: [0, 1, 2, 3].map((step) => ({ lit: step === 1, faded: false })),
+  })
+  const large = lightOf(control('b1', { kind: 'button', target: 'a:M', type: 'menu', steps: 9, index: 4 }))
+  expect(large.shape === 'segments' && large.segments.map((segment) => [segment.lit, segment.faded])).toEqual([
+    [false, true],
+    [false, false],
+    [true, false],
+    [false, false],
+    [false, true],
+  ])
+})
+
+test('an int fills its segments up to the value, and beyond the limit of the kind is drawn as a float', () => {
+  const int = lightOf(control('k1', { target: 'a:N', type: 'int', steps: 4, index: 2, position: 0.66 }))
+  expect(int.shape === 'segments' && int.segments.map((segment) => segment.lit)).toEqual([true, true, true, false])
+  const wide = lightOf(control('k1', { target: 'a:N', type: 'int', steps: 12, index: 2, position: 0.2 }))
+  expect(wide).toEqual({ shape: 'continuous', from: 0, to: 0.2, origin: null })
+})
+
+test('an int at its minimum lights its first segment', () => {
+  const lowest = lightOf(control('k1', { target: 'a:N', type: 'int', steps: 5, index: 0, position: 0 }))
+  expect(lowest.shape === 'segments' && lowest.segments.map((segment) => segment.lit)).toEqual([
+    true,
+    false,
+    false,
+    false,
+    false,
+  ])
+})
+
+test('a toggle on an encoder or a fader is a switch', () => {
+  for (const kind of ['encoder', 'fader'])
+    expect(lightOf(control('k1', { kind, target: 'a:T', type: 'toggle', position: 0 }))).toEqual({
+      shape: 'switch',
+      on: false,
+      hollow: false,
+    })
+})
+
+test('a float runs from its origin; switches are solid or hollow', () => {
+  const pan = lightOf(control('s1', { kind: 'fader', target: 'a:P', type: 'float', position: 0.3, origin: 0.5 }))
+  expect(pan).toEqual({ shape: 'continuous', from: 0.5, to: 0.3, origin: 0.5 })
+  const toggle = control('b1', { kind: 'button', target: 'a:T', type: 'toggle', position: 1 })
+  expect(lightOf(toggle)).toEqual({ shape: 'switch', on: true, hollow: false })
+  for (const type of ['pulse', 'momentary', 'action'])
+    expect(lightOf({ ...toggle, type, position: 0 })).toEqual({ shape: 'switch', on: false, hollow: true })
+  expect(lightOf(control('b1'))).toEqual({ shape: 'none' })
+})
+
+test('an icon is the light: neutral unbound, hollow at rest when held, else lit by its level', () => {
+  const button = { kind: 'button', icon: 'chevron-left' }
+  expect(iconLightOf(control('b1', button))).toEqual({ state: 'none', level: 0 })
+  const action = control('b1', { ...button, target: 'page.next', type: 'action', position: 0 })
+  expect(iconLightOf(action)).toEqual({ state: 'hollow', level: 0 })
+  expect(iconLightOf({ ...action, position: 1 })).toEqual({ state: 'level', level: 1 })
+  const toggle = control('b1', { ...button, target: 'a:T', type: 'toggle', position: 0 })
+  expect(iconLightOf(toggle)).toEqual({ state: 'level', level: 0 })
+  const float = control('b1', { ...button, target: 'a:F', type: 'float', position: 0.4 })
+  expect(iconLightOf(float)).toEqual({ state: 'level', level: 0.4 })
+})

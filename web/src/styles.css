@@ -1,19 +1,73 @@
 @import 'tailwindcss';
 
-/* Colors of the map. `static`: the scoped styles of the components read them as variables. */
+/* Fonts are bundled into the page: it makes no network request. Latin, the weights the map uses. */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 400;
+  font-display: block;
+  src: url('../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 500;
+  font-display: block;
+  src: url('../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 400;
+  font-display: block;
+  src: url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+}
+
+/* `--flare`: the glow of a light rises to 1 when its value changes and fades back to 0 (`flare.ts`). */
+@property --flare {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Tokens of the map. `static`: the scoped styles of the components read them as variables. Surfaces from the ground
+   up; ink in four strengths; radii nest: outer = inner + the space between them. */
 @theme static {
-  --color-ground: #0e1014;
-  --color-panel: #181b21;
-  --color-line: #2b303a;
-  --color-ink: #dfe3ea;
-  --color-dim: #7d8696;
-  --color-accent: #ffb000;
-  --color-auto: #0050ff;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --color-ground: #06080d;
+  --color-well: #0f1319;
+  --color-card: #191e27;
+  --color-raised: #283040;
+  --color-press: #030407;
+  --color-ink-1: #eef1f6;
+  --color-ink-2: #b3b9c6;
+  --color-ink-3: #7e8696;
+  --color-ink-4: #545b6a;
+  --color-off: rgb(255 255 255 / 0.13);
+  --color-rim: rgb(255 255 255 / 0.34);
+  --color-hair: rgb(255 255 255 / 0.06);
+  --color-hair-2: rgb(255 255 255 / 0.11);
+  --color-glass: rgb(26 31 42 / 0.74);
+  --color-online: #00fa7d;
+  --blur-glass: 14px;
+  --radius-seam: 3px;
+  --radius-control: 6px;
+  --radius-tab: 9px;
+  --radius-cell: 10px;
+  --radius-plate: 14px;
+  --text-label: 13px;
+  --text-label--line-height: 16px;
+  --text-value: 12px;
+  --text-value--line-height: 16px;
+  --text-legend: 11px;
+  --text-legend--line-height: 14px;
+  --text-name: 10.5px;
+  --text-name--line-height: 12px;
 }
 
 @layer base {
   body {
     -webkit-touch-callout: none;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
   }
   /* While something is dragged, every element shows the cursor of the drag. */
   .dragging * {
@@ -24,4 +78,15 @@
   .dragging .cell.pinned * {
     cursor: not-allowed !important;
   }
+}
+
+/* The glow of every light: faint at rest, a second, wider one while `--flare` runs (at 0 it lies under the light).
+   Boxes cast it with shadows, SVG with filters. `--glow`: the lit tone with alpha (`tones.ts`). */
+@utility glow {
+  box-shadow:
+    0 0 4px var(--glow),
+    0 0 calc(var(--flare) * 14px) calc(var(--flare) * 2px) var(--glow);
+}
+@utility glow-svg {
+  filter: drop-shadow(0 0 calc(var(--flare) * 6px) var(--glow)) drop-shadow(0 0 1.5px var(--glow));
 }
