@@ -27,6 +27,7 @@ HELP = {
     "Mapqr": "Open a window with the QR code of `Map URL`. Does nothing while `Map URL` is empty (`Map From Network` off).",
     "Mapport": "Port of the screen map. One per surface COMP.",
     "Openmap": "Open the screen map in a window.",
+    "Maprebuild": "For work on the page: build it again from `web` (needs Node), start its browser again and load it.",
     "Ledminencoder": "Brightness of the LED of an encoder at its minimum. It grows from here to the full color of its "
                      "binding with its value (XL3).",
     "Ledminbutton": "Brightness of the LED of a button that is off (XL3). Button LEDs look dimmer than encoder LEDs "

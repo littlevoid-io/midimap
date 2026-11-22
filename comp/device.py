@@ -62,6 +62,10 @@ class Device:
         self._status("ready" if ready else "device left host mode")
         return True
 
+    def name(self) -> str:
+        """The name of the device of the driver."""
+        return self._driver().NAME
+
     def forget(self) -> None:
         """The next `show` sends every state again."""
         self._sent = {}

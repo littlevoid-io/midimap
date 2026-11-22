@@ -1,12 +1,15 @@
-"""Edits of the map rows: binding targets to controls (drop), moving, clearing, coloring and grouping bindings."""
+"""Edits of the map rows: binding targets to controls (drop), moving, clearing, coloring, curving and grouping
+bindings."""
 from __future__ import annotations
 
 from collections.abc import Collection, Sequence
 from itertools import count
 
 from littlelib.midi.surface.core.pages import onPage
+from littlelib.midi.surface.core.params import LINEAR
 from littlelib.midi.surface.core.profile import Control
-from littlelib.midi.surface.core.rows import COLOR, Row, pinned
+from littlelib.midi.surface.core.rows import COLOR, Row, isAction, pinned
+from littlelib.utils.easing.easing import EASINGS
 
 
 def span(controls: list[Control], start: str, count: int, pins: Collection[str] = ()) -> list[str]:
@@ -49,6 +52,15 @@ def colored(rows: list[Row], picked: list[Row], color: str) -> list[Row]:
     if color and not COLOR.match(color):
         raise ValueError(f"color {color!r} is not rrggbb")
     return [row._replace(color=color or None) if row in picked else row for row in rows]
+
+
+def curved(rows: list[Row], picked: list[Row], curve: str) -> list[Row]:
+    """`rows` with the curve of the parameter rows of `picked` set to `curve` (a name of `EASINGS`; `Linear.None`:
+    the default, an empty cell). Action rows have no curve. Raises ValueError on another name."""
+    if curve not in EASINGS:
+        raise ValueError(f"curve {curve!r} is not one of {tuple(EASINGS)}")
+    cell = None if curve == LINEAR else curve
+    return [row._replace(curve=cell) if row in picked and not isAction(row.target) else row for row in rows]
 
 
 def packed(controls: list[Control], sources: Collection[str], start: str, pins: Collection[str] = ()) -> dict[str, str]:

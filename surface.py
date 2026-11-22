@@ -70,13 +70,17 @@ class SurfaceExt(LittleExt):
             return
         self._profile, self._controls, self._sources = profile, controls, bySource(controls)
         buildControls(self._params, controls)
-        self._session = Session(controls)
+        self._session = Session(controls, physical=self._session.physical)
         if self._device.ports() or restart or not self._device.ready:
             # One frame later: the MIDI ports follow `table_device` when they cook.
             run("args[0].Start()", self, delayFrames=1)
             return
         self._device.forget()
         self.Bind()
+
+    def DeviceName(self) -> str:
+        """The name of the device, for the screen map."""
+        return self._device.name()
 
     def Start(self) -> None:
         """Starts or releases the device (`Active`) and binds the page."""

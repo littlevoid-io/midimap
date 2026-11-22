@@ -118,6 +118,8 @@ def updated(surface: SurfaceExt, edit: Update, selected: list[str]) -> Plan | No
         return surface.Pins.group(name, on) if kind == "group" else surface.Pins.bindings(controls, on)
     if kind == "group" and "group" in properties:
         return surface.Groups.rename(name, properties["group"])
+    if "curve" in properties and kind != "group":
+        return surface.Edits.curve(controls, properties["curve"])
     if "color" not in properties:
         return None
     color = properties["color"]

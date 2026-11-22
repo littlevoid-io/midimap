@@ -10,9 +10,11 @@ def onValueChange(par: Par, prev) -> None:
 
 
 def onPulse(par: Par) -> None:
-    """`Openmap` or `Mapqr` of the surface."""
+    """`Openmap`, `Maprebuild` or `Mapqr` of the surface."""
     view = requireExtension(parent.View, ViewExt)
     if par.name == "Mapqr":
         view.ShowQr()
+    elif par.name == "Maprebuild":
+        view.Rebuild()
     else:
         view.Show()

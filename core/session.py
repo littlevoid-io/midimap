@@ -2,7 +2,7 @@
 The parameter owns the value: the session reads it through `read` and keeps only control positions."""
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 from littlelib.midi.surface.core.events import Action, Input, State, Write
 from littlelib.midi.surface.core.lights import light
@@ -23,20 +23,31 @@ Read = Callable[[str], float]
 STEP = 1 / 127
 # Soft takeover: a fader within this distance of the parameter's position picks it up.
 PICKUP = 0.03
+# The kinds whose position the host cannot set: they write only after pickup.
+TAKEOVER = ("fader",)
+# The kinds whose position a new session keeps: the host sets an encoder again.
+KEPT = ("fader", "button")
 # The control of the profile that, while held, turns the page actions into page edits.
 SHIFT = "shift"
 SHIFTED = {"page.next": "page.add", "page.previous": "page.remove"}
 
 
 class Session:
-    def __init__(self, controls: list[Control], step: float = STEP):
+    def __init__(self, controls: list[Control], step: float = STEP, physical: Mapping[str, float] | None = None):
+        """`physical`: the positions of the session before. Those of the controls the host cannot set are kept: a
+        fader stays where it is when the map changes."""
         self._controls = controls
         self._kinds = {control.name: control.kind for control in controls}
         self._step = step
         self._bindings: dict[str, list[Binding]] = {}
         # Position per (control, target), and the last position each control had at the device.
         self._positions: dict[tuple[str, str], float] = {}
-        self._physical: dict[str, float] = {}
+        self._physical = {name: at for name, at in (physical or {}).items() if self._kinds.get(name) in KEPT}
+
+    @property
+    def physical(self) -> dict[str, float]:
+        """The last position each control had at the device."""
+        return dict(self._physical)
 
     def bind(self, bindings: list[Binding]) -> None:
         """Sets the live bindings (one page). Bindings of unknown controls are dropped."""
@@ -92,7 +103,7 @@ class Session:
         base = held(self._positions.get(key), read(binding.target), binding)
         if event.relative:
             position = clamp(base + event.value * self._step)
-        elif self._kinds[event.control] == "fader" and not self._picked(event, base):
+        elif self._kinds[event.control] in TAKEOVER and not self._picked(event, base):
             return None
         else:
             position = event.value
@@ -111,18 +122,24 @@ class Session:
         return previous == base or (previous - base) * (event.value - base) < 0
 
     def _state(self, control: str, read: Read) -> State:
+        physical = self._physical.get(control)
         bound = self._bindings.get(control)
         if not bound:
-            return State(control, "", "", None, None, "")
+            return State(control, "", "", None, None, "", physical=physical)
         binding = bound[0]
         color = tint(binding.color, binding.auto)
         if binding.mode == ACTION:
             return State(control, binding.label, "", None, color, binding.group, binding.target, False, binding.pinned,
-                         light(binding, 0.0))
+                         light(binding, 0.0), physical=physical)
         value = read(binding.target)
-        position = held(self._positions.get((control, binding.target)), value, binding)
-        if binding.mode != "range":
-            position = 1.0 if isOn(value, binding) else 0.0
+        base = held(self._positions.get((control, binding.target)), value, binding)
+        position = base if binding.mode == "range" else 1.0 if isOn(value, binding) else 0.0
         text = valueText(value, binding)
         return State(control, binding.label, text, position, color, binding.group, binding.target, binding.auto,
-                     binding.pinned, light(binding, value))
+                     binding.pinned, light(binding, value), binding.curve, physical, self._waits(control, base))
+
+    def _waits(self, control: str, base: float) -> bool:
+        """True when the control writes only after pickup and its last position is further than `PICKUP` from
+        `base`, the parameter's: its next move does not write."""
+        physical = self._physical.get(control)
+        return self._kinds[control] in TAKEOVER and physical is not None and abs(physical - base) > PICKUP

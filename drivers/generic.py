@@ -10,6 +10,8 @@ from littlelib.midi.surface.core.profile import NOTE_OFF, Control, sourceName
 # One MIDI message as its bytes.
 Message = tuple[int, ...]
 FULL = 127
+# The name of the device on the screen map.
+NAME = "MIDI controller"
 
 
 class Report(NamedTuple):

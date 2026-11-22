@@ -38,7 +38,7 @@ class Control:
     height: int = 1
     # Controls with the same join form one body on the map (a split button, a row of buttons); empty: none.
     join: str = ""
-    # Printed on the device: a text, and a Lucide icon name.
+    # Printed on the device: a text, and an icon name of `web/src/icons.ts`.
     legend: str = ""
     icon: str = ""
     # Width on the map in px when it is narrower than its grid cells (a square button); 0: its cells.

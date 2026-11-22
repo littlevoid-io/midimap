@@ -12,8 +12,8 @@ pageup	button	2	1	ch1ctrl106	106	-	-	page	Page	chevron-up
 pagedown	button	2	2	ch1ctrl107	107	-	-	page	-	chevron-down
 trackleft	button	3	1	ch1ctrl103	103	-	-	track	Track	chevron-left
 trackright	button	3	2	ch1ctrl102	102	-	-	track	-	chevron-right
-record	button	4	1	ch1ctrl118	118	2	1	transport
-play	button	5	1	ch1ctrl116	116	2	1	transport
+record	button	4	1	ch1ctrl118	118	2	1	transport	-	circle
+play	button	5	1	ch1ctrl116	116	2	1	transport	-	play
 shift	button	6	1	ch7ctrl63	-	2	1	shift	Shift
 novation	button	8	2	ch1ctrl104	-	-	-	row8	-	square	40
 display	display	1	1	-	-	2	1

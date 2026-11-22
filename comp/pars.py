@@ -21,7 +21,7 @@ SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
                               "Reload", "Status")),
     "Maphead": ("Map", ("Mapfile", "Root", "Page", "Pages", "Missing")),
     "Autohead": ("Auto-map", ("Follow", "Builtin", "Closegaps", "Pollalways", "Automapped")),
-    "Viewhead": ("Screen Map", ("Map", "Mapport", "Openmap", "Mapremote", "Mapurl", "Mapqr")),
+    "Viewhead": ("Screen Map", ("Map", "Mapport", "Openmap", "Maprebuild", "Mapremote", "Mapurl", "Mapqr")),
 }
 SETUP_PARS = tuple(name for header, (_, names) in SECTIONS.items() for name in (header, *names))
 # Pars that are greyed out while their expression is false: they do nothing then.
@@ -30,6 +30,7 @@ ENABLED = {
     **dict.fromkeys(LED_PARS.values(), "me.par.Driver == 'lcxl3'"),
     "Closegaps": "me.par.Follow or me.par.Automapped != ''",
     "Openmap": "me.par.Map",
+    "Maprebuild": "me.par.Map",
     "Mapremote": "me.par.Map",
     "Mapurl": "me.par.Map and me.par.Mapremote",
     "Mapqr": "me.par.Map and me.par.Mapremote",
@@ -98,6 +99,7 @@ def _screen(page: Page, ensure: Ensure) -> None:
     ensure(page, "Mapport", "Int", 9981, label="Map Port", min=1024, max=65535, clampMin=True, clampMax=True,
            help=HELP["Mapport"])
     ensure(page, "Openmap", "Pulse", label="Open Map", help=HELP["Openmap"])
+    ensure(page, "Maprebuild", "Pulse", label="Rebuild Map", help=HELP["Maprebuild"])
     ensure(page, "Mapremote", "Toggle", False, label="Map From Network", startSection=True, help=HELP["Mapremote"])
     ensure(page, "Mapurl", "String", defaultExpr=MAPURL, readOnly=True, label="Map URL", help=HELP["Mapurl"])
     ensure(page, "Mapqr", "Pulse", label="Map QR Code", help=HELP["Mapqr"])

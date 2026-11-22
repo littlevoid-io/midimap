@@ -8,10 +8,13 @@ from typing import Literal, TypedDict
 class ControlState(TypedDict):
     """A row of the profile with its first binding on the page shown; unbound or of a fixed kind (`display`, `fixed`, `space`):
     empty cells. Layout: `width` x `height` grid cells from `row`, `column`; rows with the same `join` form one body;
-    `legend` and `icon` (a Lucide name) are printed on the device; `size`: its width in px where it is narrower than
-    its cells (0: its cells). `pinned`: that binding is pinned. Light: `type`
+    `legend` and `icon` (a name of `web/src/icons.ts`) are printed on the device; `size`: its width in px where it is narrower than
+    its cells (0: its cells). `pinned`: that binding is pinned. `curve`: its mapping curve, a name of `utils/easing`
+    (empty: unbound or an action). Light: `type`
     (`float`, `int`, `menu`, `toggle`, `momentary`, `pulse`, `action`), `steps` of an `int` or a `menu` (else 0) with
-    `index`, the step of the value, and `origin`, the position of zero of a `float` whose range crosses it."""
+    `index`, the step of the value, and `origin`, the position of zero of a `float` whose range crosses it. `physical`:
+    where the control is at the device (0..1; a button: 1 pressed), bound or not; null until it moved or was set.
+    `pickup`: the control writes only after soft takeover and is not yet where its parameter is."""
 
     control: str
     kind: str
@@ -31,14 +34,17 @@ class ControlState(TypedDict):
     group: str
     auto: bool
     pinned: bool
+    curve: str
     type: str
     steps: int
     index: int | None
     origin: float | None
+    physical: float | None
+    pickup: bool
 
 
 class Snapshot(TypedDict):
-    """The page shown, with values. Sent whenever one of them changes."""
+    """The page shown, with values. Sent whenever one of them changes. `device`: the name of the device."""
 
     type: Literal["state"]
     controls: list[ControlState]
@@ -46,6 +52,7 @@ class Snapshot(TypedDict):
     pages: int
     selected: list[str]
     status: str
+    device: str
 
 
 class Bound(TypedDict):
@@ -122,7 +129,15 @@ class Keys(TypedDict):
     shift: bool
 
 
-ToPage = Snapshot | Bindings | Hover | Leave | Locate | Changes | Keys
+class Building(TypedDict):
+    """The page is being built again (`Maprebuild`): `running` until the build ends; a build that worked loads the
+    page again."""
+
+    type: Literal["building"]
+    running: bool
+
+
+ToPage = Snapshot | Bindings | Hover | Leave | Locate | Changes | Keys | Building
 
 
 class Select(TypedDict):
@@ -167,11 +182,13 @@ class Act(TypedDict):
 class Properties(TypedDict, total=False):
     """Cells of map rows. `color`: `rrggbb`, empty for the default color. `group`: the new name of a group; only a
     group has it. `pin`: pinned on every page on their controls, or unpinned onto the page shown; the auto group
-    has none."""
+    has none. `curve`: the mapping curve of the parameter rows, a name of `utils/easing` (`Linear.None`: the
+    default)."""
 
     color: str
     group: str
     pin: bool
+    curve: str
 
 
 class Update(TypedDict):

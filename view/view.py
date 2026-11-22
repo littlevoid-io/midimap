@@ -10,6 +10,7 @@ from littlelib.midi.surface.core.snapshot import bound, snapshot
 from littlelib.midi.surface.surface import SurfaceExt
 from littlelib.midi.surface.view.clients import Clients
 from littlelib.midi.surface.view.drops import Dropped, answered, dropped, planned
+from littlelib.midi.surface.view.rebuild import Rebuild
 from littlelib.utils.extensions.extensions import requireExtension
 from littlelib.utils.extensions.little_ext import LittleExt
 from littlelib.utils.params.params import setIfChanged
@@ -31,6 +32,7 @@ class ViewExt(LittleExt):
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
         self._clients = Clients(ownerComp)
+        self._rebuild = Rebuild(ownerComp, self._logger, self._clients.send)
         # What was dropped last, by the id of its hit test.
         self._drops: dict[int, Dropped] = {}
         self._drop = 0
@@ -69,8 +71,9 @@ class ViewExt(LittleExt):
         """Sends the state snapshot to the pages."""
         surface = parent.Surface.par
         state = cells(self.ownerComp.opex("in_state").asType(DAT))
+        device = requireExtension(parent.Surface, SurfaceExt).DeviceName()
         self._clients.send(snapshot(state, int(surface.Page.eval()), int(surface.Pages.eval()),
-                                    self._selected(), surface.Status.eval()))
+                                    self._selected(), surface.Status.eval(), device))
 
     def Publish(self) -> None:
         """Sends the bindings of every page to the pages."""
@@ -134,6 +137,10 @@ class ViewExt(LittleExt):
 
     def Show(self) -> None:
         self.ownerComp.openViewer()
+
+    def Rebuild(self) -> None:
+        """Builds the page again and loads it into a new browser (`rebuild.py`)."""
+        self._rebuild.start()
 
     def ShowQr(self) -> None:
         """Opens the window of the QR code (`window_qr`: at the cursor, moved onto its display). Nothing while `Mapurl`
