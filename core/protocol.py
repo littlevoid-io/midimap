@@ -69,11 +69,13 @@ class Bound(TypedDict):
 
 class Bindings(TypedDict):
     """Every page of the map, without values. Sent when the map is bound. `unsorted`: the groups (of the map, the
-    auto group) that a `sort` would change."""
+    auto group) that a `sort` would change. `restorable`: the controls that a `restore` would change: they have a
+    default binding (profile), are not at it and not pinned."""
 
     type: Literal["bindings"]
     bindings: list[Bound]
     unsorted: list[Target]
+    restorable: list[str]
 
 
 class Hover(TypedDict):
@@ -172,10 +174,11 @@ class Act(TypedDict):
     (the page before it is shown). `add`: an empty page after a page, shown; the pages after it move one on. `sort`:
     a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map.
     `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are
-    in no group. A target without the action: nothing happens."""
+    in no group. `restore`: a control, or each selected control, that has a default binding (profile) is bound to it
+    on every page in place of its rows; pinned ones stay. A target without the action: nothing happens."""
 
     type: Literal["act"]
-    action: Literal["move", "remove", "sort", "keep", "group", "ungroup", "add"]
+    action: Literal["move", "remove", "sort", "keep", "group", "ungroup", "add", "restore"]
     target: Target
     control: str
     insert: bool

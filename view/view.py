@@ -14,6 +14,7 @@ from littlelib.midi.surface.view.drags import Drags
 from littlelib.midi.surface.view.drops import answered, planned
 from littlelib.midi.surface.view.panels import openParameters
 from littlelib.midi.surface.view.rebuild import Rebuild
+from littlelib.midi.surface.view.restores import restorable
 from littlelib.midi.surface.view.sorts import unsorted
 from littlelib.utils.extensions.extensions import requireExtension
 from littlelib.utils.extensions.little_ext import LittleExt
@@ -74,9 +75,11 @@ class ViewExt(LittleExt):
                                     self._selected(), surface.Status.eval(), device))
 
     def Publish(self) -> None:
-        """Sends the bindings of every page, and the groups a sort would change, to the pages."""
+        """Sends the bindings of every page, the groups a sort would change and the controls a restore would change
+        to the pages."""
         surface = requireExtension(parent.Surface, SurfaceExt)
-        self._clients.send(bound(cells(self.ownerComp.opex("in_bindings").asType(DAT)), unsorted(surface)))
+        table = cells(self.ownerComp.opex("in_bindings").asType(DAT))
+        self._clients.send(bound(table, unsorted(surface), restorable(surface)))
 
     def Receive(self, client: str, data: str) -> None:
         """One message of a page (`ToHost`). A `preview` is answered with `changes`; an edit is applied."""
@@ -88,15 +91,15 @@ class ViewExt(LittleExt):
             setIfChanged(self.ownerComp.par.Selected, "val", " ".join(message["controls"]))
             self.Send()
         elif message["type"] == "page":
-            surface.Edits.commit(surface.Pages.turn(message["step"], extend=True))
+            surface.Undo.commit(surface.Pages.turn(message["step"], extend=True))
         elif message["type"] == "open":
             openParameters(surface, message["target"], self._selected())
         elif message["type"] == "preview":
             self._clients.send(answered(surface, message, self.Drags.hovered, self._selected()))
         elif message["type"] == "hit":
-            surface.Edits.commit(planned(surface, *self.Drags.landed(message), []))
+            surface.Undo.commit(planned(surface, *self.Drags.landed(message), []))
         else:
-            surface.Edits.commit(planned(surface, message, None, self._selected()))
+            surface.Undo.commit(planned(surface, message, None, self._selected()))
 
     def _selected(self) -> list[str]:
         return self.ownerComp.par.Selected.eval().split()

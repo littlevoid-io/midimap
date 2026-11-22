@@ -103,9 +103,9 @@ def retargeted(group: Group, moved: dict[str, str]) -> Group:
     return group._replace(rows=tuple(renamed(group.rows, moved)), cleared=emptied)
 
 
-def cleared(group: Group, control: str, page: int) -> Group:
-    """`group` without its rows of `control` on `page`; their targets get no row again."""
-    hit = [row for row in group.rows if (row.control, row.page) == (control, page)]
+def cleared(group: Group, control: str, page: int | None) -> Group:
+    """`group` without its rows of `control` on `page` (None: on every page); their targets get no row again."""
+    hit = [row for row in group.rows if row.control == control and page in (None, row.page)]
     rows = tuple(row for row in group.rows if row not in hit)
     return group._replace(rows=rows, cleared=group.cleared | {row.target for row in hit})
 

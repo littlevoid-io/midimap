@@ -1,15 +1,16 @@
-"""Device profile: the controls of one controller with their kind, grid position, MIDI source and feedback index, and
-the layout of the screen map: spans, joined shapes, printed legends and icons, natural widths. Rows of a fixed kind
-are drawn, never bound."""
+"""Device profile: the controls of one controller with their kind, grid position, MIDI source and feedback index, the
+layout of the screen map (spans, joined shapes, printed legends and icons, natural widths) and default bindings. Rows
+of a fixed kind are drawn, never bound."""
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 
+from littlelib.midi.surface.core.rows import ACTIONS, isAction
 from littlelib.midi.surface.core.tables import DEFAULT, body
 
 PROFILE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "col", "source", "index", "width", "height", "join",
-                                    "legend", "icon", "size")
+                                    "legend", "icon", "size", "default")
 # The columns every profile has; the layout columns after them are optional.
 REQUIRED = 6
 KINDS = ("encoder", "fader", "button")
@@ -43,6 +44,8 @@ class Control:
     icon: str = ""
     # Width on the map in px when it is narrower than its grid cells (a square button); 0: its cells.
     size: int = 0
+    # Target of its default binding (`core/defaults.py`): a new map binds it on every page; empty: none.
+    default: str = ""
 
 
 def parseProfile(cells: list[list[str]]) -> list[Control]:
@@ -99,16 +102,20 @@ def _controls(lineNumber: int, line: list[str]) -> list[Control]:
 
 
 def _control(lineNumber: int, values: list[str]) -> Control:
-    name, kind, _, _, source, _, _, _, join, legend, icon, _ = values
+    name, kind, _, _, source, _, _, _, join, legend, icon, _, default = values
     if kind not in KINDS + FIXED:
         raise ValueError(f"profile line {lineNumber}: kind {kind!r} is not one of {KINDS + FIXED}")
     fixed = kind in FIXED
     if fixed != (source == DEFAULT) or not (fixed or _isSource(source)):
         rule = "is `-` for a fixed kind, else a MIDI In channel name (channel 1-16, number 0-127)"
         raise ValueError(f"profile line {lineNumber}: source {source!r}: a source {rule}")
+    if default != DEFAULT and (fixed or (isAction(default) and default not in ACTIONS)):
+        rule = "is `-` for a fixed kind, else a parameter (owner:name) or one of"
+        raise ValueError(f"profile line {lineNumber}: default {default!r}: a default {rule} {tuple(ACTIONS)}")
     row, column, index, width, height, size = _numbers(lineNumber, values)
-    join, legend, icon = (value if value != DEFAULT else "" for value in (join, legend, icon))
-    return Control(name, kind, row, column, "" if fixed else source, index, width, height, join, legend, icon, size)
+    join, legend, icon, default = (value if value != DEFAULT else "" for value in (join, legend, icon, default))
+    return Control(name, kind, row, column, "" if fixed else source, index, width, height, join, legend, icon, size,
+                   default)
 
 
 def _isSource(source: str) -> bool:

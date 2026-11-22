@@ -15,6 +15,7 @@ from littlelib.midi.surface.comp.targets import (
     read,
     write,
 )
+from littlelib.midi.surface.comp.undo import Undo
 from littlelib.midi.surface.core.events import Action
 from littlelib.midi.surface.core.pages import bindings, pageNote
 from littlelib.midi.surface.core.profile import Control, bindable, parseProfile
@@ -29,8 +30,8 @@ class SurfaceExt(LittleExt):
     """MIDI controller mapped to parameters. `Load` reads the profile, driver and map tables, `Bind` makes one page
     live and fills `table_bindings` (every page), `Receive` turns device messages into parameter writes, `Flush` sends
     feedback and fills `table_state` (the page shown); the screen map (`view`) reads both tables. `Map` holds the map;
-    `Edits`, `Groups`, `Pages` and `Pins` plan its edits (README, `Code`). The control pars (page `Controls`) are bound
-    to their targets: an edit anywhere reaches `parexec_surface`, which flushes."""
+    `Edits`, `Groups`, `Pages` and `Pins` plan its edits, `Undo` commits them (README, `Code`). The control pars
+    (page `Controls`) are bound to their targets: an edit anywhere reaches `parexec_surface`, which flushes."""
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
@@ -40,6 +41,7 @@ class SurfaceExt(LittleExt):
         self.Groups = Groups(ownerComp, self.Map)
         self.Pages = Pages(self.Map)
         self.Pins = Pins(self.Map, self.Groups)
+        self.Undo = Undo(ownerComp, self.Map)
         self._joins = Joins(ownerComp, self.Map)
         self._controls: list[Control] = []
         # Every row of the profile, fixed kinds too: the rows of `table_state`.
@@ -118,7 +120,7 @@ class SurfaceExt(LittleExt):
             return
         for result in self._session.input(event, self._read):
             if isinstance(result, Action):
-                self.Edits.commit(self.Pages.act(result.name))
+                self.Undo.commit(self.Pages.act(result.name))
             else:
                 write(self.Map.targets[result.target], result.value)
         self.Flush()
@@ -128,7 +130,7 @@ class SurfaceExt(LittleExt):
         network editor, binds again when the auto-mapped operator changed its pars, and adds the pars an operator
         with a group got to its group."""
         self.Map.poll()
-        self.Edits.commit(self._joins.check())
+        self.Undo.commit(self._joins.check())
 
     def Flush(self) -> None:
         """Sends what changed since the last flush. A removed target binds the page again first."""

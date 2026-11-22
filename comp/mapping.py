@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 import littlelib.td as td
 from littlelib.midi.surface.comp.followed import Followed, Saved
 from littlelib.midi.surface.comp.targets import address, cells, describe, fill, find
+from littlelib.midi.surface.core.defaults import defaults
 from littlelib.midi.surface.core.pages import layered, missing, pageCount
 from littlelib.midi.surface.core.paths import collapsed
 from littlelib.midi.surface.core.rows import Row, isAction, parseMap, renamed, toCells
@@ -34,8 +35,12 @@ class Mapping:
         self.targets: dict[str, Par] = {}
 
     def load(self, controls: list[Control]) -> None:
-        """Reads `table_map`; raises ValueError on an invalid table."""
-        self.rows = parseMap(cells(self._table()))
+        """Reads `table_map`; raises ValueError on an invalid table. An empty table (a new map: no header either) gets
+        the default rows of the profile first."""
+        table = self._table()
+        if not table.numRows:
+            fill(table, toCells(defaults(controls)))
+        self.rows = parseMap(cells(table))
         self.controls = controls
 
     def retarget(self) -> None:

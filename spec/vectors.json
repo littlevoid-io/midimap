@@ -267,7 +267,8 @@
           {"page": 1, "control": "k1", "target": "a:X", "label": "Size", "color": "ff8000", "group": "a", "auto": false},
           {"page": 2, "control": "b1", "target": "b:On", "label": "Enable", "color": "0050ff", "group": "b", "auto": true}
         ],
-        "unsorted": [{"kind": "group", "name": "a"}]
+        "unsorted": [{"kind": "group", "name": "a"}],
+        "restorable": ["pageup"]
       }
     }
   ],
@@ -315,7 +316,7 @@
   ],
   "messages": [
     {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3"}},
-    {"to": "page", "message": {"type": "bindings", "bindings": [], "unsorted": [{"kind": "auto", "name": "geo1/noise1"}]}},
+    {"to": "page", "message": {"type": "bindings", "bindings": [], "unsorted": [{"kind": "auto", "name": "geo1/noise1"}], "restorable": []}},
     {"to": "page", "message": {"type": "hover", "u": 0.25, "v": 0.5, "insert": true}},
     {"to": "page", "message": {"type": "leave"}},
     {"to": "page", "message": {"type": "building", "running": true}},
@@ -334,6 +335,7 @@
     {"to": "host", "message": {"type": "update", "target": {"kind": "control", "name": "k1"}, "properties": {"curve": "Quadratic.OutIn"}}},
     {"to": "host", "message": {"type": "hit", "id": 3, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "open", "target": {"kind": "selection", "name": ""}}},
+    {"to": "host", "message": {"type": "act", "action": "restore", "target": {"kind": "selection", "name": ""}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "preview", "id": 7, "edit": {"type": "act", "action": "move", "target": {"kind": "control", "name": "k1"}, "control": "k2", "insert": true}}},
     {"to": "host", "message": {"type": "preview", "id": 8, "edit": {"type": "drop", "control": "k2", "insert": false}}}
   ]

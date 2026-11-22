@@ -71,7 +71,7 @@
     },
     "Bindings": {
       "type": "object",
-      "description": "Every page of the map, without values. Sent when the map is bound. `unsorted`: the groups (of the map, the auto group) that a `sort` would change.",
+      "description": "Every page of the map, without values. Sent when the map is bound. `unsorted`: the groups (of the map, the auto group) that a `sort` would change. `restorable`: the controls that a `restore` would change: they have a default binding (profile), are not at it and not pinned.",
       "properties": {
         "type": {"const": "bindings"},
         "bindings": {
@@ -81,9 +81,10 @@
         "unsorted": {
           "type": "array",
           "items": {"$ref": "#/$defs/Target"}
-        }
+        },
+        "restorable": {"type": "array", "items": {"type": "string"}}
       },
-      "required": ["type", "bindings", "unsorted"],
+      "required": ["type", "bindings", "unsorted", "restorable"],
       "additionalProperties": false
     },
     "Hover": {
@@ -213,10 +214,10 @@
     },
     "Act": {
       "type": "object",
-      "description": "An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from there on down, the bindings of a selection fill `control` and the controls after it. `remove`: bindings are cleared, a group loses its rows, the auto group ends, a page loses its rows and the pages after it move one back (the page before it is shown). `add`: an empty page after a page, shown; the pages after it move one on. `sort`: a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map. `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are in no group. A target without the action: nothing happens.",
+      "description": "An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from there on down, the bindings of a selection fill `control` and the controls after it. `remove`: bindings are cleared, a group loses its rows, the auto group ends, a page loses its rows and the pages after it move one back (the page before it is shown). `add`: an empty page after a page, shown; the pages after it move one on. `sort`: a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map. `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are in no group. `restore`: a control, or each selected control, that has a default binding (profile) is bound to it on every page in place of its rows; pinned ones stay. A target without the action: nothing happens.",
       "properties": {
         "type": {"const": "act"},
-        "action": {"enum": ["move", "remove", "sort", "keep", "group", "ungroup", "add"]},
+        "action": {"enum": ["move", "remove", "sort", "keep", "group", "ungroup", "add", "restore"]},
         "target": {"$ref": "#/$defs/Target"},
         "control": {"type": "string"},
         "insert": {"type": "boolean"}

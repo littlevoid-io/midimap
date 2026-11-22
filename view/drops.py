@@ -93,7 +93,7 @@ def onBindings(edits: Edits, edit: Act, controls: list[str]) -> Plan | None:
     if action == "move" and control:
         single = edit["target"]["kind"] == "control"
         return edits.move(controls[0], control, edit["insert"]) if single else edits.pack(controls, control)
-    actions = {"remove": edits.clear, "group": edits.gather, "ungroup": edits.loosen}
+    actions = {"remove": edits.clear, "group": edits.gather, "ungroup": edits.loosen, "restore": edits.restore}
     return actions[action](controls) if action in actions else None
 
 

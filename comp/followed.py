@@ -123,7 +123,7 @@ class Followed:
         if self.group is not None:
             self.group = self.group._replace(rows=tuple(remapped(self.group.rows, moves, page)))
 
-    def clear(self, control: str, page: int) -> None:
+    def clear(self, control: str, page: int | None) -> None:
         if self.group is not None:
             self.group = cleared(self.group, control, page)
 

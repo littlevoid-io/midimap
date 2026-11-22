@@ -29,4 +29,4 @@ def onValueChange(par: Par, prev) -> None:
         surface.Map.collapse()
     elif par.name == "Follow" and not par.eval():
         # Auto-map ends with `Follow`: what was not saved to the map is gone.
-        surface.Edits.commit(surface.Groups.release())
+        surface.Undo.commit(surface.Groups.release())
