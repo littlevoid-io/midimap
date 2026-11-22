@@ -6,18 +6,21 @@ import { OUTSET, TAB } from '../plate'
 import { parametersOf, SELECTION } from '../selection'
 import { enclosed, enclosure, placed, tabWidth } from '../state/geometry'
 import { act, binding, openParameters, recolor, recurve, selected, selection } from '../state/map'
+import { selectedRestorable } from '../state/pages'
 import ColorMenu from './ColorMenu.vue'
 import CurveMenu from './CurveMenu.vue'
 import GroupPart from './GroupPart.vue'
 import IconButton from './IconButton.vue'
 import PinButton from './PinButton.vue'
+import RestoreButton from './RestoreButton.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
 // The tab of the plate: the actions of what is selected (`selection`). The group every selected binding is in (by its
 // name); a whole group shows nothing else. Then the bindings of several selected controls, or the binding of one (by
 // the name of its control) outside a group. Inside a group one selected control has its curve after a divider: a
-// curve belongs to a binding. Last, after a divider, the parameters of what is selected. Its width shapes the plate,
-// which places it.
+// curve belongs to a binding. Restore shows while a selected control is not at its default binding; without a
+// selected binding it is all the bar holds. Last, after a divider, the parameters of what is selected. Its width
+// shapes the plate, which places it.
 // The selected bindings of the map: an auto row is in no group of the map and has no color.
 const manual = computed(() => selection.value.bound.filter((control) => !control.auto))
 // The selected bindings of the map whose value a curve shapes.
@@ -46,7 +49,13 @@ const place = computed(() => {
     :style="place"
   >
     <GroupPart v-if="selection.group" :group="selection.group" :lead="selection.members[0]" />
-    <template v-if="selection.kind === 'controls'">
+    <template v-if="!selection.bound.length">
+      <span class="pr-1.5 pl-1 text-value text-ink-2">{{
+        selection.control?.control ?? `${selection.picked.length} selected`
+      }}</span>
+      <RestoreButton />
+    </template>
+    <template v-else-if="selection.kind === 'controls'">
       <span v-if="selection.group" class="mx-1 h-4 w-px bg-white/16" />
       <span class="pr-1.5 pl-1 text-value text-ink-2">{{ selection.bound.length }} selected</span>
       <template v-if="manual.length">
@@ -70,14 +79,21 @@ const place = computed(() => {
         />
         <PinButton :target="SELECTION" :pinned="manual.every((control) => control.pinned)" noun="bindings" />
       </template>
+      <RestoreButton />
       <IconButton label="Clear bindings" class="h-6 w-6.5" @click="act('remove', SELECTION)"
         ><SymbolIcon name="delete"
       /></IconButton>
     </template>
     <template v-else-if="binding && selected && selection.group">
-      <template v-if="!selected.auto && shaped(selected)">
+      <template v-if="(!selected.auto && shaped(selected)) || selectedRestorable.length">
         <span class="mx-1 h-4 w-px bg-white/16" />
-        <CurveMenu :label="`Curve of ${selected.label}`" :curve="selected.curve" @pick="recurve(binding, $event)" />
+        <CurveMenu
+          v-if="!selected.auto && shaped(selected)"
+          :label="`Curve of ${selected.label}`"
+          :curve="selected.curve"
+          @pick="recurve(binding, $event)"
+        />
+        <RestoreButton />
       </template>
     </template>
     <template v-else-if="binding && selected">
@@ -95,9 +111,14 @@ const place = computed(() => {
         @pick="recurve(binding, $event)"
       />
       <PinButton v-if="!selected.auto" :target="binding" :pinned="selected.pinned" noun="binding" />
+      <RestoreButton />
       <IconButton label="Clear binding" class="h-6 w-6.5" @click="act('remove', binding)"
         ><SymbolIcon name="delete"
       /></IconButton>
+    </template>
+    <template v-else-if="selection.kind === 'group' && selectedRestorable.length">
+      <span class="mx-1 h-4 w-px bg-white/16" />
+      <RestoreButton />
     </template>
     <template v-if="parameters">
       <span class="mx-1 h-4 w-px bg-white/16" />

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { ControlState } from '../src/protocol'
-import { classify, holds, parametersOf, SELECTION } from '../src/selection'
+import { classify, holds, parametersOf, restoring, SELECTION } from '../src/selection'
 import { control } from './controls'
 
 function bound(name: string, group = '', auto = false): ControlState {
@@ -113,4 +113,12 @@ test('a target is held by kind and name', () => {
   expect(holds(unsorted, { kind: 'group', name: 'g' })).toBe(true)
   expect(holds(unsorted, { kind: 'auto', name: 'g' })).toBe(false)
   expect(holds(unsorted, { kind: 'group', name: 'h' })).toBe(false)
+})
+
+test('restore counts every selected control the host would change, bound or not', () => {
+  const restorable = ['k4', 'k5', 'k8']
+  expect(restoring(classify(pick(3, 4, 0), CONTROLS), restorable)).toEqual(pick(3, 4))
+  expect(restoring(classify(pick(4), CONTROLS), restorable)).toEqual(pick(4))
+  expect(restoring(classify(pick(0, 1), CONTROLS), restorable)).toEqual([])
+  expect(restoring(classify(pick(4, 9), CONTROLS), [])).toEqual([])
 })

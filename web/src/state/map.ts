@@ -2,7 +2,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import type { Act, Snapshot, Target, Update } from '../protocol'
 import { ranged, swept, toggled, type Held } from '../select'
-import { classify } from '../selection'
+import { classify, SELECTION } from '../selection'
 import { send } from './host'
 import { settle } from './preview'
 
@@ -66,9 +66,21 @@ export function turn(step: number): void {
   send({ type: 'page', step })
 }
 
+// The edit of an action of the tab bar on `target`.
+export function acting(action: Act['action'], target: Target): Act {
+  return { type: 'act', action, target, control: '', insert: false }
+}
+
 // An action of the tab bar on `target`.
 export function act(action: Act['action'], target: Target): void {
-  send({ type: 'act', action, target, control: '', insert: false })
+  send(acting(action, target))
+}
+
+// Binds the selected controls that have a default binding to it again. The marks of its preview stay until the new
+// state arrives.
+export function restore(): void {
+  settle()
+  act('restore', SELECTION)
 }
 
 // Opens the parameter dialogs of the operators the bindings of `target` drive, each once.

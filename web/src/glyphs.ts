@@ -17,6 +17,8 @@ export const SYMBOLS = {
   ungroup: 0xf608, // stack_off
   // Open the parameters of the operators.
   parameters: 0xe429, // tune
+  // Bind controls to their default again.
+  restore: 0xe8ba, // settings_backup_restore
   // Curves that differ.
   curves: 0xe6e1, // show_chart
   replaced: 0xe8d4, // swap_horiz

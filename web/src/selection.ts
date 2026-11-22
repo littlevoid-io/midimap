@@ -45,6 +45,13 @@ export function parametersOf(selection: Selection): Target | null {
   return selection.kind === 'controls' ? SELECTION : { kind: 'control', name: selection.bound[0].control }
 }
 
+// The selected controls, bound or not, that a restore would change (`restorable` of the `bindings` message): the host
+// restores every selected control that has a default binding.
+export function restoring(selection: Selection, restorable: string[]): ControlState[] {
+  const names = new Set(restorable)
+  return selection.picked.filter((control) => names.has(control.control))
+}
+
 // True when `targets` holds `target`: `unsorted` of the `bindings` message holds the groups a sort would change.
 export function holds(targets: Target[], target: Target): boolean {
   return targets.some((held) => held.kind === target.kind && held.name === target.name)

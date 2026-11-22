@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { grid, place, type Placed } from '../geometry'
 import { enclose } from '../plate'
 import { controls, selection } from './map'
+import { selectedRestorable } from './pages'
 
 // The size of the area the controls fill, and the width of the tab of the selection; set by the components that
 // own them.
@@ -18,10 +19,12 @@ export const placed = computed(
   () => new Map<string, Placed>(laid.value.map((cell) => [cell.control.control, cell.place])),
 )
 
-// What the plate holds: the group of the selection, else the selected bindings. The first one carries the tab.
-export const enclosed = computed(() =>
-  selection.value.members.length ? selection.value.members : selection.value.bound,
-)
+// What the plate holds: the group of the selection, else the selected bindings, else the selected controls a restore
+// would bind. The first one carries the tab.
+export const enclosed = computed(() => {
+  const { members, bound } = selection.value
+  return members.length ? members : bound.length ? bound : selectedRestorable.value
+})
 
 export const enclosure = computed(() => {
   const cells = enclosed.value.flatMap((control) => placed.value.get(control.control) ?? [])
