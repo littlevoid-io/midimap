@@ -24,13 +24,14 @@ State: `surface.tox` with map file, pages, colors, display text, screen map, dro
 | `Relative` | Encoders send ticks instead of positions |
 | `Ledminencoder`, `Ledminbutton` | LED Min Encoder, LED Min Button (0..1, default 0.15 each): the LED of an encoder at position 0 and of a button that is off. An encoder's LED grows from it to the full color of its binding with its value. One par per kind with an LED (XL3: encoders and buttons; its faders have none); button LEDs look dimmer at low levels |
 | `Map`, `Mapport`, `Openmap` | Screen map on / off, its port on 127.0.0.1 (one per surface COMP), open it in a window |
+| `Maprebuild` | Rebuild Map, for work on the page: runs `npm run build` in `web` (needs Node), starts the browser of the Web Render TOP again and loads the new file. The header of the page shows `Rebuilding` meanwhile. A failed build is logged |
 | `Mapremote`, `Mapurl`, `Mapqr` | On: other machines reach the screen map at `Mapurl` (read-only, with the key); `Mapqr` opens its QR code. Off (default): 127.0.0.1 only |
 | `Reload` | Read the tables again and restart the device |
 | `Status`, `Missing` | Device state or a table error; targets that are not found |
 | Page `Controls` | One par per control, bound to its target on the current page: the live value of every control. A header per kind, a separator per row of the device |
 
 - Page `Surface` has the sections `Device`, `Map`, `Auto-map` and `Screen Map`.
-- A par is greyed out while it does nothing: `Relative`, `Ledminencoder`, `Ledminbutton` (driver other than `lcxl3`), `Openmap` and `Mapremote` (`Map` off), `Mapurl` and `Mapqr` (`Map` or `Mapremote` off).
+- A par is greyed out while it does nothing: `Relative`, `Ledminencoder`, `Ledminbutton` (driver other than `lcxl3`), `Openmap`, `Maprebuild` and `Mapremote` (`Map` off), `Mapurl` and `Mapqr` (`Map` or `Mapremote` off).
 
 ## In TouchDesigner
 
@@ -81,8 +82,13 @@ SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_st
 
 - `view` (inside the COMP; `Open Map`, or any panel that shows it) draws the controls of the profile with label, value, position and color of the current page, laid out like the device (`width`, `height`, `join` of the profile).
 - Each binding has a light in its color, by type: float an arc or bar (from the middle when the range crosses 0), int segments, menu one lit segment, toggle solid or dim, pulse, momentary and action hollow. More segments than the control shows (encoder 8, fader 16, button 5): an int draws as a float; a menu shows a window that follows its item and fades at a cut end. A toggle, pulse or momentary on an encoder or fader is full when on. A bound encoder or fader has a mark in its color at its origin and a track tinted with it, so 0 still shows its color. A value change makes the light glow.
-- A button with a printed icon (profile `icon`) draws its light as that icon: in the color and state of the light (lit, dim, hollow as a thin line at rest for a pulse, a momentary or an action, glow). Unbound: a neutral icon. The icon sits below the legend.
+- A button with a printed icon (profile `icon`) draws its light as that icon: in the color and state of the light (lit, dim, an outline at rest for a pulse, a momentary or an action, glow). Unbound: the icon in the tone of an empty track. The icon sits below the legend.
 - `?` or the question mark button of the header shows the control names.
+- A bound button with an icon shows its label above the icon; one bound to an action (the page buttons) keeps its legend.
+- Curve (tab bar: a binding, the selected bindings; a control in a group has it after a divider): a popover with the curves of `utils/easing` that rise from 0 to 1 without turning back, families across, In, Out, InOut and OutIn down, Linear below. It sets the `curve` cell of the rows (Linear empties it; action rows have none); an undo step. The button draws the curve, in the accent color when it is not linear. Only floats, ints and menus have it.
+- The magnet button of the header shows where each bound fader is at the device: a white line. While it waits for soft takeover, the travel left to its parameter is outlined. The positions of faders stay known when the map changes. An encoder the host sets (XL3) has no indicator.
+- The header names the device; the status shows with `?` or while the device is not ready.
+- A control without a binding that is moved or pressed shows its position in a neutral tone, with a glow that fades after 1.8 s.
 - Click a control: it is selected; the footer shows its label, value (IBM Plex Mono on a plate) and target (mono). A press on empty space of the map (a gap, the area without controls) clears the selection.
 - Select several controls:
   - Drag a rectangle from empty space or from a control without a binding: the bound controls it touches are the selection. With Ctrl they join the selection, with Shift they leave it.
@@ -90,6 +96,7 @@ SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_st
   - Shift click: the selection is the bound controls in the rows and columns from the control clicked last to this one.
   - The panel in TouchDesigner passes the page no keys: `view` sends Ctrl and Shift of the panel to the page (`keys`).
   - `Selected` of `view` holds the names, separated by spaces.
+- When the selected bindings are all the controls of one group on the page shown, the bar is the part of that group only, and the footer shows the name of the group and its number of controls.
 - Several selected controls with a binding have a part of the tab bar: group (their rows become a new group `group1`, `group2`, ... with one color), ungroup (their rows leave their groups), color and clear. When all of them are in one group, the bar starts with the part of that group. Drag one of them onto a control: all their bindings move there and to the controls of its kind after it, in profile order, without gaps and in place of what is bound there.
 - Rename a group of the map: click its name in the tab bar, type, Enter (Escape leaves the name). The name of another group joins the two. In TouchDesigner `keyboardin` of `view` passes the keys to the page while the panel has the focus.
 - Ungroup (of a group, or of selected bindings): the rows stay in the map, in no group, each with a color of its own. The first row of a group that ends keeps the color of the group.
@@ -139,7 +146,7 @@ display	display	1	1	-	-	2	1
 - `index`: address of the control's LED and display; `-` = no feedback.
 - `width`, `height` (default 1): grid tracks the control spans.
 - `join`: controls with the same name are drawn as one shape (split buttons, stacks).
-- `legend`: printed label; a control with an icon always shows it, one without while it has no binding. `icon`: printed symbol, a Lucide name listed in `web/src/icons.ts` (another name draws nothing).
+- `legend`: printed label; shown while the control has no binding, and on an icon button bound to an action. `icon`: printed symbol, a name listed in `web/src/icons.ts` (glyphs of Material Symbols Rounded) (another name draws nothing).
 - `size`: width in px on the map where the control is narrower than its tracks (the XL3's Novation button: 40). It sits at the end of its tracks; the control joined before it reaches to it.
 - The columns after `index` are optional.
 - `[a-b]` expands the line; every range of a line has the same length.
@@ -177,6 +184,7 @@ pagedown	page.next	-	-	-	-	-	-	-	-	1
 - Encoder, absolute: position -> curve -> `min`..`max`. After an edit elsewhere or a page change, `syncs` returns the positions to send to the device.
 - Encoder, relative: ticks x 1/127 from the parameter's position.
 - Fader: ignored until it is within 0.03 of the parameter's position or crosses it (soft takeover).
+- The session reports where each control is at the device (`physical`; unknown until it sent a position) and whether a fader waits for pickup (`pickup`).
 - Int, menu, toggle and pulse parameters take whole values (rounded half up); the position inside a step is kept.
 - Button on a menu or an int (mode `range`): each press steps to the next value, from the last back to the first; a release does nothing.
 - Curves that overshoot (Back, Elastic, Bounce) have no unique position per value.
@@ -195,12 +203,13 @@ pagedown	page.next	-	-	-	-	-	-	-	-	1
 | `npm run test`, `npm run lint`, `npm run format` | vitest (the messages of the vectors against the schema, drag edits), ESLint, Prettier |
 
 - `src/protocol.ts` is generated (`npm run types`) and not in git.
+- `npm run build` also writes `web/generated/symbols.woff2` (not in git): the Material Symbols font cut to the icons of `src/icons.ts`. To add an icon, add its code point to `ICONS` (printed icons) or to `SYMBOLS` of `src/glyphs.ts` (icons of the page) and rebuild. Its size and weight are variables in `src/styles.css` (`--icon-*`).
 - Only `src/state/host.ts` talks to the host; a host in the browser replaces it.
 - The page owns the geometry: `zones.ts` finds the control at a point in the laid-out cells (`data-control`).
 - Design tokens (colors, fonts, radii, text sizes) are in `@theme` of `src/styles.css`. Binding colors become OKLCH tones in `src/tones.ts`. IBM Plex Sans and IBM Plex Mono (values) come from `@fontsource` and are inlined into the build: the page loads nothing from the network.
 - The Web Render TOP of TouchDesigner 2025.33230 is Chromium 132.
 - TypeScript is pinned to 6: `vue-tsc` 3.3 and `typescript-eslint` 8 do not support 7.
-- Reka UI gives the popover of the color button (`ColorMenu`). Icon buttons have native `title` tooltips. VueUse measures the grid and the tab.
+- Reka UI gives the popovers of the color and the curve button (`ColorMenu`, `CurveMenu`). Icon buttons have native `title` tooltips. VueUse measures the grid and the tab.
 - vitest fails with "failed to find the current suite" from a working directory with a lower-case drive letter (`c:\`): run it from `C:\`.
 
 ## Code
@@ -212,7 +221,7 @@ pagedown	page.next	-	-	-	-	-	-	-	-	1
 | `comp/` | Parts of `SurfaceExt`. `help` (help texts of the pars), `mapping` (`Mapping`: `table_map`, target pars, `resolve`, `poll`, `state` / `apply`), `edits` (`Edits`, the bindings: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen` each return a `Plan` and change nothing; `commit` applies one as an undo step), `groups` (`Groups`, as plans too: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; the auto group: `restart`, `resort`, `release`), `plans` (`Plan`, `plan`, `changed`: what a plan changes on a page; a plan can show a page), `pages` (`Pages`: `turn`, `add`, `remove` as plans), `pins` (`Pins`: `bindings`, `group`; a pin that does not fit is a plan without a change and with a `note`), `joins` (`Joins`: new pars of operators with a group), `followed` (`Followed`: the auto group, `offered` pars), `device` (`Device`), `targets` (`find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill`), `pars` (pages `Surface` and `Controls`: sections, enable expressions) |
 | `surface.py`, `*_callbacks.py`, `*exec_*.py` | `SurfaceExt` (`Load`, `Bind`, `Receive`, `Flush`, `Poll`; `Map`, `Edits`, `Groups`, `Pages`) and the callbacks of the COMP |
 | `view/` | Screen map COMP: `view.py` (`ViewExt`), `clients.py` (the connected pages), `drops.py` (dropped items and the edits of the protocol as plans), `notes.py` (the footer notes of a drop: a group that moves, something pinned), `qr.py` (`qrImage`), callbacks, and the page (`view.html`, built from `web/`: do not edit it) |
-| `web/` | Source of the page. `src/state/`: `host` (the socket), `map` (snapshot, selection, targets, intents), `lasso` (the selection rectangle), `preview` (marks and note of an edit preview), `drag` (drags in the page and from the host), `pages` (bindings of every page, page intents), `messages` (dispatch), `geometry` (layout, plate and tab of the selection), `names`. `src/zones.ts` (drop zones from the layout), `src/edits.ts` (the edit of a drag), `src/geometry.ts` (tracks and cell rectangles from the profile), `src/plate.ts` (the plate and tab around a set of cells), `src/outline.ts` (loops and rounded paths), `src/lights.ts` (the light of a control), `src/arcs.ts` (encoder arcs as paths), `src/tones.ts` (OKLCH tones of a color), `src/cells.ts` (value line), `src/icons.ts`, `src/flare.ts` (the glow of a value change), `src/colors.ts` (the swatches), `src/overview.ts` (the dots of every page), `src/components/` (`MapHeader`, `PageOverview`, `MapGrid`, `ControlCell` with `EncoderFace`, `FaderFace`, `ButtonFace`, `EncoderArc`, `FaderTrack`, `ButtonLight`; `FixedCell`, `GroupPlate`, `SelectBox`, `TabBar`, `GroupPart`, `GroupName`, `ColorMenu`, `PinButton`, `IconButton`, `MapFooter`), `tests/` |
+| `web/` | Source of the page. `src/state/`: `host` (the socket), `map` (snapshot, selection, targets, intents), `lasso` (the selection rectangle), `preview` (marks and note of an edit preview), `drag` (drags in the page and from the host), `pages` (bindings of every page, page intents), `messages` (dispatch), `geometry` (layout, plate and tab of the selection), `names`. `src/zones.ts` (drop zones from the layout), `src/edits.ts` (the edit of a drag), `src/geometry.ts` (tracks and cell rectangles from the profile), `src/plate.ts` (the plate and tab around a set of cells), `src/outline.ts` (loops and rounded paths), `src/lights.ts` (the light of a control), `src/arcs.ts` (encoder arcs as paths), `src/tones.ts` (OKLCH tones of a color), `src/cells.ts` (value line), `src/icons.ts`, `src/flare.ts` (the glow of a value change), `src/colors.ts` (the swatches), `src/overview.ts` (the dots of every page), `src/components/` (`MapHeader`, `PageOverview`, `MapGrid`, `ControlCell` with `EncoderFace`, `FaderFace`, `ButtonFace`, `EncoderArc`, `FaderTrack`, `ButtonLight`; `FixedCell`, `GroupPlate`, `SelectBox`, `TabBar`, `GroupPart`, `GroupName`, `ColorMenu`, `PinButton`, `IconButton`, `MapFooter`), `tests/` Curves: `src/easing.ts` (the curves of `utils/easing`, ported), `src/curves.ts` (picker, icon paths). Indicators: `src/pickup.ts`, `src/touch.ts`, `state/positions`, `state/touch` |
 | `profiles/`, `spec/` | Device profiles; `protocol.json` (messages of page and host); `palette.json` (the colors of `core/colors.py`, compared by a test); `vectors.json`: cases shared with the web port (values, texts, XL3 bytes, auto-map, edits, shifts, snapshot, bindings, preview, messages) |
 
 - A driver is a module with `start`, `stop`, `decode`, `feedback`, `position` and `title`. Messages are tuples of bytes.
