@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Light } from '../lights'
+import { spanStyle, type Pickup } from '../pickup'
 
 // The track of a fader: a bar from the origin (the bottom, or zero of a range across it, with a tick there), segments
-// stacked from the bottom, or a switch (full when on). A bound track shows a mark at its origin at every value.
-const props = defineProps<{ light: Light }>()
+// stacked from the bottom, or a switch (full when on). A bound track shows a mark at its origin at every value. Over it
+// the pickup indicator (`pickup`): a line at the physical position, the travel left outlined.
+const props = defineProps<{ light: Light; pickup: Pickup | null }>()
 
 const bar = computed(() => {
   const light = props.light
@@ -13,8 +15,7 @@ const bar = computed(() => {
 })
 const fill = computed(() => {
   if (!bar.value || bar.value.to === bar.value.from) return null
-  const { from, to } = bar.value
-  return { bottom: `${Math.min(from, to) * 100}%`, height: `${Math.abs(to - from) * 100}%` }
+  return spanStyle(bar.value.from, bar.value.to)
 })
 </script>
 
@@ -30,6 +31,10 @@ const fill = computed(() => {
     <i v-if="bar?.origin != null" class="tick" :style="{ bottom: `${bar.origin * 100}%` }" />
     <i v-if="bar" class="mark" :style="{ bottom: `calc(${bar.from * 100}% - ${bar.from * 3}px)` }" />
     <i v-if="fill" class="fill glow" :style="fill" />
+  </span>
+  <span v-if="pickup" class="track">
+    <i v-if="pickup.travel" class="travel" :style="spanStyle(...pickup.travel)" />
+    <i class="physical" :style="{ bottom: `calc(${pickup.at * 100}% - 1px)` }" />
   </span>
 </template>
 
@@ -85,5 +90,22 @@ const fill = computed(() => {
 }
 .faded {
   opacity: 0.35;
+}
+/* The travel left until pickup: an outline without fill, around the track. */
+.travel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 4px;
+  outline: 1px solid var(--lit);
+  outline-offset: 2px;
+}
+.physical {
+  position: absolute;
+  left: -5px;
+  right: -5px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-ink-1);
 }
 </style>

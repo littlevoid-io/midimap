@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { CircleQuestionMark, Minus, Plus } from '@lucide/vue'
-import { snapshot, status } from '../state/map'
+import { building, snapshot, status } from '../state/map'
 import { names, toggleNames } from '../state/names'
 import { addPage, removePage } from '../state/pages'
+import { positions, togglePositions } from '../state/positions'
 import IconButton from './IconButton.vue'
 import PageOverview from './PageOverview.vue'
+import SymbolIcon from './SymbolIcon.vue'
 
 const READY = 'ready'
 </script>
@@ -14,16 +15,31 @@ const READY = 'ready'
   <header class="flex h-9 shrink-0 items-center justify-between px-3">
     <span class="flex min-w-0 items-center gap-1.75 text-value text-ink-3">
       <i class="size-1.75 shrink-0 rounded-full" :class="snapshot && status === READY ? 'bg-online' : 'bg-ink-4'" />
-      <b class="font-medium text-ink-1">surface</b>
-      <span class="truncate">{{ status }}</span>
+      <b class="truncate font-medium text-ink-1">{{ snapshot?.device }}</b>
+      <!-- The status shows with the names (`?`), and whenever the device is not ready. -->
+      <span v-if="names || status !== READY" class="truncate">{{ status }}</span>
+      <span v-if="building" class="flex items-center gap-1 text-ink-2">
+        <SymbolIcon name="busy" :size="14" class="animate-spin" />Rebuilding
+      </span>
     </span>
     <span class="flex shrink-0 items-center gap-0.5">
       <PageOverview class="mr-1.5" />
       <IconButton label="Add a page after this one" class="size-6.5" @click="addPage"
-        ><Plus class="size-4"
+        ><SymbolIcon name="add"
       /></IconButton>
-      <IconButton label="Remove this page" class="size-6.5" @click="removePage"><Minus class="size-4" /></IconButton>
+      <IconButton label="Remove this page" class="size-6.5" @click="removePage"
+        ><SymbolIcon name="remove"
+      /></IconButton>
       <span class="mx-1.5 h-4 w-px bg-hair-2" />
+      <IconButton
+        label="Pickup: control positions"
+        class="size-6.5"
+        :class="{ 'bg-white/12 text-ink-1': positions }"
+        :aria-pressed="positions"
+        @click="togglePositions"
+      >
+        <SymbolIcon name="position" />
+      </IconButton>
       <IconButton
         label="Control names (?)"
         class="size-6.5"
@@ -31,7 +47,7 @@ const READY = 'ready'
         :aria-pressed="names"
         @click="toggleNames"
       >
-        <CircleQuestionMark class="size-4" />
+        <SymbolIcon name="help" />
       </IconButton>
     </span>
   </header>

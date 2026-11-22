@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { arcsOf } from '../arcs'
+import { arcsOf, pickupArcs } from '../arcs'
 import type { Light } from '../lights'
+import type { Pickup } from '../pickup'
 
-// The ring of an encoder: the track and the unlit segments, the mark at the origin, the lit arcs with the glow.
+// The ring of an encoder: the track and the unlit segments, the mark at the origin, the lit arcs with the glow; over
+// them the pickup indicator (`pickup`): a tick at the physical position, the travel left outlined.
 // The `<svg>` is the root: Vue makes an `<svg>` a block only where it is no item of a `v-for` over a constant list.
 // There, paths added on a later update were created in the HTML namespace and drew nothing.
-const props = defineProps<{ light: Light }>()
+const props = defineProps<{ light: Light; pickup: Pickup | null }>()
 const arcs = computed(() => arcsOf(props.light))
+const indicator = computed(() => (props.pickup ? pickupArcs(props.pickup) : null))
 // Butt ends keep the gaps between segments; a continuous light has round ends.
 const cap = computed(() => (props.light.shape === 'segments' ? 'butt' : 'round'))
 </script>
@@ -33,6 +36,8 @@ const cap = computed(() => (props.light.shape === 'segments' ? 'butt' : 'round')
         :stroke-linecap="cap"
       />
     </g>
+    <path v-if="indicator?.band" :d="indicator.band" class="band" />
+    <path v-if="indicator" :d="indicator.tick" class="tick" />
   </svg>
 </template>
 
@@ -57,5 +62,16 @@ const cap = computed(() => (props.light.shape === 'segments' ? 'butt' : 'round')
 }
 .faded {
   opacity: 0.35;
+}
+/* The travel left until pickup: an outline without fill, around the ring. */
+.band {
+  stroke: var(--lit);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.tick {
+  stroke: var(--color-ink-1);
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
 </style>

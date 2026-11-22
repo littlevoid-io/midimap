@@ -65,10 +65,8 @@
 }
 .pin {
   position: absolute;
-  top: 9px;
-  right: 9px;
-  width: 11px;
-  height: 11px;
+  top: 8px;
+  right: 8px;
   color: var(--color-ink-2);
 }
 .badge {

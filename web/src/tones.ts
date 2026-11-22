@@ -77,6 +77,15 @@ export function tonesOf(hex: string): Tones {
   return tones
 }
 
+// A touched control without a binding: the neutral tones of the unbound look, faded by `--touch` (alpha without
+// `calc()`, see `ALPHA`), and no origin mark. `--dim` is the unbound icon under the lit one.
+export const TOUCH_STYLE = {
+  '--lit': 'rgb(126 134 150 / var(--touch))',
+  '--glow': 'rgb(84 91 106 / var(--touch))',
+  '--dim': 'var(--color-ink-3)',
+  '--mark': 'transparent',
+}
+
 // The tones as the CSS variables the cells and the plate read.
 export function toneStyle(hex: string | null | undefined): Record<string, string> {
   if (!hex) return {}

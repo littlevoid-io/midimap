@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { arcPath, arcsOf } from '../src/arcs'
+import { arcPath, arcsOf, bandPath, pickupArcs } from '../src/arcs'
 
 test('an arc is a path along the ring, from the lower left clockwise', () => {
   expect(arcPath(0, 1)).toBe('M 4.636 17.364 A 9 9 0 1 1 17.364 17.364')
@@ -30,4 +30,17 @@ test('segments split the ring with gaps and light the lit ones', () => {
   })
   expect([arcs.track.length, arcs.lit.length, arcs.mark]).toEqual([2, 1, null])
   expect(arcs.track[1].faded).toBe(true)
+})
+
+test('the travel left until pickup is an outline of a band around the ring', () => {
+  const band = bandPath(0, 0.5)
+  expect(band).toMatch(
+    /^M [\d.]+ [\d.]+ A 11.75 11.75 0 0 1 11.000 -0.750 L 11.000 4.750 A 6.25 6.25 0 0 0 [\d.]+ [\d.]+ Z$/,
+  )
+  expect(bandPath(0, 1)).toContain('A 11.75 11.75 0 1 1')
+})
+
+test('the physical position is a tick across the ring; the band shows only while the control waits', () => {
+  expect(pickupArcs({ at: 0.5, travel: null })).toEqual({ tick: 'M 11.000 5.500 L 11.000 -1.500', band: null })
+  expect(pickupArcs({ at: 0.5, travel: [0, 0.5] }).band).toBe(bandPath(0, 0.5))
 })

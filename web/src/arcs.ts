@@ -1,6 +1,7 @@
 // The ring of an encoder: 270 degrees from the lower left, clockwise, in a 22 x 22 box. A light is drawn as arcs
 // along it, each its own path (no dashes).
 import type { Light, Segment } from './lights'
+import type { Pickup } from './pickup'
 
 const CENTER = 11
 const RADIUS = 9
@@ -12,19 +13,41 @@ const SEGMENT_GAP = 2.4 / LENGTH
 // The mark at the origin of a bound control: lit at every value, so a value of 0 still shows its color.
 const MARK = 2.4 / LENGTH
 
+// The pickup indicator: half the width of the band around the travel left, and half the length of the tick at the
+// physical position, both across the ring.
+const BAND = 2.75
+const TICK = 3.5
+
 export type Arc = { path: string; faded: boolean }
 // `track`: below, unlit; `mark`: the origin of a bound control; `lit`: the value, with the glow.
 export type Arcs = { track: Arc[]; mark: Arc | null; lit: Arc[] }
+// `tick`: the physical position; `band`: the outline of the travel left until pickup, null once picked up.
+export type PickupArcs = { tick: string; band: string | null }
 
-function point(at: number): string {
+function point(at: number, radius = RADIUS): string {
   const angle = START + at * TURN
-  return `${(CENTER + RADIUS * Math.cos(angle)).toFixed(3)} ${(CENTER + RADIUS * Math.sin(angle)).toFixed(3)}`
+  return `${(CENTER + radius * Math.cos(angle)).toFixed(3)} ${(CENTER + radius * Math.sin(angle)).toFixed(3)}`
+}
+
+function large(from: number, to: number): number {
+  return (to - from) * 270 > 180 ? 1 : 0
 }
 
 // The path of the ring from `from` to `to`, fractions of the sweep.
 export function arcPath(from: number, to: number): string {
-  const large = (to - from) * 270 > 180 ? 1 : 0
-  return `M ${point(from)} A ${RADIUS} ${RADIUS} 0 ${large} 1 ${point(to)}`
+  return `M ${point(from)} A ${RADIUS} ${RADIUS} 0 ${large(from, to)} 1 ${point(to)}`
+}
+
+// The outline of a band wider than the ring from `from` to `to`: out along the outer edge, back along the inner one.
+export function bandPath(from: number, to: number): string {
+  const [outer, inner, flag] = [RADIUS + BAND, RADIUS - BAND, large(from, to)]
+  const out = `M ${point(from, outer)} A ${outer} ${outer} 0 ${flag} 1 ${point(to, outer)}`
+  return `${out} L ${point(to, inner)} A ${inner} ${inner} 0 ${flag} 0 ${point(from, inner)} Z`
+}
+
+export function pickupArcs(pickup: Pickup): PickupArcs {
+  const tick = `M ${point(pickup.at, RADIUS - TICK)} L ${point(pickup.at, RADIUS + TICK)}`
+  return { tick, band: pickup.travel ? bandPath(...pickup.travel) : null }
 }
 
 function arc(from: number, to: number, faded = false): Arc {

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Pin, PinOff } from '@lucide/vue'
 import { computed } from 'vue'
 import type { Target } from '../protocol'
 import { pin, pinning } from '../state/map'
 import { preview } from '../state/preview'
 import IconButton from './IconButton.vue'
+import SymbolIcon from './SymbolIcon.vue'
 
 // The pin toggle of the tab bar. `pinned`: the rows of `target` are pinned now; `noun` names them in the label.
 // Under the pointer it previews its edit: the bindings in the way are marked, and the footer says when the pin does
@@ -21,7 +21,7 @@ const label = computed(() => (props.pinned ? `Unpin ${props.noun}` : `Pin ${prop
     @pointerleave="preview(null)"
     @click="pin(target, !pinned)"
   >
-    <PinOff v-if="pinned" class="size-4" />
-    <Pin v-else class="size-4" />
+    <SymbolIcon v-if="pinned" name="unpin" />
+    <SymbolIcon v-else name="pin" />
   </IconButton>
 </template>

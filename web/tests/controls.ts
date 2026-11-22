@@ -12,6 +12,8 @@ export function control(name: string, fields: Partial<ControlState> = {}): Contr
     group: '',
     auto: false,
     pinned: false,
+    curve: '',
   }
-  return { control: name, ...layout, ...binding, type: '', steps: 0, index: null, origin: null, ...fields }
+  const light = { type: '', steps: 0, index: null, origin: null }
+  return { control: name, ...layout, ...binding, ...light, physical: null, pickup: false, ...fields }
 }

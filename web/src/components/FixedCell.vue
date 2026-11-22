@@ -20,6 +20,6 @@ const style = computed(() => boxStyle(props.place))
       <b class="mr-0.75 text-2xl/6 font-normal text-ink-1">{{ snapshot.page }}</b>
       of {{ snapshot.pages }}
     </span>
-    <span v-else class="absolute top-1.75 left-2.25 text-legend text-ink-4">{{ control.legend }}</span>
+    <span v-else class="absolute top-1.25 left-2.25 text-legend text-ink-4">{{ control.legend }}</span>
   </div>
 </template>

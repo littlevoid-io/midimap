@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { grid, place, type Placed } from '../geometry'
 import { enclose } from '../plate'
-import { controls, grouped, picked } from './map'
+import { controls, selection } from './map'
 
 // The size of the area the controls fill, and the width of the tab of the selection; set by the components that
 // own them.
@@ -20,7 +20,7 @@ export const placed = computed(
 
 // What the plate holds: the group of the selection, else the selected bindings. The first one carries the tab.
 export const enclosed = computed(() =>
-  grouped.value.length ? grouped.value : picked.value.filter((control) => control.target),
+  selection.value.members.length ? selection.value.members : selection.value.bound,
 )
 
 export const enclosure = computed(() => {

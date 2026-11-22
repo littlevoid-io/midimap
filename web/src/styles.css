@@ -19,9 +19,44 @@
   font-display: block;
   src: url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
 }
+/* The printed icons: Material Symbols Rounded cut to `icons.ts` by the build, axes kept (`symbols.ts`). */
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  font-weight: 100 700;
+  font-display: block;
+  src: url('../generated/symbols.woff2') format('woff2');
+}
+
+/* The printed icons (`LightIcon`): size and the axes of the font (`wght` 100–700, `GRAD` -50–200, `opsz` 20–48);
+   `--icon-outline` the line of a hollow chevron, as wide as the outline of a hollow LED. Tuned at 28 px: a chevron at
+   weight 700 is 3.1 px thick with round ends, like the encoder ring (2.5 of 22 at 26 px: 2.95 px), so it takes no
+   stroke on top; at weight 300 the outline of a hollow circle, play or stop (`FILL` 0) is 1.75 px, near the hollow
+   chevron. Optical tweaks override them on the icon: `[data-icon='<name>']`, a family with `^=`, or a cell around it. */
+:root {
+  --icon-size: 28px;
+  --icon-weight: 300;
+  --icon-grade: 0;
+  --icon-optical: 24;
+  --icon-outline: 1.5px;
+}
+[data-icon^='chevron'] {
+  --icon-weight: 700;
+}
+/* The solid symbols are smaller than their box: larger, so that they weigh as much as a chevron. */
+[data-icon='circle'],
+[data-icon='play'],
+[data-icon='square'] {
+  --icon-size: 34px;
+}
 
 /* `--flare`: the glow of a light rises to 1 when its value changes and fades back to 0 (`flare.ts`). */
 @property --flare {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+/* `--touch`: the light of a touched control without a binding, from 1 down to 0 (`flare.ts`, `TOUCH_STYLE`). */
+@property --touch {
   syntax: '<number>';
   inherits: true;
   initial-value: 0;
@@ -47,6 +82,8 @@
   --color-hair-2: rgb(255 255 255 / 0.11);
   --color-glass: rgb(26 31 42 / 0.74);
   --color-online: #00fa7d;
+  /* What differs from the usual: a curve that is not linear. */
+  --color-accent: #ffb547;
   --blur-glass: 14px;
   --radius-seam: 3px;
   --radius-control: 6px;
@@ -81,7 +118,7 @@
 }
 
 /* The glow of every light: faint at rest, a second, wider one while `--flare` runs (at 0 it lies under the light).
-   Boxes cast it with shadows, SVG with filters. `--glow`: the lit tone with alpha (`tones.ts`). */
+   Boxes cast it with shadows, SVG and glyphs with filters. `--glow`: the lit tone with alpha (`tones.ts`). */
 @utility glow {
   box-shadow:
     0 0 4px var(--glow),

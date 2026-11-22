@@ -6,7 +6,8 @@ import type { ControlState } from './protocol'
 // Segments a kind draws at most: more steps draw an int as a float and a menu as a window that follows its item.
 export const LIMITS: Record<string, number> = { encoder: 8, fader: 16, button: 5 }
 const HELD = ['pulse', 'momentary', 'action']
-const ON = 0.5
+// A position from here on is on.
+export const ON = 0.5
 
 export type Segment = { lit: boolean; faded: boolean }
 export type Light =
@@ -57,10 +58,10 @@ export function lightOf(control: ControlState): Light {
 // momentary and an action, else lit from dim at `level` 0 to full at 1 (a switch is 0 or 1, a value its position).
 export type IconLight = { state: 'none' | 'hollow' | 'level'; level: number }
 
-export function iconLightOf(control: ControlState): IconLight {
-  const light = lightOf(control)
+// `light`: the light of the button (`lightOf`, or that of a touch); `position`: its value.
+export function iconLightOf(light: Light, position: number | null): IconLight {
   if (light.shape === 'none') return { state: 'none', level: 0 }
-  if (light.shape !== 'switch') return { state: 'level', level: control.position ?? 0 }
+  if (light.shape !== 'switch') return { state: 'level', level: position ?? 0 }
   if (light.hollow && !light.on) return { state: 'hollow', level: 0 }
   return { state: 'level', level: light.on ? 1 : 0 }
 }

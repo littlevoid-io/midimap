@@ -1,2 +1,4 @@
 # Generated from ../spec/protocol.json (npm run types)
 src/protocol.ts
+# Written by the build (symbols.ts)
+generated/

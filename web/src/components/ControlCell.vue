@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { ArrowRight, Minus, Pin, Plus, Repeat2 } from '@lucide/vue'
 import { computed, useTemplateRef } from 'vue'
 import { lineOf } from '../cells'
-import { useFlare } from '../flare'
+import { useFlare, useTouch } from '../flare'
 import { boxStyle, insertBar, type Placed } from '../geometry'
 import { lightOf } from '../lights'
 import type { Change, ControlState } from '../protocol'
 import { dragged, press } from '../state/drag'
 import { keysOf } from '../state/keys'
 import { begin } from '../state/lasso'
-import { click, controls, grouped, picked, SELECTION } from '../state/map'
-import { tonesOf, toneStyle } from '../tones'
+import { click, controls, picked, selection, SELECTION } from '../state/map'
+import { touches } from '../state/touch'
+import { tonesOf, toneStyle, TOUCH_STYLE } from '../tones'
+import { touchLight } from '../touch'
 import ButtonFace from './ButtonFace.vue'
 import EncoderFace from './EncoderFace.vue'
 import FaderFace from './FaderFace.vue'
+import SymbolIcon from './SymbolIcon.vue'
 
 // A control on the map. `place`: its rectangle and corners. `insert`: a drop inserts before it. `change`: what the
 // previewed edit does to it.
@@ -25,17 +27,20 @@ const props = defineProps<{
   change?: Change
 }>()
 const FACES = { encoder: EncoderFace, fader: FaderFace }
-const BADGES = { added: Plus, replaced: Repeat2, moved: ArrowRight, removed: Minus }
+const BADGES = { added: 'add', replaced: 'replaced', moved: 'moved', removed: 'remove' } as const
 const NAMED = 56
 // Tall enough for a legend above its face.
 const TALL = 48
 const cell = useTemplateRef<HTMLElement>('cell')
 
+// Without a binding: the touches of the control while it is touched (moved or pressed).
+const touched = computed(() => (props.control.target ? undefined : touches.value.get(props.control.control)))
 const style = computed(() => {
   const change = props.change ? tonesOf(props.change.color).lit : undefined
-  return { ...boxStyle(props.place), ...toneStyle(props.control.color), '--change': change }
+  const tones = touched.value ? TOUCH_STYLE : toneStyle(props.control.color)
+  return { ...boxStyle(props.place), ...tones, '--change': change }
 })
-const light = computed(() => lightOf(props.control))
+const light = computed(() => (touched.value ? touchLight(props.control) : lightOf(props.control)))
 // Too narrow for the name of its control.
 const narrow = computed(() => props.place.width < NAMED)
 const tall = computed(() => props.place.height >= TALL)
@@ -46,13 +51,14 @@ useFlare(
   () => props.control.target,
   () => `${props.control.position} ${props.control.index}`,
 )
+useTouch(cell, () => touched.value)
 
 // The cell is part of what is dragged: its binding, the selected bindings, or its group.
 const lifted = computed(() => {
   const target = dragged.value
   if (!target) return false
   if (target.kind === 'control') return target.name === props.control.control
-  return target.kind === 'selection' ? props.selected : grouped.value.includes(props.control)
+  return target.kind === 'selection' ? props.selected : selection.value.members.includes(props.control)
 })
 
 // A press on a bound cell can start a drag: of its binding, or of every selected binding when it is one of several;
@@ -86,8 +92,8 @@ function clicked(event: MouseEvent): void {
     @pointerdown="pressed"
   >
     <span class="face"><component :is="face" :control :line :light /></span>
-    <Pin v-if="control.pinned" class="pin" aria-label="Pinned" />
-    <span v-if="change" class="badge"><component :is="BADGES[change.kind]" class="size-3" :stroke-width="2.6" /></span>
+    <SymbolIcon v-if="control.pinned" name="pin" class="pin" :size="13" filled />
+    <span v-if="change" class="badge"><SymbolIcon :name="BADGES[change.kind]" :size="14" :weight="700" /></span>
     <span v-if="insert" class="insert" :style="insertBar(place)" />
   </button>
 </template>

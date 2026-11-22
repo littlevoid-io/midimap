@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Pencil } from '@lucide/vue'
 import { nextTick, ref, useTemplateRef } from 'vue'
 import type { Target } from '../protocol'
 import { press } from '../state/drag'
@@ -25,6 +24,7 @@ function commit(): void {
   draft.value = null
   if (name && name !== props.name) rename(props.group, name)
 }
+import SymbolIcon from './SymbolIcon.vue'
 </script>
 
 <template>
@@ -46,6 +46,6 @@ function commit(): void {
     @pointerdown="pinned || press(group, $event)"
     @click="edit"
   >
-    {{ name }}<Pencil class="size-3.25 text-ink-3" />
+    {{ name }}<SymbolIcon name="edit" :size="14" class="text-ink-3" />
   </span>
 </template>

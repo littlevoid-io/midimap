@@ -2,9 +2,10 @@
 import type { ToPage } from '../protocol'
 import { hover, leave, locate } from './drag'
 import { told } from './keys'
-import { update } from './map'
+import { building, controls, update } from './map'
 import { bind } from './pages'
 import { answered, settled } from './preview'
+import { touch } from './touch'
 
 export function receive(message: ToPage): void {
   if (message.type === 'changes') answered(message)
@@ -13,7 +14,9 @@ export function receive(message: ToPage): void {
   else if (message.type === 'leave') leave()
   else if (message.type === 'locate') locate(message)
   else if (message.type === 'keys') told(message)
+  else if (message.type === 'building') building.value = message.running
   if (message.type !== 'state') return
   settled(message)
+  touch(controls.value, message.controls)
   update(message)
 }

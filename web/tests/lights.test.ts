@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { iconLightOf, lightOf, windowed } from '../src/lights'
+import type { ControlState } from '../src/protocol'
 import { control } from './controls'
 
 test('a window of segments follows the item and says what it leaves out', () => {
@@ -63,13 +64,14 @@ test('a float runs from its origin; switches are solid or hollow', () => {
 })
 
 test('an icon is the light: neutral unbound, hollow at rest when held, else lit by its level', () => {
+  const iconOf = (button: ControlState) => iconLightOf(lightOf(button), button.position)
   const button = { kind: 'button', icon: 'chevron-left' }
-  expect(iconLightOf(control('b1', button))).toEqual({ state: 'none', level: 0 })
+  expect(iconOf(control('b1', button))).toEqual({ state: 'none', level: 0 })
   const action = control('b1', { ...button, target: 'page.next', type: 'action', position: 0 })
-  expect(iconLightOf(action)).toEqual({ state: 'hollow', level: 0 })
-  expect(iconLightOf({ ...action, position: 1 })).toEqual({ state: 'level', level: 1 })
+  expect(iconOf(action)).toEqual({ state: 'hollow', level: 0 })
+  expect(iconOf({ ...action, position: 1 })).toEqual({ state: 'level', level: 1 })
   const toggle = control('b1', { ...button, target: 'a:T', type: 'toggle', position: 0 })
-  expect(iconLightOf(toggle)).toEqual({ state: 'level', level: 0 })
+  expect(iconOf(toggle)).toEqual({ state: 'level', level: 0 })
   const float = control('b1', { ...button, target: 'a:F', type: 'float', position: 0.4 })
-  expect(iconLightOf(float)).toEqual({ state: 'level', level: 0.4 })
+  expect(iconOf(float)).toEqual({ state: 'level', level: 0.4 })
 })

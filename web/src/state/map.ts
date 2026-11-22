@@ -1,7 +1,8 @@
 // The map as the host last sent it, and the intents of the page.
 import { computed, ref, shallowRef } from 'vue'
-import type { Act, ControlState, Snapshot, Target, Update } from '../protocol'
+import type { Act, Snapshot, Target, Update } from '../protocol'
 import { ranged, swept, toggled, type Held } from '../select'
+import { classify } from '../selection'
 import { send } from './host'
 import { settle } from './preview'
 
@@ -10,38 +11,28 @@ const CLOSED = 'not connected: the map is off, or the address lacks ?key= with t
 export const snapshot = shallowRef<Snapshot | null>(null)
 // The status of the host, or why there is none.
 export const status = ref('')
+// The host builds the page again (`Maprebuild`); the new page starts without it.
+export const building = ref(false)
 export const controls = computed(() => snapshot.value?.controls ?? [])
-// The selected controls, in profile order; `selected` when it is one.
+// The selected controls, in profile order (the host holds the selection).
 export const picked = computed(() => {
   const names = new Set(snapshot.value?.selected)
   return controls.value.filter((control) => names.has(control.control))
 })
-export const selected = computed(() => (picked.value.length === 1 ? picked.value[0] : undefined))
+// What is selected: the one place that tells one control, several and a whole group apart.
+export const selection = computed(() => classify(picked.value, controls.value))
+// The selected control when it is one, and its binding.
+export const selected = computed(() => (selection.value.kind === 'control' ? selection.value.picked[0] : undefined))
+export const binding = computed<Target | null>(() =>
+  selected.value?.target ? { kind: 'control', name: selected.value.control } : null,
+)
 // The pinned controls: a drop there does nothing.
 export const pins = computed(
   () => new Set(controls.value.filter((control) => control.pinned).map((control) => control.control)),
 )
-// The controls of the group every selected control is in: a group of the map by its name, or the auto group.
-const member = computed(() =>
-  picked.value.every((control) => inGroup(control, picked.value[0])) ? picked.value[0] : undefined,
-)
-export const grouped = computed(() => controls.value.filter((control) => inGroup(control, member.value)))
-// What the tab bar acts on: the group of the selection, and the binding of the selected control or the bindings of
-// several selected controls (the host holds the selection).
-export const binding = computed<Target | null>(() =>
-  selected.value?.target ? { kind: 'control', name: selected.value.control } : null,
-)
-export const group = computed<Target | null>(() => {
-  const lead = grouped.value[0]
-  return lead ? { kind: lead.auto ? 'auto' : 'group', name: lead.group } : null
-})
 export const SELECTION: Target = { kind: 'selection', name: '' }
 // The control a Shift click selects from.
 let anchor = ''
-
-function inGroup(control: ControlState, lead: ControlState | undefined): boolean {
-  return Boolean(lead?.group) && control.group === lead?.group && control.auto === lead.auto
-}
 
 export function update(message: Snapshot): void {
   snapshot.value = message
@@ -100,4 +91,9 @@ export function pin(target: Target, on: boolean): void {
 // Sets the color of the rows of `target` (`rrggbb`; '' for the default color).
 export function recolor(target: Target, color: string): void {
   send({ type: 'update', target, properties: { color } })
+}
+
+// Sets the mapping curve of the rows of `target` (a name of `utils/easing`).
+export function recurve(target: Target, curve: string): void {
+  send({ type: 'update', target, properties: { curve } })
 }
