@@ -5,9 +5,10 @@ import type { Target } from '../protocol'
 import { press } from '../state/drag'
 import { rename } from '../state/map'
 
-// The name of a group in the tab bar. Dragged, it moves the group. Clicked, the name of a group of the map is
-// edited in place: Enter, or leaving the field, renames the group; Escape leaves the name as it was.
-const props = defineProps<{ group: Target; name: string }>()
+// The name of a group in the tab bar. Dragged, it moves the group (not while it is `pinned`). Clicked, the name of a
+// group of the map is edited in place: Enter, or leaving the field, renames the group; Escape leaves the name as it
+// was.
+const props = defineProps<{ group: Target; name: string; pinned?: boolean }>()
 // The name while it is edited.
 const draft = ref<string | null>(null)
 const field = useTemplateRef<HTMLInputElement>('field')
@@ -37,7 +38,13 @@ function commit(): void {
     @keydown.escape="draft = null"
     @blur="commit"
   />
-  <span v-else class="flex cursor-grab items-center pr-1" @pointerdown="press(group, $event)" @click="edit">
+  <span
+    v-else
+    class="flex items-center rounded-sm pr-1 hover:bg-ink/15 active:bg-ink/25"
+    :class="pinned ? 'cursor-default' : 'cursor-grab'"
+    @pointerdown="pinned || press(group, $event)"
+    @click="edit"
+  >
     <GripVertical class="size-3.5 opacity-60" />{{ name }}
   </span>
 </template>

@@ -9,9 +9,17 @@ HELP = {
     "Profile": "Device profile (tsv): the controls with kind, grid position, MIDI source and feedback index.",
     "Mapfile": "Map table file (tsv), synced both ways. Empty: the map lives in `table_map`.",
     "Root": "COMP the owner paths of the map targets are relative to.",
-    "Follow": "On: the current operator of the network editor is auto-mapped (blue), on the page shown. In memory only.",
-    "Automapped": "The operator that is auto-mapped: its custom pars fill free controls.",
-    "Page": "Current page of the map. One past the last page is an empty page to fill.",
+    "Follow": "On: the current operator of the network editor is auto-mapped (blue), from the control selected on the "
+              "map, on the page shown. In memory only: off removes what was not saved to the map.",
+    "Builtin": "On: auto-map and operator drops also map built-in pars, except those of the pages every operator of "
+               "its family has (Common, Extensions).",
+    "Closegaps": "On: when the pars of the auto-mapped operator change (a mode shows or hides some), or a control "
+                 "is cleared or taken, its pars are laid out again without gaps. Off: they keep their controls.",
+    "Pollalways": "On: the surface checks 4 times a second, also without auto-map: pars an operator gets later join "
+                  "its group. Off: it checks only while `Follow Selection` is on or an operator is auto-mapped.",
+    "Automapped": "The operator that is auto-mapped: its pars fill free controls.",
+    "Page": "Current page of the map. One past the last page is an empty page to fill. Device: Shift + next page adds "
+            "a page, Shift + previous page removes the current one.",
     "Pages": "Number of pages, the empty page included while it is shown.",
     "Map": "Screen map (`view`): a page in a Web Render TOP, served on 127.0.0.1. Off: no server, no browser process.",
     "Mapremote": "On: other machines reach the screen map at `Map URL`. No TLS: for trusted networks only.",

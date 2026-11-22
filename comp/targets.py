@@ -35,8 +35,8 @@ def address(root: COMP, par: Par) -> str:
 
 
 def dialogOrder(par: Par) -> tuple[str, bool, int, float, int]:
-    """Sort key: pars by owner, then as the parameter dialog lists them (built-in pages before custom ones)."""
-    return par.owner.path, par.isCustom, par.page.index, par.order, par.vecIndex
+    """Sort key: pars by owner, then custom pars before built-in ones, each as the parameter dialog lists them."""
+    return par.owner.path, not par.isCustom, par.page.index, par.order, par.vecIndex
 
 
 def within(comp: COMP, owner: OP) -> bool:

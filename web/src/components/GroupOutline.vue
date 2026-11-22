@@ -28,7 +28,7 @@ const paths = computed(() => {
   </svg>
 </template>
 
-<!-- Placeholder look until the GUI phase. One dash and one space are 10 px: the offset moves the line by that. -->
+<!-- Placeholder look until the Look phase. One dash and one space are 10 px: the offset moves the line by that. -->
 <style scoped>
 path {
   fill: none;

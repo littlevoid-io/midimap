@@ -1,8 +1,9 @@
 // The map as the host last sent it, and the intents of the page.
 import { computed, ref, shallowRef } from 'vue'
-import type { Act, ControlState, Snapshot, Target } from '../protocol'
+import type { Act, ControlState, Snapshot, Target, Update } from '../protocol'
 import { ranged, swept, toggled, type Held } from '../select'
 import { send } from './host'
+import { settle } from './preview'
 
 const CLOSED = 'not connected: the map is off, or the address lacks ?key= with the key of this session'
 
@@ -16,6 +17,10 @@ export const picked = computed(() => {
   return controls.value.filter((control) => names.has(control.control))
 })
 export const selected = computed(() => (picked.value.length === 1 ? picked.value[0] : undefined))
+// The pinned controls: a drop there does nothing.
+export const pins = computed(
+  () => new Set(controls.value.filter((control) => control.pinned).map((control) => control.control)),
+)
 // The controls of the group every selected control is in: a group of the map by its name, or the auto group.
 const member = computed(() =>
   picked.value.every((control) => inGroup(control, picked.value[0])) ? picked.value[0] : undefined,
@@ -79,6 +84,17 @@ export function act(action: Act['action'], target: Target): void {
 // Names the group `target` `name`.
 export function rename(target: Target, name: string): void {
   send({ type: 'update', target, properties: { group: name } })
+}
+
+// The edit that pins the rows of `target` on every page, or unpins them onto the page shown.
+export function pinning(target: Target, pin: boolean): Update {
+  return { type: 'update', target, properties: { pin } }
+}
+
+// Pins or unpins the rows of `target`. The marks of its preview stay until the new state arrives.
+export function pin(target: Target, on: boolean): void {
+  settle()
+  send(pinning(target, on))
 }
 
 // Sets the color of the rows of `target` (`rrggbb`; '' for the default color).

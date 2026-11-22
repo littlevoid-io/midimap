@@ -26,7 +26,7 @@ const { width, height } = useElementSize(useTemplateRef<HTMLElement>('grid'))
   <!-- The top padding holds the tab bar of a cell in the first row. A press on empty space (the padding, a gap of
        the grid) starts the selection rectangle; without a drag it clears the selection. No text is selected: a
        Shift click would. -->
-  <main class="px-3 pt-8 pb-1 select-none" @pointerdown.self="begin">
+  <main class="cursor-crosshair px-3 pt-8 pb-1 select-none" @pointerdown.self="begin">
     <div ref="grid" class="relative grid h-full touch-none" :style="tracks" @pointerdown.self="begin">
       <ControlCell
         v-for="control in controls"

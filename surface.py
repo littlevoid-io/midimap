@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from littlelib.midi.surface.comp.device import Device
 from littlelib.midi.surface.comp.edits import Edits
 from littlelib.midi.surface.comp.groups import Groups
+from littlelib.midi.surface.comp.joins import Joins
 from littlelib.midi.surface.comp.mapping import Mapping
+from littlelib.midi.surface.comp.pages import Pages
 from littlelib.midi.surface.comp.pars import buildControls, buildPages
+from littlelib.midi.surface.comp.pins import Pins
 from littlelib.midi.surface.comp.targets import (
     bindControls,
     cells,
@@ -14,16 +15,14 @@ from littlelib.midi.surface.comp.targets import (
     read,
     write,
 )
-from littlelib.midi.surface.core.pages import bindings, missing
+from littlelib.midi.surface.core.events import Action
+from littlelib.midi.surface.core.pages import bindings, pageNote
 from littlelib.midi.surface.core.profile import Control, parseProfile
-from littlelib.midi.surface.core.session import Action, Session
+from littlelib.midi.surface.core.session import Session
 from littlelib.midi.surface.core.snapshot import bindingCells, stateCells
 from littlelib.midi.surface.drivers.generic import Message, Report, bySource
 from littlelib.utils.extensions.little_ext import LittleExt
 from littlelib.utils.params.params import setIfChanged
-
-if TYPE_CHECKING:
-    from littlelib.midi.surface.core.params import Param
 
 
 class SurfaceExt(LittleExt):
@@ -32,7 +31,8 @@ class SurfaceExt(LittleExt):
     colors, display text and encoder positions and fills `table_state` (the page shown, with values); the screen map
     (`view`) reads both tables. `Map` holds the map; `Edits` plans the edits of its bindings (`assign`, `move`,
     `clear`, `color`) and commits a plan as an undo step; `Groups` plans the edits of its groups (`add`, `move`,
-    `sort`, `remove`, `color`) and of the auto group (`restart`, `resort`, `release`).
+    `sort`, `remove`, `color`) and of the auto group (`restart`, `resort`, `release`); `Pages` turns, adds and
+    removes pages; `Pins` pins and unpins bindings and groups.
     The control pars (page `Controls`) are bound to their targets: an edit anywhere reaches `parexec_surface`, which
     flushes. `opexec_targets` binds again after a rename or removal of a target owner; the map rows follow."""
 
@@ -42,6 +42,9 @@ class SurfaceExt(LittleExt):
         self.Map = Mapping(ownerComp, self.Bind)
         self.Edits = Edits(ownerComp, self.Map)
         self.Groups = Groups(ownerComp, self.Map)
+        self.Pages = Pages(self.Map)
+        self.Pins = Pins(self.Map, self.Groups)
+        self._joins = Joins(ownerComp, self.Map)
         self._controls: list[Control] = []
         self._sources: dict[str, Control] = {}
         self._session = Session([])
@@ -91,17 +94,9 @@ class SurfaceExt(LittleExt):
         fill(self._table("table_bindings"), bindingCells(paged))
         self._session.bind(paged[page - 1])
         bindControls(self.ownerComp, self._controls, paged[page - 1], mapping.targets)
-        self._report(params)
-        self._device.title(page, pages)
+        self.Map.report(params)
+        self._device.title(page, pages, pageNote(mapping.rows, mapping.auto.groups(), page))
         self.Flush()
-
-    def _report(self, params: dict[str, Param]) -> None:
-        """Watches the owners of the targets; fills `Missing` and `Automapped`."""
-        mapping, pars = self.Map, self.ownerComp.par
-        owners = " ".join(sorted({par.owner.path for par in mapping.targets.values()}))
-        setIfChanged(self.ownerComp.opex("opexec_targets").asType(opexecuteDAT).par.op, "val", owners)
-        setIfChanged(pars.Missing, "val", " ".join(missing(mapping.rows, params)))
-        setIfChanged(pars.Automapped, "val", " ".join(group.key for group in mapping.auto.groups()))
 
     def Receive(self, message: Message) -> None:
         """One device message (`midiin`). A report that changes readiness binds the page again; control input is
@@ -115,17 +110,17 @@ class SurfaceExt(LittleExt):
             return
         for result in self._session.input(event, self._read):
             if isinstance(result, Action):
-                self.Turn(1 if result.name == "page.next" else -1)
+                self.Edits.commit(self.Pages.act(result.name))
             else:
                 write(self.Map.targets[result.target], result.value)
         self.Flush()
 
-    def Turn(self, step: int, extend: bool = False) -> None:
-        """Changes `Page` by `step`; `parexec_surface` binds the new page. `extend` (the screen map) allows the empty
-        page after the last one."""
-        page = self.Map.page()
-        last = max(self.Map.pages() + extend, page)
-        setIfChanged(self.ownerComp.par.Page, "val", min(max(page + step, 1), last))
+    def Poll(self) -> None:
+        """A tick of `lfo_poll`, 4 per second (TouchDesigner has no event for these): follows the selection of the
+        network editor, binds again when the auto-mapped operator changed its pars, and adds the pars an operator
+        with a group got to its group."""
+        self.Map.poll()
+        self.Edits.commit(self._joins.check())
 
     def Flush(self) -> None:
         """Sends what changed since the last flush. A removed target binds the page again first."""

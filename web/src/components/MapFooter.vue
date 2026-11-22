@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { picked, selected } from '../state/map'
+import { note } from '../state/preview'
 
 const HINT = 'Drop a parameter or an operator on a control'
 const target = computed(() => {
@@ -20,5 +21,6 @@ const value = computed(() => {
     <b>{{ picked.length > 1 ? `${picked.length} controls` : selected?.control }}</b>
     <span class="text-dim">{{ target }}</span>
     <span>{{ value }}</span>
+    <span v-if="note" class="ml-auto text-accent">{{ note }}</span>
   </footer>
 </template>

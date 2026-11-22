@@ -180,18 +180,18 @@
   "snapshot": [
     {
       "cells": [
-        ["control", "kind", "row", "column", "target", "label", "text", "position", "color", "group", "auto"],
-        ["k1", "encoder", "1", "3", "a:X", "Size", "0.25", "0.5000", "ff8000", "a", ""],
-        ["b1", "button", "8", "3", "b:On", "Enable", "On", "1.0000", "0050ff", "b", "1"],
-        ["k2", "encoder", "1", "4", "", "", "", "", "", "", ""]
+        ["control", "kind", "row", "column", "target", "label", "text", "position", "color", "group", "auto", "pinned"],
+        ["k1", "encoder", "1", "3", "a:X", "Size", "0.25", "0.5000", "ff8000", "a", "", "1"],
+        ["b1", "button", "8", "3", "b:On", "Enable", "On", "1.0000", "0050ff", "b", "1", ""],
+        ["k2", "encoder", "1", "4", "", "", "", "", "", "", "", ""]
       ],
       "info": {"page": 1, "pages": 2, "selected": ["k1"], "status": "ready"},
       "message": {
         "type": "state",
         "controls": [
-          {"control": "k1", "kind": "encoder", "row": 1, "column": 3, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "a", "auto": false},
-          {"control": "b1", "kind": "button", "row": 8, "column": 3, "target": "b:On", "label": "Enable", "text": "On", "position": 1, "color": "0050ff", "group": "b", "auto": true},
-          {"control": "k2", "kind": "encoder", "row": 1, "column": 4, "target": "", "label": "", "text": "", "position": null, "color": null, "group": "", "auto": false}
+          {"control": "k1", "kind": "encoder", "row": 1, "column": 3, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "a", "auto": false, "pinned": true},
+          {"control": "b1", "kind": "button", "row": 8, "column": 3, "target": "b:On", "label": "Enable", "text": "On", "position": 1, "color": "0050ff", "group": "b", "auto": true, "pinned": false},
+          {"control": "k2", "kind": "encoder", "row": 1, "column": 4, "target": "", "label": "", "text": "", "position": null, "color": null, "group": "", "auto": false, "pinned": false}
         ],
         "page": 1, "pages": 2, "selected": ["k1"], "status": "ready"
       }
@@ -261,15 +261,17 @@
     {"to": "page", "message": {"type": "hover", "u": 0.25, "v": 0.5, "insert": true}},
     {"to": "page", "message": {"type": "leave"}},
     {"to": "page", "message": {"type": "locate", "id": 3, "u": 0.25, "v": 0.5}},
-    {"to": "page", "message": {"type": "changes", "id": 7, "changes": [{"control": "k2", "kind": "moved", "target": "a:X", "color": "ffffff", "auto": false}]}},
+    {"to": "page", "message": {"type": "changes", "id": 7, "changes": [{"control": "k2", "kind": "moved", "target": "a:X", "color": "ffffff", "auto": false}], "note": ""}},
     {"to": "host", "message": {"type": "select", "controls": ["k1", "k2"]}},
     {"to": "host", "message": {"type": "act", "action": "group", "target": {"kind": "selection", "name": ""}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "page", "step": -1}},
+    {"to": "host", "message": {"type": "act", "action": "add", "target": {"kind": "page", "name": "2"}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "act", "action": "remove", "target": {"kind": "control", "name": "k1"}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "act", "action": "move", "target": {"kind": "group", "name": "geo1/noise1"}, "control": "k9", "insert": false}},
     {"to": "host", "message": {"type": "act", "action": "keep", "target": {"kind": "auto", "name": "geo1/noise1"}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "update", "target": {"kind": "group", "name": "geo1/noise1"}, "properties": {"color": "ff8000"}}},
     {"to": "host", "message": {"type": "update", "target": {"kind": "control", "name": "k1"}, "properties": {}}},
+    {"to": "host", "message": {"type": "update", "target": {"kind": "selection", "name": ""}, "properties": {"pin": true}}},
     {"to": "host", "message": {"type": "hit", "id": 3, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "preview", "id": 7, "edit": {"type": "act", "action": "move", "target": {"kind": "control", "name": "k1"}, "control": "k2", "insert": true}}},
     {"to": "host", "message": {"type": "preview", "id": 8, "edit": {"type": "drop", "control": "k2", "insert": false}}}

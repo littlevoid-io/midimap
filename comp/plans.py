@@ -14,20 +14,29 @@ if TYPE_CHECKING:
 
 
 class Plan(NamedTuple):
-    """The name of the undo step of an edit, and the map before and after it."""
+    """The name of the undo step of an edit, the map before and after it, the page shown after it (None: the page
+    stays) and a note for the user (why a refused edit changes nothing)."""
 
     name: str
     before: State
     after: State
+    page: int | None = None
+    note: str = ""
 
 
-def plan(mapping: Mapping, name: str, before: State, rows: list[Row]) -> Plan:
+def plan(mapping: Mapping, name: str, before: State, rows: list[Row], page: int | None = None) -> Plan:
     """The plan from `before` to `rows` with the auto group as the edit left it. The auto group is put back. Rows
     that are only in another order are no change."""
     same = Counter(rows) == Counter(before[0])
     after = (before[0] if same else rows, mapping.auto.save())
     mapping.auto.restore(before[1])
-    return Plan(name, before, after)
+    return Plan(name, before, after, page)
+
+
+def refused(mapping: Mapping, note: str) -> Plan:
+    """The plan of an edit that changes nothing, and why."""
+    before = mapping.state()
+    return Plan("", before, before, note=note)
 
 
 def changed(planned: Plan | None, page: int) -> list[Change]:

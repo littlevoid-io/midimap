@@ -2,13 +2,13 @@
 state of every control on the page shown, and the bindings of every page."""
 from __future__ import annotations
 
+from littlelib.midi.surface.core.events import State
 from littlelib.midi.surface.core.params import Binding, tint
 from littlelib.midi.surface.core.profile import Control
 from littlelib.midi.surface.core.protocol import Bindings, Bound, ControlState, Snapshot
-from littlelib.midi.surface.core.session import State
 
 STATE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "column", "target", "label", "text", "position", "color", "group",
-                                   "auto")
+                                   "auto", "pinned")
 BINDING_COLUMNS: tuple[str, ...] = ("page", "control", "target", "label", "color", "group", "auto")
 NUMBERS = ("row", "column")
 
@@ -47,16 +47,17 @@ def bound(cells: list[list[str]]) -> Bindings:
 def _cells(control: Control, state: State | None) -> list[str]:
     layout = [control.name, control.kind, str(control.row), str(control.column)]
     if state is None:
-        return [*layout, "", "", "", "", "", "", ""]
+        return [*layout, "", "", "", "", "", "", "", ""]
     position = "" if state.position is None else f"{state.position:.4f}"
-    return [*layout, state.target, state.label, state.text, position, state.color or "", state.group, "1" if state.auto else ""]
+    flags = ["1" if flag else "" for flag in (state.auto, state.pinned)]
+    return [*layout, state.target, state.label, state.text, position, state.color or "", state.group, *flags]
 
 
 def _control(cells: dict[str, str]) -> ControlState:
     return ControlState(control=cells["control"], kind=cells["kind"], row=int(cells["row"]), column=int(cells["column"]),
                         target=cells["target"], label=cells["label"], text=cells["text"],
                         position=float(cells["position"]) if cells["position"] else None, color=cells["color"] or None,
-                        group=cells["group"], auto=cells["auto"] == "1")
+                        group=cells["group"], auto=cells["auto"] == "1", pinned=cells["pinned"] == "1")
 
 
 def _bound(cells: dict[str, str]) -> Bound:

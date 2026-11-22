@@ -34,13 +34,13 @@ class Groups:
         self._map = mapping
 
     def add(self, sources: list[OP], start: str = "") -> Plan:
-        """Writes the pars each of `sources` offers to the map from `start` on, as a group named by the owner path of
-        the operator, in the order of its pars. Rows the map has for these pars move there too. Rows of the group
+        """Writes the pars each of `sources` offers (`offered`) to the map from `start` on, as a group named by the
+        owner path of the operator, in the order of its pars. Rows the map has for these pars move there too. Rows of the group
         without a color get the color of the group (`colors`). The content of the surface is left out."""
         before, root, page = self._map.state(), self._map.root(), self._map.page()
         rows = self._map.rows
         for source in sources:
-            pars = [] if within(self._comp, source) else offered(source)
+            pars = [] if within(self._comp, source) else offered(self._comp, source)
             params = [param for par in pars if (param := describe(address(root, par), par)) is not None]
             rows = settled(rows, Group(ownerPath(root, source), start, page), params, self._map.controls)
             rows = self._tinted(rows, ownerPath(root, source), page)
@@ -51,13 +51,13 @@ class Groups:
         dialog of their operator (rows moved by hand are back in that order). Rows whose target is missing stay."""
         before = self._map.state()
         group = Group(name, start, self._map.page())
-        return plan(self._map, "Move group", before, settled(self._map.rows, group, self._params(name), self._map.controls))
+        return plan(self._map, "Move group", before, settled(self._map.rows, group, self.params(name), self._map.controls))
 
     def sort(self, name: str) -> Plan:
         """Lays the group `name` out again where it is, in the order of the parameter dialog of its operator: gaps
         close and rows that strayed are back in line."""
         before = self._map.state()
-        rows = gathered(self._map.rows, name, self._params(name), self._map.controls, self._map.page())
+        rows = gathered(self._map.rows, name, self.params(name), self._map.controls, self._map.page())
         return plan(self._map, "Sort group", before, rows)
 
     def remove(self, name: str) -> Plan:
@@ -113,7 +113,7 @@ class Groups:
         """`rows` with the color of the group `name` on its rows that have none."""
         return tinted(rows, [row for row in rows if row.group == name], self._map.controls, page)
 
-    def _params(self, name: str) -> list[Param]:
+    def params(self, name: str) -> list[Param]:
         """The parameters of the rows of the group `name` whose par is found, by owner, then in dialog order."""
         root = self._map.root()
         targets = {row.target for row in self._map.rows if row.group == name}

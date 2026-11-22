@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { Pin } from '@lucide/vue'
 import { computed } from 'vue'
 import type { Change, ControlState } from '../protocol'
-import { press } from '../state/drag'
+import { dragged, press } from '../state/drag'
 import { keysOf } from '../state/keys'
 import { begin } from '../state/lasso'
-import { click, picked, SELECTION } from '../state/map'
+import { click, grouped, picked, SELECTION } from '../state/map'
 
 // `insert`: a drop inserts before this control. `change`: what the previewed edit does to it.
 const props = defineProps<{
@@ -22,10 +23,20 @@ const place = computed(() => ({
   '--change': props.change ? `#${props.change.color}` : undefined,
 }))
 
-// A press on a bound cell can start a drag: of its binding, or of every selected binding when it is one of several.
-// On a cell without a binding it can start the selection rectangle, which also takes its click.
+// The cell is part of what is dragged: its binding, the selected bindings, or its group.
+const lifted = computed(() => {
+  const target = dragged.value
+  if (!target) return false
+  if (target.kind === 'control') return target.name === props.control.control
+  return target.kind === 'selection' ? props.selected : grouped.value.includes(props.control)
+})
+
+// A press on a bound cell can start a drag: of its binding, or of every selected binding when it is one of several;
+// a pinned binding stays where it is. On a cell without a binding it can start the selection rectangle, which also
+// takes its click.
 function pressed(event: PointerEvent): void {
   if (!props.control.target) return begin(event, props.control.control)
+  if (props.control.pinned) return
   const many = props.selected && picked.value.length > 1
   press(many ? SELECTION : { kind: 'control', name: props.control.control }, event)
 }
@@ -38,7 +49,10 @@ function clicked(event: MouseEvent): void {
 <template>
   <button
     class="cell"
-    :class="[control.kind, { bound: control.target, auto: control.auto, selected, insert }]"
+    :class="[
+      control.kind,
+      { bound: control.target, auto: control.auto, pinned: control.pinned, selected, insert, lifted },
+    ]"
     :style="place"
     :data-control="control.control"
     :data-change="change?.kind"
@@ -49,12 +63,13 @@ function clicked(event: MouseEvent): void {
     <span class="head">
       <small>{{ control.control }}</small>
       <b>{{ control.label }}</b>
+      <Pin v-if="control.pinned" class="size-2.5 shrink-0 self-center text-dim" aria-label="Pinned" />
     </span>
     <span class="text">{{ control.text }}</span>
   </button>
 </template>
 
-<!-- Placeholder look until the GUI phase. The order of the rules decides which outline shows. -->
+<!-- Placeholder look until the Look phase. The order of the rules decides which outline shows. -->
 <style scoped>
 .cell {
   position: relative;
@@ -73,6 +88,21 @@ function clicked(event: MouseEvent): void {
   background: var(--color-panel);
   text-align: left;
   opacity: 0.45;
+  /* A drag from a cell without a binding starts the selection rectangle. */
+  cursor: crosshair;
+  transition:
+    background-color 80ms,
+    opacity 80ms;
+}
+/* Pointer states: under the pointer, pressed (also by touch). */
+@media (hover: hover) {
+  .cell:hover {
+    background: color-mix(in srgb, var(--color-panel), var(--color-ink) 7%);
+    opacity: 0.7;
+  }
+}
+.cell:active {
+  background: color-mix(in srgb, var(--color-panel), var(--color-ink) 14%);
 }
 .cell.encoder {
   border-radius: 14px 14px 4px 4px;
@@ -80,6 +110,13 @@ function clicked(event: MouseEvent): void {
 .cell.bound {
   border-top: 2px solid var(--color);
   opacity: 1;
+  cursor: grab;
+}
+.cell.bound.pinned {
+  cursor: default;
+}
+.cell.lifted {
+  opacity: 0.4;
 }
 .cell.auto {
   border-top-style: dashed;

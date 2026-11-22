@@ -3,7 +3,16 @@ import type { ControlState } from '../src/protocol'
 import { ranged, swept, toggled } from '../src/select'
 
 function control(name: string, row: number, column: number, target = 'a:X'): ControlState {
-  const empty = { kind: 'encoder', label: '', text: '', position: null, color: null, group: '', auto: false }
+  const empty = {
+    kind: 'encoder',
+    label: '',
+    text: '',
+    position: null,
+    color: null,
+    group: '',
+    auto: false,
+    pinned: false,
+  }
   return { control: name, row, column, target, ...empty }
 }
 

@@ -3,8 +3,8 @@ The parameter owns the value: the session reads it through `read` and keeps only
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import NamedTuple
 
+from littlelib.midi.surface.core.events import Action, Input, State, Write
 from littlelib.midi.surface.core.params import ACTION, Binding, tint
 from littlelib.midi.surface.core.profile import Control
 from littlelib.midi.surface.core.values import (
@@ -21,37 +21,9 @@ Read = Callable[[str], float]
 STEP = 1 / 127
 # Soft takeover: a fader within this distance of the parameter's position picks it up.
 PICKUP = 0.03
-
-
-class Input(NamedTuple):
-    control: str
-    # Position 0..1 (a button: 1 pressed, 0 released), or ticks when `relative`.
-    value: float
-    relative: bool = False
-
-
-class Write(NamedTuple):
-    target: str
-    value: float
-
-
-class Action(NamedTuple):
-    name: str
-
-
-class State(NamedTuple):
-    control: str
-    label: str
-    text: str
-    # None: unbound or an action.
-    position: float | None
-    color: str | None
-    # Name of the group of the first binding; empty without one.
-    group: str
-    # Target of the first binding; empty when unbound.
-    target: str = ""
-    # True when the first binding is a row of the auto group.
-    auto: bool = False
+# The control of the profile that, while held, turns the page actions into page edits.
+SHIFT = "shift"
+SHIFTED = {"page.next": "page.add", "page.previous": "page.remove"}
 
 
 class Session:
@@ -95,7 +67,9 @@ class Session:
 
     def _apply(self, event: Input, binding: Binding, read: Read) -> Write | Action | None:
         if binding.mode == ACTION:
-            return Action(binding.target) if event.value > 0 and not event.relative else None
+            shifted = self._physical.get(SHIFT, 0.0) > 0
+            name = SHIFTED.get(binding.target, binding.target) if shifted else binding.target
+            return Action(name) if event.value > 0 and not event.relative else None
         if self._kinds[event.control] == "button":
             return self._press(event, binding, read)
         return self._move(event, binding, read)
@@ -137,10 +111,11 @@ class Session:
         binding = bound[0]
         color = tint(binding.color, binding.auto)
         if binding.mode == ACTION:
-            return State(control, binding.label, "", None, color, binding.group, binding.target)
+            return State(control, binding.label, "", None, color, binding.group, binding.target, False, binding.pinned)
         value = read(binding.target)
         position = held(self._positions.get((control, binding.target)), value, binding)
         if binding.mode != "range":
             position = 1.0 if isOn(value, binding) else 0.0
         text = valueText(value, binding)
-        return State(control, binding.label, text, position, color, binding.group, binding.target, binding.auto)
+        return State(control, binding.label, text, position, color, binding.group, binding.target, binding.auto,
+                     binding.pinned)

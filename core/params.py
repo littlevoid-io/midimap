@@ -47,6 +47,8 @@ class Binding(NamedTuple):
     group: str
     # True for a row of the auto group (in memory), False for a row of the map.
     auto: bool
+    # True for a pinned row.
+    pinned: bool = False
 
 
 def tint(color: str | None, auto: bool) -> str:
@@ -61,11 +63,12 @@ def resolve(row: Row, param: Param, auto: bool = False) -> Binding:
     high = param.high if row.high is None else row.high
     stepped = param.style in STEPPED
     return Binding(row.control, row.target, mode, low, high, row.curve or LINEAR, row.label or param.label, row.color,
-                   stepped, param.options, row.group or "", auto)
+                   stepped, param.options, row.group or "", auto, row.pin)
 
 
 def action(row: Row) -> Binding:
     """The binding of an action row: a press runs the action named by the target."""
     label = row.label or ACTIONS[row.target]
-    return Binding(row.control, row.target, ACTION, 0.0, 1.0, LINEAR, label, row.color, True, (), row.group or "", False)
+    return Binding(row.control, row.target, ACTION, 0.0, 1.0, LINEAR, label, row.color, True, (), row.group or "", False,
+                   row.pin)
 

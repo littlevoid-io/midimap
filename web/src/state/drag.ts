@@ -7,18 +7,21 @@ import { dragEdit } from '../edits'
 import type { Hover, Locate, Target } from '../protocol'
 import { panelZone, zoneAt, type Zone } from '../zones'
 import { send } from './host'
-import { select } from './map'
+import { pins, select } from './map'
 import { preview, settle } from './preview'
 
 // How far the pointer moves from its press before it drags, px.
 export const THRESHOLD = 6
 // The control with the insert bar: a drop inserts before it. '' for none.
 export const insert = ref('')
+// What is dragged inside the page, once the pointer is THRESHOLD away from its press.
+export const dragged = ref<Target | null>(null)
 let drag: { target: Target; x: number; y: number; active: boolean } | null = null
 
-// Marks `zone` as the place of an insert. No mark: null, or a drop that replaces (the preview marks what it changes).
+// Marks `zone` as the place of an insert. No mark: null, a drop that replaces (the preview marks what it changes),
+// or a pinned control (a drop there does nothing).
 function mark(zone: Zone | null, inserts = true): void {
-  insert.value = zone && inserts && zone.insert ? zone.control : ''
+  insert.value = zone && inserts && zone.insert && !pins.value.has(zone.control) ? zone.control : ''
 }
 
 // A press on `target`: it is dragged once the pointer is THRESHOLD away.
@@ -30,6 +33,7 @@ function move(event: PointerEvent): void {
   if (!drag) return
   drag.active ||= Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > THRESHOLD
   if (!drag.active) return
+  dragged.value = drag.target
   const zone = zoneAt(event.clientX, event.clientY)
   mark(zone, drag.target.kind === 'control')
   preview(dragEdit(drag.target, zone))
@@ -40,6 +44,7 @@ function end(event: PointerEvent): void {
   const edit = drag?.active ? dragEdit(drag.target, zoneAt(event.clientX, event.clientY)) : null
   if (!edit) return cancel()
   drag = null
+  dragged.value = null
   mark(null)
   settle()
   send(edit)
@@ -48,6 +53,7 @@ function end(event: PointerEvent): void {
 
 function cancel(): void {
   drag = null
+  dragged.value = null
   mark(null)
   preview(null)
 }

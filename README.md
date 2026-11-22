@@ -17,7 +17,10 @@ State: `surface.tox` with map file, pages, colors, display text, screen map, dro
 | `Profile`, `Mapfile` | The two tables, synced with their files |
 | `Root` | COMP the target paths are relative to (default: the parent) |
 | `Follow`, `Automapped` | Auto-map the current operator of the network editor; the auto-mapped operator (read-only) |
-| `Page`, `Pages` | Current page and page count; the device's `page.next` / `page.previous` buttons change the page |
+| `Builtin` | Auto-map and operator drops also map built-in pars (off: custom pars only) |
+| `Closegaps` | Close Gaps on Par Change: when the pars of the auto-mapped operator change (a mode shows or hides some), or a control is cleared or taken, its pars are laid out again without gaps (off: they keep their controls) |
+| `Pollalways` | Poll Always: the surface checks 4 times a second also without auto-map, so pars an operator gets later join its group (off: it checks only while `Follow` is on or an operator is auto-mapped) |
+| `Page`, `Pages` | Current page and page count; the device's `page.next` / `page.previous` buttons change the page, with `shift` held they add a page after the current one and remove the current one |
 | `Relative` | Encoders send ticks instead of positions |
 | `Map`, `Mapport`, `Openmap` | Screen map on / off, its port on 127.0.0.1 (one per surface COMP), open it in a window |
 | `Mapremote`, `Mapurl`, `Mapqr` | On: other machines reach the screen map at `Mapurl` (read-only, with the key); `Mapqr` opens its QR code. Off (default): 127.0.0.1 only |
@@ -44,7 +47,7 @@ table_map ─────┼─ datexec_tables ── SurfaceExt.Load
 midiin ── midiin_callbacks ── SurfaceExt.Receive ── targets
 parexec_surface (control pars, setup pars) ── SurfaceExt.Flush / Bind ── midiout
 opexec_targets (target owners) ── SurfaceExt.Bind
-lfo_poll ── chopexec_poll (while Follow is on or an operator is auto-mapped) ── Mapping.poll ── SurfaceExt.Bind
+lfo_poll ── chopexec_poll ── SurfaceExt.Poll ── Mapping.poll ── SurfaceExt.Bind; Joins.check ── Edits.commit
 SurfaceExt.Flush ── table_state ── view (in_state ── datexec_state ── ViewExt.Send ── webserver ── page)
 SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_state ── ViewExt.Publish ── webserver ── page)
 ```
@@ -52,6 +55,7 @@ SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_st
 ## Mapping operators
 
 - Drop an operator on a control of the screen map: its custom pars (enabled, writable, constant mode) are written to the map from that control on, as a group. Dropped off a control, the layout starts at the first one.
+- `Builtin` on: auto-map and drops also take the built-in pars, after the custom ones, except those of the pages every operator of its family has (`Common`; COMPs also `Extensions`; SOPs have none).
 - Layout: toggles and pulses go on buttons, everything else on encoders, then faders; controls that are bound are skipped. Pars that find no control on the page go to the pages after.
 - A group is the rows with the same `group` cell. A dropped operator names its group by its owner path (`geo1/noise1`); the name follows a rename of the operator.
 - Rows the map has for these pars move into the group and keep their other cells (curve, range, label, color). The group is laid out in the order of the pars of the operator. Dropping the operator again lays the group out from the new control on.
@@ -62,14 +66,15 @@ SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_st
 - Binding part of the bar: the name of the control, color (the rows of that control) and clear.
 - The group of the selected control has a dashed outline whose dashes travel slowly: one loop around each patch of its cells that touch (`src/outline.ts`). The tab bar sits above it.
 - A dropped parameter and a dropped operator get a color of the palette (`core/colors.py`; `spec/palette.json` for the page): the one with the lowest weight, 1 for each row of the map that has it and 3 more for each row on a control next to the new ones. With equal weights the colors are tried in an order that keeps each far from the one before. The pars of one drop share a color; a group that has a color keeps it; a saved auto group gets one.
-- A par added to the operator later is not added to the group: drop the operator again.
-- `Follow` auto-maps the current operator of the network editor instead, on the page shown: the auto group. The next selection replaces it; operators without usable custom pars, the surface and its content are skipped.
+- A par the operator gets later joins its group: on the next free control after the last row the group has on controls of its kind, in the color of the group; an undo step. A group is the group of an operator while all its rows target that operator and it is named by its owner path. A par cleared from the group stays out; a change of `Builtin` adds none. Found by the check 4 times a second. A par that is only enabled (a mode shows it) is not new. Needs the poll: `Pollalways`, `Follow` or an auto-mapped operator.
+- While an operator that has a group is dragged over the map, the footer says that its group moves to the drop.
+- `Follow` auto-maps the current operator of the network editor instead: the auto group. It starts at the control selected on the map (the first one in profile order), on the page shown, or at the next free control after it; with no control selected, where the auto group before started. The next selection replaces it; operators without usable pars, the surface and its content are skipped.
 - The auto group lives in memory: gone with the project or a reload of the extension. Its controls show in blue with a dashed edge; `Automapped` names its operator.
 - The bar of the auto group has sort (laid out again from its start), `Save to map` (its rows become a group of the map) and remove, and no color. With `Follow` on, a removed auto group comes back at the next check while its operator is current.
 - A row of the map wins over an auto row on its page, by control and by target. The auto row is hidden, not moved, and shows again when the row of the map is cleared.
 - Clear on an auto control removes that binding; the par gets no control again in this group.
 - Auto rows stay where they are when another one is cleared, moved or hidden. A group that is moved is laid out again from its start, in the order of the pars of its operator.
-- A par added to the auto-mapped operator gets the next free control after the last row; a removed par frees its control. Both are found by a check 4 times a second (as is the selection for `Follow`): TouchDesigner has no event for either. The check runs only while `Follow` is on or an operator is auto-mapped.
+- A par added to the auto-mapped operator gets the next free control after the last row; a removed par frees its control. Both are found by a check 4 times a second (as are the selection for `Follow` and new pars of operators with a group): TouchDesigner has no event for either. The check costs about 0.1 ms.
 
 ## Screen map and drop
 
@@ -84,10 +89,14 @@ SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_st
 - Several selected controls with a binding have a part of the tab bar: group (their rows become a new group `group1`, `group2`, ... with one color), ungroup (their rows leave their groups), color and clear. When all of them are in one group, the bar starts with the part of that group. Drag one of them onto a control: all their bindings move there and to the controls of its kind after it, in profile order, without gaps and in place of what is bound there.
 - Rename a group of the map: click its name in the tab bar, type, Enter (Escape leaves the name). The name of another group joins the two. In TouchDesigner `keyboardin` of `view` passes the keys to the page while the panel has the focus.
 - Ungroup (of a group, or of selected bindings): the rows stay in the map, in no group, each with a color of its own. The first row of a group that ends keeps the color of the group.
-- Clear in the tab bar removes the live rows of a control on the current page (its rows of that page, or else its every-page rows), or else its auto row.
+- Pin (tab bar: a binding, the selected bindings, a group): the rows keep their controls on every page. A pinned cell has a pin mark. The rows of other pages on those controls move to the next free control of their kind on their page; without room there to the next page with room (a new page after the last one). A group is not split: when its page has no room, all its rows of that page move together. A row without a page needs a control that is free on every page.
+- A group whose rows share controls across pages is laid out once when it is pinned, in the order of the pars of its operator, from its first control. It is not pinned when a kind (encoders and faders, buttons) has fewer free controls than it has rows; the footer says so while the pointer is on the pin button, which also marks the bindings it would move.
+- Nothing lands on a pinned control: drops of pars and operators, moves, inserts, group moves and auto-map skip it on every page, and a drop on it does nothing (`Pinned: unpin to change` in the footer, the `not-allowed` cursor in a browser). Pinned bindings and pinned groups do not move or sort; clear, color and remove work. A par that joins a pinned group is pinned too, or stays out when no control of its kind is left.
+- Unpin: the rows get the page shown. The auto group has no pin: save it to the map first.
+- Clear in the tab bar removes the live rows of a control on the current page (its rows of that page, or else its every-page rows) and its auto row. A binding placed on a control replaces the auto row there. A dropped par that has a row on the page keeps its group and color: the row moves. Delete or Backspace clears the bindings of the selected controls.
 - Drop a parameter on a control: it is bound on the current page, in place of what is bound there. The pars of a group (`Tint` r, g, b) go to that control and the controls of its kind after it.
 - Drop it on the left quarter of a control, or in the gap before it: it is inserted. The bindings from that control on move to the next controls of the kind, up to the first free one. Without a free control nothing happens.
-- Drag a bound control onto another one: its binding moves there, by the same two rules (replace, insert). Rows of the map and auto rows both move; a row without a page moves on every page. A row keeps its group.
+- Drag a bound control onto another one: its binding moves there, by the same two rules (replace, insert). Rows of the map and auto rows both move; a row without a page moves on every page. A row keeps its group. Pinned controls are skipped.
 - Pars of the surface COMP are not bound.
 - While a parameter is dragged over the left quarter of a control or the gap before it, a bar on the left of the control marks the insert.
 - A point in a gap of the grid counts for the control right of it or below it, so a drag over the map always has a target. After a drop the marks stay until the new bindings arrive (at most 0.6 s).
@@ -95,14 +104,15 @@ SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_st
 - Every edit (drop, move, clear, color, group move, sort, save, remove) is a step on the undo stack of TouchDesigner (Ctrl+Z, Ctrl+Y): it brings back the rows of the map and the auto group. Steps from before a reload of the extension do nothing.
 - A new row carries the current page number. It replaces the rows of that page that use the same control or target; rows without a page stay, and the page row covers them on its control.
 - The page after the last one is empty, to fill by drop. The next-page button of the map and the `Page` par reach it; the device's page buttons stay on pages with rows.
+- The header shows every page as a small map of the device (a dot per control in the color of its binding; from the `bindings` message): a click shows that page. `Add a page after this one` inserts an empty page after the page shown and shows it; the rows of the pages after it, also those of the auto group, move one page on. `Remove this page` deletes the rows of the page shown (auto rows: their pars get no control again in the auto group) and shows the page before it; the pages after it move one page back. Rows without a page stay. Both are undo steps; an undo also shows the page from before. Shift + next page and Shift + previous page on the device do the same.
 - Every edit is written to `table_map`, and through it to the map file.
 - The page is served by a Web Server DAT on 127.0.0.1 only. Its socket needs the key of the session (`Key` on `view`, new on every start), so other local pages cannot send edits.
 - `Mapremote` on: the server listens on every network address of the machine. Another machine opens the address of `Mapurl` (`http://<address>:<Mapport>/?key=<Key>`; the key changes with every start). Without the key the page shows `not connected` and no controls. `Mapqr` opens a window with the QR code of `Mapurl` at the cursor, moved so that all of it is on that display (`view/window_qr`; the code: `view/script_qr`, a Script TOP with the OpenCV of TouchDesigner, made on this machine). It does nothing while `Mapurl` is empty. The connection has no TLS: the key and the edits cross the network in plain text, so use it on a trusted network only. The page uses pointer events: drags work with a mouse, a finger and a pen.
 - `table_bindings` lists the first binding of each control on every page (`page`, `control`, `target`, `label`, `color`, `group`, `auto`), without values; `table_state` holds the page shown, with values.
 - Page and TouchDesigner exchange JSON. [spec/protocol.json](spec/protocol.json) (JSON Schema) defines every message; `core/protocol.py` holds the same shapes as typed dicts, and a test compares the two. The page generates its types from the schema. Examples: `messages` in `spec/vectors.json`.
-- To the page: `state` (the page shown, with values, the selection and the status), `bindings` (every page, without values), `hover` / `leave` (a TouchDesigner drag is over a point, or gone), `locate` (which control is at this point: a drop), `changes` (the answer to a preview), `keys` (Ctrl and Shift held over the panel).
-- From the page: `select`, `page`, `hit` (the answer to `locate`), `preview` (what would an edit change: one of the edits, or `drop` for the dragged items), and two edits. `select` names every selected control. `act` is an action on a target: `move` (to a control), `remove`, `sort`, `keep` (save the auto group), `group`, `ungroup`. `update` sets properties on the rows of a target: `color`, and `group` (the new name of a group).
-- A target is `{kind, name}`: `control` (the binding of that control), `selection` (the bindings of the selected controls: the host holds the selection), `group` (a group of the map) or `auto` (the auto group). A new action is a value of `action`, a new property a key of `properties`: no new message type. A target without the action does nothing.
+- To the page: `state` (the page shown, with values, the selection and the status), `bindings` (every page, without values), `hover` / `leave` (a TouchDesigner drag is over a point, or gone), `locate` (which control is at this point: a drop), `changes` (the answer to a preview, with a `note` for the footer), `keys` (Ctrl and Shift held over the panel).
+- From the page: `select`, `page`, `hit` (the answer to `locate`), `preview` (what would an edit change: one of the edits, or `drop` for the dragged items), and two edits. `select` names every selected control. `act` is an action on a target: `move` (to a control), `remove`, `sort`, `keep` (save the auto group), `group`, `ungroup`, `add` (a page after a page). `page` takes any `step`: the overview jumps. `update` sets properties on the rows of a target: `color`, `group` (the new name of a group) and `pin` (true: pinned, false: onto the page shown). `pinned` of a control in `state` marks a pinned binding.
+- A target is `{kind, name}`: `control` (the binding of that control), `selection` (the bindings of the selected controls: the host holds the selection), `group` (a group of the map), `auto` (the auto group) or `page` (the page numbered `name`). A new action is a value of `action`, a new property a key of `properties`: no new message type. A target without the action does nothing.
 - The page gets the mouse of the panel (`panelexec_view`): every move over it, and of the left button the press and the release. A cursor that left the panel is put on the top left pixel of the page: a point outside the page is not passed on, and the button it hovered would keep its tooltip.
 - A drop carries no modifier keys in TouchDesigner, and the page gets no keys: no edit depends on one.
 - The position of a TouchDesigner drag comes from the panel values `dragrollu` / `dragrollv` (`panelexec_view`); the drop callbacks say what is dragged.
@@ -129,22 +139,23 @@ shift	button	2	1	ch7ctrl63	-
 One row binds a control to a target. `-` or a missing trailing cell = default.
 
 ```
-control	target	page	mode	min	max	curve	label	color	group
+control	target	page	mode	min	max	curve	label	color	group	pin
 k1	noise1:Amp
 k2	geo1:Size	2	-	0.1	0.6	Quadratic.In	Size	ff8000
-pagedown	page.next
+pagedown	page.next	-	-	-	-	-	-	-	-	1
 ```
 
 | Column | Default | Content |
 |---|---|---|
-| `target` | | Parameter `<owner>:<parameter>`, or an action: `page.next`, `page.previous` |
-| `page` | every page | Page number from 1. A row with a page replaces the every-page rows of its control on that page |
+| `target` | | Parameter `<owner>:<parameter>`, or an action: `page.next`, `page.previous`, `page.add` (an empty page after the current one), `page.remove` (the current page) |
+| `page` | every page | Page number from 1. A row with a page replaces the every-page rows of its control on that page, except pinned ones |
 | `mode` | by parameter | `range`, `toggle` (press flips `min` / `max`), `pulse` (`max` while pressed) |
 | `min`, `max` | parameter range | Output range; `min` above `max` inverts |
 | `curve` | `Linear.None` | Easing of `utils/easing`: `<Family>.<In, Out, InOut, OutIn>` (`Quadratic.In`) |
-| `label` | parameter label; `Next page`, `Previous page` | Display name |
+| `label` | parameter label; `Next page`, `Previous page`, `Add page`, `Remove page` | Display name |
 | `color` | white, auto rows blue | `rrggbb` |
 | `group` | none | Name of the group of the row |
+| `pin` | not pinned | `1`: pinned. On every page (no `page`); no other row is live on its control and every layout skips it |
 
 - Several rows of one control drive several targets; the first one is shown.
 - Rows of the map win over auto rows on their pages, by control and by target.
@@ -175,7 +186,7 @@ pagedown	page.next
 - `src/protocol.ts` is generated (`npm run types`) and not in git.
 - Only `src/state/host.ts` talks to the host; a host in the browser replaces it.
 - The page owns the geometry: `zones.ts` finds the control at a point in the laid-out cells (`data-control`).
-- Colors are theme variables in `src/styles.css`. The look of the cells is scoped CSS in `ControlCell.vue`, a placeholder until the GUI phase.
+- Colors are theme variables in `src/styles.css`. The look of the cells is scoped CSS in `ControlCell.vue`, a placeholder until the Look phase.
 - The Web Render TOP of TouchDesigner 2025.33230 is Chromium 132.
 - TypeScript is pinned to 6: `vue-tsc` 3.3 and `typescript-eslint` 8 do not support 7.
 - Reka UI gives the primitives: the tooltip of an icon button (`IconButton`) and the popover and swatches of the color button (`ColorMenu`). VueUse measures the grid for the outline.
@@ -185,12 +196,12 @@ pagedown	page.next
 
 | Path | Content |
 |---|---|
-| `core/` | No TouchDesigner. `tables` (tsv rules), `profile` (`Control`), `rows` (`Row`, `parseMap`, `toCells`, `renamed`), `params` (`Param`, `Binding`), `values`, `pages` (`bindings`, `layered`, `shown`), `automap` (`Group`, `lay`, `settled`, `gathered`), `edit` (`assign`, `clear`, `colored`, `grouped`, `packed`, `shifted`, `remapped`), `colors` (`PALETTE`, `fresh`, `tinted`), `session` (`Session`), `snapshot` (`stateCells`, `snapshot`, `bindingCells`, `bound`), `preview` (`changes`), `protocol` (the messages as typed dicts) |
+| `core/` | No TouchDesigner. `tables` (tsv rules), `profile` (`Control`), `rows` (`Row`, `parseMap`, `toCells`, `renamed`, `pinned`, `withPage`, `withoutPage`), `events` (`Input`, `Write`, `Action`, `State`), `params` (`Param`, `Binding`), `values`, `pages` (`bindings`, `layered`, `shown`), `automap` (`Group`, `lay`, `settled`, `gathered`, `joined`), `edit` (`assign`, `clear`, `colored`, `grouped`, `packed`, `shifted`, `remapped`), `colors` (`PALETTE`, `fresh`, `tinted`), `pins` (`pin`, `unpinned`, `consolidated`, `displaced`, `pinnedGroups`), `session` (`Session`), `snapshot` (`stateCells`, `snapshot`, `bindingCells`, `bound`), `preview` (`changes`), `protocol` (the messages as typed dicts) |
 | `drivers/` | No TouchDesigner. `generic` (any profile, no feedback), `lcxl3` (Launch Control XL 3; notes: [profiles/lcxl3.md](profiles/lcxl3.md)) |
-| `comp/` | Parts of `SurfaceExt`. `help` (help texts of the pars), `mapping` (`Mapping`: `table_map`, target pars, `resolve`, `poll`, `state` / `apply`), `edits` (`Edits`, the bindings: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen` each return a `Plan` and change nothing; `commit` applies one as an undo step), `groups` (`Groups`, as plans too: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; the auto group: `restart`, `resort`, `release`), `plans` (`Plan`, `plan`, `changed`: what a plan changes on a page), `followed` (`Followed`: the auto group, `offered` pars), `device` (`Device`), `targets` (`find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill`), `pars` (pages `Surface` and `Controls`: sections, enable expressions) |
-| `surface.py`, `*_callbacks.py`, `*exec_*.py` | `SurfaceExt` (`Load`, `Bind`, `Receive`, `Flush`, `Turn`; `Map`, `Edits`, `Groups`) and the callbacks of the COMP |
-| `view/` | Screen map COMP: `view.py` (`ViewExt`), `clients.py` (the connected pages), `drops.py` (dropped items and the edits of the protocol as plans), `qr.py` (`qrImage`), callbacks, and the page (`view.html`, built from `web/`: do not edit it) |
-| `web/` | Source of the page. `src/state/`: `host` (the socket), `map` (snapshot, selection, targets, intents), `lasso` (the selection rectangle), `preview` (marks of an edit preview), `drag` (drags in the page and from the host), `messages` (dispatch). `src/zones.ts` (drop zones from the layout), `src/edits.ts` (the edit of a drag), `src/outline.ts` (the loops around a set of cells), `src/colors.ts` (the swatches), `src/components/` (`MapHeader`, `MapGrid`, `ControlCell`, `GroupOutline`, `SelectBox`, `TabBar`, `ColorMenu`, `IconButton`, `MapFooter`), `tests/` |
+| `comp/` | Parts of `SurfaceExt`. `help` (help texts of the pars), `mapping` (`Mapping`: `table_map`, target pars, `resolve`, `poll`, `state` / `apply`), `edits` (`Edits`, the bindings: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen` each return a `Plan` and change nothing; `commit` applies one as an undo step), `groups` (`Groups`, as plans too: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; the auto group: `restart`, `resort`, `release`), `plans` (`Plan`, `plan`, `changed`: what a plan changes on a page; a plan can show a page), `pages` (`Pages`: `turn`, `add`, `remove` as plans), `pins` (`Pins`: `bindings`, `group`; a pin that does not fit is a plan without a change and with a `note`), `joins` (`Joins`: new pars of operators with a group), `followed` (`Followed`: the auto group, `offered` pars), `device` (`Device`), `targets` (`find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill`), `pars` (pages `Surface` and `Controls`: sections, enable expressions) |
+| `surface.py`, `*_callbacks.py`, `*exec_*.py` | `SurfaceExt` (`Load`, `Bind`, `Receive`, `Flush`, `Poll`; `Map`, `Edits`, `Groups`, `Pages`) and the callbacks of the COMP |
+| `view/` | Screen map COMP: `view.py` (`ViewExt`), `clients.py` (the connected pages), `drops.py` (dropped items and the edits of the protocol as plans), `notes.py` (the footer notes of a drop: a group that moves, something pinned), `qr.py` (`qrImage`), callbacks, and the page (`view.html`, built from `web/`: do not edit it) |
+| `web/` | Source of the page. `src/state/`: `host` (the socket), `map` (snapshot, selection, targets, intents), `lasso` (the selection rectangle), `preview` (marks and note of an edit preview), `drag` (drags in the page and from the host), `pages` (bindings of every page, page intents), `messages` (dispatch). `src/zones.ts` (drop zones from the layout), `src/edits.ts` (the edit of a drag), `src/outline.ts` (the loops around a set of cells), `src/colors.ts` (the swatches), `src/overview.ts` (the colors of every page), `src/components/` (`MapHeader`, `PageOverview`, `MapGrid`, `ControlCell`, `GroupOutline`, `SelectBox`, `TabBar`, `ColorMenu`, `PinButton`, `IconButton`, `MapFooter`), `tests/` |
 | `profiles/`, `spec/` | Device profiles; `protocol.json` (messages of page and host); `palette.json` (the colors of `core/colors.py`, compared by a test); `vectors.json`: cases shared with the web port (values, texts, XL3 bytes, auto-map, edits, shifts, snapshot, bindings, preview, messages) |
 
 - A driver is a module with `start`, `stop`, `decode`, `feedback`, `position` and `title`. Messages are tuples of bytes.

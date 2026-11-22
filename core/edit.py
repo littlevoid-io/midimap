@@ -6,26 +6,30 @@ from itertools import count
 
 from littlelib.midi.surface.core.pages import onPage
 from littlelib.midi.surface.core.profile import Control
-from littlelib.midi.surface.core.rows import COLOR, Row
+from littlelib.midi.surface.core.rows import COLOR, Row, pinned
 
 
-def span(controls: list[Control], start: str, count: int) -> list[str]:
-    """Up to `count` control names: `start`, then the controls of its kind after it in profile order."""
+def span(controls: list[Control], start: str, count: int, pins: Collection[str] = ()) -> list[str]:
+    """Up to `count` control names: `start`, then the controls of its kind after it in profile order, without the
+    pinned controls of `pins` (none when `start` is one)."""
     names = [control.name for control in controls]
-    if start not in names:
+    if start not in names or start in pins:
         return []
     first = names.index(start)
-    return [control.name for control in controls[first:] if control.kind == controls[first].kind][:count]
+    after = [control.name for control in controls[first:] if control.kind == controls[first].kind]
+    return [name for name in after if name not in pins][:count]
 
 
 def assign(rows: list[Row], controls: list[Control], start: str, targets: list[str], page: int) -> list[Row]:
     """`rows` with `targets` bound on `page` to `start` and the controls of its kind after it. The new rows replace
-    the rows of `page` that use these controls or targets; rows without a page stay (a page row covers them).
-    Targets beyond the last control are left out."""
-    placed = dict(zip(span(controls, start, len(targets)), targets, strict=False))
+    the rows of `page` that use these controls or targets; rows without a page stay (a page row covers them). A
+    target that has a row on `page` keeps the cells of that row (color, group, range). Pinned controls are skipped;
+    targets beyond the last control are left out."""
+    placed = dict(zip(span(controls, start, len(targets), pinned(rows)), targets, strict=False))
     used = set(placed.values())
     kept = [row for row in rows if row.page != page or (row.control not in placed and row.target not in used)]
-    return kept + [Row(control, target, page) for control, target in placed.items()]
+    held = {row.target: row for row in rows if row.page == page}
+    return kept + [held.get(target, Row(control, target, page))._replace(control=control) for control, target in placed.items()]
 
 
 def live(rows: list[Row], control: str, page: int) -> list[Row]:
@@ -47,12 +51,12 @@ def colored(rows: list[Row], picked: list[Row], color: str) -> list[Row]:
     return [row._replace(color=color or None) if row in picked else row for row in rows]
 
 
-def packed(controls: list[Control], sources: Collection[str], start: str) -> dict[str, str]:
+def packed(controls: list[Control], sources: Collection[str], start: str, pins: Collection[str] = ()) -> dict[str, str]:
     """The moves (control to control) that take the controls of `sources`, in profile order, to `start` and the
-    controls of its kind after it, without gaps. Sources beyond the last control stay; so does one that is in
-    place."""
-    order = [control.name for control in controls if control.name in sources]
-    moves = zip(order, span(controls, start, len(order)), strict=False)
+    controls of its kind after it, without gaps and without the controls of `pins`, which stay. Sources beyond the
+    last control stay; so does one that is in place."""
+    order = [control.name for control in controls if control.name in sources and control.name not in pins]
+    moves = zip(order, span(controls, start, len(order), pins), strict=False)
     return {source: control for source, control in moves if source != control}
 
 
@@ -67,11 +71,14 @@ def unused(rows: list[Row], stem: str = "group") -> str:
     return next(name for number in count(1) if (name := f"{stem}{number}") not in names)
 
 
-def shifted(controls: list[Control], bound: set[str], start: str, count: int) -> dict[str, str] | None:
+def shifted(controls: list[Control], bound: set[str], start: str, count: int,
+            pins: Collection[str] = ()) -> dict[str, str] | None:
     """The moves (control to control) that free `count` controls from `start` on: each bound control in the way goes
-    to the next control of the kind that is left, and so do the bound controls it lands on. None when the kind has no
-    room for them."""
-    names = span(controls, start, len(controls))
+    to the next control of the kind that is left, and so do the bound controls it lands on. The controls of `pins`
+    are skipped. None when the kind has no room for them, or `start` is pinned."""
+    if start in pins:
+        return None
+    names = span(controls, start, len(controls), pins)
     moves: dict[str, str] = {}
     free = count
     for index, name in enumerate(names):
@@ -87,6 +94,7 @@ def shifted(controls: list[Control], bound: set[str], start: str, count: int) ->
 
 
 def remapped(rows: Sequence[Row], moves: dict[str, str], page: int) -> list[Row]:
-    """`rows` with the live rows of `page` on a control of `moves` (control to control) moved, all at once."""
-    live = [row for row in onPage(list(rows), page) if row.control in moves]
+    """`rows` with the live rows of `page` on a control of `moves` (control to control) moved, all at once. Pinned
+    rows stay."""
+    live = [row for row in onPage(list(rows), page) if row.control in moves and not row.pin]
     return [row._replace(control=moves[row.control]) if row in live else row for row in rows]

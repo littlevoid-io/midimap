@@ -6,7 +6,7 @@ from littlelib.utils.extensions.extensions import requireExtension
 
 # Pars of the `Surface` page that restart the device, and those that only bind the page again.
 RESTART = ("Active", "Driver", "Inport", "Outport", "Relative")
-BIND = ("Page", "Root")
+BIND = ("Page", "Root", "Closegaps")
 
 
 def onPulse(par: Par) -> None:
@@ -23,3 +23,6 @@ def onValueChange(par: Par, prev) -> None:
         surface.Load(restart=True)
     elif par.name in BIND:
         surface.Bind()
+    elif par.name == "Follow" and not par.eval():
+        # Auto-map ends with `Follow`: what was not saved to the map is gone.
+        surface.Edits.commit(surface.Groups.release())

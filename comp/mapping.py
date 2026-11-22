@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING
 import littlelib.td as td
 from littlelib.midi.surface.comp.followed import Followed, Saved
 from littlelib.midi.surface.comp.targets import address, cells, describe, fill, find
-from littlelib.midi.surface.core.pages import layered, pageCount
+from littlelib.midi.surface.core.pages import layered, missing, pageCount
 from littlelib.midi.surface.core.rows import Row, isAction, parseMap, renamed, toCells
+from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
     from littlelib.midi.surface.core.params import Param
@@ -53,8 +54,16 @@ class Mapping:
         self.targets = found | offers
         params = {name: param for name, par in self.targets.items() if (param := describe(name, par)) is not None}
         wanted = [params[name] for name in offers if name in params]
-        self.auto.lay(wanted, self.controls, self.rows)
+        self.auto.lay(wanted, self.controls, self.rows, bool(self._comp.par.Closegaps.eval()))
         return params
+
+    def report(self, params: dict[str, Param]) -> None:
+        """Watches the owners of the targets (`opexec_targets`); fills `Missing` and `Automapped`."""
+        pars = self._comp.par
+        owners = " ".join(sorted({par.owner.path for par in self.targets.values()}))
+        setIfChanged(self._comp.opex("opexec_targets").asType(td.opexecuteDAT).par.op, "val", owners)
+        setIfChanged(pars.Missing, "val", " ".join(missing(self.rows, params)))
+        setIfChanged(pars.Automapped, "val", " ".join(group.key for group in self.auto.groups()))
 
     def pages(self) -> int:
         return pageCount(self.rows + [row for group in self.auto.groups() for row in group.rows])
@@ -68,11 +77,17 @@ class Mapping:
         return {row.control for row, _ in layered(self.rows, self.auto.groups(), page)}
 
     def poll(self) -> None:
-        """Follows the selection while `Follow` is on, and binds again when the auto-mapped operator changed its pars
-        (`chopexec_poll`, 4 times a second: TouchDesigner has no event for either)."""
-        followed = bool(self._comp.par.Follow.eval()) and self.auto.track(self.page())
+        """Follows the selection of the network editor while `Follow` is on, from the control selected on the map,
+        and binds again when the auto-mapped operator changed its pars."""
+        followed = bool(self._comp.par.Follow.eval()) and self.auto.track(self.page(), self._selected())
         if followed or self.auto.stale(self.root()):
             self._changed()
+
+    def _selected(self) -> str:
+        """The first control in profile order that is selected on the screen map (`Selected` of `view`); empty
+        without one."""
+        names = self._comp.opex("view").par.Selected.eval().split()
+        return next((control.name for control in self.controls if control.name in names), "")
 
     def state(self) -> State:
         return list(self.rows), self.auto.save()

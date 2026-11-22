@@ -5,7 +5,7 @@
   "$defs": {
     "ControlState": {
       "type": "object",
-      "description": "A control of the profile with its first binding on the page shown; unbound: empty cells.",
+      "description": "A control of the profile with its first binding on the page shown; unbound: empty cells. `pinned`: that binding is pinned.",
       "properties": {
         "control": {"type": "string"},
         "kind": {"type": "string"},
@@ -17,9 +17,10 @@
         "position": {"type": ["number", "null"]},
         "color": {"type": ["string", "null"]},
         "group": {"type": "string"},
-        "auto": {"type": "boolean"}
+        "auto": {"type": "boolean"},
+        "pinned": {"type": "boolean"}
       },
-      "required": ["control", "kind", "row", "column", "target", "label", "text", "position", "color", "group", "auto"],
+      "required": ["control", "kind", "row", "column", "target", "label", "text", "position", "color", "group", "auto", "pinned"],
       "additionalProperties": false
     },
     "Snapshot": {
@@ -115,16 +116,17 @@
     },
     "Changes": {
       "type": "object",
-      "description": "The answer to `Preview`, on the page shown.",
+      "description": "The answer to `Preview`, on the page shown. `note`: a line about the edit for the user (a drop of an operator that has a group moves the group, a drop on a pinned control does nothing, a pin does not fit); empty: none.",
       "properties": {
         "type": {"const": "changes"},
         "id": {"type": "integer"},
         "changes": {
           "type": "array",
           "items": {"$ref": "#/$defs/Change"}
-        }
+        },
+        "note": {"type": "string"}
       },
-      "required": ["type", "id", "changes"],
+      "required": ["type", "id", "changes", "note"],
       "additionalProperties": false
     },
     "Keys": {
@@ -172,9 +174,9 @@
     },
     "Target": {
       "type": "object",
-      "description": "What an action or a property applies to: the binding of the control `name`, the bindings of the selected controls (`name` is not read: the host holds the selection), the group `name` of the map, or the auto group (`name`: its key, not read).",
+      "description": "What an action or a property applies to: the binding of the control `name`, the bindings of the selected controls (`name` is not read: the host holds the selection), the group `name` of the map, the auto group (`name`: its key, not read), or the page `name` (its number).",
       "properties": {
-        "kind": {"enum": ["control", "selection", "group", "auto"]},
+        "kind": {"enum": ["control", "selection", "group", "auto", "page"]},
         "name": {"type": "string"}
       },
       "required": ["kind", "name"],
@@ -182,10 +184,10 @@
     },
     "Act": {
       "type": "object",
-      "description": "An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from there on down, the bindings of a selection fill `control` and the controls after it. `remove`: bindings are cleared, a group loses its rows, the auto group ends. `sort`: a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map. `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are in no group. A target without the action: nothing happens.",
+      "description": "An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from there on down, the bindings of a selection fill `control` and the controls after it. `remove`: bindings are cleared, a group loses its rows, the auto group ends, a page loses its rows and the pages after it move one back (the page before it is shown). `add`: an empty page after a page, shown; the pages after it move one on. `sort`: a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map. `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are in no group. A target without the action: nothing happens.",
       "properties": {
         "type": {"const": "act"},
-        "action": {"enum": ["move", "remove", "sort", "keep", "group", "ungroup"]},
+        "action": {"enum": ["move", "remove", "sort", "keep", "group", "ungroup", "add"]},
         "target": {"$ref": "#/$defs/Target"},
         "control": {"type": "string"},
         "insert": {"type": "boolean"}
@@ -195,10 +197,11 @@
     },
     "Properties": {
       "type": "object",
-      "description": "Cells of map rows. `color`: `rrggbb`, empty for the default color. `group`: the new name of a group; only a group has it.",
+      "description": "Cells of map rows. `color`: `rrggbb`, empty for the default color. `group`: the new name of a group; only a group has it. `pin`: pinned on every page on their controls, or unpinned onto the page shown; the auto group has none.",
       "properties": {
         "color": {"type": "string"},
-        "group": {"type": "string"}
+        "group": {"type": "string"},
+        "pin": {"type": "boolean"}
       },
       "required": [],
       "additionalProperties": false

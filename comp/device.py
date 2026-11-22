@@ -11,8 +11,8 @@ from littlelib.midi.surface.drivers.generic import Message, Report
 from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
+    from littlelib.midi.surface.core.events import Input, State
     from littlelib.midi.surface.core.profile import Control
-    from littlelib.midi.surface.core.session import Input, State
 
 DEVICE_HEADER = ("id", "indevice", "outdevice", "definition", "channel")
 DRIVERS = {"lcxl3": lcxl3, "generic": generic}
@@ -65,8 +65,8 @@ class Device:
         """The next `show` sends every state again."""
         self._sent = {}
 
-    def title(self, page: int, pages: int) -> None:
-        self.send(self._driver().title(self._comp.name, f"Page {page}/{pages}", ""))
+    def title(self, page: int, pages: int, note: str) -> None:
+        self.send(self._driver().title(self._comp.name, f"Page {page}/{pages}", note))
 
     def show(self, controls: list[Control], states: list[State], positions: list[tuple[str, float]]) -> None:
         """Sends what changed since the last call, and the encoder `positions` (control, position)."""

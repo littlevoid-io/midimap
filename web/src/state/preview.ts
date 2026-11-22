@@ -1,11 +1,13 @@
 // The preview of an edit: the host says what the edit would change, and the map marks those controls.
-import { shallowRef } from 'vue'
+import { ref, shallowRef } from 'vue'
 import type { Change, Changes, Edit, Snapshot } from '../protocol'
 import { send } from './host'
 
 const SETTLE_MS = 600
 // What the previewed edit changes, by control.
 export const changes = shallowRef(new Map<string, Change>())
+// What the host says about the previewed edit ('' for nothing).
+export const note = ref('')
 // The edit previewed last, as JSON, and the id of its request.
 let previewed = 'null'
 let asked = 0
@@ -14,11 +16,12 @@ let targets = ''
 let dropped: string | null = null
 let settling: ReturnType<typeof setTimeout> | undefined
 
-// Marks `found` (none: no marks) and ends the wait of `settle`.
-function show(found: Change[]): void {
+// Marks `found` (none: no marks) with the note of the host, and ends the wait of `settle`.
+function show(found: Change[], said = ''): void {
   clearTimeout(settling)
   dropped = null
   changes.value = new Map(found.map((change) => [change.control, change]))
+  note.value = said
 }
 
 // Asks the host what `edit` would change (null: nothing is dragged). The marks of the preview before stay until the
@@ -34,7 +37,7 @@ export function preview(edit: Edit | null): void {
 
 // The answer of the host; one to an older request is dropped.
 export function answered(message: Changes): void {
-  if (message.id === asked) show(message.changes)
+  if (message.id === asked) show(message.changes, message.note)
 }
 
 // A drop: the marks stay until a state has other bindings (the edit arrived), at most SETTLE_MS. Without this the

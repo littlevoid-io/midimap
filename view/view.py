@@ -4,13 +4,12 @@ import json
 import secrets
 from typing import Any
 
-from littlelib.midi.surface.comp.plans import changed
 from littlelib.midi.surface.comp.targets import cells
 from littlelib.midi.surface.core.protocol import Drop, ToHost
 from littlelib.midi.surface.core.snapshot import bound, snapshot
 from littlelib.midi.surface.surface import SurfaceExt
 from littlelib.midi.surface.view.clients import Clients
-from littlelib.midi.surface.view.drops import Dropped, dropped, planned
+from littlelib.midi.surface.view.drops import Dropped, answered, dropped, planned
 from littlelib.utils.extensions.extensions import requireExtension
 from littlelib.utils.extensions.little_ext import LittleExt
 from littlelib.utils.params.params import setIfChanged
@@ -87,10 +86,9 @@ class ViewExt(LittleExt):
             setIfChanged(self.ownerComp.par.Selected, "val", " ".join(message["controls"]))
             self.Send()
         elif message["type"] == "page":
-            surface.Turn(1 if message["step"] > 0 else -1, extend=True)
+            surface.Edits.commit(surface.Pages.turn(message["step"], extend=True))
         elif message["type"] == "preview":
-            found = changed(planned(surface, message["edit"], self._hover, self._selected()), surface.Map.page())
-            self._clients.send({"type": "changes", "id": message["id"], "changes": found})
+            self._clients.send(answered(surface, message, self._hover, self._selected()))
         elif message["type"] == "hit":
             drop: Drop = {"type": "drop", "control": message["control"], "insert": message["insert"]}
             surface.Edits.commit(planned(surface, drop, self._drops.pop(message["id"], None), []))

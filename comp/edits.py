@@ -19,9 +19,11 @@ from littlelib.midi.surface.core.edit import (
     shifted,
     unused,
 )
+from littlelib.midi.surface.core.rows import pinned
+from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping, State
+    from littlelib.midi.surface.comp.mapping import Mapping
     from littlelib.midi.surface.core.rows import Row
 
 
@@ -34,28 +36,31 @@ class Edits:
         self._map = mapping
 
     def assign(self, start: str, pars: list[Par], insert: bool = False) -> Plan | None:
-        """Binds `pars` to `start` and the controls of its kind after it, in place of what is bound there; `insert`
-        moves those bindings down instead (nothing happens without room). The new rows share one color (`colors`).
+        """Binds `pars` to `start` and the controls of its kind after it, in place of what is bound there (also an auto row);
+        `insert` moves those bindings down instead (nothing happens without room). Pinned controls are skipped. A par
+        that has a row on the page keeps its cells: its group and color. The new rows share one color (`colors`).
         Pars without a number and pars of the surface are left out."""
-        before, page, root = self._map.state(), self._map.page(), self._map.root()
+        before, page, root, pins = self._map.state(), self._map.page(), self._map.root(), pinned(self._map.rows)
         outside = [par for par in pars if not within(self._comp, par.owner)]
         targets = [address(root, par) for par in outside if describe("", par) is not None]
-        moves = shifted(self._map.controls, self._map.bound(page), start, len(targets)) if insert else {}
+        moves = shifted(self._map.controls, self._map.bound(page), start, len(targets), pins) if insert else {}
         if moves is None or not targets:
             return None
         self._map.auto.remap(moves, page)
         kept = remapped(self._map.rows, moves, page)
         rows = assign(kept, self._map.controls, start, targets, page)
         added = [row for row in rows if row not in kept]
+        for row in added:
+            self._map.auto.clear(row.control, page)
         return plan(self._map, "Map parameter", before, tinted(rows, added, self._map.controls, page))
 
     def move(self, source: str, control: str, insert: bool = False) -> Plan | None:
         """Moves the binding of `source` to `control`, in place of the binding there; `insert` moves the bindings from
-        `control` on down instead (nothing happens without room)."""
-        before, page = self._map.state(), self._map.page()
+        `control` on down instead (nothing happens without room). Nothing happens when either one is pinned."""
+        before, page, pins = self._map.state(), self._map.page(), pinned(self._map.rows)
         bound = self._map.bound(page)
-        moves = shifted(self._map.controls, bound - {source}, control, 1) if insert else {}
-        if moves is None or source == control or source not in bound:
+        moves = shifted(self._map.controls, bound - {source}, control, 1, pins) if insert else {}
+        if moves is None or source == control or source not in bound or {source, control} & pins:
             return None
         rows = self._map.rows if insert else self._cleared([control], page)
         moves = moves | {source: control}
@@ -64,10 +69,11 @@ class Edits:
 
     def pack(self, sources: list[str], control: str) -> Plan | None:
         """Moves the bindings of `sources`, in profile order, to `control` and the controls of its kind after it,
-        without gaps and in place of the bindings there. None when nothing moves."""
+        without gaps and in place of the bindings there; pinned ones stay and are skipped. None when nothing moves."""
         before, page = self._map.state(), self._map.page()
         bound = self._map.bound(page)
-        moves = packed(self._map.controls, [source for source in sources if source in bound], control)
+        moves = packed(self._map.controls, [source for source in sources if source in bound], control,
+                       pinned(self._map.rows))
         if not moves:
             return None
         rows = self._cleared(sorted(set(moves.values()) - set(moves)), page)
@@ -107,25 +113,31 @@ class Edits:
         return [row for control in controls for row in live(self._map.rows, control, page)]
 
     def _cleared(self, controls: list[str], page: int) -> list[Row]:
-        """The rows without the live rows of `controls` on `page`. A control without such rows: its auto row is
-        cleared."""
+        """The rows without the live rows of `controls` on `page`. Their auto rows are cleared too: no auto row
+        waits under a row of the map."""
         rows = self._map.rows
         for control in controls:
-            kept = clear(rows, control, page)
-            if kept == rows:
-                self._map.auto.clear(control, page)
-            rows = kept
+            self._map.auto.clear(control, page)
+            rows = clear(rows, control, page)
         return rows
 
     def commit(self, planned: Plan | None) -> None:
-        """Applies `planned`. When it changes the map or the auto group, undo and redo bring both states back."""
+        """Applies `planned` and shows its page. When it changes the map or the auto group, undo and redo bring both
+        states back, and the page shown before or after it."""
         if planned is None:
             return
         if planned.after != planned.before:
             td.ui.undo.startBlock(planned.name)
-            td.ui.undo.addCallback(self._restore, (planned.before, planned.after))
+            td.ui.undo.addCallback(self._restore, (planned, self._map.page()))
             td.ui.undo.endBlock()
-        self._map.apply(planned.after)
+            self._map.apply(planned.after)
+        self._show(planned.page)
 
-    def _restore(self, isUndo: bool, states: tuple[State, State]) -> None:
-        self._map.apply(states[0] if isUndo else states[1])
+    def _restore(self, isUndo: bool, step: tuple[Plan, int]) -> None:
+        planned, shown = step
+        self._map.apply(planned.before if isUndo else planned.after)
+        self._show(None if planned.page is None else shown if isUndo else planned.page)
+
+    def _show(self, page: int | None) -> None:
+        if page is not None:
+            setIfChanged(self._comp.par.Page, "val", page)

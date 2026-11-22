@@ -6,7 +6,8 @@ from typing import Literal, TypedDict
 
 
 class ControlState(TypedDict):
-    """A control of the profile with its first binding on the page shown; unbound: empty cells."""
+    """A control of the profile with its first binding on the page shown; unbound: empty cells. `pinned`: that
+    binding is pinned."""
 
     control: str
     kind: str
@@ -19,6 +20,7 @@ class ControlState(TypedDict):
     color: str | None
     group: str
     auto: bool
+    pinned: bool
 
 
 class Snapshot(TypedDict):
@@ -88,11 +90,13 @@ class Change(TypedDict):
 
 
 class Changes(TypedDict):
-    """The answer to `Preview`, on the page shown."""
+    """The answer to `Preview`, on the page shown. `note`: a line about the edit for the user (a drop of an operator
+    that has a group moves the group, a drop on a pinned control does nothing, a pin does not fit); empty: none."""
 
     type: Literal["changes"]
     id: int
     changes: list[Change]
+    note: str
 
 
 class Keys(TypedDict):
@@ -123,23 +127,24 @@ class Turn(TypedDict):
 
 class Target(TypedDict):
     """What an action or a property applies to: the binding of the control `name`, the bindings of the selected
-    controls (`name` is not read: the host holds the selection), the group `name` of the map, or the auto group
-    (`name`: its key, not read)."""
+    controls (`name` is not read: the host holds the selection), the group `name` of the map, the auto group
+    (`name`: its key, not read), or the page `name` (its number)."""
 
-    kind: Literal["control", "selection", "group", "auto"]
+    kind: Literal["control", "selection", "group", "auto", "page"]
     name: str
 
 
 class Act(TypedDict):
     """An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from
     there on down, the bindings of a selection fill `control` and the controls after it. `remove`: bindings are
-    cleared, a group loses its rows, the auto group ends. `sort`: a group is laid out again in parameter order from
-    its first control. `keep`: the auto group is saved to the map. `group`: the bindings of a selection become a
-    new group. `ungroup`: the rows of a group, or of a selection, are in no group. A target without the action:
-    nothing happens."""
+    cleared, a group loses its rows, the auto group ends, a page loses its rows and the pages after it move one back
+    (the page before it is shown). `add`: an empty page after a page, shown; the pages after it move one on. `sort`:
+    a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map.
+    `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are
+    in no group. A target without the action: nothing happens."""
 
     type: Literal["act"]
-    action: Literal["move", "remove", "sort", "keep", "group", "ungroup"]
+    action: Literal["move", "remove", "sort", "keep", "group", "ungroup", "add"]
     target: Target
     control: str
     insert: bool
@@ -147,10 +152,12 @@ class Act(TypedDict):
 
 class Properties(TypedDict, total=False):
     """Cells of map rows. `color`: `rrggbb`, empty for the default color. `group`: the new name of a group; only a
-    group has it."""
+    group has it. `pin`: pinned on every page on their controls, or unpinned onto the page shown; the auto group
+    has none."""
 
     color: str
     group: str
+    pin: bool
 
 
 class Update(TypedDict):

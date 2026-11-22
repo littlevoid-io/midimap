@@ -15,4 +15,13 @@
   body {
     -webkit-touch-callout: none;
   }
+  /* While something is dragged, every element shows the cursor of the drag. */
+  .dragging * {
+    cursor: grabbing !important;
+  }
+  /* A drop on a pinned control does nothing. */
+  .dragging .cell.pinned,
+  .dragging .cell.pinned * {
+    cursor: not-allowed !important;
+  }
 }

@@ -9,7 +9,7 @@ from littlelib.midi.surface.core.tables import DEFAULT, body, number, trimmed
 from littlelib.utils.easing.easing import EASINGS
 
 MAP_COLUMNS: tuple[str, ...] = ("control", "target", "page", "mode", "min", "max", "curve", "label", "color",
-                                 "group")
+                                 "group", "pin")
 # A map may lack the columns after these (a file written before a column was added).
 REQUIRED = 2
 # `range`: the control's position, shaped by the curve, over `min`..`max`. `toggle`: a press flips between `min` and
@@ -18,8 +18,11 @@ MODES = ("range", "toggle", "pulse")
 # A target with `:` is a parameter (`<owner>:<parameter>`); every other target is one of the actions.
 PARAMETER = ":"
 # Action and its default label.
-ACTIONS = {"page.next": "Next page", "page.previous": "Previous page"}
+ACTIONS = {"page.next": "Next page", "page.previous": "Previous page", "page.add": "Add page",
+           "page.remove": "Remove page"}
 COLOR = re.compile(r"[0-9a-f]{6}$")
+# The `pin` cell of a pinned row.
+PINNED = "1"
 
 
 class Row(NamedTuple):
@@ -36,6 +39,8 @@ class Row(NamedTuple):
     color: str | None = None
     # Name of the group the row belongs to. An operator dropped on the map is a group, named by its owner path.
     group: str | None = None
+    # Pinned: on every page (no page), and no other row is live on its control; every layout skips the control.
+    pin: bool = False
 
 
 def isAction(target: str) -> bool:
@@ -60,15 +65,32 @@ def renamed(rows: Iterable[Row], moved: dict[str, str]) -> list[Row]:
     return [row._replace(group=owners.get(row.group, row.group)) if row.group else row for row in targeted]
 
 
+def pinned(rows: Iterable[Row]) -> set[str]:
+    """The controls of the pinned rows of `rows`."""
+    return {row.control for row in rows if row.pin}
+
+
+def withPage(rows: Iterable[Row], page: int) -> list[Row]:
+    """`rows` with an empty page after `page`: the rows of the pages after it move one page on."""
+    return [row._replace(page=row.page + 1) if row.page is not None and row.page > page else row for row in rows]
+
+
+def withoutPage(rows: Iterable[Row], page: int) -> list[Row]:
+    """`rows` without the rows of `page`; the rows of the pages after it move one page back."""
+    kept = [row for row in rows if row.page != page]
+    return [row._replace(page=row.page - 1) if row.page is not None and row.page > page else row for row in kept]
+
+
 def _cells(row: Row) -> list[str]:
     numbers = [DEFAULT if value is None else number(value) for value in (row.page, row.low, row.high)]
     texts = [value or DEFAULT for value in (row.mode, row.curve, row.label, row.color, row.group)]
-    return [row.control, row.target, numbers[0], texts[0], numbers[1], numbers[2], *texts[1:]]
+    pin = PINNED if row.pin else DEFAULT
+    return [row.control, row.target, numbers[0], texts[0], numbers[1], numbers[2], *texts[1:], pin]
 
 
 def _row(lineNumber: int, line: list[str]) -> Row:
     cells = (None if cell == DEFAULT else cell for cell in line)
-    control, target, page, mode, low, high, curve, label, color, group = cells
+    control, target, page, mode, low, high, curve, label, color, group, pin = cells
     if not control or not target:
         raise ValueError(f"map line {lineNumber}: needs a control and a target")
     if isAction(target) and target not in ACTIONS:
@@ -79,8 +101,10 @@ def _row(lineNumber: int, line: list[str]) -> Row:
         raise ValueError(f"map line {lineNumber}: curve {curve!r} is not one of {tuple(EASINGS)}")
     if color and not COLOR.match(color):
         raise ValueError(f"map line {lineNumber}: color {color!r} is not rrggbb")
+    if pin not in (None, PINNED) or (pin and page):
+        raise ValueError(f"map line {lineNumber}: pin {pin!r} is not {PINNED!r} on a row without a page")
     return Row(control, target, _page(lineNumber, page), mode, *_range(lineNumber, low, high), curve, label, color,
-               group)
+               group, pin == PINNED)
 
 
 def _page(lineNumber: int, page: str | None) -> int | None:

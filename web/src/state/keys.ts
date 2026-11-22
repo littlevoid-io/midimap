@@ -1,6 +1,7 @@
 // Ctrl and Shift with a pointer event. The panel in TouchDesigner passes the page no keys: the host tells them.
 import type { Keys } from '../protocol'
 import type { Held } from '../select'
+import { act, SELECTION } from './map'
 
 let host: Held = { ctrl: false, shift: false }
 
@@ -10,4 +11,14 @@ export function told(message: Keys): void {
 
 export function keysOf(event: MouseEvent): Held {
   return { ctrl: event.ctrlKey || event.metaKey || host.ctrl, shift: event.shiftKey || host.shift }
+}
+
+// Delete or Backspace, outside a text field: the selected bindings are cleared.
+function pressed(event: KeyboardEvent): void {
+  if (event.target instanceof HTMLInputElement) return
+  if (event.key === 'Delete' || event.key === 'Backspace') act('remove', SELECTION)
+}
+
+export function watchKeys(): void {
+  addEventListener('keydown', pressed)
 }

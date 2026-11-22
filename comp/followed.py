@@ -4,8 +4,15 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.targets import address, ownerPath, within
-from littlelib.midi.surface.core.automap import Group, cleared, lay, retargeted
+from littlelib.midi.surface.comp.targets import address, dialogOrder, ownerPath, within
+from littlelib.midi.surface.core.automap import (
+    Group,
+    cleared,
+    groupWithoutPage,
+    groupWithPage,
+    lay,
+    retargeted,
+)
 from littlelib.midi.surface.core.edit import remapped
 
 if TYPE_CHECKING:
@@ -15,11 +22,19 @@ if TYPE_CHECKING:
 
 # The group and its operator.
 Saved = tuple[Group | None, "OP | None"]
+# Built-in pages every operator of a family has (SOPs have none): their pars are not offered.
+COMMON = {"COMP": ("Extensions", "Common"), "CHOP": ("Common",), "TOP": ("Common",), "POP": ("Common",),
+          "DAT": ("Common",), "MAT": ("Common",)}
 
 
-def offered(source: OP) -> list[Par]:
-    """Pars of `source` a control can drive: custom, enabled, writable, constant."""
-    return [par for par in source.customPars if par.enable and not par.readOnly and par.mode == td.ParMode.CONSTANT]
+def offered(comp: COMP, source: OP) -> list[Par]:
+    """Pars of `source` a control can drive (enabled, writable, constant), in `dialogOrder`: its custom pars, and
+    with `Builtin` of `comp` on then its built-in pars off the pages of `COMMON`."""
+    common = COMMON.get(source.family, ())
+    pars = source.pars("*") if comp.par.Builtin.eval() else source.customPars
+    usable = [par for par in pars if par.enable and not par.readOnly and par.mode == td.ParMode.CONSTANT
+              and par.page is not None and (par.isCustom or par.page.name not in common)]
+    return sorted(usable, key=dialogOrder)
 
 
 class Followed:
@@ -43,15 +58,15 @@ class Followed:
     def restore(self, saved: Saved) -> None:
         self.group, self.source = saved
 
-    def track(self, page: int) -> bool:
-        """Maps the current operator of the network editor in place of the one before, where that group starts
-        (without one: on `page`). An operator without usable pars and the content of the surface are skipped.
-        True when the operator changed."""
+    def track(self, page: int, start: str) -> bool:
+        """Maps the current operator of the network editor in place of the one before: from `start` of `page` on (the
+        control selected on the map), or without one where the group before started. An operator without usable pars
+        and the content of the surface are skipped. True when the operator changed."""
         current = self._selected()
-        if current is None or current == self.source or within(self._comp, current) or not offered(current):
+        if current is None or current == self.source or within(self._comp, current) or not offered(self._comp, current):
             return False
         old = self.group or Group("", "", page)
-        self.group, self.source = Group("", old.start, old.page), current
+        self.group, self.source = Group("", start, page) if start else Group("", old.start, old.page), current
         return True
 
     def move(self, start: str, page: int) -> None:
@@ -67,6 +82,14 @@ class Followed:
     def remove(self) -> None:
         self.group = self.source = None
 
+    def addPage(self, page: int) -> None:
+        if self.group is not None:
+            self.group = groupWithPage(self.group, page)
+
+    def removePage(self, page: int) -> None:
+        if self.group is not None:
+            self.group = groupWithoutPage(self.group, page)
+
     def offers(self, root: COMP) -> dict[str, Par]:
         """The pars the operator offers, by target. The group takes the owner path of the operator as its name; it
         ends when the operator is gone."""
@@ -74,7 +97,7 @@ class Followed:
             self.remove()
             self._offers = ()
             return {}
-        found = {address(root, par): par for par in offered(self.source)}
+        found = {address(root, par): par for par in offered(self._comp, self.source)}
         self.group = self.group._replace(key=ownerPath(root, self.source))
         self._offers = tuple(found)
         return found
@@ -83,12 +106,13 @@ class Followed:
         """True when the operator is gone or offers other pars than at the last bind."""
         if self.source is None:
             return False
-        return not self.source.valid or tuple(address(root, par) for par in offered(self.source)) != self._offers
+        return not self.source.valid or tuple(address(root, par) for par in offered(self._comp, self.source)) != self._offers
 
-    def lay(self, params: list[Param], controls: list[Control], manual: list[Row]) -> None:
-        """Gives each of `params` a row on a control that `manual` leaves free."""
+    def lay(self, params: list[Param], controls: list[Control], manual: list[Row], compact: bool) -> None:
+        """Gives each of `params` a row on a control that `manual` leaves free. `compact`: all of them are laid out
+        again from the start, without gaps."""
         if self.group is not None:
-            self.group = lay(self.group, params, controls, manual, self._packed)
+            self.group = lay(self.group, params, controls, manual, compact or self._packed)
         self._packed = False
 
     def retarget(self, moved: dict[str, str]) -> None:
