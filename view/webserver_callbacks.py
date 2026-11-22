@@ -7,7 +7,7 @@ from littlelib.utils.extensions.extensions import requireExtension
 
 
 def onHTTPRequest(dat: webserverDAT, request: dict[str, Any], response: dict[str, Any]) -> dict[str, Any]:
-    return requireExtension(parent.View, ViewExt).Serve(request["uri"], response)
+    return requireExtension(parent.View, ViewExt).Serve(request, response)
 
 
 def onWebSocketOpen(dat: webserverDAT, client: str, uri: str) -> None:

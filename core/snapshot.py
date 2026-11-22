@@ -6,7 +6,13 @@ from littlelib.midi.surface.core.events import State
 from littlelib.midi.surface.core.lights import Light
 from littlelib.midi.surface.core.params import Binding, tint
 from littlelib.midi.surface.core.profile import Control
-from littlelib.midi.surface.core.protocol import Bindings, Bound, ControlState, Snapshot
+from littlelib.midi.surface.core.protocol import (
+    Bindings,
+    Bound,
+    ControlState,
+    Snapshot,
+    Target,
+)
 
 STATE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "column", "width", "height", "join", "legend", "icon",
                                    "size", "target", "label", "text", "position", "color", "group", "auto", "pinned", "curve", "type",
@@ -43,10 +49,11 @@ def bindingCells(pages: list[list[Binding]]) -> list[list[str]]:
     return rows
 
 
-def bound(cells: list[list[str]]) -> Bindings:
-    """The `bindings` message: the rows of a bindings table."""
+def bound(cells: list[list[str]], unsorted: list[Target]) -> Bindings:
+    """The `bindings` message: the rows of a bindings table, and the groups a sort would change."""
     header, *rows = cells or [[]]
-    return {"type": "bindings", "bindings": [_bound(dict(zip(header, row, strict=False))) for row in rows]}
+    return {"type": "bindings", "bindings": [_bound(dict(zip(header, row, strict=False))) for row in rows],
+            "unsorted": unsorted}
 
 
 def _cells(control: Control, state: State | None) -> list[str]:

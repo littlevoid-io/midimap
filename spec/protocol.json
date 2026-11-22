@@ -71,15 +71,19 @@
     },
     "Bindings": {
       "type": "object",
-      "description": "Every page of the map, without values. Sent when the map is bound.",
+      "description": "Every page of the map, without values. Sent when the map is bound. `unsorted`: the groups (of the map, the auto group) that a `sort` would change.",
       "properties": {
         "type": {"const": "bindings"},
         "bindings": {
           "type": "array",
           "items": {"$ref": "#/$defs/Bound"}
+        },
+        "unsorted": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/Target"}
         }
       },
-      "required": ["type", "bindings"],
+      "required": ["type", "bindings", "unsorted"],
       "additionalProperties": false
     },
     "Hover": {
@@ -243,6 +247,16 @@
       "required": ["type", "target", "properties"],
       "additionalProperties": false
     },
+    "Open": {
+      "type": "object",
+      "description": "Opens the parameter dialog of each operator the parameter rows of `target` drive, once per operator: the live rows of a control or of the selection on the page shown, the rows of a group of the map, the rows of the auto group. Actions, a page and targets that are not found open nothing. Not an edit.",
+      "properties": {
+        "type": {"const": "open"},
+        "target": {"$ref": "#/$defs/Target"}
+      },
+      "required": ["type", "target"],
+      "additionalProperties": false
+    },
     "Drop": {
       "type": "object",
       "description": "The items of `Hover`, dropped on `control`. Only inside `Preview`.",
@@ -293,7 +307,8 @@
         {"$ref": "#/$defs/Act"},
         {"$ref": "#/$defs/Update"},
         {"$ref": "#/$defs/Hit"},
-        {"$ref": "#/$defs/Preview"}
+        {"$ref": "#/$defs/Preview"},
+        {"$ref": "#/$defs/Open"}
       ]
     }
   }

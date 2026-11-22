@@ -68,10 +68,12 @@ class Bound(TypedDict):
 
 
 class Bindings(TypedDict):
-    """Every page of the map, without values. Sent when the map is bound."""
+    """Every page of the map, without values. Sent when the map is bound. `unsorted`: the groups (of the map, the
+    auto group) that a `sort` would change."""
 
     type: Literal["bindings"]
     bindings: list[Bound]
+    unsorted: list[Target]
 
 
 class Hover(TypedDict):
@@ -199,6 +201,15 @@ class Update(TypedDict):
     properties: Properties
 
 
+class Open(TypedDict):
+    """Opens the parameter dialog of each operator the parameter rows of `target` drive, once per operator: the live
+    rows of a control or of the selection on the page shown, the rows of a group of the map, the rows of the auto
+    group. Actions, a page and targets that are not found open nothing. Not an edit."""
+
+    type: Literal["open"]
+    target: Target
+
+
 class Drop(TypedDict):
     """The items of `Hover`, dropped on `control`. Only inside `Preview`."""
 
@@ -227,4 +238,4 @@ class Preview(TypedDict):
     edit: Edit
 
 
-ToHost = Select | Turn | Act | Update | Hit | Preview
+ToHost = Select | Turn | Act | Update | Hit | Preview | Open
