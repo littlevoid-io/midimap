@@ -24,7 +24,6 @@ function commit(): void {
   draft.value = null
   if (name && name !== props.name) rename(props.group, name)
 }
-import SymbolIcon from './SymbolIcon.vue'
 </script>
 
 <template>
@@ -40,12 +39,12 @@ import SymbolIcon from './SymbolIcon.vue'
   />
   <span
     v-else
-    class="flex h-6 items-center gap-1.5 rounded-control px-1.75 text-label font-medium hover:bg-white/12 active:bg-white/20"
+    class="flex h-6 items-center rounded-control px-1.75 text-label font-medium hover:bg-white/12 active:bg-white/20"
     :class="pinned ? 'cursor-default' : 'cursor-grab'"
     :title="`Rename ${name}`"
     @pointerdown="pinned || press(group, $event)"
     @click="edit"
   >
-    {{ name }}<SymbolIcon name="edit" :size="14" class="text-ink-3" />
+    {{ name }}
   </span>
 </template>

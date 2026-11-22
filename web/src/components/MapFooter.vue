@@ -7,9 +7,9 @@ import { note } from '../state/preview'
 const HELP = 'Drop a parameter or an operator on a control. Ctrl or Shift selects more, Delete clears.'
 // The selection: one control with its binding, a count, or a whole group by its name and its controls.
 const name = computed(() => {
-  const { kind, picked } = selection.value
+  const { kind, picked, control } = selection.value
   if (kind === 'controls') return `${picked.length} controls`
-  return kind === 'control' ? picked[0].control : ''
+  return control?.control ?? ''
 })
 const bound = computed(() => (selected.value?.target ? selected.value : null))
 const whole = computed(() => (selection.value.kind === 'group' ? selection.value.members : null))

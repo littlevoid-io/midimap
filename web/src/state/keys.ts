@@ -1,7 +1,8 @@
 // Ctrl and Shift with a pointer event. The panel in TouchDesigner passes the page no keys: the host tells them.
 import type { Keys } from '../protocol'
 import type { Held } from '../select'
-import { act, SELECTION } from './map'
+import { SELECTION } from '../selection'
+import { act } from './map'
 import { toggleNames } from './names'
 
 let host: Held = { ctrl: false, shift: false }

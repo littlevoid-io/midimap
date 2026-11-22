@@ -21,8 +21,8 @@ export const picked = computed(() => {
 })
 // What is selected: the one place that tells one control, several and a whole group apart.
 export const selection = computed(() => classify(picked.value, controls.value))
-// The selected control when it is one, and its binding.
-export const selected = computed(() => (selection.value.kind === 'control' ? selection.value.picked[0] : undefined))
+// The selected control when it is one (the one selected binding beside controls without one), and its binding.
+export const selected = computed(() => selection.value.control)
 export const binding = computed<Target | null>(() =>
   selected.value?.target ? { kind: 'control', name: selected.value.control } : null,
 )
@@ -30,7 +30,6 @@ export const binding = computed<Target | null>(() =>
 export const pins = computed(
   () => new Set(controls.value.filter((control) => control.pinned).map((control) => control.control)),
 )
-export const SELECTION: Target = { kind: 'selection', name: '' }
 // The control a Shift click selects from.
 let anchor = ''
 
@@ -70,6 +69,11 @@ export function turn(step: number): void {
 // An action of the tab bar on `target`.
 export function act(action: Act['action'], target: Target): void {
   send({ type: 'act', action, target, control: '', insert: false })
+}
+
+// Opens the parameter dialogs of the operators the bindings of `target` drive, each once.
+export function openParameters(target: Target): void {
+  send({ type: 'open', target })
 }
 
 // Names the group `target` `name`.

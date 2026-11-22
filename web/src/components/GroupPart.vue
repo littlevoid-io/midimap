@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ControlState, Target } from '../protocol'
+import { holds } from '../selection'
 import { act, recolor, selection } from '../state/map'
+import { unsorted } from '../state/pages'
 import ColorMenu from './ColorMenu.vue'
 import GroupName from './GroupName.vue'
 import IconButton from './IconButton.vue'
@@ -9,10 +11,12 @@ import PinButton from './PinButton.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
 // The group part of the tab: the name, then sort, color, pin, ungroup and remove; the auto group has sort, save to
-// map and remove. `group`: the group of the selection; `lead`: its first control.
+// map and remove. Sort shows only where it would change the group (the host tells). `group`: the group of the
+// selection; `lead`: its first control.
 const props = defineProps<{ group: Target; lead: ControlState }>()
-// A pinned group neither moves nor sorts until it is unpinned.
+// A pinned group does not move until it is unpinned.
 const fixed = computed(() => props.group.kind === 'group' && selection.value.members.every((control) => control.pinned))
+const sortable = computed(() => holds(unsorted.value, props.group))
 </script>
 
 <template>
@@ -22,7 +26,8 @@ const fixed = computed(() => props.group.kind === 'group' && selection.value.mem
     >{{ lead.group }}
   </span>
   <GroupName v-else :group :name="lead.group" :pinned="fixed" />
-  <IconButton label="Sort by parameter order" class="h-6 w-6.5" :disabled="fixed" @click="act('sort', group)">
+  <!-- A pinned group is never unsorted: its sort moves nothing. -->
+  <IconButton v-if="sortable" label="Sort by parameter order" class="h-6 w-6.5" @click="act('sort', group)">
     <SymbolIcon name="sort" />
   </IconButton>
   <template v-if="group.kind === 'group'">

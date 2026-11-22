@@ -1,13 +1,14 @@
 import { expect, test } from 'vitest'
 import type { ControlState } from '../src/protocol'
-import { classify } from '../src/selection'
+import { classify, holds, parametersOf, SELECTION } from '../src/selection'
 import { control } from './controls'
 
 function bound(name: string, group = '', auto = false): ControlState {
   return control(name, { target: `a:${name}`, group, auto })
 }
 
-// Group `g` on k1 to k3, a loose binding on k4, k5 without one, the auto group `/a` on k6 and k7.
+// Group `g` on k1 to k3, a loose binding on k4, k5 and k10 without one, the auto group `/a` on k6 and k7, group `h`
+// on k8 and k9.
 const CONTROLS = [
   bound('k1', 'g'),
   bound('k2', 'g'),
@@ -16,55 +17,100 @@ const CONTROLS = [
   control('k5'),
   bound('k6', '/a', true),
   bound('k7', '/a', true),
+  bound('k8', 'h'),
+  bound('k9', 'h'),
+  control('k10'),
 ]
+const G = { kind: 'group', name: 'g' }
+const AUTO = { kind: 'auto', name: '/a' }
 
 function pick(...indices: number[]): ControlState[] {
   return indices.map((index) => CONTROLS[index])
 }
 
 test('nothing selected', () => {
-  expect(classify([], CONTROLS)).toEqual({ kind: 'none', picked: [], bound: [], group: null, members: [] })
+  const none = { kind: 'none', picked: [], bound: [], control: null, group: null, members: [] }
+  expect(classify([], CONTROLS)).toEqual(none)
 })
 
-test('one control is a control, with its group when it has one', () => {
-  expect(classify(pick(3), CONTROLS)).toMatchObject({ kind: 'control', group: null, members: [] })
-  expect(classify(pick(4), CONTROLS)).toMatchObject({ kind: 'control', bound: [], group: null })
-  expect(classify(pick(1), CONTROLS)).toMatchObject({
-    kind: 'control',
-    group: { kind: 'group', name: 'g' },
-    members: pick(0, 1, 2),
-  })
+test('(a) one control of a group is a control with its group', () => {
+  const found = { kind: 'control', control: CONTROLS[1], group: G, members: pick(0, 1, 2) }
+  expect(classify(pick(1), CONTROLS)).toMatchObject(found)
+  expect(classify(pick(5), CONTROLS)).toMatchObject({ kind: 'control', group: AUTO, members: pick(5, 6) })
+  expect(classify(pick(3), CONTROLS)).toMatchObject({ kind: 'control', control: CONTROLS[3], group: null })
 })
 
-test('one control of a group of one stays a control', () => {
-  const alone = [bound('k1', 'g')]
-  expect(classify(alone, alone).kind).toBe('control')
+test('one control of a group of one stays a control, also beside controls without a binding', () => {
+  const alone = [bound('k1', 'g'), control('k2')]
+  expect(classify(alone.slice(0, 1), alone).kind).toBe('control')
+  expect(classify(alone, alone)).toMatchObject({ kind: 'control', control: alone[0] })
 })
 
-test('every control of a group is the group', () => {
-  expect(classify(pick(0, 1, 2), CONTROLS)).toMatchObject({ kind: 'group', group: { kind: 'group', name: 'g' } })
-  expect(classify(pick(5, 6), CONTROLS)).toMatchObject({ kind: 'group', group: { kind: 'auto', name: '/a' } })
+test('one binding beside controls without one is a control', () => {
+  expect(classify(pick(1, 4), CONTROLS)).toMatchObject({ kind: 'control', control: CONTROLS[1], group: G })
+  expect(classify(pick(3, 4, 9), CONTROLS)).toMatchObject({ kind: 'control', control: CONTROLS[3], group: null })
 })
 
-test('a control without a binding beside a whole group leaves it the group', () => {
-  expect(classify(pick(0, 1, 2, 4), CONTROLS)).toMatchObject({ kind: 'group', bound: pick(0, 1, 2) })
+test('(b) part of a group is several controls in that group', () => {
+  expect(classify(pick(0, 1), CONTROLS)).toMatchObject({ kind: 'controls', group: G, members: pick(0, 1, 2) })
+  expect(classify(pick(0, 1, 4), CONTROLS)).toMatchObject({ kind: 'controls', group: G })
 })
 
-test('part of a group is several controls in that group', () => {
-  expect(classify(pick(0, 1), CONTROLS)).toMatchObject({
-    kind: 'controls',
-    group: { kind: 'group', name: 'g' },
-    members: pick(0, 1, 2),
-  })
+test('(c) every control of a group is the group', () => {
+  expect(classify(pick(0, 1, 2), CONTROLS)).toMatchObject({ kind: 'group', control: null, group: G })
+  expect(classify(pick(5, 6), CONTROLS)).toMatchObject({ kind: 'group', group: AUTO })
 })
 
-test('bindings of several groups, or outside one, are several controls without a group', () => {
+test('(d) a control without a binding beside a whole group leaves it the group', () => {
+  expect(classify(pick(0, 1, 2, 4), CONTROLS)).toMatchObject({ kind: 'group', bound: pick(0, 1, 2), group: G })
+  expect(classify(pick(4, 5, 6, 9), CONTROLS)).toMatchObject({ kind: 'group', group: AUTO })
+})
+
+test('(e) a loose binding beside a whole group makes several controls without a group', () => {
   expect(classify(pick(0, 1, 2, 3), CONTROLS)).toMatchObject({ kind: 'controls', group: null, members: [] })
-  expect(classify(pick(2, 5), CONTROLS)).toMatchObject({ kind: 'controls', group: null })
-  expect(classify(pick(3, 4), CONTROLS)).toMatchObject({ kind: 'controls', group: null })
+  expect(classify(pick(3, 5, 6), CONTROLS)).toMatchObject({ kind: 'controls', group: null })
+})
+
+test('(f) a binding of another group beside a whole group makes several controls without a group', () => {
+  expect(classify(pick(0, 1, 2, 7), CONTROLS)).toMatchObject({ kind: 'controls', group: null, members: [] })
+  expect(classify(pick(0, 1, 2, 5), CONTROLS)).toMatchObject({ kind: 'controls', group: null })
+  expect(classify(pick(5, 6, 7, 8), CONTROLS)).toMatchObject({ kind: 'controls', group: null })
+})
+
+test('(g) parts of two groups are several controls without a group', () => {
+  expect(classify(pick(0, 1, 7), CONTROLS)).toMatchObject({ kind: 'controls', group: null, members: [] })
+  expect(classify(pick(1, 4, 5), CONTROLS)).toMatchObject({ kind: 'controls', group: null })
+})
+
+test('(h) controls without a binding are several controls, one of them a control', () => {
+  const several = { kind: 'controls', bound: [], control: null, group: null, members: [] }
+  expect(classify(pick(4, 9), CONTROLS)).toMatchObject(several)
+  expect(classify(pick(4), CONTROLS)).toMatchObject({ kind: 'control', bound: [], control: CONTROLS[4], group: null })
 })
 
 test('a group of the map and the auto group with the same name are two groups', () => {
   const twins = [bound('k1', 'g'), bound('k2', 'g', true)]
   expect(classify(twins, twins)).toMatchObject({ kind: 'controls', group: null })
+})
+
+test('the parameters of a whole group, of several controls and of one control', () => {
+  expect(parametersOf(classify(pick(0, 1, 2), CONTROLS))).toEqual({ kind: 'group', name: 'g' })
+  expect(parametersOf(classify(pick(5, 6), CONTROLS))).toEqual({ kind: 'auto', name: '/a' })
+  expect(parametersOf(classify(pick(0, 3), CONTROLS))).toEqual(SELECTION)
+  expect(parametersOf(classify(pick(1), CONTROLS))).toEqual({ kind: 'control', name: 'k2' })
+})
+
+test('no parameters without a binding that drives one', () => {
+  const page = control('pageup', { target: 'page.previous', type: 'action' })
+  expect(parametersOf(classify([], CONTROLS))).toBeNull()
+  expect(parametersOf(classify(pick(4), CONTROLS))).toBeNull()
+  expect(parametersOf(classify([page], [page]))).toBeNull()
+  expect(parametersOf(classify([page, CONTROLS[3]], [page, CONTROLS[3]]))).toEqual(SELECTION)
+})
+
+test('a target is held by kind and name', () => {
+  const unsorted = [{ kind: 'group' as const, name: 'g' }]
+  expect(holds(unsorted, { kind: 'group', name: 'g' })).toBe(true)
+  expect(holds(unsorted, { kind: 'auto', name: 'g' })).toBe(false)
+  expect(holds(unsorted, { kind: 'group', name: 'h' })).toBe(false)
 })

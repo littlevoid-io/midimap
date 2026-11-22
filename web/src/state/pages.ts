@@ -1,13 +1,16 @@
 // The pages of the map: the bindings of every page (for the overview) and the page intents.
 import { shallowRef } from 'vue'
-import type { Bindings, Bound } from '../protocol'
+import type { Bindings, Bound, Target } from '../protocol'
 import { act, snapshot, turn } from './map'
 
 // The first binding of each control on every page, as the host last sent them.
 export const bindings = shallowRef<Bound[]>([])
+// The groups a sort would change: the others have no sort button.
+export const unsorted = shallowRef<Target[]>([])
 
 export function bind(message: Bindings): void {
   bindings.value = message.bindings
+  unsorted.value = message.unsorted
 }
 
 // Shows the page `page`.

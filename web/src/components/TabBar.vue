@@ -3,8 +3,9 @@ import { useElementSize } from '@vueuse/core'
 import { computed, useTemplateRef, watch } from 'vue'
 import { common, shaped } from '../curves'
 import { OUTSET, TAB } from '../plate'
+import { parametersOf, SELECTION } from '../selection'
 import { enclosed, enclosure, placed, tabWidth } from '../state/geometry'
-import { act, binding, recolor, recurve, selected, selection, SELECTION } from '../state/map'
+import { act, binding, openParameters, recolor, recurve, selected, selection } from '../state/map'
 import ColorMenu from './ColorMenu.vue'
 import CurveMenu from './CurveMenu.vue'
 import GroupPart from './GroupPart.vue'
@@ -15,11 +16,14 @@ import SymbolIcon from './SymbolIcon.vue'
 // The tab of the plate: the actions of what is selected (`selection`). The group every selected binding is in (by its
 // name); a whole group shows nothing else. Then the bindings of several selected controls, or the binding of one (by
 // the name of its control) outside a group. Inside a group one selected control has its curve after a divider: a
-// curve belongs to a binding. Its width shapes the plate, which places it.
+// curve belongs to a binding. Last, after a divider, the parameters of what is selected. Its width shapes the plate,
+// which places it.
 // The selected bindings of the map: an auto row is in no group of the map and has no color.
 const manual = computed(() => selection.value.bound.filter((control) => !control.auto))
 // The selected bindings of the map whose value a curve shapes.
 const curving = computed(() => manual.value.filter(shaped))
+// What the parameters button opens; null: no button.
+const parameters = computed(() => parametersOf(selection.value))
 const bar = useTemplateRef<HTMLElement>('bar')
 const { width } = useElementSize(bar, undefined, { box: 'border-box' })
 // A bar that is not laid out yet measures 0: the plate keeps the width before.
@@ -94,6 +98,12 @@ const place = computed(() => {
       <IconButton label="Clear binding" class="h-6 w-6.5" @click="act('remove', binding)"
         ><SymbolIcon name="delete"
       /></IconButton>
+    </template>
+    <template v-if="parameters">
+      <span class="mx-1 h-4 w-px bg-white/16" />
+      <IconButton label="Open parameters" class="h-6 w-6.5" @click="openParameters(parameters)">
+        <SymbolIcon name="parameters" />
+      </IconButton>
     </template>
   </div>
 </template>

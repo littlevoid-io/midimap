@@ -10,12 +10,13 @@ export const SYMBOLS = {
   position: 0xe55c, // my_location
   pin: 0xf027, // keep
   unpin: 0xe6f9, // keep_off
-  edit: 0xf097,
   sort: 0xe8d5, // swap_vert
   save: 0xe161,
   delete: 0xe92e,
   group: 0xf609, // stack
   ungroup: 0xf608, // stack_off
+  // Open the parameters of the operators.
+  parameters: 0xe429, // tune
   // Curves that differ.
   curves: 0xe6e1, // show_chart
   replaced: 0xe8d4, // swap_horiz
