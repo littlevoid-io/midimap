@@ -7,6 +7,7 @@ import { parametersOf, SELECTION } from '../selection'
 import { enclosed, enclosure, placed, tabWidth } from '../state/geometry'
 import { act, binding, openParameters, recolor, recurve, selected, selection } from '../state/map'
 import { selectedRestorable } from '../state/pages'
+import BindingName from './BindingName.vue'
 import ColorMenu from './ColorMenu.vue'
 import CurveMenu from './CurveMenu.vue'
 import GroupPart from './GroupPart.vue'
@@ -17,8 +18,8 @@ import RestoreButton from './RestoreButton.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
 // The tab of the plate: the actions of what is selected (`selection`). The group every selected binding is in (by its
-// name); a whole group shows nothing else. Then the bindings of several selected controls, or the binding of one (by
-// the name of its control) outside a group. Inside a group one selected control has its curve after a divider: a
+// name); a whole group shows nothing else. Then the bindings of several selected controls, or the binding of one
+// outside a group, each by a name that drags them (`BindingName`). Inside a group one selected control has its curve after a divider: a
 // curve belongs to a binding. Reset shows while a control of the target differs from the preset. Restore shows while a selected control is not at its default binding; without a
 // selected binding it is all the bar holds. Last, after a divider, the parameters of what is selected. Its width
 // shapes the plate, which places it.
@@ -60,7 +61,7 @@ const place = computed(() => {
     </template>
     <template v-else-if="selection.kind === 'controls'">
       <span v-if="selection.group" class="mx-1 h-4 w-px bg-white/16" />
-      <span class="pr-1.5 pl-1 text-value text-ink-2">{{ selection.bound.length }} selected</span>
+      <BindingName />
       <template v-if="manual.length">
         <IconButton label="Group bindings" class="h-6 w-6.5" @click="act('group', SELECTION)">
           <SymbolIcon name="group" />
@@ -102,7 +103,7 @@ const place = computed(() => {
       </template>
     </template>
     <template v-else-if="binding && selected">
-      <span class="pr-1.5 pl-1 text-value text-ink-2">{{ selected.control }}</span>
+      <BindingName />
       <ColorMenu
         v-if="!selected.auto"
         label="Color of the binding"

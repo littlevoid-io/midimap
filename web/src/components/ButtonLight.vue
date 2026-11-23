@@ -14,7 +14,7 @@ const fill = computed(() => {
 </script>
 
 <template>
-  <span v-if="light.shape === 'segments'" class="flex gap-0.75">
+  <span v-if="light.shape === 'segments'" class="relative flex gap-0.75">
     <i
       v-for="(segment, index) in light.segments"
       :key="index"

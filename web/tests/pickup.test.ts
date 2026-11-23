@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { pickupOf, spanStyle } from '../src/pickup'
+import { knobOf, pickupOf, spanStyle } from '../src/pickup'
 import { control } from './controls'
 
 const fader = control('s1', { kind: 'fader', target: 'a:L', type: 'float', position: 0.6, physical: 0.2 })
@@ -18,6 +18,14 @@ test('no indicator while hidden, unbound, on a button, or before the control sen
   expect(pickupOf({ ...fader, kind: 'encoder' }, true)).toBeNull()
   expect(pickupOf({ ...fader, physical: null }, true)).toBeNull()
   expect(pickupOf({ ...fader, position: null }, true)).toBeNull()
+})
+
+test('the virtual knob of a bound encoder or fader sits at the position of its parameter, not the physical one', () => {
+  expect(knobOf({ ...fader, pickup: true })).toBe(0.6)
+  expect(knobOf({ ...fader, kind: 'encoder', physical: null })).toBe(0.6)
+  expect(knobOf({ ...fader, target: '' })).toBeNull()
+  expect(knobOf({ ...fader, kind: 'button' })).toBeNull()
+  expect(knobOf({ ...fader, position: null })).toBeNull()
 })
 
 test('a span of a track runs either way from its lower end', () => {

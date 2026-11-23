@@ -33,7 +33,7 @@ function released(event: PointerEvent): void {
 <template>
   <span
     class="drive absolute inset-0 touch-none"
-    :class="{ 'cursor-pointer': area.shown.value, held: area.held.value }"
+    :class="{ 'cursor-pointer': area.shown.value, held: area.held.value, aimed: area.aimed.value }"
     @pointerdown="pressed"
     @pointermove="area.hovered($event)"
     @pointerup="released"

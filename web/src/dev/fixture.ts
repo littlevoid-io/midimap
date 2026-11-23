@@ -1,6 +1,6 @@
-// A host for checks in the browser without TouchDesigner: `npm run dev`, then `/fixture.html` (`?folder=0`: presets
-// off; `?editdrive=0`: no drive in `edit`). It stands in for the socket of `state/host.ts`: it sends `bindings` and `state`, applies the messages of the
-// page (`surface.ts`) and logs each one. Not part of the build, which takes `view.html` only.
+// A host for checks in the browser without TouchDesigner: `npm run dev`, then `/fixture.html` (`?editdrive=0`: no
+// drive in `edit`). It stands in for the socket of `state/host.ts`: it sends `bindings` and `state`, applies the messages of the
+// page (`surface.ts`) and logs each one; the presets travel in `state`. Not part of the build, which takes `view.html` only.
 import type { ToHost, ToPage } from '../protocol'
 import { answer, bindingsOf, snapshotOf } from './surface'
 
@@ -10,17 +10,16 @@ class FixtureSocket extends EventTarget {
 
   constructor() {
     super()
-    setTimeout(() => this.publish(true))
+    setTimeout(() => {
+      this.receive(bindingsOf())
+      this.receive(snapshotOf())
+    })
   }
 
   send(text: string): void {
     const message: ToHost = JSON.parse(text)
     console.debug('to host', message)
-    this.publish(answer(message))
-  }
-
-  private publish(listed: boolean): void {
-    if (listed) this.receive(bindingsOf())
+    answer(message)
     this.receive(snapshotOf())
   }
 

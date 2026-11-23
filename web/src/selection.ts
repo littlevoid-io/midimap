@@ -45,6 +45,25 @@ export function parametersOf(selection: Selection): Target | null {
   return selection.kind === 'controls' ? SELECTION : { kind: 'control', name: selection.bound[0].control }
 }
 
+// The drag handle of selected bindings in the tab bar: what it drags, as a cell drag of the selection would, its
+// text and tooltip. `fixed`: every binding is pinned, so nothing would move.
+export interface Handle {
+  target: Target
+  text: string
+  tip: string
+  fixed: boolean
+}
+
+// The handle of several selected bindings, or of the one; null without a selected binding or for a whole group,
+// whose name is its handle.
+export function handleOf(selection: Selection): Handle | null {
+  const { kind, bound } = selection
+  if (!bound.length || kind === 'group') return null
+  const fixed = bound.every((control) => control.pinned)
+  if (kind === 'controls') return { target: SELECTION, text: `${bound.length} bindings`, tip: 'Drag bindings', fixed }
+  return { target: { kind: 'control', name: bound[0].control }, text: bound[0].label, tip: 'Drag binding', fixed }
+}
+
 // The selected controls, bound or not, that a restore would change (`restorable` of the `bindings` message): the host
 // restores every selected control that has a default binding.
 export function restoring(selection: Selection, restorable: string[]): ControlState[] {

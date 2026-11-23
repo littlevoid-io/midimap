@@ -27,10 +27,12 @@ export const SYMBOLS = {
   // The modes of the surface.
   edit: 0xe3c9,
   perform: 0xe913, // touch_app
-  // Presets: open the list, the current one, new, reset to it.
+  // Presets: open the list, the current one, the live state, new, a copy, reset to it.
   expand: 0xe5cf, // expand_more
+  live: 0xe51e, // sensors
   check: 0xe5ca,
   create: 0xe02e, // library_add
+  duplicate: 0xe14d, // content_copy
   reset: 0xf053, // restart_alt
 }
 

@@ -17,6 +17,9 @@ const MARK = 2.4 / LENGTH
 // physical position, both across the ring.
 const BAND = 2.75
 const TICK = 3.5
+// The virtual knob (`knobRect`): a rounded rectangle across the ring, longer than the tick so that a knob at the
+// physical position frames it, and as wide as a few degrees of the ring.
+const KNOB = { length: 9, width: 4.5, radius: 1.5 }
 
 export type Arc = { path: string; faded: boolean }
 // `track`: below, unlit; `mark`: the origin of a bound control; `lit`: the value, with the glow.
@@ -48,6 +51,14 @@ export function bandPath(from: number, to: number): string {
 export function pickupArcs(pickup: Pickup): PickupArcs {
   const tick = `M ${point(pickup.at, RADIUS - TICK)} L ${point(pickup.at, RADIUS + TICK)}`
   return { tick, band: pickup.travel ? bandPath(...pickup.travel) : null }
+}
+
+// The attributes of the virtual knob at `at`: drawn across the ring right of its centre, then turned to `at`.
+export function knobRect(at: number) {
+  const { length, width, radius } = KNOB
+  const turn = (((START + at * TURN) * 180) / Math.PI).toFixed(3)
+  const [x, y] = [CENTER + RADIUS - length / 2, CENTER - width / 2]
+  return { x, y, width: length, height: width, rx: radius, transform: `rotate(${turn} ${CENTER} ${CENTER})` }
 }
 
 function arc(from: number, to: number, faded = false): Arc {

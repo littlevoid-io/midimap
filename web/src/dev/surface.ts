@@ -1,7 +1,8 @@
-// The surface of the fixture host: the position of every bound control, presets in memory, mode, page, selection.
-// `answer` applies a message of the page; the rules are rough stand-ins for those of the host.
+// The surface of the fixture host: the position of every bound control, presets and the live state in memory, mode,
+// page, selection. `answer` applies a message of the page; the rules are rough stand-ins for those of the host.
 import type { Act, Bindings, ControlState, Snapshot, ToHost } from '../protocol'
 import { BINDINGS, LAYOUT, type Binding } from './layout'
+import { byName, copyName, freeName } from './names'
 
 const ITEMS = ['Sparse', 'Random', 'Harmonic', 'Simplex']
 const PAGES = 3
@@ -12,10 +13,12 @@ const surface = {
   preset: 'intro',
   values: new Map(Object.keys(BINDINGS).map((name) => [name, BINDINGS[name].type === 'float' ? 0.5 : 0])),
   presets: new Map<string, Map<string, number>>(),
-  folder: new URLSearchParams(location.search).get('folder') !== '0',
+  // The live state (preset ''): kept when the surface leaves it.
+  live: new Map<string, number>(),
   editDrive: new URLSearchParams(location.search).get('editdrive') !== '0',
 }
 surface.presets.set('intro', new Map(surface.values))
+surface.live = new Map(surface.values)
 surface.presets.set('outro', new Map([...surface.values].map(([name]) => [name, 0.2])))
 
 function indexOf(binding: Binding, position: number): number | null {
@@ -35,7 +38,7 @@ function stateOf(control: ControlState): ControlState {
   if (!binding) return control
   const position = surface.values.get(control.control) ?? 0
   const saved = surface.presets.get(surface.preset)?.get(control.control)
-  const changed = saved !== undefined && Math.abs(saved - position) > 1e-6
+  const changed = surface.preset !== '' && saved !== undefined && Math.abs(saved - position) > 1e-6
   const values = { text: textOf(binding, position), position, index: indexOf(binding, position), changed }
   return { ...control, target: `geo1:${binding.label}`, ...values, ...binding }
 }
@@ -43,6 +46,7 @@ function stateOf(control: ControlState): ControlState {
 export function snapshotOf(): Snapshot {
   const controls = LAYOUT.map(stateOf)
   const { mode, editDrive, page, selected, preset } = surface
+  const presets = [...surface.presets.keys()].sort(byName)
   const differs = controls.some((control) => control.changed)
   return {
     type: 'state',
@@ -54,6 +58,7 @@ export function snapshotOf(): Snapshot {
     device: 'Launch Control XL 3',
     mode,
     editDrive,
+    presets,
     preset,
     differs,
     note: '',
@@ -61,8 +66,7 @@ export function snapshotOf(): Snapshot {
 }
 
 export function bindingsOf(): Bindings {
-  const presets = [...surface.presets.keys()].sort()
-  return { type: 'bindings', bindings: [], unsorted: [], restorable: [], presets, folder: surface.folder }
+  return { type: 'bindings', bindings: [], unsorted: [], restorable: [] }
 }
 
 // A toggle flips on a press; a value with steps takes the nearest step.
@@ -74,18 +78,27 @@ function drive(name: string, value: number): void {
     surface.values.set(name, steps ? Math.round(value * (steps - 1)) / (steps - 1) : value)
 }
 
+// Leaving the live state keeps it; '' recalls it.
 function recall(name: string): void {
-  const saved = surface.presets.get(name)
+  const saved = name ? surface.presets.get(name) : surface.live
   if (!saved) return
+  if (!surface.preset) surface.live = new Map(surface.values)
   surface.values = new Map(saved)
   surface.preset = name
 }
 
 function create(): void {
-  let number = 1
-  while (surface.presets.has(`preset${number}`)) number += 1
-  surface.presets.set(`preset${number}`, new Map(surface.values))
-  surface.preset = `preset${number}`
+  const name = freeName(surface.presets.keys())
+  if (!surface.preset) surface.live = new Map(surface.values)
+  surface.presets.set(name, new Map(surface.values))
+  surface.preset = name
+}
+
+// A copy of the preset `name`; of the live state: `create`.
+function duplicate(name: string): void {
+  const saved = surface.presets.get(name)
+  if (!saved) return create()
+  surface.presets.set(copyName(name, surface.presets.keys()), new Map(saved))
 }
 
 function rename(name: string): void {
@@ -96,9 +109,10 @@ function rename(name: string): void {
   surface.preset = name
 }
 
-function remove(): void {
-  surface.presets.delete(surface.preset)
-  surface.preset = ''
+// Deletes the preset `name`; the current one returns to the live state.
+function remove(name: string): void {
+  surface.presets.delete(name)
+  if (name === surface.preset) [surface.values, surface.preset] = [new Map(surface.live), '']
 }
 
 // The values of `names` back to the current preset.
@@ -111,8 +125,8 @@ function presetAct(action: Act['action'], name: string): void {
   if (action === 'recall') recall(name)
   else if (action === 'reset') recall(surface.preset)
   else if (action === 'save') surface.presets.set(surface.preset, new Map(surface.values))
-  else if (action === 'add') create()
-  else if (action === 'remove') remove()
+  else if (action === 'add') duplicate(name)
+  else if (action === 'remove') remove(name)
 }
 
 function act({ action, target }: Act): void {
@@ -122,8 +136,8 @@ function act({ action, target }: Act): void {
   reset(target.kind === 'control' ? [target.name] : target.kind === 'group' ? grouped : surface.selected)
 }
 
-// Applies `message`; true when the list of presets may have changed.
-export function answer(message: ToHost): boolean {
+// Applies `message`.
+export function answer(message: ToHost): void {
   if (message.type === 'switch') surface.mode = message.mode
   else if (message.type === 'drive' && (surface.mode === 'perform' || surface.editDrive))
     drive(message.control, message.value)
@@ -131,5 +145,4 @@ export function answer(message: ToHost): boolean {
   else if (message.type === 'page') surface.page = Math.min(Math.max(surface.page + message.step, 1), PAGES)
   else if (message.type === 'act') act(message)
   else if (message.type === 'update' && message.properties.name) rename(message.properties.name)
-  return message.type === 'act' || message.type === 'update'
 }

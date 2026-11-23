@@ -1,6 +1,7 @@
 // Drags over the map. Inside the page: a bound cell dragged onto another control moves its binding there (one of
-// several selected cells: all their bindings, to that control and the ones after it), and the
-// tab of a group, dragged by its label, moves the group to start at a control. From the host: `hover`, `leave` and
+// several selected cells: all their bindings, to that control and the ones after it); the name
+// of selected bindings in the tab drags them the same way. The tab of a group, dragged by its label, moves the group
+// to start at a control. From the host: `hover`, `leave` and
 // `locate` (items of TouchDesigner over the panel). Every drag previews its edit.
 import { ref } from 'vue'
 import { dragEdit } from '../edits'

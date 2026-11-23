@@ -1,0 +1,49 @@
+/* The glow of the lights and the value hover: animated properties, timings, utilities. Imported by `styles.css`. */
+
+/* `--flare`: the glow of a light rises to 1 when its value changes and fades back to 0 (`flare.ts`). */
+@property --flare {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+/* `--hover`: 1 while a press would drive the control (value hover, `ControlCell.css`): its light glows by
+   `--hover-glow` of a flare, the virtual knob or the outline of a button's light shows. It fades in over `--hover-in`
+   and out over `--hover-out` along `--hover-out-curve` (fast start), after `--hover-linger`. */
+@property --hover {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+:root {
+  --hover-in: 120ms;
+  --hover-out: 260ms;
+  --hover-out-curve: cubic-bezier(0.25, 1, 0.5, 1);
+  --hover-linger: 180ms;
+  --hover-glow: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hover-in: 0ms;
+    --hover-out: 0ms;
+  }
+}
+/* `--touch`: the light of a touched control without a binding, from 1 down to 0 (`flare.ts`, `TOUCH_STYLE`). */
+@property --touch {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* The glow of every light: faint at rest, a second, wider one while `--flare` runs or the value hover shows (at 0 it
+   lies under the light). Boxes cast it with shadows, SVG and glyphs with filters. `--glow`: the lit tone with alpha
+   (`tones.ts`). */
+@utility glow {
+  --shine: max(var(--flare), var(--hover) * var(--hover-glow));
+  box-shadow:
+    0 0 4px var(--glow),
+    0 0 calc(var(--shine) * 14px) calc(var(--shine) * 2px) var(--glow);
+}
+@utility glow-svg {
+  --shine: max(var(--flare), var(--hover) * var(--hover-glow));
+  filter: drop-shadow(0 0 calc(var(--shine) * 6px) var(--glow)) drop-shadow(0 0 1.5px var(--glow));
+}

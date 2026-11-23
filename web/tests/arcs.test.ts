@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { arcPath, arcsOf, bandPath, pickupArcs } from '../src/arcs'
+import { arcPath, arcsOf, bandPath, knobRect, pickupArcs } from '../src/arcs'
 
 test('an arc is a path along the ring, from the lower left clockwise', () => {
   expect(arcPath(0, 1)).toBe('M 4.636 17.364 A 9 9 0 1 1 17.364 17.364')
@@ -43,4 +43,12 @@ test('the travel left until pickup is an outline of a band around the ring', () 
 test('the physical position is a tick across the ring; the band shows only while the control waits', () => {
   expect(pickupArcs({ at: 0.5, travel: null })).toEqual({ tick: 'M 11.000 5.500 L 11.000 -1.500', band: null })
   expect(pickupArcs({ at: 0.5, travel: [0, 0.5] }).band).toBe(bandPath(0, 0.5))
+})
+
+test('the virtual knob lies across the ring and turns to its position', () => {
+  const knob = knobRect(0.5)
+  expect(knob).toEqual({ x: 15.5, y: 8.75, width: 9, height: 4.5, rx: 1.5, transform: 'rotate(270.000 11 11)' })
+  expect(knob.x + knob.width / 2).toBe(20)
+  expect(knobRect(0).transform).toBe('rotate(135.000 11 11)')
+  expect(knobRect(1).transform).toBe('rotate(405.000 11 11)')
 })

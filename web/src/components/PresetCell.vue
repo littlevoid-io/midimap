@@ -1,43 +1,36 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { boxStyle, type Placed } from '../geometry'
 import { snapshot } from '../state/map'
-import { actions, createPreset, removePreset, resetPreset, savePreset } from '../state/presets'
+import { actions, differs, resetPreset, savePreset } from '../state/presets'
 import IconButton from './IconButton.vue'
 import PresetMenu from './PresetMenu.vue'
-import PresetName from './PresetName.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
-// The display while presets are on: the current preset with the list of presets, the page at the top right, and the
-// preset actions below; disabled ones are dimmed in place. Delete is immediate: the host makes it an undo step.
+// The display, laid out like a control cell: the current preset and its list where a control has its label, with Save
+// and Reset beside them (dimmed in the live state), the page shown where it has its value. The name box and the
+// buttons reach into the inset: their text and icons sit where a control's do. The accent dot of a changed value
+// (`.changed`) marks a surface that differs from the preset. New, duplicate and delete are in the list.
 const props = defineProps<{ place: Placed }>()
 const style = computed(() => boxStyle(props.place))
+const cell = useTemplateRef<HTMLElement>('cell')
 </script>
 
 <template>
-  <div class="absolute flex flex-col justify-between inset-ring inset-ring-hair-2 px-1.25 pt-1 pb-1" :style>
-    <span class="flex min-w-0 items-start justify-between gap-1">
-      <span class="flex min-w-0 items-center">
-        <PresetName />
-        <PresetMenu />
+  <div ref="cell" class="absolute inset-ring inset-ring-hair-2" :style>
+    <PresetMenu :anchor="cell">
+      <span class="flex shrink-0 items-center gap-px">
+        <IconButton label="Save preset" class="h-6 w-6.5" :disabled="!actions.save" @click="savePreset">
+          <SymbolIcon name="save" />
+        </IconButton>
+        <IconButton label="Reset to preset" class="h-6 w-6.5" :disabled="!actions.reset" @click="resetPreset">
+          <SymbolIcon name="reset" />
+        </IconButton>
       </span>
-      <span v-if="snapshot" class="shrink-0 pt-0.75 pr-1 text-value whitespace-nowrap text-ink-3">
-        {{ snapshot.page }} / {{ snapshot.pages }}
-      </span>
-    </span>
-    <span class="flex items-center gap-px">
-      <IconButton label="New preset" class="h-6 w-6.5" :disabled="!actions.create" @click="createPreset">
-        <SymbolIcon name="create" />
-      </IconButton>
-      <IconButton label="Save preset" class="h-6 w-6.5" :disabled="!actions.save" @click="savePreset">
-        <SymbolIcon name="save" />
-      </IconButton>
-      <IconButton label="Reset to preset" class="h-6 w-6.5" :disabled="!actions.reset" @click="resetPreset">
-        <SymbolIcon name="reset" />
-      </IconButton>
-      <IconButton label="Delete preset" class="h-6 w-6.5" :disabled="!actions.remove" @click="removePreset">
-        <SymbolIcon name="delete" />
-      </IconButton>
+    </PresetMenu>
+    <i v-if="differs" class="absolute top-1 right-1 size-1.25 rounded-full bg-accent" aria-label="Differs from the preset" />
+    <span v-if="snapshot" class="absolute right-2.25 bottom-0.75 left-2.25 flex h-6 items-center truncate text-value text-ink-3">
+      Page&nbsp;<span class="text-ink-2">{{ snapshot.page }} / {{ snapshot.pages }}</span>
     </span>
   </div>
 </template>

@@ -5,9 +5,11 @@ import { spanStyle, type Pickup } from '../pickup'
 
 // The track of a fader: a bar from the origin (the bottom, or zero of a range across it, with a tick there), segments
 // stacked from the bottom, or a switch (full when on). A bound track shows a mark at its origin at every value. Over it
-// the pickup indicator (`pickup`): a line at the physical position, the travel left outlined. `data-track`: the
-// track whose height a drag in `perform` travels (`FaderDrive`).
-const props = defineProps<{ light: Light; pickup: Pickup | null }>()
+// the pickup indicator (`pickup`): a line at the physical position, the travel left outlined. On top the virtual knob
+// (`knob`, null: none): the outline of a fader knob at the position of the parameter, which a drive moves, filled with
+// the cell so that it hides the ends below; it shows while the pointer would drive the fader (`--hover`). The physical
+// line stays above it. `data-track`: the track whose height a drag in `perform` travels (`FaderDrive`).
+const props = defineProps<{ light: Light; pickup: Pickup | null; knob: number | null }>()
 
 const bar = computed(() => {
   const light = props.light
@@ -36,6 +38,9 @@ const fill = computed(() => {
   <span v-if="pickup" class="track">
     <i v-if="pickup.travel" class="travel" :style="spanStyle(...pickup.travel)" />
     <i class="physical" :style="{ bottom: `calc(${pickup.at * 100}% - 1px)` }" />
+  </span>
+  <span v-if="knob !== null" class="track">
+    <i class="knob" :style="{ bottom: `calc(${knob * 100}% - 4.5px)` }" />
   </span>
 </template>
 
@@ -103,10 +108,22 @@ const fill = computed(() => {
 }
 .physical {
   position: absolute;
+  z-index: 1;
   left: -5px;
   right: -5px;
   height: 2px;
   border-radius: 1px;
   background: var(--color-ink-1);
+}
+/* Wider than the physical line, which it frames once picked up. */
+.knob {
+  position: absolute;
+  left: -7px;
+  right: -7px;
+  height: 9px;
+  border: 1.5px solid var(--lit);
+  border-radius: 3px;
+  background: var(--color-card);
+  opacity: var(--hover);
 }
 </style>

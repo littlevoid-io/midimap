@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './lights.css';
 
 /* Fonts are bundled into the page: it makes no network request. Latin, the weights the map uses. */
 @font-face {
@@ -47,19 +48,6 @@
 [data-icon='play'],
 [data-icon='square'] {
   --icon-size: 34px;
-}
-
-/* `--flare`: the glow of a light rises to 1 when its value changes and fades back to 0 (`flare.ts`). */
-@property --flare {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-/* `--touch`: the light of a touched control without a binding, from 1 down to 0 (`flare.ts`, `TOUCH_STYLE`). */
-@property --touch {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
 }
 
 /* Tokens of the map. `static`: the scoped styles of the components read them as variables. Surfaces from the ground
@@ -125,15 +113,4 @@
   .dragging .cell.pinned * {
     cursor: not-allowed !important;
   }
-}
-
-/* The glow of every light: faint at rest, a second, wider one while `--flare` runs (at 0 it lies under the light).
-   Boxes cast it with shadows, SVG and glyphs with filters. `--glow`: the lit tone with alpha (`tones.ts`). */
-@utility glow {
-  box-shadow:
-    0 0 4px var(--glow),
-    0 0 calc(var(--flare) * 14px) calc(var(--flare) * 2px) var(--glow);
-}
-@utility glow-svg {
-  filter: drop-shadow(0 0 calc(var(--flare) * 6px) var(--glow)) drop-shadow(0 0 1.5px var(--glow));
 }

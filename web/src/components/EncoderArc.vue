@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { arcsOf, pickupArcs } from '../arcs'
+import { arcsOf, knobRect, pickupArcs } from '../arcs'
 import type { Light } from '../lights'
 import type { Pickup } from '../pickup'
 
 // The ring of an encoder: the track and the unlit segments, the mark at the origin, the lit arcs with the glow; over
-// them the pickup indicator (`pickup`): a tick at the physical position, the travel left outlined.
+// them the pickup indicator (`pickup`): a tick at the physical position, the travel left outlined; on top the virtual
+// knob (`knob`, null: none): an outlined cap across the ring at the position of the parameter, which a drive moves,
+// filled with the cell so that it hides the ends below; it shows while the pointer would drive the encoder (`--hover`).
+// The tick stays above it.
 // The `<svg>` is the root: Vue makes an `<svg>` a block only where it is no item of a `v-for` over a constant list.
 // There, paths added on a later update were created in the HTML namespace and drew nothing.
-const props = defineProps<{ light: Light; pickup: Pickup | null }>()
+const props = defineProps<{ light: Light; pickup: Pickup | null; knob: number | null }>()
 const arcs = computed(() => arcsOf(props.light))
 const indicator = computed(() => (props.pickup ? pickupArcs(props.pickup) : null))
 // Butt ends keep the gaps between segments; a continuous light has round ends.
@@ -37,6 +40,7 @@ const cap = computed(() => (props.light.shape === 'segments' ? 'butt' : 'round')
       />
     </g>
     <path v-if="indicator?.band" :d="indicator.band" class="band" />
+    <rect v-if="knob !== null" v-bind="knobRect(knob)" class="knob" />
     <path v-if="indicator" :d="indicator.tick" class="tick" />
   </svg>
 </template>
@@ -73,5 +77,12 @@ const cap = computed(() => (props.light.shape === 'segments' ? 'butt' : 'round')
   stroke: var(--color-ink-1);
   stroke-width: 1.5;
   stroke-linecap: round;
+}
+.knob {
+  fill: var(--color-card);
+  stroke: var(--lit);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  opacity: var(--hover);
 }
 </style>

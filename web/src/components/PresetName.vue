@@ -1,14 +1,21 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue'
-import { actions, current, differs, naming, renamePreset } from '../state/presets'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { overflows } from '../overflow'
+import { LIVE } from '../presets'
+import { actions, current, naming, renamePreset } from '../state/presets'
 import MapTooltip from './MapTooltip.vue'
+import SymbolIcon from './SymbolIcon.vue'
 
-// The name of the current preset, `No preset` without one, in `text-base`: `preset<n>` and `No preset` fit the cell
-// beside the menu and the page. An accent dot while the surface differs from it. Clicked, the name is edited in place
-// (as in `GroupName`): Enter, or leaving the field, renames the preset; Escape leaves the name as it was. After New the
-// field opens for the new preset once it is current.
+// The name of the current preset, set like the label of a control; the live state: `Live` in a quieter ink after its
+// icon. The name, its field and `Live` share one box (`h-6 px-1.75`, as `GroupName`): the text keeps its place when the
+// hover fill shows or the field opens. Clicked, the name is edited in place: Enter, or leaving the field, renames the
+// preset; Escape leaves the name as it was. After New the field opens for the new preset once it is current. A cut
+// name shows in full in the tooltip.
 const draft = ref<string | null>(null)
 const field = useTemplateRef<HTMLInputElement>('field')
+const text = useTemplateRef<HTMLElement>('text')
+const clipped = ref(false)
+const tip = computed(() => (clipped.value ? `Rename ${current.value}` : 'Rename preset'))
 
 async function edit(): Promise<void> {
   if (!actions.value.rename) return
@@ -36,20 +43,22 @@ watch(current, (name) => {
     ref="field"
     v-model="draft"
     aria-label="Name of the preset"
-    class="field-sizing-content h-7 max-w-full min-w-12 rounded-control bg-ground/60 px-1 text-base/6 outline-none select-text"
+    class="field-sizing-content h-6 max-w-full min-w-12 rounded-control bg-ground/60 px-1.75 text-label font-medium outline-none select-text"
     @keydown.enter="commit"
     @keydown.escape="draft = null"
     @blur="commit"
   />
-  <MapTooltip v-else-if="current" text="Rename preset">
+  <MapTooltip v-else-if="current" :text="tip">
     <span
       role="button"
-      class="flex h-7 min-w-0 items-center gap-1.5 rounded-control px-1 hover:bg-white/12 active:bg-white/20"
+      class="flex h-6 min-w-0 grow items-center rounded-control px-1.75 text-label font-medium text-ink-1 hover:bg-white/12 active:bg-white/20"
+      @pointerenter="clipped = overflows(text)"
       @click="edit"
     >
-      <span class="truncate text-base/6 text-ink-1">{{ current }}</span>
-      <i v-if="differs" class="size-1.5 shrink-0 rounded-full bg-accent" aria-label="Differs from the preset" />
+      <span ref="text" class="truncate">{{ current }}</span>
     </span>
   </MapTooltip>
-  <span v-else class="shrink-0 px-1 text-base/7 whitespace-nowrap text-ink-3">No preset</span>
+  <span v-else class="flex h-6 min-w-0 grow items-center gap-1 px-1.75 text-label font-medium text-ink-2">
+    <SymbolIcon name="live" :size="16" class="text-ink-3" />{{ LIVE }}
+  </span>
 </template>

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { LINE_TONES, NAME, type Line } from '../cells'
 import type { Light } from '../lights'
-import { pickupOf } from '../pickup'
+import { knobOf, pickupOf } from '../pickup'
 import type { ControlState } from '../protocol'
 import { positions } from '../state/positions'
 import FaderTrack from './FaderTrack.vue'
 
 // A fader: label and value line at the top, name at the end of the value line, the track with the pickup indicator
-// below.
+// and the virtual knob below.
 defineProps<{ control: ControlState; line: Line; light: Light }>()
 </script>
 
@@ -22,5 +22,5 @@ defineProps<{ control: ControlState; line: Line; light: Light }>()
     <span class="truncate text-value" :class="LINE_TONES[line.tone]">{{ line.text }}</span>
     <span :class="NAME">{{ control.control }}</span>
   </span>
-  <FaderTrack :light :pickup="pickupOf(control, positions)" />
+  <FaderTrack :light :pickup="pickupOf(control, positions)" :knob="knobOf(control)" />
 </template>

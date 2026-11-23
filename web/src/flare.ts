@@ -1,4 +1,4 @@
-// The glow of a light rises when its value changes, then fades back: `--flare` (registered in `styles.css`) runs from
+// The glow of a light rises when its value changes, then fades back: `--flare` (registered in `lights.css`) runs from
 // 1 to 0 on the element. A touch of a control without a binding also runs `--touch`, which holds its neutral light
 // and fades it out with the tail of the glow.
 import { watch, type Ref, type WatchSource } from 'vue'

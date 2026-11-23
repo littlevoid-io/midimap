@@ -7,8 +7,8 @@ import { box } from '../state/lasso'
 // The tooltip of every element of the page: the slot is its trigger. `shortcut`: the key that does the same, shown
 // after the text. It never opens while something is dragged, a rectangle is drawn or the host drops: a request to
 // open then is dropped, so it stays closed until the pointer enters again. The content takes no pointer: it never
-// hides a cell from a drag, the lasso or `zoneAt`.
-defineProps<{ text: string; shortcut?: string }>()
+// hides a cell from a drag, the lasso or `zoneAt`. `disabled`: it does not open (e.g. a name that is not cut).
+defineProps<{ text: string; shortcut?: string; disabled?: boolean }>()
 const busy = computed(() => Boolean(dragged.value || box.value || dropping.value))
 const open = ref(false)
 
@@ -18,7 +18,7 @@ function change(value: boolean): void {
 </script>
 
 <template>
-  <TooltipRoot :open="open && !busy" @update:open="change">
+  <TooltipRoot :open="open && !busy" :disabled @update:open="change">
     <TooltipTrigger as-child>
       <slot />
     </TooltipTrigger>

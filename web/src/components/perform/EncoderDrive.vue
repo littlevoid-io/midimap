@@ -25,7 +25,7 @@ const gesture = new Gesture(
 <template>
   <span
     class="drive absolute inset-0 touch-none"
-    :class="{ 'cursor-move': area.shown.value, held: area.held.value }"
+    :class="{ 'cursor-move': area.shown.value, held: area.held.value, aimed: area.aimed.value }"
     @pointerdown="gesture.pressed($event, TRAVEL)"
     @pointermove="gesture.moved($event)"
     @pointerup="gesture.released($event)"

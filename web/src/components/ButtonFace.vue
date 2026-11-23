@@ -10,7 +10,7 @@ import LightIcon from './LightIcon.vue'
 // A button. Bound: its label, and below it its light with the item of a menu; unbound: the printed legend and a
 // neutral dash. With a printed icon the icon is its light (`LightIcon`), in the middle of the cell, under the label.
 // The name takes the place of the legend, and on an icon also of the label; else it ends the light line. A recall
-// warning shows below an icon.
+// warning shows below an icon. While the pointer would press the button (`--hover`), an outline frames the light.
 const props = defineProps<{ control: ControlState; line: Line; light: Light }>()
 const icon = computed(() => (isIcon(props.control.icon) ? props.control.icon : null))
 const bound = computed(() => Boolean(props.control.target))
@@ -53,3 +53,19 @@ const showsLegend = computed(() => props.control.legend && !labelled.value)
     {{ line.text }}
   </span>
 </template>
+
+<style scoped>
+/* The light (`ButtonLight`, `LightIcon`) is positioned. */
+[data-led]::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid var(--lit);
+  border-radius: 5.5px;
+  opacity: var(--hover);
+  pointer-events: none;
+}
+[data-icon][data-led]::after {
+  border-radius: 9px;
+}
+</style>

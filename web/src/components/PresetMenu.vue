@@ -1,44 +1,50 @@
 <script setup lang="ts">
-import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
+import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import { ref } from 'vue'
-import { current, presets, recall } from '../state/presets'
+import { presets } from '../state/presets'
 import IconButton from './IconButton.vue'
+import PresetName from './PresetName.vue'
+import PresetRow from './PresetRow.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
-// The presets in the folder, in a popover (as `ColorMenu`): a pick recalls one; the current one is checked.
+// The top line of the preset cell: the name and the button of the list, as wide as the line leaves beside the buttons
+// of the slot. The list is a popover (as `ColorMenu`) below
+// `anchor`, the cell: the live state, a divider, then the presets in the folder. It closes on a recall and on New; a
+// duplicate or a delete keeps it open.
+defineProps<{ anchor: HTMLElement | null }>()
 const open = ref(false)
 
-function pick(name: string): void {
-  open.value = false
-  recall(name)
+// Closing focuses the trigger, unless the name field of a new preset has the focus already.
+function closeFocus(event: Event): void {
+  if (document.activeElement instanceof HTMLInputElement) event.preventDefault()
 }
 </script>
 
 <template>
   <PopoverRoot v-model:open="open">
-    <PopoverTrigger as-child>
-      <IconButton label="Recall a preset" class="h-7 w-5.5 shrink-0"><SymbolIcon name="expand" /></IconButton>
-    </PopoverTrigger>
+    <PopoverAnchor :reference="anchor ?? undefined" as-child>
+      <span class="absolute top-0.25 right-0.75 left-0.5 flex items-center gap-1">
+        <span class="flex min-w-0 grow items-center">
+          <PresetName />
+          <PopoverTrigger as-child>
+            <IconButton label="Recall a preset" class="ml-auto h-6 w-5 shrink-0"><SymbolIcon name="expand" /></IconButton>
+          </PopoverTrigger>
+        </span>
+        <slot />
+      </span>
+    </PopoverAnchor>
     <PopoverPortal>
       <PopoverContent
         side="bottom"
         align="start"
         :side-offset="6"
         :collision-padding="4"
-        class="z-20 flex max-h-72 min-w-40 flex-col overflow-y-auto rounded-plate bg-glass p-2 inset-ring inset-ring-hair-2 backdrop-blur-glass"
+        class="z-20 flex max-h-72 w-max max-w-64 min-w-48 flex-col overflow-y-auto rounded-plate bg-glass p-2 inset-ring inset-ring-hair-2 backdrop-blur-glass"
+        @close-auto-focus="closeFocus"
       >
-        <button
-          v-for="name in presets"
-          :key="name"
-          class="flex h-7 items-center gap-1.5 rounded-control pr-2.5 pl-1.5 text-label hover:bg-white/14 hover:text-ink-1"
-          :class="name === current ? 'text-ink-1' : 'text-ink-2'"
-          :aria-current="name === current"
-          @click="pick(name)"
-        >
-          <SymbolIcon name="check" :size="16" :class="{ invisible: name !== current }" />
-          <span class="truncate">{{ name }}</span>
-        </button>
-        <span v-if="!presets.length" class="px-2 py-1 text-value text-ink-3">No presets</span>
+        <PresetRow name="" @close="open = false" />
+        <i v-if="presets.length" class="mx-1.5 my-1 h-px shrink-0 bg-hair-2" />
+        <PresetRow v-for="name in presets" :key="name" :name @close="open = false" />
       </PopoverContent>
     </PopoverPortal>
   </PopoverRoot>

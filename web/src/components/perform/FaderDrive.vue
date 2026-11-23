@@ -31,7 +31,7 @@ function pressed(event: PointerEvent): void {
 <template>
   <span
     class="drive absolute inset-0 touch-none"
-    :class="{ 'cursor-ns-resize': area.shown.value, held: area.held.value }"
+    :class="{ 'cursor-ns-resize': area.shown.value, held: area.held.value, aimed: area.aimed.value }"
     @pointerdown="pressed"
     @pointermove="gesture.moved($event)"
     @pointerup="gesture.released($event)"

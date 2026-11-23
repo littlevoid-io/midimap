@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { ControlState } from '../src/protocol'
-import { classify, holds, parametersOf, restoring, SELECTION } from '../src/selection'
+import { classify, handleOf, holds, parametersOf, restoring, SELECTION } from '../src/selection'
 import { control } from './controls'
 
 function bound(name: string, group = '', auto = false): ControlState {
@@ -106,6 +106,31 @@ test('no parameters without a binding that drives one', () => {
   expect(parametersOf(classify(pick(4), CONTROLS))).toBeNull()
   expect(parametersOf(classify([page], [page]))).toBeNull()
   expect(parametersOf(classify([page, CONTROLS[3]], [page, CONTROLS[3]]))).toEqual(SELECTION)
+})
+
+test('the handle drags the one binding, or the selected bindings', () => {
+  const labelled = control('k1', { target: 'a:k1', label: 'Level' })
+  expect(handleOf(classify([labelled], [labelled]))).toEqual({
+    target: { kind: 'control', name: 'k1' },
+    text: 'Level',
+    tip: 'Drag binding',
+    fixed: false,
+  })
+  expect(handleOf(classify(pick(3, 4), CONTROLS))?.target).toEqual({ kind: 'control', name: 'k4' })
+  const several = { target: SELECTION, text: '3 bindings', tip: 'Drag bindings', fixed: false }
+  expect(handleOf(classify(pick(0, 3, 4, 7), CONTROLS))).toEqual(several)
+})
+
+test('no handle without a binding or for a whole group', () => {
+  expect(handleOf(classify(pick(4, 9), CONTROLS))).toBeNull()
+  expect(handleOf(classify(pick(0, 1, 2), CONTROLS))).toBeNull()
+})
+
+test('a handle is fixed while every binding is pinned', () => {
+  const pins = [control('k1', { target: 'a:k1', pinned: true }), control('k2', { target: 'a:k2', pinned: true })]
+  expect(handleOf(classify(pins, pins))?.fixed).toBe(true)
+  expect(handleOf(classify(pins.slice(0, 1), pins))?.fixed).toBe(true)
+  expect(handleOf(classify([pins[0], CONTROLS[3]], [pins[0], CONTROLS[3]]))?.fixed).toBe(false)
 })
 
 test('a target is held by kind and name', () => {

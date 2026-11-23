@@ -2,13 +2,14 @@
 // in `edit` (an experiment, `drivesInEdit`) only the shape of the control (`shape`, a selector in the cell: the LED of
 // a button, the track of a fader, the arc of an encoder) grown by `pad` px. A press the drive takes is marked
 // (`preventDefault`): the cell leaves it alone, so it starts no cell drag and changes no selection. Any other press
-// goes on to the cell.
+// goes on to the cell. While the pointer is over the hit area or the drive holds it, the drive is `aimed`: the cell
+// shows the value hover (`ControlCell.css`) instead of its own.
 import { computed, ref } from 'vue'
 import { isNear } from '../../gestures'
 import { performing } from '../../state/mode'
 
 export class Area {
-  // The pointer is over the hit area in `edit`, no button held.
+  // The pointer is over the hit area, no button held.
   private readonly over = ref(false)
   // The last press was the drive's: its click selects nothing.
   private taken = false
@@ -16,6 +17,8 @@ export class Area {
   readonly held = ref(false)
   // The cursor of the drive shows: over the cell in `perform`, over the hit area in `edit`.
   readonly shown = computed(() => performing.value || this.over.value)
+  // A press would drive the control, or a drag of the drive goes on.
+  readonly aimed = computed(() => this.over.value || this.held.value)
 
   constructor(
     private readonly shape: string,
@@ -45,7 +48,7 @@ export class Area {
     return shape ? isNear(shape.getBoundingClientRect(), { x: event.clientX, y: event.clientY }, this.pad) : false
   }
 
-  // The pointer moved over the cell; a held button keeps the cursor of its drag.
+  // The pointer moved over the cell; a held button keeps the cursor and the hover of its drag.
   hovered(event: PointerEvent): void {
     if (!event.buttons) this.over.value = this.reaches(event)
   }

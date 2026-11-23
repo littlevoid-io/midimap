@@ -1,4 +1,5 @@
-// The preset actions of the page: which are enabled, and the messages they send; the mode switch.
+// The preset actions of the page: which are enabled, and the messages they send; the presets of the state; the mode
+// switch.
 import { beforeEach, expect, test, vi } from 'vitest'
 import { enabled } from '../src/presets'
 import type { Snapshot } from '../src/protocol'
@@ -18,6 +19,7 @@ const STATE: Snapshot = {
   device: '',
   mode: 'edit',
   editDrive: true,
+  presets: ['intro', 'outro'],
   preset: 'intro',
   differs: true,
   note: '',
@@ -42,16 +44,33 @@ test('the enabled actions follow the state of the host', () => {
   expect(presets.actions.value).toMatchObject({ save: false, reset: false, remove: true })
 })
 
-test('save, reset and delete act on the current preset; a pick recalls by name', () => {
+test('the names and the current preset come with the state; the live state is the empty name', () => {
+  expect([presets.presets.value, presets.current.value]).toEqual([['intro', 'outro'], 'intro'])
+  update({ ...STATE, presets: ['intro', 'outro', 'preset3'], preset: '' })
+  expect([presets.presets.value, presets.current.value]).toEqual([['intro', 'outro', 'preset3'], ''])
+  expect(presets.actions.value).toEqual({ create: true, rename: false, save: false, reset: false, remove: false })
+})
+
+test('any preset can be copied or deleted by name; a pick of the live state recalls the empty name', () => {
+  presets.duplicatePreset('outro')
+  presets.removePreset('outro')
+  presets.recall('')
+  const act = { type: 'act', control: '', insert: false }
+  expect(vi.mocked(send).mock.calls.map(([message]) => message)).toEqual([
+    { ...act, action: 'add', target: { kind: 'preset', name: 'outro' } },
+    { ...act, action: 'remove', target: { kind: 'preset', name: 'outro' } },
+    { ...act, action: 'recall', target: { kind: 'preset', name: '' } },
+  ])
+})
+
+test('save and reset act on the current preset; a pick recalls by name', () => {
   presets.savePreset()
   presets.resetPreset()
-  presets.removePreset()
   presets.recall('outro')
   const act = { type: 'act', control: '', insert: false }
   expect(vi.mocked(send).mock.calls.map(([message]) => message)).toEqual([
     { ...act, action: 'save', target: INTRO },
     { ...act, action: 'reset', target: INTRO },
-    { ...act, action: 'remove', target: INTRO },
     { ...act, action: 'recall', target: { kind: 'preset', name: 'outro' } },
   ])
 })
