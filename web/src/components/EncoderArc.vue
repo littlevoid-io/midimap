@@ -46,10 +46,8 @@ const cap = computed(() => (props.light.shape === 'segments' ? 'butt' : 'round')
 </template>
 
 <style scoped>
-/* The parent places the ring. */
+/* The parent places and sizes the ring; its lines scale with it. */
 .arc {
-  width: 26px;
-  height: 26px;
   overflow: visible;
   fill: none;
   stroke-width: 2.5;

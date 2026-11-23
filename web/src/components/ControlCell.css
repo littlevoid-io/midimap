@@ -30,6 +30,10 @@
   overflow: hidden;
   border-radius: inherit;
 }
+/* The encoder face places its ring by the size of the cell (`EncoderFace`). */
+.encoder .face {
+  container: face / size;
+}
 .bound {
   background: var(--color-card);
   cursor: grab;

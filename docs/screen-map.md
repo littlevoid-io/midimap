@@ -23,6 +23,15 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 - Icons: `dashboard_2_edit` for `Edit`, `instant_mix` for `Perform`.
 - A pick sends `switch`; the host holds the mode. A click on the current mode keeps it.
 
+## Encoder size
+
+- The ring is 26 px, right of the value line.
+- A cell of 38 x 78 px or larger puts the ring above the value line.
+- There it grows: 6 px from the right, 4 px from the label and value lines.
+- The left space is at least 6 px; a narrow cell keeps the ring above the value line.
+- Ring, lit arcs, pickup indicator and virtual knob scale with it (`viewBox` of `EncoderArc`).
+- A container query on the face (`EncoderFace`): cell sizes follow the profile, not the viewport.
+
 ## Tooltips
 
 - Every icon button, mode item, page map, preset name, group and binding name has a tooltip (`MapTooltip`).
