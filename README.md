@@ -3,8 +3,8 @@
 Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curves, pages, colors, display text and a screen map.
 
 - Built: `surface.tox` with map file, default bindings, pages, groups, auto-map, pins, curves, screen map, reconnect, generic driver.
-- Built: values from the screen map (`Perform`), presets and the live state (default folder `presets`).
-- Not built: the web host.
+- Built: values from the screen map (`Perform`, drive in `Edit`), presets and the live state, the `Actions` page.
+- Not built: the web host, copy and paste across presets.
 
 ## Setup
 
@@ -16,6 +16,8 @@ Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curv
 - Other controllers: wire a profile table to input 0, a driver table to input 1.
 - Targets: `<owner path below Root>:<par>`, e.g. `geo1/noise1:Amp`; `.:Par` for a par of `Root`.
 - Screen map: turn `Map` on, pulse `Openmap`.
+- Presets: files in `Presetfolder` (default `presets`; empty = project folder); `Live` is the state without a preset.
+- Actions on buttons: drag a pulse of the `Actions` page (e.g. `Next Preset`) onto a button cell.
 
 ## Key commands
 
@@ -46,6 +48,8 @@ Page, in `web/`:
 - An edit shows only after play: no device and a paused timeline.
 - Wrong `Mapurl`: with several network adapters it takes the last address.
 - An icon draws nothing: its name is not in `web/src/icons.ts`.
+- No mouse wheel on the map: `Mouse Wheel` of the `view` panel is off.
+- Known issues: [PLAN](PLAN.md#upcoming-fixes-2026-11-22).
 
 ## Docs
 

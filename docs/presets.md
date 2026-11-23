@@ -52,10 +52,15 @@ flowchart TD
 - Delete of another preset changes nothing live; undo writes its files back.
 - Reset of a control, a selection, a group or the auto group: the values of its targets only.
 - Names are file stems; refused, with a footer note: empty, taken (case ignored), `\/:*?"<>|`.
-- Also refused: control characters, a space or dot at the end, `next`, `previous`, `_live`.
+- Also refused: control characters, a space or dot at the end, `_live`, the action names.
+- Action names (case ignored): `next`, `previous`, `new`, `save`, `reset`.
+- A file with an action name still lists, recalls and steps; only `preset.<name>` cannot reach it.
 - A recall replaces `table_map`; a missing file of the preset is skipped.
 - Device actions: `preset.<name>` (lit while current); `preset.next`, `preset.previous` cycle the named presets.
 - From the live state `preset.next` recalls the first preset by name, `preset.previous` the last.
+- `preset.new`: New. `preset.save`: Save. `preset.reset`: Reset. Save and Reset do nothing in Live.
+- `preset.save`, `preset.reset` buttons are lit while the surface differs (`differs`; off with `Marks` off).
+- Same actions as pulses on page `Actions` ([component.md](component.md#actions)).
 - A profile `default` may name a preset action. Pin `preset.*` rows: a recalled map without them loses the button.
 
 ## Naming
@@ -106,6 +111,7 @@ flowchart TD
 - Cell mark (`changed`): the first binding of the control differs; page shown only.
 - The map differs: its rows differ from `<name>.map.tsv`; another order alone is no change.
 - `differs`: a value or the map differs; refreshed by each flush, no file read.
+- A flush follows the controls of the page shown: an edit of a target on another page waits.
 - `Marks` off (`Change Marks`): no `changed`, `differs` false; recall warnings still show.
 - Recall warning: `missing` (par not found) or `driven` (expression, export) on each control naming it.
 - The warning clears when the par can be written again, its rows change, or another recall runs.

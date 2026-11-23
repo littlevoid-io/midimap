@@ -47,6 +47,28 @@ Pars and TouchDesigner behavior of `surface.tox`. Network: [architecture.md](arc
 - `Controls`: a header per kind, a separator per row of the device.
 - Page `Surface` has the sections `Device`, `Map`, `Presets`, `Auto-map` and `Screen Map`.
 
+## Actions
+
+Page `Actions`: one pulse per action; the preset actions start a section.
+
+| Par | Label | Action |
+|---|---|---|
+| `Pagenext` | Next Page | `page.next` |
+| `Pageprevious` | Previous Page | `page.previous` |
+| `Pageadd` | Add Page | `page.add` |
+| `Pageremove` | Remove Page | `page.remove` |
+| `Presetnext` | Next Preset | `preset.next` |
+| `Presetprevious` | Previous Preset | `preset.previous` |
+| `Presetnew` | New Preset | `preset.new` |
+| `Presetsave` | Save Preset | `preset.save` |
+| `Presetreset` | Reset Preset | `preset.reset` |
+
+- Names, labels, order: `ACTION_PARS` from `ACTIONS` (`core/rows.py`); `Build` adds the page.
+- A pulse runs the action through `SurfaceExt.Apply`, as a device button: same undo steps.
+- After a pulse `parexec_surface` sends the state to the screen map.
+- A pulse from a script runs its action after that script, not inside it.
+- A drop of one of these pars on a button binds its action ([mapping.md](mapping.md#drops)).
+
 ## Presets
 
 - Model, actions and marks: [presets.md](presets.md).
@@ -82,7 +104,7 @@ Pars and TouchDesigner behavior of `surface.tox`. Network: [architecture.md](arc
 - Toggles read 0 / 1, menus their index on the control pars.
 - Pulse targets are pulsed on press and not bound.
 - Targets driven by an expression or an export are not written.
-- Pars of the surface COMP are not bound.
+- Pars of the surface COMP are not bound; its `Actions` pars bind their actions instead.
 - A renamed or moved owner, or a renamed par, keeps its rows; table and file are rewritten.
 - An owner rename is followed at once (`opexec_targets`).
 - A par rename is followed at the next bind: page change, table change, `Reload`.

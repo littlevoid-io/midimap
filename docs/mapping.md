@@ -16,6 +16,14 @@ Rules of drops, groups, the auto group, pins, pages and undo. Screen map: [scree
 - `Builtin` on: built-in pars too, after custom ones, without the family's common pages.
 - Common pages: `Common`; COMPs also `Extensions`; SOPs none.
 - A dropped par with a row on the page keeps its group and color: the row moves.
+- An `Actions` par of the surface dropped on a button binds its action (`preset.next`), not the par.
+- So the map stays portable: an action target does not depend on where the surface sits.
+- On an encoder or fader an action par binds nothing: footer `Actions go on buttons`.
+- A drop with an action par binds only the actions among its pars; other surface pars bind nothing.
+- The action row carries the current page, as any drop; pin it to keep it on every page.
+- A pinned button refuses it: footer `Pinned: unpin to change`.
+- A dragged par arrives as `ParGroup` or `Par`; both bind the same.
+- Other surface pars are still accepted while dragged; their drop does nothing, without a note.
 - A new row carries the current page; it replaces rows of that page on its control or target.
 - Rows without a page stay; the page row covers them on its control.
 - Every edit is written to `table_map`, and through it to the map file.

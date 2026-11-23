@@ -8,7 +8,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 |---|---|
 | `tables` | tsv rules |
 | `profile` | `Control`, `parseProfile` |
-| `rows` | `Row`, `parseMap`, `toCells`, `renamed`, `pinned`, `withPage`, `withoutPage` |
+| `rows` | `Row`, `ACTIONS`, `ACTION_PARS`, `parseMap`, `toCells`, `renamed`, `pinned`, `withPage`, `withoutPage` |
 | `events` | `Input`, `Write`, `Action`, `State` |
 | `params`, `values` | `Param`, `Binding`; value math |
 | `pages` | `bindings`, `layered`, `shown`, `pageNote` |
@@ -57,7 +57,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `ports` | `Ports`: `table_device`, whether the MIDI operators opened the ports |
 | `targets` | `find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill` |
 | `writes` | `applied`: the write loop of `Apply`; returns the skipped targets |
-| `pars` | Page `Surface`: sections, enable expressions, `MODES` of `Mode` |
+| `pars` | Page `Surface`: sections, enable expressions, `MODES` of `Mode`; page `Actions` |
 | `controls` | Page `Controls`: one par per control, `controlPar`, `controlLayout` |
 | `files` | Preset files: `readPreset`, `writePreset` (atomic), `removePreset`, `movePreset`, `renamePreset`, `renamePresets` |
 | `captures` | `capture`: the values of found, writable, capturable targets |

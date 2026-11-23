@@ -48,7 +48,7 @@ pagedown	page.next	-	-	-	-	-	-	-	-	1
 
 | Column | Default | Content |
 |---|---|---|
-| `target` | | `<owner>:<parameter>`, `page.<next, previous, add, remove>`, `preset.<next, previous, name>` |
+| `target` | | `<owner>:<parameter>`, `page.<next, previous, add, remove>`, `preset.<next, previous, new, save, reset, name>` |
 | `page` | every page | Page from 1; replaces the every-page rows of its control there, except pinned |
 | `mode` | by parameter | `range`, `toggle` (press flips `min` / `max`), `pulse` (`max` while pressed) |
 | `min`, `max` | parameter range | Output range; `min` above `max` inverts |
@@ -64,6 +64,8 @@ pagedown	page.next	-	-	-	-	-	-	-	-	1
 - A file may lack the columns after `target`: the next edit writes them.
 - A `pin` with a `page` is a parse error.
 - `preset.<name>`: recalls that preset; default label `<name>`. `preset.next`, `preset.previous`: by name.
+- `preset.new`: a new preset from the surface. `preset.save`, `preset.reset`: of the current preset.
+- `preset.<next, previous, new, save, reset>` are actions: a preset with such a name cannot be bound.
 
 ## Values
 

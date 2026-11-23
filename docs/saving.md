@@ -98,8 +98,9 @@ sequenceDiagram
 
 - Verified in TouchDesigner 2025.33230 (read only): `surface` pars and tables as in the table; `dirty` false.
 - Verified in TouchDesigner: Execute DAT `projectpresave`, `projectpostsave`; callbacks in `tdutils/DATScripts/executeDAT.py`.
-- Verified in TouchDesigner: `projectpresavepulse` of `execute_save` runs `onProjectPreSave`; a real project save not tested.
-- Verified by the pulse (2026-11-22, superseded by the live state): a new folder got `default`; with `default` there, `preset1`.
+- Verified in TouchDesigner: `projectpresavepulse` of `execute_save` runs `onProjectPreSave`.
+- Seen 2026-11-22: a real project save in the live state wrote both `_live` files.
+- Verified by the pulse (2026-11-22, superseded by the live state): a new folder got `default`; with `default` there, a numbered name.
 - Verified in docs: `reloadcustom`, `savebackup`, Table DAT `syncfile`, `write`, `tdu.Dependency`.
 - Verified in code: `comp/device.py`, `comp/mapping.py`, `comp/targets.py`, `comp/undo.py`, `view/view.py`.
 - Assumed: dirty rules, Script DAT output not saved, `project.save()` fires the callback, native Ctrl+S save.
