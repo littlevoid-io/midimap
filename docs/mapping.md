@@ -1,0 +1,91 @@
+# Mapping
+
+Rules of drops, groups, the auto group, pins, pages and undo. Screen map: [screen-map.md](screen-map.md).
+
+## Drops
+
+- A parameter dropped on a control binds on the current page, replacing what is there.
+- The pars of a par group (`Tint` r, g, b) fill that control and the next of its kind.
+- Left quarter of a control, or the gap before it: insert.
+- Insert shifts the bindings from that control to the next free one; none free: nothing.
+- An operator dropped on a control writes its custom pars from there, as a group.
+- Custom pars taken: enabled, writable, constant mode.
+- Dropped off a control, the layout starts at the first one.
+- Layout: toggles, pulses on buttons; the rest on encoders, then faders; bound controls skipped.
+- Pars without a control on the page go to the pages after.
+- `Builtin` on: built-in pars too, after custom ones, without the family's common pages.
+- Common pages: `Common`; COMPs also `Extensions`; SOPs none.
+- A dropped par with a row on the page keeps its group and color: the row moves.
+- A new row carries the current page; it replaces rows of that page on its control or target.
+- Rows without a page stay; the page row covers them on its control.
+- Every edit is written to `table_map`, and through it to the map file.
+
+## Colors
+
+- A dropped par or operator gets the palette color of lowest weight.
+- Weight: 1 per map row with that color, 3 more per row on a neighbor control.
+- Ties: colors tried in an order that keeps each far from the one before.
+- Pars of one drop share a color; a group with a color keeps it.
+- A saved auto group gets a color. Palette: `core/colors.py`, `spec/palette.json`.
+
+## Groups
+
+- A group: rows with the same `group` cell.
+- A dropped operator names its group by owner path (`geo1/noise1`); renames are followed.
+- Existing rows of its pars move into the group, keeping curve, range, label, color.
+- The group is laid out in the order of the operator's pars.
+- Dropping the operator again lays the group out from the new control.
+- A group move or drop pulls every row of the group's targets into it.
+- A group is an operator's group while all rows target it and it carries its owner path.
+- A par the operator gets later joins its group: next free control after its last row.
+- A join takes the group color, is an undo step, and needs the poll.
+- A par cleared from the group stays out; a change of `Builtin` adds none.
+- A par that is only enabled (a mode shows it) is not new.
+- Ungroup: rows stay, each with a color of its own; the first keeps the group color.
+- Several groups' rows sort by owner path, then by each parameter dialog.
+
+## Auto group
+
+- `Follow` auto-maps the current operator of the network editor: the auto group.
+- Start: the selected control (first in profile order) on the page shown, or the next free.
+- No selection: where the auto group before started.
+- The next selection replaces it; operators without usable pars, the surface and its content are skipped.
+- Memory only: gone with the project or an extension reload.
+- Blue with a dashed edge; `Automapped` names its operator.
+- Tab bar: sort, `Save to map` (rows become a map group), remove; no color, no pin.
+- With `Follow` on, a removed auto group returns while its operator is current.
+- A map row wins over an auto row on its page, by control and target; the auto row hides.
+- Clear on an auto control removes that binding; the par gets no control again.
+- Auto rows stay when another one is cleared, moved or hidden.
+- An added par gets the next free control after the last row; a removed par frees its control.
+- Found by the poll, 4 times a second, about 0.1 ms: TouchDesigner has no event.
+
+## Pins
+
+- Pinned rows keep their controls on every page; a pinned cell has a pin mark.
+- Rows of other pages on those controls move to the next free control of their kind.
+- No room on the page: to the next page with room, else a new page at the end.
+- A group is not split: its rows of that page move together.
+- A row without a page needs a control free on every page; none: `No room to pin`.
+- A group spanning pages is laid out once, parameter order, from its first control.
+- Refused when a kind has fewer free controls than the group has rows.
+- Nothing lands on a pinned control: drops, moves, inserts, group moves, auto-map skip it.
+- A drop on it does nothing: footer `Pinned: unpin to change`, cursor `not-allowed`.
+- Pinned bindings and groups do not move or sort; clear, color, remove work.
+- A par joining a pinned group is pinned, or stays out without a free control.
+- Unpin: the rows get the page shown.
+
+## Pages
+
+- The page after the last one is empty, to fill by drop.
+- The next-page button and `Page` reach it; the device's page buttons stay on pages with rows.
+- `Add a page after this one`: inserts an empty page, shows it; later rows move on.
+- `Remove this page`: deletes the page's rows, shows the page before; later pages move back.
+- Removed auto rows: their pars get no control again in the auto group.
+- Rows without a page stay. Shift + page buttons on the device do the same.
+
+## Undo
+
+- Every edit is a step of the TouchDesigner undo stack (Ctrl+Z, Ctrl+Y).
+- A step brings back the map rows and the auto group; page edits also the page.
+- Steps from before an extension reload do nothing.

@@ -1,0 +1,55 @@
+# Web page
+
+Stack and build of the screen map page in `web/`. Commands: [README](../README.md#key-commands).
+
+## Stack
+
+- Vite, TypeScript, Vue 3, Reka UI, Tailwind 4.
+- `view/view.html` is the build: one file, scripts and styles inlined, committed.
+- A project needs no Node.
+- The Web Render TOP of TouchDesigner 2025.33230 is Chromium 132.
+- TypeScript is pinned to 6: `vue-tsc` 3.3 and `typescript-eslint` 8 do not support 7.
+
+## Structure
+
+- Only `src/state/host.ts` talks to the host; a browser host replaces it.
+- The page owns the geometry: `zones.ts` finds the control at a point (`data-control`).
+- Reka UI gives the color and curve popovers (`ColorMenu`, `CurveMenu`).
+- Tooltips: Reka UI, one `MapTooltip` around any trigger; no native `title` on the page.
+- `TooltipProvider` in `App.vue`: `DELAY_MS`, `SKIP_MS`, `disable-hoverable-content` (the panel pointer can jump).
+- Tooltip content takes no pointer events: `zoneAt` and drops see through it.
+- VueUse measures the grid and the tab.
+- Curves: `src/easing.ts` ports `utils/easing`, checked against `curves` in `spec/vectors.json`.
+- Mode: `src/state/mode.ts` reads `state.mode` and sends `switch`.
+- Gestures: one component per kind in `src/components/perform`, travel, fine, wheel and double-click constants on top.
+- Fader and encoder share `Gesture` (`perform/gesture.ts`): drag, wheel, double click, host `pointer` moves.
+- Hit area of each drive: `perform/area.ts` (`Area`); in `edit` the shape grown by `PAD` px.
+- Gesture maths: `src/gestures.ts` (vitest). `src/state/drive.ts` only sends `drive`: moves once per frame, presses at once.
+- Presets: `src/state/presets.ts` (names, actions), enabled rules in `src/presets.ts`.
+
+## Fixture host
+
+- `npm run dev`, then `/fixture.html`: the page with a fake host, no TouchDesigner.
+- `src/dev/` feeds `state` and `bindings`, applies page messages and logs each with `console.debug`.
+- `?folder=0`: presets off. The build takes `view.html` only: the fixture stays out.
+
+## Look
+
+- Design tokens (colors, fonts, radii, text sizes): `@theme` of `src/styles.css`.
+- Binding colors become OKLCH tones in `src/tones.ts`.
+- IBM Plex Sans and IBM Plex Mono (values) come from `@fontsource`, inlined.
+- The page loads nothing from the network.
+
+## Icons
+
+- Icons are glyphs of Material Symbols Rounded, by code point.
+- Printed icons: `ICONS` in `src/icons.ts`. Page icons: `SYMBOLS` in `src/glyphs.ts`.
+- To add an icon: add its code point there and rebuild.
+- `npm run build` writes `web/generated/symbols.woff2` (not in git): the font cut to those glyphs.
+- Size and weight: `--icon-*` variables in `src/styles.css`.
+
+## Generated files
+
+- `src/protocol.ts`: from `spec/protocol.json` (`npm run types`); not in git.
+- `web/generated/`: not in git.
+- `view/view.html`: built; do not edit.
