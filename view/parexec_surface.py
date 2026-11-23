@@ -5,8 +5,13 @@ from littlelib.utils.extensions.extensions import requireExtension
 
 
 def onValueChange(par: Par, prev) -> None:
-    """`Page`, `Pages`, `Status`, `Automapped`, `Mode`, `Editdrive` or `Preset` of the surface changed."""
-    requireExtension(parent.View, ViewExt).Send()
+    """`Page`, `Pages`, `Status`, `Automapped`, `Mode`, `Editdrive`, `Preset`, `Mapkey` or `Mapkeyed` of the surface
+    changed."""
+    view = requireExtension(parent.View, ViewExt)
+    if par.name in ("Mapkey", "Mapkeyed"):
+        view.Rekey()
+    else:
+        view.Send()
 
 
 def onPulse(par: Par) -> None:

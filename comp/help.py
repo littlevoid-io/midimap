@@ -30,7 +30,11 @@ HELP = {
     "Editdrive": "On: in Edit, a press on the LED of a button, the track of a fader or the arc of an "
                  "encoder drives it, as in Perform; the rest of the cell still selects and drags.",
     "Mapremote":"On: other machines reach the screen map at `Map URL`. No TLS: for trusted networks only.",
-    "Mapurl": "Address of the screen map for another machine. Its key changes with every start.",
+    "Mapurl": "Address of the screen map for another machine, with `Map Key` while `Require Key` is on.",
+    "Mapkeyed": "On: a page needs `Map Key` in its address to load and to connect. Off: every machine that reaches "
+                "the port opens and drives the map; with `Map From Network` on, the whole network.",
+    "Mapkey": "Key of the screen map, saved with the project. Letters, digits, - and _. Empty at start: a new one is "
+              "made. A change closes the open pages.",
     "Mapqr": "Open a window with the QR code of `Map URL`, its link and a Copy button. Does nothing while `Map URL` is empty (`Map From Network` off).",
     "Mapport": "Port of the screen map. One per surface COMP.",
     "Openmap": "Open the screen map in a window.",

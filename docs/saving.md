@@ -1,6 +1,6 @@
 # Saving
 
-Status: the save callback is built (`execute_save`, 2026-11-22); the rest is designed. Plan: [PLAN](../PLAN.md#tox-changes). Inventory: state of 2026-11-22.
+Status: the save callback (`execute_save`, 2026-11-22) and the key as a par of the surface (2026-11-23) are built; the rest of the design is dropped (2026-11-23). Plan: [PLAN](../PLAN.md#tox-changes). Inventory: state of 2026-11-22.
 
 What a project save writes, and which data changes `surface.tox`.
 
@@ -10,16 +10,17 @@ What a project save writes, and which data changes `surface.tox`.
 - In the live state it writes `_live.map.tsv` and `_live.values.tsv`; no preset is created.
 - Callback: `onProjectPreSave` of a new Execute DAT `execute_save` inside `surface`.
 - Tox saves (`savetoxes`, `COMP.save`) run no surface code for now.
-- Goal: an edit changes the target owners' toxes and text files, not `surface.tox`.
-- Today the extension writes 10 kinds of data into `surface` that differ between two saves.
-- Fix: derived state moves to memory; pars keep user settings; tables from memory become Script DATs.
+- Goal: a map edit causes no save of `surface.tox`; a save on purpose stores no key.
+- The extension writes 9 kinds of data into `surface` that differ between two saves.
+- Tested 2026-11-23: those writes do not set `COMP.dirty`, so they stay as they are.
+- The key is `Mapkey` of `surface`: stored in its parent (the toe), cleared before a save of `surface.tox`.
 
 ## Where data lives
 
 - Parent: the toe or tox holding `surface`; with `reloadcustom` off its par values win on load.
 - A tox save also writes the COMP's own pars and every child, so each row below reaches `surface.tox`.
 
-| Data | Written by | Stored in | Surface tox today | Planned |
+| Data | Written by | Stored in | Surface tox today | Planned 2026-11-22 (dropped unless marked built) |
 |---|---|---|---|---|
 | `Status` | `Device._status`, `Load` errors | Parent, `surface.tox` | yes: differs per machine and device | Memory (`tdu.Dependency`); par by expression |
 | `Missing`, `Automapped`, `Pages` | `Mapping.report`, `Bind` | Parent, `surface.tox` | yes: follow targets, selection, map | As `Status` |
@@ -31,7 +32,7 @@ What a project save writes, and which data changes `surface.tox`.
 | `table_bindings`, `table_state` | `Bind`, `Flush` | `surface.tox` | yes: every bind, every value change | Script DATs from memory |
 | `table_device` | `Ports.write`, `Ports.close` | `surface.tox` | yes: empty during a reconnect | Script DAT from `Inport`, `Outport` |
 | `Selected` of `view` | Page message `select` | `surface.tox` (parent of `view`) | yes | Memory |
-| `Key` of `view` | `ViewExt.Build` at every init | `surface.tox`, `view.tox` | yes: new per session; the key lands in git | Memory; `Mapurl`, `Clients` read the member |
+| `Mapkey` | `buildPages` once, while empty; user | Parent, `surface.tox` | no: constant per project; cleared before a tox save | Built 2026-11-23; `Key` of `view` removed |
 | `table_profile`, `text_page` | `syncfile` of `Profile`, `view.html` | `surface.tox`, `view.tox` | no: change with their files | Kept |
 | `Mapurl`, `webserver`, `webrender`, `midiin`, `lfo_poll` pars | Expressions | Expression text | no | Kept |
 | Target par values | Device, page, recall | Target owners | no | Also `<Preset>.values.tsv` on save |
@@ -47,14 +48,21 @@ What a project save writes, and which data changes `surface.tox`.
 - A target par edited in the parameter dialog runs `Flush` inside that context: `table_state` dirties `surface` (assumed).
 - Device and page writes leave the target COMP clean (assumed): `savetoxes` skips it; the values file holds them.
 - `savebackup` is on: `main.toe` also holds a copy of the surface network.
+- Tested 2026-11-23 on a scratch COMP with an external tox, from an MCP call and from a delayed `run`:
+  - No dirty: `bindExpr`, `mode` and value writes of the COMP's own pars; cell and par writes of a child.
+  - Dirty: a child created.
+- Seen 2026-11-23: `surface` clean and `surface.tox` unwritten after the owner checks (drops, pins, pages).
+- Not tested: a write from a callback of an edit in the parameter dialog.
+- So the bindings of page `Controls` do not cause a save of `surface.tox`; a save for another reason stores them.
+- Seen 2026-11-23: `surface` dirty after a par of `view` changed to an expression in `onInitTD`.
 
 ## Rules
 
-- Code writes no par value of `surface` or `view`; pars hold what the user sets.
-- Not met today: `Status`, `Missing`, `Automapped`, `Pages`, `Page`, `Mode`, `Preset`, `Selected`, `Key` (table above).
-- Derived state lives in extension members (`tdu.Dependency`); a read-only par shows it by expression.
-- Operator pars that follow the map use expressions on members, not constants.
-- Tables filled from memory are Script DATs: cooked output, not saved (assumed).
+- Project data lives in pars of `surface`: its parent (the toe) stores them.
+- A member an expression reads must be a dependable property (`TDFunctions.createProperty`).
+- A plain attribute left `webrender` on an old value after an extension reload (seen 2026-11-23).
+- Other derived state (`Status`, `Page`, `Mode`, `Selected`, tables) is written by code: it sets no dirty.
+- A tox is saved on purpose in a default state ([PLAN](../PLAN.md#saving-the-toxes)).
 - A file is written only when its text differs: an unchanged save leaves git clean.
 - No Table DAT has a par that leaves its contents out of a save (`write` only adds a file write).
 
@@ -85,14 +93,14 @@ sequenceDiagram
 - No trigger: `savetoxes` (also its part of Ctrl+S), Ctrl+Alt+S, `COMP.save`, `Save External .tox`.
 - Rejected: Table DAT `write` (Write on Toe Save): order with `onProjectPreSave` unknown, contents stay in the tox.
 
-## Decisions (open)
+## Decisions
 
 | Question | Options | Recommendation |
 |---|---|---|
-| Page shown | `Page` par written by code; memory | Memory; `Page` read-only by expression, turned by device and map |
-| Page `Controls` | Keep bound pars; Parameter Execute DAT on the targets | Parameter Execute DAT, `op` and `pars` by expression; drop the page |
-| Live map | Table DAT synced to `Mapfile`; File In DAT, edits write the file | File In DAT; an edit without a map file stays in memory |
-| Mode | Memory, `Edit` at start; par | Memory |
+| Page shown | `Page` par written by code; memory | Decided 2026-11-23: par written by code |
+| Page `Controls` | Keep bound pars; Parameter Execute DAT on the targets | Decided 2026-11-23: keep the bound pars |
+| Live map | Table DAT synced to `Mapfile`; File In DAT, edits write the file | Decided 2026-11-23: Table DAT |
+| Mode | Memory, `Edit` at start; par | Decided 2026-11-23: par |
 | No current preset at save | Write nothing; create `default`; write the live state | Decided 2026-11-22 (second): write the live state |
 | Tox save hook | None; `OnPreSaveTox` of `savetoxes` (needs no outside reference) | None now; `OnPreSaveTox` later |
 

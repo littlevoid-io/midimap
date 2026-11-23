@@ -18,7 +18,7 @@ flowchart TD
 |---|---|---|
 | Core | `core/`, `drivers/` | Rows, value math, pages, `Session`; no TouchDesigner |
 | Host | `surface.py`, `comp/` | The map, target pars, undo, the device |
-| View | `view/` | Page server, selection, session key |
+| View | `view/` | Page server, selection, key check |
 | Page | `web/` | Layout, geometry, gestures; receives state, sends intents |
 
 - The planned web host mirrors Core in TypeScript, checked against `spec/vectors.json`.
@@ -98,4 +98,4 @@ SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_st
 - `core` and `drivers` import no TouchDesigner.
 - No edit depends on a modifier key.
 - No bridge process; no per-frame Python (the poll runs 4 times a second).
-- The map server is local by default and needs the session key.
+- The map server is local by default and needs the key of the surface (`Mapkey`) while `Mapkeyed` is on.

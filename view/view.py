@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import secrets
 from typing import Any
 
 from littlelib.midi.surface.comp.targets import cells
@@ -26,7 +25,6 @@ from littlelib.utils.params.params import setIfChanged
 
 HELP = {
     "Selected": "Controls selected on the map, separated by spaces.",
-    "Key": "Key of this session; a page needs it to load and to open the socket (set on start).",
 }
 
 
@@ -40,7 +38,7 @@ class ViewExt(LittleExt):
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
-        self._clients = Clients(ownerComp)
+        self._clients = Clients(ownerComp, self._key)
         self._rebuild = Rebuild(ownerComp, self._logger, self._clients.send)
         self.Drags = Drags(self._clients.send)
         self.Panel = Panel(ownerComp, self._clients.send, lambda: parent.Surface.par.Mode.eval() == "perform")
@@ -52,23 +50,30 @@ class ViewExt(LittleExt):
     def Build(self) -> None:
         page = self._params.ensurePage("View", setToCurrent=False)
         self._params.ensureParameter(page, "Selected", "String", "", help=HELP["Selected"])
-        key = self._params.ensureParameter(page, "Key", "String", "", readOnly=True, help=HELP["Key"])
-        key.val = secrets.token_urlsafe(12)
 
     def Serve(self, request: dict[str, Any], response: dict[str, Any]) -> dict[str, Any]:
         """The HTTP response (`access.py`): the page (`text_page`, the file built from `web`) for a GET of `/` with the
-        key of this session, an error page with its status otherwise."""
+        key of the surface, an error page with its status otherwise."""
         page = self.ownerComp.opex("text_page").asType(textDAT).text
-        return respond(response, answer(request, self.ownerComp.par.Key.eval(), page))
+        return respond(response, answer(request, self._key(), page))
 
     def Open(self, client: str, uri: str) -> None:
-        """A page opened the socket: accepted with the key of this session, closed without."""
+        """A page opened the socket: accepted with the key of the surface, closed without."""
         if self._clients.open(client, uri):
             self.Send()
             self.Publish()
 
     def Close(self, client: str) -> None:
         self._clients.close(client)
+
+    def Rekey(self) -> None:
+        """`Mapkey` or `Mapkeyed` of the surface changed: every page connects again."""
+        self._clients.reset()
+
+    def _key(self) -> str | None:
+        """The key a page needs (`Mapkey` of the surface); None while `Mapkeyed` is off."""
+        pars = parent.Surface.par
+        return pars.Mapkey.eval() if pars.Mapkeyed.eval() else None
 
     def Send(self) -> None:
         """Sends the state snapshot to the pages."""

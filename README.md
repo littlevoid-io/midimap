@@ -35,7 +35,7 @@ Page, in `web/`:
 | `npm run test` | vitest: vector messages against the schema, drag edits |
 | `npm run lint`, `npm run format` | ESLint, Prettier |
 
-- Dev server page: `http://localhost:5183/view.html?key=<Key of view>`.
+- Dev server page: `http://localhost:5183/view.html?key=<Mapkey>`.
 - `Maprebuild` on `surface` runs the build and reloads the page (needs Node).
 
 ## Troubleshooting

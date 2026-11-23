@@ -78,7 +78,9 @@ Messages of page and host, the map server and panel input.
 ## Map server
 
 - A Web Server DAT serves the page on 127.0.0.1 only.
-- Page and socket need the session key (`Key` of `view`, new on every start).
+- Page and socket need the key: `Mapkey` of the surface, saved with the project.
+- `Mapkeyed` off: no key is needed; every machine that reaches the port drives the map.
+- A change of `Mapkey` or `Mapkeyed` closes every socket; a page with the key connects again.
 - Key check: `hmac.compare_digest`.
 - No or wrong key: 403. Path other than `/`: 404.
 - Method other than GET: 405 (`Allow: GET`). Built page missing: 500.
@@ -89,7 +91,7 @@ Messages of page and host, the map server and panel input.
 ## Other machines
 
 - `Mapremote` on: the server listens on every network address.
-- Open `Mapurl`: `http://<address>:<Mapport>/?key=<Key>`; the key changes every start.
+- Open `Mapurl`: `http://<address>:<Mapport>/?key=<Mapkey>`; without the query while `Mapkeyed` is off.
 - `Mapqr` opens a QR code window of `Mapurl` at the cursor, fully on its display.
 - Below the code (`view/panel_qr`): `Mapurl` as a link to the default browser, `Copy` to the clipboard.
 - The QR code is drawn on this machine (`view/script_qr`, OpenCV of TouchDesigner).

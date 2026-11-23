@@ -1,6 +1,7 @@
 """Custom pars of the `surface` COMP: page `Surface` in sections, page `Actions`. Page `Controls`: `controls.py`."""
 from __future__ import annotations
 
+import secrets
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, get_args
 
@@ -22,7 +23,8 @@ SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Maphead": ("Map", ("Mapfile", "Root", "Page", "Pages", "Missing")),
     "Presethead": ("Presets", ("Presetfolder", "Preset", "Marks")),
     "Autohead": ("Auto-map", ("Follow", "Builtin", "Closegaps", "Pollalways", "Automapped")),
-    "Viewhead": ("Screen Map", ("Map", "Mode", "Editdrive", "Mapport", "Openmap", "Maprebuild", "Mapremote", "Mapurl", "Mapqr")),
+    "Viewhead": ("Screen Map", ("Map", "Mode", "Editdrive", "Mapport", "Openmap", "Maprebuild", "Mapkeyed", "Mapkey",
+                             "Mapremote", "Mapurl", "Mapqr")),
 }
 SETUP_PARS = tuple(name for header, (_, names) in SECTIONS.items() for name in (header, *names))
 # The page of the action pulses (`ACTION_PARS`).
@@ -41,6 +43,8 @@ ENABLED = {
     "Mode": "me.par.Map",
     "Editdrive": "me.par.Map and me.par.Mode == 'edit'",
     "Maprebuild": "me.par.Map",
+    "Mapkeyed": "me.par.Map",
+    "Mapkey": "me.par.Map and me.par.Mapkeyed",
     "Mapremote": "me.par.Map",
     "Mapurl": "me.par.Map and me.par.Mapremote",
     "Mapqr": "me.par.Map and me.par.Mapremote",
@@ -54,8 +58,10 @@ PROFILE = "op.LITTLELIB.fileFolder + '/midi/surface/profiles/lcxl3.tsv'"
 PRESETS = "me.ext.SurfaceExt.Presets.menu"
 # The default preset folder, relative to the project folder; empty: the project folder.
 PRESET_FOLDER = "presets"
-MAPURL = ("'http://%s:%d/?key=%s' % (me.op('view').op('webserver').par.localaddress.menuNames[-1], "
-          "int(me.par.Mapport), me.op('view').par.Key) if me.par.Map and me.par.Mapremote else ''")
+# The query of an address of the map: the key while one is required.
+QUERY = "('?key=' + me.par.Mapkey.eval() if me.par.Mapkeyed else '')"
+MAPURL = ("'http://%s:%d/' % (me.op('view').op('webserver').par.localaddress.menuNames[-1], int(me.par.Mapport)) "
+          f"+ {QUERY} if me.par.Map and me.par.Mapremote else ''")
 Ensure = Callable[..., Any]
 
 
@@ -132,7 +138,11 @@ def _screen(page: Page, ensure: Ensure) -> None:
            help=HELP["Mapport"])
     ensure(page, "Openmap", "Pulse", label="Open Map", help=HELP["Openmap"])
     ensure(page, "Maprebuild", "Pulse", label="Rebuild Map", help=HELP["Maprebuild"])
-    ensure(page, "Mapremote", "Toggle", False, label="Map From Network", startSection=True, help=HELP["Mapremote"])
+    ensure(page, "Mapkeyed", "Toggle", True, label="Require Key", startSection=True, help=HELP["Mapkeyed"])
+    key = ensure(page, "Mapkey", "String", "", label="Map Key", help=HELP["Mapkey"])
+    if not key.eval():
+        key.val = secrets.token_urlsafe(12)
+    ensure(page, "Mapremote", "Toggle", False, label="Map From Network", help=HELP["Mapremote"])
     ensure(page, "Mapurl", "String", defaultExpr=MAPURL, readOnly=True, label="Map URL", help=HELP["Mapurl"])
     ensure(page, "Mapqr", "Pulse", label="Map QR Code", help=HELP["Mapqr"])
 

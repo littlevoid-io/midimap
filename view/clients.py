@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
@@ -12,16 +13,18 @@ if TYPE_CHECKING:
 
 
 class Clients:
-    def __init__(self, ownerComp: COMP):
+    def __init__(self, ownerComp: COMP, key: Callable[[], str | None]):
+        """`key` gives the key of the surface; None while none is required."""
         self._comp = ownerComp
+        self._key = key
         self._names: set[str] = set()
 
     def __contains__(self, client: str) -> bool:
         return client in self._names
 
     def open(self, client: str, uri: str) -> bool:
-        """Accepts a page that names the key of this session in `uri`; closes its socket otherwise."""
-        accepted = keyed(socketKey(uri), self._comp.par.Key.eval())
+        """Accepts a page that names the key in `uri`; closes its socket otherwise."""
+        accepted = keyed(socketKey(uri), self._key())
         if accepted:
             self._names.add(client)
         else:
@@ -30,6 +33,12 @@ class Clients:
 
     def close(self, client: str) -> None:
         self._names.discard(client)
+
+    def reset(self) -> None:
+        """Closes every socket: the key changed. A page with the key connects again."""
+        names, self._names = self._names, set()
+        for client in names:
+            self._server().webSocketClose(client)
 
     def send(self, message: ToPage) -> None:
         text = json.dumps(message)

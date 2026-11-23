@@ -1,6 +1,6 @@
-"""Access to the screen map: what the Web Server DAT of `view` answers, and whether a socket names the key of this
-session. The page is served for a GET of `/` with the key; every other request gets `error.html` with its status.
-No page tells the key, and none echoes the request."""
+"""Access to the screen map: what the Web Server DAT of `view` answers, and whether a socket names the key of the
+surface (`Mapkey`). The page is served for a GET of `/` with the key; every other request gets `error.html` with its
+status. No page tells the key, and none echoes the request. A key of None: no key is required (`Mapkeyed` off)."""
 from __future__ import annotations
 
 import hmac
@@ -40,9 +40,9 @@ NOT_FOUND = Error(404, "Not Found", "Not found", "The screen map has one page, a
 NOT_ALLOWED = Error(405, "Method Not Allowed", "Method not allowed", "The screen map answers GET requests only.",
                     headers={"Allow": METHOD})
 NO_KEY = Error(403, "Forbidden", "No key", "This address has no key. The screen map opens only with the key of "
-               "this session.")
-WRONG_KEY = Error(403, "Forbidden", "Wrong key", "The key in this address is not the key of this session. The "
-                  "key is new on every start of the map, so an address from an earlier session no longer opens it.")
+               "its surface COMP (Map Key, Mapkey).")
+WRONG_KEY = Error(403, "Forbidden", "Wrong key", "The key in this address is not the key of the surface COMP "
+                  "(Map Key, Mapkey).")
 NOT_BUILT = Error(500, "Internal Server Error", "Page not built", "The page of the screen map (view/view.html) is "
                   "missing or empty.", "Build it: pulse Rebuild Map (Maprebuild) on the surface COMP (needs Node), "
                   "or run npm run build in midi/surface/web.")
@@ -56,8 +56,11 @@ class Answer:
     headers: Mapping[str, str]
 
 
-def keyed(given: str | None, key: str) -> bool:
-    """True when `given` is the key of this session. Constant-time; no key is ever right while the session has none."""
+def keyed(given: str | None, key: str | None) -> bool:
+    """True when `given` is the key, or when none is required (`key` None). Constant-time; no key is ever right
+    while the key is empty."""
+    if key is None:
+        return True
     if not given or not key:
         return False
     return hmac.compare_digest(given.encode(), key.encode())
@@ -69,7 +72,7 @@ def socketKey(uri: str) -> str | None:
     return values[0] if len(values) == 1 else None
 
 
-def answer(request: Mapping[str, Any], key: str, page: str) -> Answer:
+def answer(request: Mapping[str, Any], key: str | None, page: str) -> Answer:
     """The answer to an HTTP request of the Web Server DAT (`method`, `uri`: the path, `pars`: the query). `page`:
     the built page."""
     if request["uri"] != PATH:
@@ -77,7 +80,7 @@ def answer(request: Mapping[str, Any], key: str, page: str) -> Answer:
     if request["method"] != METHOD:
         return failed(NOT_ALLOWED)
     given = request["pars"].get("key")
-    if not given:
+    if not given and key is not None:
         return failed(NO_KEY)
     if not keyed(given, key):
         return failed(WRONG_KEY)
