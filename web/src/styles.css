@@ -76,6 +76,9 @@
   --color-warning: #ffe14a;
   /* A value the last recall could not apply (`warning` of a control); a delete. */
   --color-alert: #ff7a6b;
+  /* `perform` (`ModeToggle`), saturation halved. `-dim`: 45% of it on `well`, the track of the switch. */
+  --color-error: #b15366;
+  --color-error-dim: #58303c;
   --blur-glass: 14px;
   --radius-seam: 3px;
   --radius-control: 6px;
