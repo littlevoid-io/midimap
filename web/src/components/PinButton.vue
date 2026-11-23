@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Target } from '../protocol'
-import { pin, pinning } from '../state/map'
+import { pin, pinning } from '../state/panel'
 import { preview } from '../state/preview'
 import IconButton from './IconButton.vue'
 import SymbolIcon from './SymbolIcon.vue'

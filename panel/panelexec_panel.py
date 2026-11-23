@@ -1,0 +1,27 @@
+from __future__ import annotations
+
+from littlelib.midi.mapper.panel.panel import PanelExt
+from littlelib.utils.extensions.extensions import requireExtension
+
+# Where the cursor of the page goes when it left the panel: its top left pixel, which holds nothing. What it hovered
+# is released (a point outside the page is not passed on).
+REST = (0.0, 1.0)
+
+
+def onValueChange(panelValue: PanelValue, prev: float) -> None:
+    """The cursor of a drag over the panel moved, the wheel turned, or the cursor over the panel or its left button
+    changed: the page gets the drag position, the wheel, and of the mouse every move over the panel (the button held
+    or not; held, also beyond the panel: `u`, `v`), the press and the release."""
+    values = panelValue.owner.asType(containerCOMP).panel
+    panel = requireExtension(parent.Panel, PanelExt)
+    held = bool(values.lselect.val)
+    if panelValue.name.startswith("dragroll"):
+        panel.Drags.point(values.dragrollu.val, values.dragrollv.val)
+    elif panelValue.name == "wheel":
+        if panelValue.val:
+            panel.Mouse.wheel(int(panelValue.val))
+    elif held or values.inside.val:
+        inside, cursor = (values.insideu.val, values.insidev.val), (values.u.val, values.v.val)
+        panel.Mouse.mouse(inside, cursor, held, bool(values.ctrl.val), bool(values.shift.val))
+    else:
+        panel.Mouse.mouse(REST, REST, False)

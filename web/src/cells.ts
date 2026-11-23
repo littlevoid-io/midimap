@@ -22,6 +22,6 @@ export const LINE_TONES: Record<Line['tone'], string> = {
   note: 'text-ink-3',
   warning: 'text-alert',
 }
-// The name of a control: shown while the map shows names, on a cell wide enough for it. It does not shrink: a value
+// The name of a control: shown while the panel shows names, on a cell wide enough for it. It does not shrink: a value
 // beside it does.
 export const NAME = 'hidden shrink-0 text-name text-ink-3 whitespace-nowrap in-[.names]:not-in-[.narrow]:block'

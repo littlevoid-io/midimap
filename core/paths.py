@@ -1,4 +1,4 @@
-"""File paths of the `surface` COMP: a file inside the project folder is stored relative to it."""
+"""File paths of the `mapper` COMP: a file inside the project folder is stored relative to it."""
 from __future__ import annotations
 
 import os

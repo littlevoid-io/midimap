@@ -1,28 +1,28 @@
-# surface
+# mapper
 
-Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curves, pages, colors, display text and a screen map.
+Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curves, pages, colors, display text and a panel.
 
-- Built: `surface.tox` with map file, default bindings, pages, groups, auto-map, pins, curves, screen map, reconnect, generic driver.
-- Built: values from the screen map (`Perform`, drive in `Edit`), presets and the live state, the `Actions` page.
+- Built: `mapper.tox` with map file, default bindings, pages, groups, Follow, pins, curves, panel, reconnect, generic driver.
+- Built: values from the panel (`Perform`, drive in `Edit`), presets and the live state, the `Actions` page.
 - Not built: the web host, copy and paste across presets.
 
 ## Setup
 
-- Drop `surface.tox` into a project that has `/littlelib`.
-- Follow library updates: set `externaltox` to `op.LITTLELIB.fileFolder + '/midi/surface/surface.tox'`.
+- Drop `mapper.tox` into a project that has `/littlelib`.
+- Follow library updates: set `externaltox` to `op.LITTLELIB.fileFolder + '/midi/mapper/mapper.tox'`.
 - Then turn `reloadcustom` and `reloadbuiltin` off.
 - Set `Map File` to a tsv of the project; empty keeps the map in `table_map`.
 - A new map (empty table or file, no header) starts with the profile's default bindings.
 - Other controllers: wire a profile table to input 0, a driver table to input 1.
 - Targets: `<owner path below Root>:<par>`, e.g. `geo1/noise1:Amp`; `.:Par` for a par of `Root`.
-- Screen map: turn `Map` on, pulse `Openmap`.
+- Panel: turn `Panelactive` on (page `Panel`), pulse `Panelopen`.
 - Presets: files in `Presetfolder` (default `presets`; empty = project folder); `Live` is the state without a preset.
 - Actions on buttons: drag a pulse of the `Actions` page (e.g. `Next Preset`) onto a button cell.
 
 ## Key commands
 
 - Python checks: root [README](../../../../README.md#key-commands).
-- Python tests: `modules/littlelib/tests/test_surface_*.py`.
+- Python tests: `modules/littlelib/tests/test_mapper_*.py`.
 - Reload after a Python change and save the toxes: [PLAN](PLAN.md#saving-the-toxes).
 
 Page, in `web/`:
@@ -30,13 +30,13 @@ Page, in `web/`:
 | Command | Effect |
 |---|---|
 | `npm install` | Packages; generates `src/protocol.ts` from `spec/protocol.json` |
-| `npm run build` | Types, type check, `view/view.html`; then pulse `reloadsrc` on `view/webrender` |
-| `npm run dev` | Dev server on port 5183; socket passed on to `Mapport` (9981) |
+| `npm run build` | Types, type check, `panel/panel.html`; then pulse `reloadsrc` on `panel/webrender` |
+| `npm run dev` | Dev server on port 5183; socket passed on to `Panelport` (9981) |
 | `npm run test` | vitest: vector messages against the schema, drag edits |
 | `npm run lint`, `npm run format` | ESLint, Prettier |
 
-- Dev server page: `http://localhost:5183/view.html?key=<Mapkey>`.
-- `Maprebuild` on `surface` runs the build and reloads the page (needs Node).
+- Dev server page: `http://localhost:5183/panel.html?key=<Panelkey>`.
+- `Rebuildpanel` on `mapper` runs the build and reloads the page (needs Node).
 
 ## Troubleshooting
 
@@ -46,9 +46,9 @@ Page, in `web/`:
 - No extension after editing several `.py` files: reload the modules ([PLAN](PLAN.md#saving-the-toxes)).
 - Ctrl+Z does nothing: steps from before an extension reload do nothing.
 - An edit shows only after play: no device and a paused timeline.
-- Wrong `Mapurl`: with several network adapters it takes the last address.
+- Wrong `Panelurl`: with several network adapters it takes the last address.
 - An icon draws nothing: its name is not in `web/src/icons.ts`.
-- No mouse wheel on the map: `Mouse Wheel` of the `view` panel is off.
+- No mouse wheel on the panel: `Mouse Wheel` of the `panel` COMP is off.
 - Known issues: [PLAN](PLAN.md#fixes).
 
 ## Docs
@@ -59,8 +59,8 @@ Page, in `web/`:
 - [Formats](docs/formats.md): profile, map, driver table.
 - [Device](docs/device.md): value math, start, reconnect, drivers.
 - [Mapping](docs/mapping.md): drops, groups, auto group, pins, pages, undo.
-- [Screen map](docs/screen-map.md): display, selection, tab bar, drags.
-- [Protocol](docs/protocol.md): messages, map server, other machines.
+- [Panel](docs/panel.md): display, selection, tab bar, drags.
+- [Protocol](docs/protocol.md): messages, panel server, other machines.
 - [Web page](docs/web.md): stack, look, icons.
 - [Values](docs/values.md): modes, page input, gestures.
 - [Presets](docs/presets.md): live state, files, actions, marks.

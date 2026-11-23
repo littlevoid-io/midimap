@@ -1,4 +1,4 @@
-/* A control on the map. One channel per state, so states combine: fill (bound, hover, press), ring inside the cell
+/* A control on the panel. One channel per state, so states combine: fill (bound, hover, press), ring inside the cell
    (selected, previewed change), dashed edge (auto), marks (pin, changed), dimmed content (lifted, removed).
    Two hovers: the cell hover (fill and rim: a press selects or drags the cell) and the value hover (`--hover`: a press
    drives the control, its drive is `aimed`); one at a time, but for the fade-out of the value hover. Timings:

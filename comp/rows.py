@@ -1,4 +1,4 @@
-"""The state of the map of the `surface` COMP: the rows of `table_map` and the auto group, and the page shown. Binding
+"""The state of the map of the `mapper` COMP: the rows of `table_map` and the auto group, and the page shown. Binding
 them: `mapping.py`."""
 from __future__ import annotations
 
@@ -6,14 +6,14 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.followed import Followed, Saved
-from littlelib.midi.surface.comp.targets import cells, fill
-from littlelib.midi.surface.core.defaults import defaults
-from littlelib.midi.surface.core.pages import pageCount
-from littlelib.midi.surface.core.rows import Row, parseMap, toCells
+from littlelib.midi.mapper.comp.followed import Followed, Saved
+from littlelib.midi.mapper.comp.targets import cells, fill
+from littlelib.midi.mapper.core.defaults import defaults
+from littlelib.midi.mapper.core.pages import pageCount
+from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.core.profile import Control
+    from littlelib.midi.mapper.core.profile import Control
 
 # The rows of the map and the auto group: what an edit changes and an undo brings back.
 State = tuple[list[Row], Saved]

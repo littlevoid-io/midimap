@@ -7,5 +7,5 @@ import type { Zone } from './zones'
 export function dragEdit(target: Target, zone: Zone): Act | null {
   const binding = target.kind === 'control'
   if (!zone.control || (binding && target.name === zone.control)) return null
-  return { type: 'act', action: 'move', target, control: zone.control, insert: binding && zone.insert }
+  return { type: 'act', action: 'move', target, control: zone.control, insert: binding && zone.insert, page: 0 }
 }

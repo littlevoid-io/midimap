@@ -1,24 +1,24 @@
-"""The auto group of the `surface` COMP: the pars of the operator that the selection of the network editor follows."""
+"""The auto group of the `mapper` COMP: the pars of the operator that the selection of the network editor follows."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.targets import address, dialogOrder, ownerPath, within
-from littlelib.midi.surface.core.automap import (
+from littlelib.midi.mapper.comp.targets import address, dialogOrder, ownerPath, within
+from littlelib.midi.mapper.core.automap import (
     Group,
     cleared,
     groupWithoutPage,
-    groupWithPage,
+    groupWithPageMoved,
     lay,
     retargeted,
 )
-from littlelib.midi.surface.core.edit import remapped
+from littlelib.midi.mapper.core.edit import remapped
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.core.params import Param
-    from littlelib.midi.surface.core.profile import Control
-    from littlelib.midi.surface.core.rows import Row
+    from littlelib.midi.mapper.core.params import Param
+    from littlelib.midi.mapper.core.profile import Control
+    from littlelib.midi.mapper.core.rows import Row
 
 # The group and its operator.
 Saved = tuple[Group | None, "OP | None"]
@@ -29,16 +29,16 @@ COMMON = {"COMP": ("Extensions", "Common"), "CHOP": ("Common",), "TOP": ("Common
 
 def offered(comp: COMP, source: OP) -> list[Par]:
     """Pars of `source` a control can drive (enabled, writable, constant), in `dialogOrder`: its custom pars, and
-    with `Builtin` of `comp` on then its built-in pars off the pages of `COMMON`."""
+    with `Builtinpars` of `comp` on then its built-in pars off the pages of `COMMON`."""
     common = COMMON.get(source.family, ())
-    pars = source.pars("*") if comp.par.Builtin.eval() else source.customPars
+    pars = source.pars("*") if comp.par.Builtinpars.eval() else source.customPars
     usable = [par for par in pars if par.enable and not par.readOnly and par.mode == td.ParMode.CONSTANT
               and par.page is not None and (par.isCustom or par.page.name not in common)]
     return sorted(usable, key=dialogOrder)
 
 
 class Followed:
-    """In memory: the group ends with the extension. The screen map saves it to the map or removes it."""
+    """In memory: the group ends with the extension. The panel saves it to the map or removes it."""
 
     def __init__(self, ownerComp: COMP):
         self._comp = ownerComp
@@ -60,8 +60,8 @@ class Followed:
 
     def track(self, page: int, start: str) -> bool:
         """Maps the current operator of the network editor in place of the one before: from `start` of `page` on (the
-        control selected on the map), or without one where the group before started. An operator without usable pars
-        and the content of the surface are skipped. True when the operator changed."""
+        control selected on the panel), or without one where the group before started. An operator without usable pars
+        and the content of the mapper are skipped. True when the operator changed."""
         current = self._selected()
         if current is None or current == self.source or within(self._comp, current) or not offered(self._comp, current):
             return False
@@ -82,9 +82,9 @@ class Followed:
     def remove(self) -> None:
         self.group = self.source = None
 
-    def addPage(self, page: int) -> None:
+    def movePage(self, page: int, to: int) -> None:
         if self.group is not None:
-            self.group = groupWithPage(self.group, page)
+            self.group = groupWithPageMoved(self.group, page, to)
 
     def removePage(self, page: int) -> None:
         if self.group is not None:

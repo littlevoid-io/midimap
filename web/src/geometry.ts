@@ -1,4 +1,4 @@
-// Where the controls sit on the map, on the tracks of `tracks.ts`. Controls with the same `join` form one body: they
+// Where the controls sit on the panel, on the tracks of `tracks.ts`. Controls with the same `join` form one body: they
 // meet SEAM apart and round only the outer corners of the body. A control with a `size` narrower than its tracks sits
 // at their end, and the control joined before it reaches to it, also to a `space` (an empty place: drawn as nothing,
 // it joins nothing).

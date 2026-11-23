@@ -1,5 +1,5 @@
 {
-  "name": "surface-map",
+  "name": "mapper-panel",
   "private": true,
   "type": "module",
   "scripts": {

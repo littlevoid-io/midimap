@@ -1,5 +1,5 @@
-"""The preset folder of the `surface` COMP (`docs/presets.md`): its path and listing, the files written from the
-surface, the live state's files, deleted files and the rename pass. The current preset: `library.py`."""
+"""The preset folder of the `mapper` COMP (`docs/presets.md`): its path and listing, the files written from the
+mapper, the live state's files, deleted files and the rename pass. The current preset: `library.py`."""
 from __future__ import annotations
 
 import os
@@ -8,19 +8,19 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.captures import capture
-from littlelib.midi.surface.comp.files import (
+from littlelib.midi.mapper.comp.captures import capture
+from littlelib.midi.mapper.comp.files import (
     Texts,
     removePreset,
     renamePresets,
     writePreset,
 )
-from littlelib.midi.surface.core.names import LIVE, listed, taken
-from littlelib.midi.surface.core.presets import cellsText, valueCells
-from littlelib.midi.surface.core.rows import isAction, toCells
+from littlelib.midi.mapper.core.names import LIVE, listed, taken
+from littlelib.midi.mapper.core.presets import cellsText, valueCells
+from littlelib.midi.mapper.core.rows import isAction, toCells
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping
+    from littlelib.midi.mapper.comp.mapping import Mapping
 
 
 class Folder:
@@ -39,7 +39,7 @@ class Folder:
         return Path(td.project.folder, self._comp.par.Presetfolder.eval())
 
     def keepLive(self) -> None:
-        """Writes the surface into the files of the live state."""
+        """Writes the mapper into the files of the live state."""
         self.note = ""
         self._write(LIVE, {})
 

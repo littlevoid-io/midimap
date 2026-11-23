@@ -6,15 +6,15 @@ from collections import Counter
 from collections.abc import Callable, Container, Iterable, Mapping
 from typing import NamedTuple
 
-from littlelib.midi.surface.core.events import State
-from littlelib.midi.surface.core.lights import Light
-from littlelib.midi.surface.core.params import Param
-from littlelib.midi.surface.core.rows import Row, presetName
-from littlelib.midi.surface.core.values import TOLERANCE, nearest
+from littlelib.midi.mapper.core.events import State
+from littlelib.midi.mapper.core.lights import Light
+from littlelib.midi.mapper.core.params import Param
+from littlelib.midi.mapper.core.rows import Row, presetName
+from littlelib.midi.mapper.core.values import TOLERANCE, nearest
 
 # Why a recall could not apply a value: its par is not found, or an expression or an export drives it.
 MISSING, DRIVEN = "missing", "driven"
-# Actions whose buttons are lit while the surface differs from the current preset.
+# Actions whose buttons are lit while the mapper differs from the current preset.
 CHANGES = ("preset.save", "preset.reset")
 
 
@@ -70,7 +70,7 @@ def warned(misses: Iterable[Missed], live: Iterable[Row]) -> dict[str, str]:
 
 def lighted(states: list[State], current: str, differs: bool) -> list[State]:
     """`states` with the preset buttons lit as toggles: `preset.<name>` on while that preset is current, `preset.save`
-    and `preset.reset` while the surface `differs` from the current preset."""
+    and `preset.reset` while the mapper `differs` from the current preset."""
     return [_lit(state, current, differs) for state in states]
 
 

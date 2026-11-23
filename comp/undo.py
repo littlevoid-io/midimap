@@ -1,4 +1,4 @@
-"""Plans of the `surface` COMP applied as steps on the undo stack of TouchDesigner."""
+"""Plans of the `mapper` COMP applied as steps on the undo stack of TouchDesigner."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -8,8 +8,8 @@ import littlelib.td as td
 from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping
-    from littlelib.midi.surface.comp.plans import Plan
+    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.comp.plans import Plan
 
 # Applies a plan with values or a deleted preset, forward (True) or back (`Presets.settle`).
 Settle = Callable[["Plan", bool], None]

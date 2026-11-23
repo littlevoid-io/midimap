@@ -5,10 +5,10 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Mapping
 
-from littlelib.midi.surface.core.events import Write
-from littlelib.midi.surface.core.params import Param
-from littlelib.midi.surface.core.rows import parseMap, renamed, toCells
-from littlelib.midi.surface.core.tables import DEFAULT, body
+from littlelib.midi.mapper.core.events import Write
+from littlelib.midi.mapper.core.params import Param
+from littlelib.midi.mapper.core.rows import parseMap, renamed, toCells
+from littlelib.midi.mapper.core.tables import DEFAULT, body
 
 VALUE_COLUMNS: tuple[str, ...] = ("target", "value")
 # Styles whose value a preset holds: a pulse or a momentary par has none to bring back.

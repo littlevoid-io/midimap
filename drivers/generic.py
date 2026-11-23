@@ -5,15 +5,15 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import NamedTuple
 
-from littlelib.midi.surface.core.events import Input, State
-from littlelib.midi.surface.core.profile import (
+from littlelib.midi.mapper.core.events import Input, State
+from littlelib.midi.mapper.core.profile import (
     NOTE_OFF,
     Control,
     sourceName,
     sourceStatus,
 )
-from littlelib.midi.surface.core.values import nearest
-from littlelib.midi.surface.drivers.settings import ABSOLUTE, Message, Settings
+from littlelib.midi.mapper.core.values import nearest
+from littlelib.midi.mapper.drivers.settings import ABSOLUTE, Message, Settings
 
 FULL = 127
 # Relative encoders: 64 is no motion in `offset`, and bit 6 marks a move down in `twos` and `signed`.
@@ -66,7 +66,7 @@ class Generic:
 
     def __init__(self, settings: Settings):
         self.settings = settings
-        # The name of the device on the screen map; whether the device answers the start (`ready`).
+        # The name of the device on the panel; whether the device answers the start (`ready`).
         self.NAME = settings.name
         self.HANDSHAKE = settings.ready is not None
 

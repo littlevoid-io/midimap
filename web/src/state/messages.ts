@@ -2,7 +2,7 @@
 import type { ToPage } from '../protocol'
 import { hover, leave, locate } from './drag'
 import { told } from './keys'
-import { building, controls, update } from './map'
+import { building, controls, update } from './panel'
 import { bind } from './pages'
 import { pointed } from './pointer'
 import { answered, settled } from './preview'

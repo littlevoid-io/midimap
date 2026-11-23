@@ -1,14 +1,14 @@
-"""Edits of the bindings of the map of the `surface` COMP, on the current page: planned first, then applied as a step
+"""Edits of the bindings of the map of the `mapper` COMP, on the current page: planned first, then applied as a step
 on the undo stack of TouchDesigner (`comp/undo.py`), or only previewed. Edits of groups: `comp/groups.py`."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.comp.plans import Plan, plan
-from littlelib.midi.surface.comp.targets import address, describe, within
-from littlelib.midi.surface.core.colors import fresh, loosened, tinted
-from littlelib.midi.surface.core.defaults import restored
-from littlelib.midi.surface.core.edit import (
+from littlelib.midi.mapper.comp.plans import Plan, plan
+from littlelib.midi.mapper.comp.targets import address, describe, within
+from littlelib.midi.mapper.core.colors import fresh, loosened, tinted
+from littlelib.midi.mapper.core.defaults import restored
+from littlelib.midi.mapper.core.edit import (
     assign,
     clear,
     colored,
@@ -20,11 +20,11 @@ from littlelib.midi.surface.core.edit import (
     shifted,
     unused,
 )
-from littlelib.midi.surface.core.rows import pinned
+from littlelib.midi.mapper.core.rows import pinned
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping
-    from littlelib.midi.surface.core.rows import Row
+    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.core.rows import Row
 
 
 class Edits:
@@ -36,7 +36,7 @@ class Edits:
         self._map = mapping
 
     def assign(self, start: str, pars: list[Par], insert: bool = False) -> Plan | None:
-        """Binds the targets of `pars` from `start` on (`place`). Pars without a number and pars of the surface are
+        """Binds the targets of `pars` from `start` on (`place`). Pars without a number and pars of the mapper are
         left out."""
         root = self._map.root()
         outside = [par for par in pars if not within(self._comp, par.owner)]

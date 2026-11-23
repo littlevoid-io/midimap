@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
 import { boxStyle, type Placed } from '../geometry'
-import { snapshot } from '../state/map'
+import { snapshot } from '../state/panel'
 import { actions, differs, resetPreset, savePreset } from '../state/presets'
 import IconButton from './IconButton.vue'
 import PresetMenu from './PresetMenu.vue'
@@ -10,7 +10,7 @@ import SymbolIcon from './SymbolIcon.vue'
 // The display, laid out like a control cell: the current preset and its list where a control has its label, with Save
 // and Reset beside them (dimmed in the live state), the page shown where it has its value. The name box and the
 // buttons reach into the inset: their text and icons sit where a control's do. The accent dot of a changed value
-// (`.changed`) marks a surface that differs from the preset. New, duplicate and delete are in the list.
+// (`.changed`) marks a mapper that differs from the preset. New, duplicate and delete are in the list.
 const props = defineProps<{ place: Placed }>()
 const style = computed(() => boxStyle(props.place))
 const cell = useTemplateRef<HTMLElement>('cell')

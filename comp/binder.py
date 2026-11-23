@@ -1,23 +1,23 @@
-"""The parts of `SurfaceExt` and its live path: the page shown bound, input applied to the targets, feedback sent.
-Loading and the device lifecycle: `surface.py`."""
+"""The parts of `MapperExt` and its live path: the page shown bound, input applied to the targets, feedback sent.
+Loading and the device lifecycle: `mapper.py`."""
 from __future__ import annotations
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.edits import Edits
-from littlelib.midi.surface.comp.groups import Groups
-from littlelib.midi.surface.comp.hardware import Hardware
-from littlelib.midi.surface.comp.joins import Joins
-from littlelib.midi.surface.comp.mapping import Mapping
-from littlelib.midi.surface.comp.pages import Pages
-from littlelib.midi.surface.comp.pins import Pins
-from littlelib.midi.surface.comp.presets import Presets
-from littlelib.midi.surface.comp.targets import bindControls, fill, read
-from littlelib.midi.surface.comp.undo import Undo
-from littlelib.midi.surface.comp.writes import acted, applied
-from littlelib.midi.surface.core.display import titleLines
-from littlelib.midi.surface.core.events import Action, Input, Write
-from littlelib.midi.surface.core.snapshot import bindingCells
-from littlelib.midi.surface.drivers.generic import Message, Report
+from littlelib.midi.mapper.comp.edits import Edits
+from littlelib.midi.mapper.comp.groups import Groups
+from littlelib.midi.mapper.comp.hardware import Hardware
+from littlelib.midi.mapper.comp.joins import Joins
+from littlelib.midi.mapper.comp.mapping import Mapping
+from littlelib.midi.mapper.comp.pages import Pages
+from littlelib.midi.mapper.comp.pins import Pins
+from littlelib.midi.mapper.comp.presets import Presets
+from littlelib.midi.mapper.comp.targets import bindControls, fill, read
+from littlelib.midi.mapper.comp.undo import Undo
+from littlelib.midi.mapper.comp.writes import acted, applied
+from littlelib.midi.mapper.core.display import titleLines
+from littlelib.midi.mapper.core.events import Action, Input, Write
+from littlelib.midi.mapper.core.snapshot import bindingCells
+from littlelib.midi.mapper.drivers.generic import Message, Report
 from littlelib.utils.extensions.little_ext import LittleExt
 
 

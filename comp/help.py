@@ -1,72 +1,77 @@
-"""Help texts of the pars of the `Surface` and `Actions` pages."""
+"""Help texts of the pars of the `Mapper`, `Panel`, `Actions` and `Dev` pages."""
 from __future__ import annotations
 
+PORT = "MIDI port name. A device with a separate host (DAW) port: that port. `Outport` empty: no output."
+LED_MIN = "On supported devices only. LED brightness at the lowest value, or of a button that is off."
 HELP = {
-    "Active": "Off: the device is released (the XL3 leaves DAW mode) and input is ignored.",
-    "Driver": "Device protocol. `generic`: any controller by its profile, without feedback. A driver table on the "
-              "second input takes its place.",
-    "Inport": "MIDI input port name. XL3: its second port (DAW).",
-    "Outport": "MIDI output port name. XL3: its second port (DAW). Empty: no output (an input-only device).",
-    "Profile": "Device profile (tsv): the controls with kind, grid position, MIDI source and feedback index. A profile "
-               "table on the first input takes its place.",
-    "Mapfile": "Map table file (tsv), synced both ways. Empty: the map lives in `table_map`. A file inside the project "
-               "folder is stored relative to it.",
-    "Root": "COMP the owner paths of the map targets are relative to.",
-    "Follow": "On: the current operator of the network editor is auto-mapped (blue), from the control selected on the "
-              "map, on the page shown. In memory only: off removes what was not saved to the map.",
-    "Builtin": "On: auto-map and operator drops also map built-in pars, except those of the pages every operator of "
-               "its family has (Common, Extensions).",
-    "Closegaps": "On: when the pars of the auto-mapped operator change (a mode shows or hides some), or a control "
-                 "is cleared or taken, its pars are laid out again without gaps. Off: they keep their controls.",
-    "Pollalways": "On: the surface checks 4 times a second, also without auto-map: pars an operator gets later join "
-                  "its group. Off: it checks only while `Follow Selection` is on or an operator is auto-mapped.",
-    "Automapped": "The operator that is auto-mapped: its pars fill free controls.",
-    "Page": "Current page of the map. One past the last page is an empty page to fill. Device: Shift + next page shows "
-            "the last page, Shift + previous page the first one.",
+    "Active": "Off: the device is released (it leaves its host mode) and input is ignored.",
+    "Driver": "How the mapper talks to the device. Generic: any controller its profile describes, without LEDs. A "
+              "table on `in_driver` replaces it.",
+    "Profile": "The device's controls as a tsv file: kind, grid position, MIDI message, LED. A table on `in_profile` "
+               "replaces it.",
+    "Inport": PORT,
+    "Outport": PORT,
+    "Relativeencoders": "On supported devices only. On: encoders send steps, not positions. Off: the mapper sets "
+                        "their positions.",
+    "Ledminencoder": LED_MIN,
+    "Ledminbutton": LED_MIN,
+    "Reload": "Read the profile and the map again and restart the device. Plugging a device in or out also restarts "
+              "it.",
+    "Status": "What the device is doing, or the last table error.",
+    "Mapfile": "The map as a tsv file, kept in step with `table_map`. Empty: the map lives only in `table_map`.",
+    "Root": "Map targets are paths relative to this COMP.",
+    "Page": "The map page in use. One past the last is an empty page to fill. On the device, Shift + Next Page jumps "
+            "to the last page, Shift + Previous Page to the first.",
     "Pages": "Number of pages, the empty page included while it is shown.",
-    "Map": "Screen map (`view`): a page in a Web Render TOP, served on 127.0.0.1. Off: no server, no browser process.",
-    "Mode": "Mode of the screen map, for every page. Edit: change the mapping. Perform: the cells drive their "
-            "controls.",
-    "Editdrive": "On: in Edit, a press on the LED of a button, the track of a fader or the arc of an "
-                 "encoder drives it, as in Perform; the rest of the cell still selects and drags.",
-    "Showhardwarepositions": "On: the screen map shows where each bound encoder and fader sits on the device, and the "
-                     "travel left until pickup. Off: values only. For every page.",
-    "Mapremote":"On: other machines reach the screen map at `Map URL`. No TLS: for trusted networks only.",
-    "Mapurl": "Address of the screen map for another machine, with `Map Key` while `Require Key` is on.",
-    "Mapkeyed": "On: a page needs `Map Key` in its address to load and to connect. Off: every machine that reaches "
-                "the port opens and drives the map; with `Map From Network` on, the whole network.",
-    "Mapkey": "Key of the screen map, saved with the project. Letters, digits, - and _. Empty at start: a new one is "
-              "made. A change closes the open pages.",
-    "Mapqr": "Open a window with the QR code of `Map URL`, its link and a Copy button. Does nothing while `Map URL` is empty (`Map From Network` off).",
-    "Mapport": "Port of the screen map. One per surface COMP.",
-    "Openmap": "Open the screen map in a window.",
-    "Maprebuild": "For work on the page: build it again from `web` (needs Node), start its browser again and load it.",
-    "Ledminencoder": "Brightness of the LED of an encoder at its minimum. It grows from here to the full color of its "
-                     "binding with its value (XL3).",
-    "Ledminbutton": "Brightness of the LED of a button that is off (XL3). Button LEDs look dimmer than encoder LEDs "
-                    "at low levels.",
-    "Relative": "Encoders send ticks instead of positions (XL3). Off: the surface sets their positions.",
-    "Reload": "Read the profile and the map again and restart the device. The device also restarts by itself when a "
-              "device is connected to or disconnected from the computer.",
-    "Status": "Device and table state.",
-    "Missing": "Map targets that bind nothing: not found below `Root`, or an action on an encoder or a fader.",
+    "Unbound": "Map targets that bind nothing: not found below `Root`, or an action on an encoder or a fader.",
+    "Builtinpars": "On: followed and dropped operators also map built-in pars, except the pages every operator of the "
+                   "family has.",
+    "Pollalways": "On: check for new pars 4 times a second, so pars an operator gains join its group. Off: check only "
+                  "while an operator is followed.",
     "Presetfolder": "Folder of the presets: a map and a values file each, and those of the live state (`_live`). A "
                     "folder inside the project folder is stored relative to it (default `presets`). Empty: the "
                     "project folder.",
-    "Preset": "The current preset: its map and values are what reset brings back and what changes are marked against. "
-              "A pick recalls it. Empty or `Live`: the live state, a free edit without a preset, kept in its own "
-              "files. A project save writes the current preset or the live state.",
-    "Marks": "On: controls that differ from the current preset are marked on the screen map, and a dot shows beside "
-             "its name. Off: no change marks; recall warnings still show.",
+    "Preset": "The current preset. Picking one recalls it; Reset goes back to it; change marks compare against it. "
+              "Live: no preset.",
+    "Changemarks": "On: the panel marks controls that differ from the current preset. Off: no marks; recall warnings "
+                   "still show.",
+    "Followselection": "On: the operator selected in the network editor is mapped (blue), starting at the control "
+                       "selected on the panel. Off: removes what was not saved to the map.",
+    "Followedoperator": "The operator that is followed: its pars fill free controls.",
+    "Followclosegaps": "What: pars of the followed operator move up to fill empty controls. When: the operator shows "
+                       "or hides pars, or a control is cleared or taken. Off: each par keeps its control.",
 }
-# Page `Actions`: what a pulse does; a drop of the par on a button of the screen map binds its action (`DROP`).
-DROP = " Drop it on a button of the screen map to bind the action there."
+# Page `Panel`.
+HELP |= {
+    "Panelactive": "The panel: a web page served on 127.0.0.1 and shown in a Web Render TOP. Off: no server, no "
+                   "browser.",
+    "Panelmode": "Mode of the panel, for every page. Edit: change the mapping. Perform: the cells drive their "
+                 "controls.",
+    "Paneldriveinedit": "On: in Edit mode, a button's LED, a fader's track and an encoder's arc drive the control, as "
+                        "in Perform.",
+    "Panelhardwarepositions": "On: show where each bound encoder and fader sits on the device, and how far it must "
+                              "move to pick up the value.",
+    "Panelport": "Port of the panel. Each mapper COMP needs its own.",
+    "Panelopen": "Open the panel in a window.",
+    "Panelkeyrequired": "On: a page needs `Key` in its address. Off: anyone who reaches the port can open and drive "
+                        "the panel.",
+    "Panelkey": "Key of the panel, saved with the project. Letters, digits, - and _. Empty at start: a new one is "
+                "made. A change closes the open pages.",
+    "Panelnetworkaccess": "On: other machines can open the panel at `URL`. Not encrypted: trusted networks only. Off: "
+                          "also closes the QR window.",
+    "Panelurl": "Address of the panel for other machines, with the key while `Key Required` is on.",
+    "Panelshowqrcode": "Open a window with the QR code of `URL`, the link and a Copy button. Needs `Network Access` "
+                       "on.",
+    "Rebuildpanel": "For work on the page: build it again from `web` (needs Node), then reload it.",
+}
+# Page `Actions`: what a pulse does; a drop of the par on a button of the panel binds its action (`DROP`).
+DROP = " Drop it on a button of the panel to bind the action there."
 HELP |= {name: text + DROP for name, text in {
     "Pagenext": "Show the next page, up to the empty page after the last one.",
     "Pageprevious": "Show the page before.",
     "Presetnext": "Recall the next preset by name; from the live state the first.",
     "Presetprevious": "Recall the previous preset by name; from the live state the last.",
-    "Presetnew": "Save the surface as a new preset (`preset01`, `preset02`, ...), which becomes current.",
-    "Presetsave": "Save the surface into the current preset. Does nothing in the live state.",
+    "Presetnew": "Save the mapper as a new preset (`preset01`, `preset02`, ...), which becomes current.",
+    "Presetsave": "Save the mapper into the current preset. Does nothing in the live state.",
     "Presetreset": "Recall the current preset: map and values. Does nothing in the live state.",
 }.items()}

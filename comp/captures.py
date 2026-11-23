@@ -1,14 +1,14 @@
-"""Target values of the `surface` COMP as a preset holds them, read from the target pars (`docs/presets.md`)."""
+"""Target values of the `mapper` COMP as a preset holds them, read from the target pars (`docs/presets.md`)."""
 from __future__ import annotations
 
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.comp.targets import describe, find, read, writable
-from littlelib.midi.surface.core.presets import capturable, captured
+from littlelib.midi.mapper.comp.targets import describe, find, read, writable
+from littlelib.midi.mapper.core.presets import capturable, captured
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping
+    from littlelib.midi.mapper.comp.mapping import Mapping
 
 
 def capture(mapping: Mapping, targets: Iterable[str], stored: dict[str, str]) -> dict[str, str]:

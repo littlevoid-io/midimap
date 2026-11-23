@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { ControlState, Target } from '../protocol'
 import { holds } from '../selection'
-import { act, recolor, selection } from '../state/map'
+import { act, recolor, selection } from '../state/panel'
 import { unpinnable, unsorted } from '../state/pages'
 import ColorMenu from './ColorMenu.vue'
 import GroupName from './GroupName.vue'

@@ -2,9 +2,9 @@
 value of a control on touch or change are the device's own temporary texts; they time out on the device."""
 from __future__ import annotations
 
-from littlelib.midi.surface.core.automap import Group
-from littlelib.midi.surface.core.pages import pageCount, pageNote
-from littlelib.midi.surface.core.rows import Row
+from littlelib.midi.mapper.core.automap import Group
+from littlelib.midi.mapper.core.pages import pageCount, pageNote
+from littlelib.midi.mapper.core.rows import Row
 
 # The label of the live state: the preset line without a current preset, also in the menu `Preset` and in notes.
 LIVE = "Live"

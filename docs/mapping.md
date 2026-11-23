@@ -1,6 +1,6 @@
 # Mapping
 
-Rules of drops, groups, the auto group, pins, pages and undo. Screen map: [screen-map.md](screen-map.md).
+Rules of drops, groups, the auto group, pins, pages and undo. Panel: [panel.md](panel.md).
 
 ## Drops
 
@@ -13,17 +13,17 @@ Rules of drops, groups, the auto group, pins, pages and undo. Screen map: [scree
 - Dropped off a control, the layout starts at the first one.
 - Layout: toggles, pulses on buttons; the rest on encoders, then faders; bound controls skipped.
 - Pars without a control on the page go to the pages after.
-- `Builtin` on: built-in pars too, after custom ones, without the family's common pages.
+- `Builtinpars` on: built-in pars too, after custom ones, without the family's common pages.
 - Common pages: `Common`; COMPs also `Extensions`; SOPs none.
 - A dropped par with a row on the page keeps its group and color: the row moves.
-- An `Actions` par of the surface dropped on a button binds its action (`preset.next`), not the par.
-- So the map stays portable: an action target does not depend on where the surface sits.
+- An `Actions` par of the mapper dropped on a button binds its action (`preset.next`), not the par.
+- So the map stays portable: an action target does not depend on where the mapper sits.
 - On an encoder or fader an action par binds nothing: footer `Actions go on buttons`.
-- A drop with an action par binds only the actions among its pars; other surface pars bind nothing.
+- A drop with an action par binds only the actions among its pars; other mapper pars bind nothing.
 - The action row carries the current page, as any drop; pin it to keep it on every page.
 - A pinned button refuses it: footer `Pinned: unpin to change`.
 - A dragged par arrives as `ParGroup` or `Par`; both bind the same.
-- Surface pars without an action: refused on hover and drop, footer `Only the Actions pars of the surface bind`.
+- Mapper pars without an action: refused on hover and drop, footer `Only the Actions pars of the mapper bind`.
 - Mode `Perform`: every drop is refused, footer `Perform: switch to Edit to map`.
 - Refusals (`drops.refusal`): a `changes` answer with `refused`; the drop's plan changes nothing.
 - A refused drag of pars sends `hover` with `insert` false: no insert bar.
@@ -50,21 +50,21 @@ Rules of drops, groups, the auto group, pins, pages and undo. Screen map: [scree
 - A group is an operator's group while all rows target it and it carries its owner path.
 - A par the operator gets later joins its group: next free control after its last row.
 - A join takes the group color, is an undo step, and needs the poll.
-- A par cleared from the group stays out; a change of `Builtin` adds none.
+- A par cleared from the group stays out; a change of `Builtinpars` adds none.
 - A par that is only enabled (a mode shows it) is not new.
 - Ungroup: rows stay, each with a color of its own; the first keeps the group color.
 - Several groups' rows sort by owner path, then by each parameter dialog.
 
 ## Auto group
 
-- `Follow` auto-maps the current operator of the network editor: the auto group.
+- `Followselection` auto-maps the current operator of the network editor: the auto group.
 - Start: the selected control (first in profile order) on the page shown, or the next free.
 - No selection: where the auto group before started.
-- The next selection replaces it; operators without usable pars, the surface and its content are skipped.
+- The next selection replaces it; operators without usable pars, the mapper and its content are skipped.
 - Memory only: gone with the project or an extension reload.
-- Blue with a dashed edge; `Automapped` names its operator.
+- Blue with a dashed edge; `Followedoperator` names its operator.
 - Tab bar: sort, `Save to map` (rows become a map group), remove; no color, no pin.
-- With `Follow` on, a removed auto group returns while its operator is current.
+- With `Followselection` on, a removed auto group returns while its operator is current.
 - A map row wins over an auto row on its page, by control and target; the auto row hides.
 - Clear on an auto control removes that binding; the par gets no control again.
 - Auto rows stay when another one is cleared, moved or hidden.
@@ -93,10 +93,16 @@ Rules of drops, groups, the auto group, pins, pages and undo. Screen map: [scree
 
 - The page after the last one is empty, to fill by drop.
 - The next-page button and `Page` reach it; the device's page buttons stay on pages with rows.
-- `Add a page after this one`: inserts an empty page, shows it; later rows move on.
-- `Remove this page`: deletes the page's rows, shows the page before; later pages move back.
+- Add (`+` after the page maps): shows the draft; new pages are made at the end only.
+- Move (drag a page map): the page takes the new place; the pages between move one toward the gap.
+- A move renumbers page rows and auto rows; rows without a page and pinned rows stay.
+- A group spanning pages keeps each row on its page, under the new number.
+- After a move the page shown stays shown, under its new number. One move is one undo step.
+- The draft does not move. Presets keep their saved page order: a move marks the map as differing.
+- Remove (`-` of a page map): deletes that page's rows, any page; later pages move back.
+- After a remove the page shown stays, renumbered; removing the page shown shows the page before.
 - Removed auto rows: their pars get no control again in the auto group.
-- Rows without a page stay. Pages are added and removed on the screen map only.
+- Rows without a page stay. Pages are moved and removed on the panel only.
 - Shift + page buttons on the device: Shift + next shows the last page, Shift + previous the first.
 - The last page: the last one with rows, not the draft.
 

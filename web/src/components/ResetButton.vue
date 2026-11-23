@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ControlState, Target } from '../protocol'
-import { act } from '../state/map'
+import { act } from '../state/panel'
 import IconButton from './IconButton.vue'
 import SymbolIcon from './SymbolIcon.vue'
 

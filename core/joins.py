@@ -3,11 +3,11 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from littlelib.midi.surface.core.automap import joined
-from littlelib.midi.surface.core.params import Param
-from littlelib.midi.surface.core.pins import pin, pinnedGroups
-from littlelib.midi.surface.core.profile import Control
-from littlelib.midi.surface.core.rows import Row
+from littlelib.midi.mapper.core.automap import joined
+from littlelib.midi.mapper.core.params import Param
+from littlelib.midi.mapper.core.pins import pin, pinnedGroups
+from littlelib.midi.mapper.core.profile import Control
+from littlelib.midi.mapper.core.rows import Row
 
 # Targets of every par each operator with a group had at a check, by the name of its group.
 Known = dict[str, frozenset[str]]
@@ -26,7 +26,7 @@ def grown(manual: list[Row], known: Known, sources: dict[str, Source], controls:
           page: int) -> tuple[list[Row], Known]:
     """`manual` with the offered pars each of `sources` did not have at the check before (`known`) in its group
     (`joined`), and what is known now. A par it had is not new, also one it did not offer then: a par that gets
-    enabled, or a built-in par when `Builtin` goes on, joins no group. A source new to `known` adds none. A par
+    enabled, or a built-in par when `Builtinpars` goes on, joins no group. A source new to `known` adds none. A par
     that joins a pinned group is pinned; it stays out when no control of its kind is free on every page."""
     rows = manual
     for name, source in sources.items():

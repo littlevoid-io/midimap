@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MapTooltip from './MapTooltip.vue'
+import PanelTooltip from './PanelTooltip.vue'
 
 // A button that shows an icon. `label` names it for assistive technology and is its tooltip; `shortcut` the key that
 // does the same. Attributes go to the button.
@@ -8,7 +8,7 @@ defineProps<{ label: string; shortcut?: string }>()
 </script>
 
 <template>
-  <MapTooltip :text="label" :shortcut>
+  <PanelTooltip :text="label" :shortcut>
     <button
       v-bind="$attrs"
       :aria-label="label"
@@ -17,5 +17,5 @@ defineProps<{ label: string; shortcut?: string }>()
     >
       <slot />
     </button>
-  </MapTooltip>
+  </PanelTooltip>
 </template>

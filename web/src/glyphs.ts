@@ -22,7 +22,7 @@ export const SYMBOLS = {
   replaced: 0xe8d4, // swap_horiz
   moved: 0xe5c8, // arrow_forward
   busy: 0xe9d0, // progress_activity
-  // The modes of the surface. `edit` is in the supplementary private use area.
+  // The modes of the mapper. `edit` is in the supplementary private use area.
   edit: 0xf656, // lock_open_right
   perform: 0xe897, // lock
   // Presets: open the list, the current one, the live state, new, a copy, reset to it.

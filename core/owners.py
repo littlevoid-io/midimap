@@ -3,13 +3,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.core.pages import layered
-from littlelib.midi.surface.core.rows import isAction
+from littlelib.midi.mapper.core.pages import layered
+from littlelib.midi.mapper.core.rows import isAction
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.core.automap import Group
-    from littlelib.midi.surface.core.protocol import Target
-    from littlelib.midi.surface.core.rows import Row
+    from littlelib.midi.mapper.core.automap import Group
+    from littlelib.midi.mapper.core.protocol import Target
+    from littlelib.midi.mapper.core.rows import Row
 
 
 def driven(manual: list[Row], groups: list[Group], page: int, target: Target, selected: list[str]) -> list[str]:

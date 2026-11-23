@@ -1,4 +1,4 @@
-// The host of the map: TouchDesigner, over a socket at the address of the page. Only this module talks to it; a
+// The host of the panel: TouchDesigner, over a socket at the address of the page. Only this module talks to it; a
 // host in the browser (TS core, Web MIDI) replaces it. Messages: `spec/protocol.json`.
 import type { ToHost, ToPage } from '../protocol'
 

@@ -1,22 +1,22 @@
-"""Hardware side of the `surface` COMP: the profile, its controls (page `Controls`), the session of control positions and
+"""Hardware side of the `mapper` COMP: the profile, its controls (page `Controls`), the session of control positions and
 the device."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.controls import buildControls
-from littlelib.midi.surface.comp.device import Device
-from littlelib.midi.surface.comp.targets import cells
-from littlelib.midi.surface.core.profile import Control, parseProfile
-from littlelib.midi.surface.core.session import Session
-from littlelib.midi.surface.drivers.generic import bySource
+from littlelib.midi.mapper.comp.controls import buildControls
+from littlelib.midi.mapper.comp.device import Device
+from littlelib.midi.mapper.comp.targets import cells
+from littlelib.midi.mapper.core.profile import Control, parseProfile
+from littlelib.midi.mapper.core.session import Session
+from littlelib.midi.mapper.drivers.generic import bySource
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.core.display import Lines
-    from littlelib.midi.surface.core.events import Input, State
-    from littlelib.midi.surface.drivers.generic import Message, Report
-    from littlelib.midi.surface.drivers.settings import Settings
+    from littlelib.midi.mapper.core.display import Lines
+    from littlelib.midi.mapper.core.events import Input, State
+    from littlelib.midi.mapper.drivers.generic import Message, Report
+    from littlelib.midi.mapper.drivers.settings import Settings
     from littlelib.utils.params.params import ParamManager
 
 

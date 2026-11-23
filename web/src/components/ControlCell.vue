@@ -8,7 +8,7 @@ import type { Change, ControlState } from '../protocol'
 import { SELECTION } from '../selection'
 import { dragged, press } from '../state/drag'
 import { keysOf } from '../state/keys'
-import { click, controls, picked, selection } from '../state/map'
+import { click, controls, picked, selection } from '../state/panel'
 import { drivesInEdit, performing } from '../state/mode'
 import { touches } from '../state/touch'
 import { tonesOf, toneStyle, TOUCH_STYLE } from '../tones'
@@ -21,7 +21,7 @@ import EncoderDrive from './perform/EncoderDrive.vue'
 import FaderDrive from './perform/FaderDrive.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
-// A control on the map. `place`: its rectangle and corners. `insert`: a drop inserts before it. `change`: what the
+// A control on the panel. `place`: its rectangle and corners. `insert`: a drop inserts before it. `change`: what the
 // previewed edit does to it. In `perform` a bound cell carries the gesture of its kind (`perform/`), which drives it;
 // in `edit` too while `drivesInEdit`, over the hit area of the gesture only.
 const props = defineProps<{

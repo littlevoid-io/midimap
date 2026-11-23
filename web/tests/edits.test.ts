@@ -12,6 +12,7 @@ test('a cell dragged onto another control moves its binding', () => {
     target: BINDING,
     control: 'k2',
     insert: true,
+    page: 0,
   })
 })
 
@@ -27,6 +28,7 @@ test('a tab dragged onto a control moves its group there, without an insert', ()
     target: GROUP,
     control: 'k9',
     insert: false,
+    page: 0,
   })
   expect(dragEdit(GROUP, { control: '', insert: false })).toBeNull()
 })
@@ -39,5 +41,6 @@ test('selected bindings dragged onto a control move there, also onto one of thei
     target: selection,
     control: 'k9',
     insert: false,
+    page: 0,
   })
 })

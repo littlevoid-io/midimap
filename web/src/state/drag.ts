@@ -1,4 +1,4 @@
-// Drags over the map. Inside the page: a bound cell dragged onto another control moves its binding there (one of
+// Drags over the panel. Inside the page: a bound cell dragged onto another control moves its binding there (one of
 // several selected cells: all their bindings, to that control and the ones after it); the name
 // of selected bindings in the tab drags them the same way. The tab of a group, dragged by its label, moves the group
 // to start at a control. From the host: `hover`, `leave` and
@@ -8,7 +8,7 @@ import { dragEdit } from '../edits'
 import type { Hover, Locate, Target } from '../protocol'
 import { panelZone, zoneAt, type Zone } from '../zones'
 import { send } from './host'
-import { pins, select } from './map'
+import { pins, select } from './panel'
 import { preview, settle } from './preview'
 
 // How far the pointer moves from its press before it drags, px.

@@ -1,6 +1,6 @@
 # Architecture
 
-Layers, flows and data of the surface. Setup: [README](../README.md). Phases: [PLAN](../PLAN.md). Code map: [code.md](code.md).
+Layers, flows and data of the mapper. Setup: [README](../README.md). Phases: [PLAN](../PLAN.md). Code map: [code.md](code.md).
 
 ## Layers
 
@@ -10,15 +10,15 @@ flowchart TD
   core[Core] -.->|rules| host
   host <-->|values| pars[(Target pars)]
   host <-->|rows| map[(Map file)]
-  host -->|tables| view[View]
-  view <-->|WebSocket| page[Page]
+  host -->|tables| panel[Panel]
+  panel <-->|WebSocket| page[Page]
 ```
 
 | Layer | Code | Owns |
 |---|---|---|
 | Core | `core/`, `drivers/` | Rows, value math, pages, `Session`; no TouchDesigner |
-| Host | `surface.py`, `comp/` | The map, target pars, undo, the device |
-| View | `view/` | Page server, selection, key check |
+| Host | `mapper.py`, `comp/` | The map, target pars, undo, the device |
+| Panel | `panel/` | Page server, selection, key check |
 | Page | `web/` | Layout, geometry, gestures; receives state, sends intents |
 
 - The planned web host mirrors Core in TypeScript, checked against `spec/vectors.json`.
@@ -47,7 +47,7 @@ The map is edited on the page:
 ```mermaid
 sequenceDiagram
   participant G as Page
-  participant V as View
+  participant V as Panel
   participant H as Host
   participant M as Map file
   G->>V: edit
@@ -70,34 +70,34 @@ sequenceDiagram
 | Map rows: groups, pins, pages, curves, ranges | `table_map` | `Mapfile` tsv |
 | Profile | `table_profile`, or a table on `in_profile` | `Profile` tsv |
 | Driver settings | `Driver`, or a table on `in_driver` | toe |
-| Parameter values | The target pars | With the target; the surface stores none |
+| Parameter values | The target pars | With the target; the mapper stores none |
 | Auto group | `Followed` | Memory |
 | Pickup, physical positions | `Session` | Memory; faders and buttons kept across `Load` |
-| Page shown, selection | `Page` of `surface`, `Selected` of `view` | toe |
+| Page shown, selection | `Page` of `mapper`, `Selected` of `panel` | toe |
 | Undo steps | TouchDesigner undo stack | Memory; map rows and auto group only |
 
 ## Network
 
 ```
 table_profile, in_profile ── switch_profile ─┐
-in_driver ───────────────────────────────────┼─ datexec_tables ── SurfaceExt.Changed ── SurfaceExt.Load
+in_driver ───────────────────────────────────┼─ datexec_tables ── MapperExt.Changed ── MapperExt.Load
 table_map ───────────────────────────────────┘   (not for table_map holding the rows bound: an edit binds at once)
-execute_devices ── SurfaceExt.Reconnect ── Device.reconnect ── SurfaceExt.Load (30 frames later)
-midiin ── midiin_callbacks ── SurfaceExt.Receive ── SurfaceExt.Apply ── targets; preset fields changed ── ViewExt.Send
-parexec_surface (control pars, setup pars) ── SurfaceExt.Flush / Bind ── midiout
-opexec_targets (target owners) ── SurfaceExt.Bind
-lfo_poll ── chopexec_poll ── SurfaceExt.Poll ── Mapping.poll ── SurfaceExt.Bind; Joins.check ── Undo.commit
-                                                 Marks.stale ── SurfaceExt.Flush; preset fields changed ── ViewExt.Send
-SurfaceExt.Flush ── table_state ── view (in_state ── datexec_state ── ViewExt.Send ── webserver ── page)
-SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_state ── ViewExt.Publish ── webserver ── page)
+execute_devices ── MapperExt.Reconnect ── Device.reconnect ── MapperExt.Load (30 frames later)
+midiin ── midiin_callbacks ── MapperExt.Receive ── MapperExt.Apply ── targets; preset fields changed ── PanelExt.Send
+parexec_mapper (control pars, setup pars) ── MapperExt.Flush / Bind ── midiout
+opexec_targets (target owners) ── MapperExt.Bind
+lfo_poll ── chopexec_poll ── MapperExt.Poll ── Mapping.poll ── MapperExt.Bind; Joins.check ── Undo.commit
+                                                 Marks.stale ── MapperExt.Flush; preset fields changed ── PanelExt.Send
+MapperExt.Flush ── table_state ── panel (in_state ── datexec_state ── PanelExt.Send ── webserver ── page)
+MapperExt.Bind ── table_bindings ── panel (in_bindings ── datexec_state ── PanelExt.Publish ── webserver ── page)
 ```
 
 ## Constraints
 
 - One standard for TouchDesigner and web: tsv formats, `spec/protocol.json`, `spec/vectors.json`.
 - The parameter owns the value; nothing is added to target COMPs.
-- The surface reads no operator outside its network; outside data enters through inputs.
+- The mapper reads no operator outside its network; outside data enters through inputs.
 - `core` and `drivers` import no TouchDesigner.
 - No edit depends on a modifier key.
 - No bridge process; no per-frame Python (the poll runs 4 times a second).
-- The map server is local by default and needs the key of the surface (`Mapkey`) while `Mapkeyed` is on.
+- The panel server is local by default and needs the key of the mapper (`Panelkey`) while `Panelkeyrequired` is on.

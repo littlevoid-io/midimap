@@ -1,4 +1,4 @@
-"""Files of the `surface` COMP: file pars stored relative to the project folder, texts written through a temporary
+"""Files of the `mapper` COMP: file pars stored relative to the project folder, texts written through a temporary
 file, and the two files of a preset (`<name>.map.tsv`, `<name>.values.tsv`)."""
 from __future__ import annotations
 
@@ -6,10 +6,10 @@ import os
 from pathlib import Path
 
 import littlelib.td as td
-from littlelib.midi.surface.core.names import SUFFIXES
-from littlelib.midi.surface.core.paths import collapsed
-from littlelib.midi.surface.core.presets import parseValues, renamedPreset, textCells
-from littlelib.midi.surface.core.rows import Row, parseMap
+from littlelib.midi.mapper.core.names import SUFFIXES
+from littlelib.midi.mapper.core.paths import collapsed
+from littlelib.midi.mapper.core.presets import parseValues, renamedPreset, textCells
+from littlelib.midi.mapper.core.rows import Row, parseMap
 from littlelib.utils.params.params import setIfChanged
 
 # The texts of the map and the values file of a preset; None: no such file.

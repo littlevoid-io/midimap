@@ -1,4 +1,4 @@
-// The preview of an edit: the host says what the edit would change, and the map marks those controls.
+// The preview of an edit: the host says what the edit would change, and the panel marks those controls.
 import { ref, shallowRef } from 'vue'
 import type { Change, Changes, Edit, Snapshot } from '../protocol'
 import { send } from './host'
@@ -60,7 +60,7 @@ export function answered(message: Changes): void {
 }
 
 // A drop: the marks stay until a state has other bindings (the edit arrived), at most SETTLE_MS. Without this the
-// map would show the bindings from before the edit for a moment.
+// panel would show the bindings from before the edit for a moment.
 export function settle(): void {
   previewed = 'null'
   asked += 1

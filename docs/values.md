@@ -2,29 +2,29 @@
 
 Status: built (2026-11-22); checked in TouchDesigner. Decisions: [history](history.md#values-state-presets).
 
-Adjust parameters from the screen map: a cell acts like its control on the device.
+Adjust parameters from the panel: a cell acts like its control on the device.
 
 ## Modes
 
-- One mode for the surface, held by the host, shared by every page.
-- Held in par `Mode` of `surface` (menu `edit`, `perform`); `switch` sets it; `state` carries it.
-- `Edit` (default): change the mapping: select, drag, drop, tab bar. `view` ignores `drive` then, unless `Editdrive`.
+- One mode for the mapper, held by the host, shared by every page.
+- Held in par `Panelmode` of `mapper` (menu `edit`, `perform`); `switch` sets it; `state` carries it.
+- `Edit` (default): change the mapping: select, drag, drop, tab bar. `panel` ignores `drive` then, unless `Paneldriveinedit`.
 - `Perform`: use the controls; a cell sends `drive`.
 - `Perform` turns off selection, drags, tab bar, Delete, page add and remove.
 - The toggle shows the two modes as icons (`IconButton`), no text.
-- Help text: the `label` of each icon, its tooltip (`MapTooltip`) and `aria-label`.
+- Help text: the `label` of each icon, its tooltip (`PanelTooltip`) and `aria-label`.
 - The `?` toggle (`names`) shows control names, status and the footer help line, not icon labels.
 
 ## Drive in Edit
 
-- Par `Editdrive` (`Drive in Edit`, default on); `state` carries it as `editDrive`. Confirmed by the owner 2026-11-23. Decisions: [history](history.md#drive-in-edit-experiment-2026-11-22).
+- Par `Paneldriveinedit` (`Drive in Edit`, default on); `state` carries it as `editDrive`. Confirmed by the owner 2026-11-23. Decisions: [history](history.md#drive-in-edit-experiment-2026-11-22).
 - In `Edit` three hit areas drive: button LED (or printed icon), fader track, encoder arc.
 - Hit area: the shape grown by `PAD` px (4), a constant of each drive component.
 - A press there drives as in `Perform`: no selection, cell drag or rectangle.
 - Wheel and double click work there too; elsewhere the cell keeps its `Edit` gestures.
-- Unbound cells have no hit area. Off: no hit areas; `view` ignores `drive` in `Edit`.
+- Unbound cells have no hit area. Off: no hit areas; `panel` ignores `drive` in `Edit`.
 - The cursor of the gesture shows over the hit area only.
-- Over the hit area the cell shows the value hover, not the cell hover ([screen map](screen-map.md#hover)).
+- Over the hit area the cell shows the value hover, not the cell hover ([panel](panel.md#hover)).
 - The Web Render TOP draws no cursor: the value hover is the only sign there.
 - A drag goes on beyond the panel: in `Edit` the host also sends `pointer` while held.
 
@@ -39,7 +39,7 @@ flowchart TD
   apply --> par[Target pars]
 ```
 
-- `SurfaceExt.Apply(results: list[Write | Action]) -> list[str]`: the one write entry.
+- `MapperExt.Apply(results: list[Write | Action]) -> list[str]`: the one write entry.
 - Callers: device input, page input, preset recall and reset ([presets.md](presets.md)).
 - Values in par units: number, menu index, toggle 0/1; a pulse fires above 0.
 - Targets come from `Map.targets`: targets of the current map only.
@@ -52,7 +52,7 @@ flowchart TD
 
 - Message `{type: 'drive', control, value}` (typed dict `Drive`): a control input from the page.
 - `value`: a position 0..1; a button sends 1 on press, 0 on release.
-- `ViewExt` -> `SurfaceExt.Drive(control, value)` -> `Session.drive` -> `Apply`; no device needed.
+- `PanelExt` -> `MapperExt.Drive(control, value)` -> `Session.drive` -> `Apply`; no device needed.
 - Handled like device input, through every binding of the control (`core/drive.py`, shared with `input`).
 - `Session.drive` records no hardware position (`_physical`) and skips soft takeover.
 - The device position stays known: a far fader then waits for pickup.
@@ -77,7 +77,7 @@ flowchart TD
 ## Fine adjustment
 
 - Shift: x0.1 for a drag and a wheel step; it refines a gesture and selects no edit.
-- The page gets Shift in a browser, and from the panel through `ViewExt.Mouse` (`keys`).
+- The page gets Shift in a browser, and from the panel through `PanelExt.Mouse` (`keys`).
 - Touch has no fine mode.
 
 ## Interaction rules

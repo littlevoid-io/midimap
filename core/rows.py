@@ -5,7 +5,7 @@ import re
 from collections.abc import Iterable
 from typing import NamedTuple
 
-from littlelib.midi.surface.core.tables import DEFAULT, body, number, trimmed
+from littlelib.midi.mapper.core.tables import DEFAULT, body, number, trimmed
 from littlelib.utils.easing.easing import EASINGS
 
 MAP_COLUMNS: tuple[str, ...] = ("control", "target", "page", "mode", "min", "max", "curve", "label", "color",
@@ -21,7 +21,7 @@ PARAMETER = ":"
 ACTIONS = {"page.next": "Next page", "page.previous": "Previous page", "preset.next": "Next preset",
            "preset.previous": "Previous preset", "preset.new": "New preset", "preset.save": "Save preset",
            "preset.reset": "Reset preset"}
-# The pulse par of each action on the page `Actions` of the surface COMP (`Pagenext`): a pulse runs the action, a
+# The pulse par of each action on the page `Actions` of the mapper COMP (`Pagenext`): a pulse runs the action, a
 # drop of the par on a button binds it.
 ACTION_PARS = {action.replace(".", "").capitalize(): action for action in ACTIONS}
 PRESET = "preset."
@@ -86,9 +86,19 @@ def pinned(rows: Iterable[Row]) -> set[str]:
     return {row.control for row in rows if row.pin}
 
 
-def withPage(rows: Iterable[Row], page: int) -> list[Row]:
-    """`rows` with an empty page after `page`: the rows of the pages after it move one page on."""
-    return [row._replace(page=row.page + 1) if row.page is not None and row.page > page else row for row in rows]
+def renumbered(page: int, moved: int, to: int) -> int:
+    """The number of `page` once page `moved` took the place `to`: the pages between move one toward the place it
+    left; the others keep theirs."""
+    if page == moved:
+        return to
+    if moved < page <= to:
+        return page - 1
+    return page + 1 if to <= page < moved else page
+
+
+def withPageMoved(rows: Iterable[Row], moved: int, to: int) -> list[Row]:
+    """`rows` with page `moved` at the place `to` (`renumbered`); rows without a page stay."""
+    return [row if row.page is None else row._replace(page=renumbered(row.page, moved, to)) for row in rows]
 
 
 def withoutPage(rows: Iterable[Row], page: int) -> list[Row]:

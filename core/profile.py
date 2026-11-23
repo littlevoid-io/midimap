@@ -1,13 +1,13 @@
 """Device profile: the controls of one controller with their kind, grid position, MIDI source and feedback index, the
-layout of the screen map (spans, joined shapes, printed legends and icons, natural widths) and default bindings. Rows
+layout of the panel (spans, joined shapes, printed legends and icons, natural widths) and default bindings. Rows
 of a fixed kind are drawn, never bound."""
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 
-from littlelib.midi.surface.core.rows import ACTIONS, actionLabel, isAction
-from littlelib.midi.surface.core.tables import DEFAULT, body
+from littlelib.midi.mapper.core.rows import ACTIONS, actionLabel, isAction
+from littlelib.midi.mapper.core.tables import DEFAULT, body
 
 PROFILE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "col", "source", "index", "width", "height", "join",
                                     "legend", "icon", "size", "default")

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { handleOf } from '../selection'
-import { selection } from '../state/map'
+import { selection } from '../state/panel'
 import DragName from './DragName.vue'
 
 // The name of the selected bindings outside a group view in the tab bar: dragged, it moves them as a drag of their

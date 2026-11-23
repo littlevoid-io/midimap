@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { SELECTION } from '../selection'
-import { acting, restore } from '../state/map'
+import { acting, restore } from '../state/panel'
 import { selectedRestorable } from '../state/pages'
 import { preview } from '../state/preview'
 import IconButton from './IconButton.vue'

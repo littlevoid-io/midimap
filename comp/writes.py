@@ -1,18 +1,18 @@
-"""The write loop of the `surface` COMP: parameter writes and actions of the session, preset recall and reset, applied
-to the target pars of the current map (`SurfaceExt.Apply`)."""
+"""The write loop of the `mapper` COMP: parameter writes and actions of the session, preset recall and reset, applied
+to the target pars of the current map (`MapperExt.Apply`)."""
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.comp.targets import write
-from littlelib.midi.surface.core.events import Action, Write
-from littlelib.midi.surface.core.rows import PRESET
+from littlelib.midi.mapper.comp.targets import write
+from littlelib.midi.mapper.core.events import Action, Write
+from littlelib.midi.mapper.core.rows import PRESET
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.pages import Pages
-    from littlelib.midi.surface.comp.plans import Plan
-    from littlelib.midi.surface.comp.presets import Presets
+    from littlelib.midi.mapper.comp.pages import Pages
+    from littlelib.midi.mapper.comp.plans import Plan
+    from littlelib.midi.mapper.comp.presets import Presets
 
 
 def applied(results: list[Write | Action], targets: dict[str, Par], act: Callable[[str], None]) -> list[str]:

@@ -1,6 +1,6 @@
-// The rows and columns of the map. The profile gives each control a row, a column and a span; every track takes the
+// The rows and columns of the panel. The profile gives each control a row, a column and a span; every track takes the
 // natural size of what it holds (a control that spans several tracks spreads what it lacks over them), and the
-// tracks are scaled to the map.
+// tracks are scaled to the panel.
 import type { ControlState } from './protocol'
 
 type Size = { width: number; height: number }
@@ -44,7 +44,7 @@ function natural(control: ControlState): Size {
   return NATURAL[control.kind] ?? NATURAL.button
 }
 
-// The rows and columns of the map, scaled to `bounds`.
+// The rows and columns of the panel, scaled to `bounds`.
 export function grid(controls: ControlState[], bounds: Size) {
   const columns = Math.max(1, ...controls.map((control) => control.column + control.width - 1))
   const rows = Math.max(1, ...controls.map((control) => control.row + control.height - 1))

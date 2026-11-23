@@ -1,16 +1,16 @@
-"""Pars an operator gets after it has a group in the map of the `surface` COMP join that group."""
+"""Pars an operator gets after it has a group in the map of the `mapper` COMP join that group."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.comp.followed import offered
-from littlelib.midi.surface.comp.plans import Plan, plan
-from littlelib.midi.surface.comp.targets import ROOT, address, describe, within
-from littlelib.midi.surface.core.joins import Known, Source, grown
-from littlelib.midi.surface.core.rows import PARAMETER
+from littlelib.midi.mapper.comp.followed import offered
+from littlelib.midi.mapper.comp.plans import Plan, plan
+from littlelib.midi.mapper.comp.targets import ROOT, address, describe, within
+from littlelib.midi.mapper.core.joins import Known, Source, grown
+from littlelib.midi.mapper.core.rows import PARAMETER
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping
+    from littlelib.midi.mapper.comp.mapping import Mapping
 
 
 class Joins:
@@ -36,7 +36,7 @@ class Joins:
         return Source(frozenset(address(root, par) for par in source.pars("*")), offers)
 
     def _sources(self) -> dict[str, OP]:
-        """The operators with a group, by its name. The content of the surface is left out."""
+        """The operators with a group, by its name. The content of the mapper is left out."""
         root, owners = self._map.root(), dict[str, set[str]]()
         for row in self._map.rows:
             if row.group:

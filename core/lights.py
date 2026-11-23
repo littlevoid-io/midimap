@@ -1,11 +1,11 @@
-"""The light of a binding on the screen map: what kind of value it shows, in how many steps, and where a range that
+"""The light of a binding on the panel: what kind of value it shows, in how many steps, and where a range that
 crosses zero starts."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from littlelib.midi.surface.core.params import ACTION, Binding
-from littlelib.midi.surface.core.values import nearest, toPosition
+from littlelib.midi.mapper.core.params import ACTION, Binding
+from littlelib.midi.mapper.core.values import nearest, toPosition
 
 # Styles of a parameter that a press drives as a pulse: `max` while held.
 HELD = ("pulse", "momentary")

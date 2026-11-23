@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { TooltipProvider } from 'reka-ui'
-import MapFooter from './components/MapFooter.vue'
-import MapGrid from './components/MapGrid.vue'
-import MapHeader from './components/MapHeader.vue'
+import PanelFooter from './components/PanelFooter.vue'
+import PanelGrid from './components/PanelGrid.vue'
+import PanelHeader from './components/PanelHeader.vue'
 import { dragged } from './state/drag'
 import { begin } from './state/lasso'
 import { names } from './state/names'
+import { held } from './state/reorder'
 
 // How long the pointer rests on an element before its tooltip opens, ms; within SKIP_MS of closing one, the next
 // opens at once.
@@ -23,10 +24,14 @@ const SKIP_MS = 300
     ignore-non-keyboard-focus
   >
     <!-- A press anywhere but on an interactive element starts the selection rectangle. -->
-    <div class="flex h-full touch-none flex-col" :class="{ dragging: dragged, names }" @pointerdown="begin">
-      <MapHeader />
-      <MapGrid class="min-h-0 grow" />
-      <MapFooter />
+    <div
+      class="flex h-full touch-none flex-col"
+      :class="{ dragging: dragged, reordering: held, names }"
+      @pointerdown="begin"
+    >
+      <PanelHeader />
+      <PanelGrid class="min-h-0 grow" />
+      <PanelFooter />
     </div>
   </TooltipProvider>
 </template>

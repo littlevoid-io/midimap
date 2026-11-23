@@ -1,24 +1,24 @@
-"""The current preset of the `surface` COMP (`docs/presets.md`) with its files in memory, and the file actions new,
+"""The current preset of the `mapper` COMP (`docs/presets.md`) with its files in memory, and the file actions new,
 duplicate, save and rename. The folder: `folder.py`; recall, reset and delete: `presets.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.comp.files import (
+from littlelib.midi.mapper.comp.files import (
     movePreset,
     parsedPreset,
     readPreset,
     writePreset,
 )
-from littlelib.midi.surface.comp.folder import Folder
-from littlelib.midi.surface.comp.marks import Marks
-from littlelib.midi.surface.core.names import LIVE, copyName, freeName, nameNote
+from littlelib.midi.mapper.comp.folder import Folder
+from littlelib.midi.mapper.comp.marks import Marks
+from littlelib.midi.mapper.core.names import LIVE, copyName, freeName, nameNote
 from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping
-    from littlelib.midi.surface.core.rows import Row
+    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.core.rows import Row
 
 # The preset fields of the `state` message: `presets`, `preset`, `differs`, `note`.
 Shown = tuple[tuple[str, ...], str, bool, str]
@@ -26,8 +26,8 @@ Shown = tuple[tuple[str, ...], str, bool, str]
 
 class Library(Folder):
     """The current preset is the par `Preset`; empty, or a name without both files in the folder: the live state. The
-    current preset's files are read into memory at start, recall, new and save; `marks` compares the surface with
-    them. The files of the live state (stem `LIVE`) are written when the surface leaves it and on a project save."""
+    current preset's files are read into memory at start, recall, new and save; `marks` compares the mapper with
+    them. The files of the live state (stem `LIVE`) are written when the mapper leaves it and on a project save."""
 
     def __init__(self, ownerComp: COMP, mapping: Mapping, flush: Callable[[], None]):
         super().__init__(ownerComp, mapping)
@@ -35,11 +35,11 @@ class Library(Folder):
         self.marks = Marks(ownerComp, mapping)
         self.current = ""
         self._values: dict[str, str] = {}
-        # The preset fields of the last `state` message (`view/presets.py`); None before the first.
+        # The preset fields of the last `state` message (`panel/presets.py`); None before the first.
         self.sent: Shown | None = None
 
     def shown(self) -> Shown:
-        """The preset fields of the `state` message: the named presets, the current one, whether the surface differs
+        """The preset fields of the `state` message: the named presets, the current one, whether the mapper differs
         from it, and the note."""
         return tuple(self.names), self.current, self.marks.differs, self.note
 
@@ -48,7 +48,7 @@ class Library(Folder):
         return self.shown() != self.sent
 
     def create(self) -> None:
-        """Saves the surface as the first free `preset01`, `preset02`, ... (`freeName`), which becomes current. From
+        """Saves the mapper as the first free `preset01`, `preset02`, ... (`freeName`), which becomes current. From
         the live state its files are written first."""
         self.scan()
         self.note = ""
@@ -72,13 +72,13 @@ class Library(Folder):
         self.scan()
 
     def save(self) -> None:
-        """Writes the surface into the files of the current preset."""
+        """Writes the mapper into the files of the current preset."""
         if self.current:
             self.note = ""
             self._keep(self.current, self._values)
 
     def saveProject(self) -> None:
-        """A project save (`SurfaceExt.Save`): the files of the current preset, or of the live state, where their text
+        """A project save (`MapperExt.Save`): the files of the current preset, or of the live state, where their text
         changed. An `OSError` goes to the note."""
         if self.current:
             self.save()

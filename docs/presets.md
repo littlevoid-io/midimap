@@ -11,7 +11,7 @@ A preset holds the manual map and its values, recalled on demand. The live state
 - A stem with one file is no preset; its name still counts as taken.
 - Captured: the manual map rows and the values of their float, int, menu and toggle targets.
 - Left out: pulse and momentary pars, pars driven by an expression or export.
-- Left out: auto group, page shown, selection, profile, driver, surface pars.
+- Left out: auto group, page shown, selection, profile, driver, mapper pars.
 - Current: one named preset, or the live state (`Preset` empty).
 - `Presetfolder` default `presets`, relative to the project folder; empty: the project folder.
 - Presets are always on.
@@ -21,10 +21,10 @@ A preset holds the manual map and its values, recalled on demand. The live state
 - One live state beside the named presets; label `Live` on the page and in the `Preset` menu.
 - Files: `_live.map.tsv`, `_live.values.tsv` in the preset folder; the stem is reserved.
 - Live state current: no change marks, `differs` false; Save, Reset, Rename and Delete do nothing.
-- Its files are written when the surface leaves it for a named preset: recall, redo, New.
+- Its files are written when the mapper leaves it for a named preset: recall, redo, New.
 - Also written by a project save while it is current.
 - While a named preset is current its files stay untouched.
-- So it always holds the surface as it was last edited freely.
+- So it always holds the mapper as it was last edited freely.
 - A recall of it (`Live` in the list, `Preset` empty or `_live`): one undo step, as any recall.
 - A missing live file is skipped: map or values stay.
 
@@ -41,14 +41,14 @@ flowchart TD
 | Action | Effect | Undo |
 |---|---|---|
 | Recall | Map rows, then values; the preset becomes current | One step |
-| New | Both files from the surface as `preset01`, `preset02`, ...; it becomes current | None |
+| New | Both files from the mapper as `preset01`, `preset02`, ...; it becomes current | None |
 | Duplicate | Copies both files under the next free number ([naming](#naming)); current unchanged | None |
-| Save | The surface into the files of the current preset | None |
+| Save | The mapper into the files of the current preset | None |
 | Reset | Recall of the current preset | One step |
 | Rename | Both files of the current preset renamed | None |
 | Delete | Both files deleted at once | One step |
 
-- Duplicate of the live state is New: a preset from the surface, which becomes current.
+- Duplicate of the live state is New: a preset from the mapper, which becomes current.
 - Delete of the current preset recalls the live state in the same undo step.
 - Undo of that delete writes both files back; the preset is current again.
 - Delete of another preset changes nothing live; undo writes its files back.
@@ -62,7 +62,7 @@ flowchart TD
 - Device actions: `preset.<name>` (lit while current); `preset.next`, `preset.previous` cycle the named presets.
 - From the live state `preset.next` recalls the first preset by name, `preset.previous` the last.
 - `preset.new`: New. `preset.save`: Save. `preset.reset`: Reset. Save and Reset do nothing in Live.
-- `preset.save`, `preset.reset` buttons are lit while the surface differs (`differs`; off with `Marks` off).
+- `preset.save`, `preset.reset` buttons are lit while the mapper differs (`differs`; off with `Changemarks` off).
 - Same actions as pulses on page `Actions` ([component.md](component.md#actions)).
 - A profile `default` may name a preset action. Pin `preset.*` rows: a recalled map without them loses the button.
 
@@ -118,7 +118,7 @@ flowchart TD
 - The poll flushes when a target of another page changed its mark (`Marks.stale`).
 - Without the poll, an edit of a target only on another page waits for the next flush.
 - Device input, page drive and poll send `state` when its preset fields changed (`Library.unsent`).
-- `Marks` off (`Change Marks`): no `changed`, `differs` false; recall warnings still show.
+- `Changemarks` off (`Change Marks`): no `changed`, `differs` false; recall warnings still show.
 - Recall warning: `missing` (par not found) or `driven` (expression, export) on each control naming it.
 - The warning clears when the par can be written again, its rows change, or another recall runs.
 - `note` of `state`: the last preset note, e.g. `Preset intro: skipped geo1:Tx`.
@@ -127,7 +127,7 @@ flowchart TD
 
 - Values: par units, menus as index; a value text read from a file is written back unchanged.
 - New value texts: whole numbers without a point, else the shortest text that reads back the same.
-- Values are written through `SurfaceExt.Apply` ([values.md](values.md#write-path)).
+- Values are written through `MapperExt.Apply` ([values.md](values.md#write-path)).
 - Auto group and page shown stay on recall; the page is limited to the last page.
 - Preset actions work in `Edit` and `Perform`.
 - The folder is listed at start, before each preset action and for each `state` (`Folder.scan`).
@@ -141,13 +141,13 @@ flowchart TD
 - `Apply` writes targets of the bound map only, so a recall runs in one call (`Presets.settle`):
 - 0: leaving the live state for a named preset writes the live files first.
 - 1: the values, for targets only the map before binds (an undo needs this).
-- 2: `Mapping.apply` sets the rows, `SurfaceExt.Bind` binds them at once.
+- 2: `Mapping.apply` sets the rows, `MapperExt.Bind` binds them at once.
 - 3: the values again; the targets skipped become warnings.
 - A delete plan (`Plan.removed`) deletes or writes back the files before step 0.
 
 ## Interface
 
-- Pars: `Presetfolder`, `Preset` (menu: `_live` labelled `Live`, then the names), `Marks`.
+- Pars: `Presetfolder`, `Preset` (menu: `_live` labelled `Live (no preset)`, then the names), `Changemarks`.
 - `Presets` (`comp/presets.py`): `recall`, `reset`, `revert`, `remove`, `act`, `pick` return a `Plan`.
 - `Recalls` (`comp/recalls.py`): `settle` applies one; `bound` follows a bind.
 - `Library` (`comp/library.py`): current preset, `create`, `duplicate`, `save`, `saveProject`, `rename`.
@@ -164,4 +164,4 @@ flowchart TD
 - A click on the name renames it in place: Enter or blur renames, Escape keeps.
 - `expand_more`: the list, `Live` first, then the names; a pick recalls.
 - List rows: duplicate and delete on hover or focus; the `Live` row duplicates into a new preset.
-- Top line, right: Save and Reset; disabled ones dimmed. Bottom line: `Page 1 / 3`. Layout: [screen-map.md](screen-map.md#presets).
+- Top line, right: Save and Reset; disabled ones dimmed. Bottom line: `Page 1 / 3`. Layout: [panel.md](panel.md#presets).

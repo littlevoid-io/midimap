@@ -1,4 +1,4 @@
-"""Presets of the `surface` COMP (`docs/presets.md`): recall, reset and delete as plans, device actions and the pick
+"""Presets of the `mapper` COMP (`docs/presets.md`): recall, reset and delete as plans, device actions and the pick
 of `Preset`. Their application: `recalls.py`; the current preset and the file actions: `library.py`; the folder:
 `folder.py`."""
 from __future__ import annotations
@@ -7,17 +7,17 @@ from collections.abc import Iterable
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.comp.captures import capture
-from littlelib.midi.surface.comp.files import collapse, parsedPreset, readPreset
-from littlelib.midi.surface.comp.plans import Plan
-from littlelib.midi.surface.comp.recalls import Recalls
-from littlelib.midi.surface.core.display import LIVE as LIVE_LABEL
-from littlelib.midi.surface.core.names import LIVE, stepped
-from littlelib.midi.surface.core.pages import pageCount
-from littlelib.midi.surface.core.rows import presetName
+from littlelib.midi.mapper.comp.captures import capture
+from littlelib.midi.mapper.comp.files import collapse, parsedPreset, readPreset
+from littlelib.midi.mapper.comp.plans import Plan
+from littlelib.midi.mapper.comp.recalls import Recalls
+from littlelib.midi.mapper.core.display import LIVE as LIVE_LABEL
+from littlelib.midi.mapper.core.names import LIVE, stepped
+from littlelib.midi.mapper.core.pages import pageCount
+from littlelib.midi.mapper.core.rows import presetName
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.core.rows import Row
+    from littlelib.midi.mapper.core.rows import Row
 
 # Device actions that step through the named presets.
 STEPS = {"preset.next": 1, "preset.previous": -1}
@@ -30,7 +30,7 @@ class Presets(Recalls):
     @property
     def menu(self) -> SimpleNamespace:
         """The items of the menu `Preset` (its `menuSource`): the live state, then the names in the folder."""
-        return SimpleNamespace(menuNames=[LIVE, *self.names], menuLabels=[LIVE_LABEL, *self.names])
+        return SimpleNamespace(menuNames=[LIVE, *self.names], menuLabels=[f"{LIVE_LABEL} (no preset)", *self.names])
 
     def start(self) -> None:
         """Lists the folder and reads the files of the stored `Preset`; nothing is recalled. The note before is

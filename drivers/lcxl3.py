@@ -3,13 +3,13 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from littlelib.midi.surface.core.events import Input, State
-from littlelib.midi.surface.core.profile import Control
-from littlelib.midi.surface.core.values import nearest
-from littlelib.midi.surface.drivers.generic import FULL, Message, Report
-from littlelib.midi.surface.drivers.generic import decode as decodeControl
+from littlelib.midi.mapper.core.events import Input, State
+from littlelib.midi.mapper.core.profile import Control
+from littlelib.midi.mapper.core.values import nearest
+from littlelib.midi.mapper.drivers.generic import FULL, Message, Report
+from littlelib.midi.mapper.drivers.generic import decode as decodeControl
 
-# The name of the device on the screen map.
+# The name of the device on the panel.
 NAME = "Launch Control XL 3"
 # The device answers the start: it is ready once it echoed the enable message.
 HANDSHAKE = True

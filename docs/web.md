@@ -1,11 +1,11 @@
 # Web page
 
-Stack and build of the screen map page in `web/`. Commands: [README](../README.md#key-commands).
+Stack and build of the panel page in `web/`. Commands: [README](../README.md#key-commands).
 
 ## Stack
 
 - Vite, TypeScript, Vue 3, Reka UI, Tailwind 4.
-- `view/view.html` is the build: one file, scripts and styles inlined, committed.
+- `panel/panel.html` is the build: one file, scripts and styles inlined, committed.
 - A project needs no Node.
 - The Web Render TOP of TouchDesigner 2025.33230 is Chromium 132.
 - TypeScript is pinned to 6: `vue-tsc` 3.3 and `typescript-eslint` 8 do not support 7.
@@ -15,7 +15,7 @@ Stack and build of the screen map page in `web/`. Commands: [README](../README.m
 - Only `src/state/host.ts` talks to the host; a browser host replaces it.
 - The page owns the geometry: `zones.ts` finds the control at a point (`data-control`).
 - Reka UI gives the color and curve popovers (`ColorMenu`, `CurveMenu`).
-- Tooltips: Reka UI, one `MapTooltip` around any trigger; no native `title` on the page.
+- Tooltips: Reka UI, one `PanelTooltip` around any trigger; no native `title` on the page.
 - `TooltipProvider` in `App.vue`: `DELAY_MS`, `SKIP_MS`, `disable-hoverable-content` (the panel pointer can jump).
 - Tooltip content takes no pointer events: `zoneAt` and drops see through it.
 - VueUse measures the grid and the tab.
@@ -32,7 +32,9 @@ Stack and build of the screen map page in `web/`. Commands: [README](../README.m
 - `npm run dev`, then `/fixture.html`: the page with a fake host, no TouchDesigner.
 - `src/dev/` feeds `state` and `bindings`, applies page messages and logs each with `console.debug`.
 - `k2` and `s1` wait for pickup, `s2` is picked up: the pickup indicator shows.
-- The fixture keeps presets and the live state in memory. The build takes `view.html` only: the fixture stays out.
+- `?pages=<n>`: pages with rows (default 2); move and remove act on them (`src/dev/pages.ts`).
+- Page `n` of the start binds the first `n` encoders in a color of its own: a move shows.
+- The fixture keeps presets and the live state in memory. The build takes `panel.html` only: the fixture stays out.
 - Fixture preset names (`src/dev/names.ts`) follow the host's [naming](presets.md#naming); tested with the vectors.
 
 ## Look
@@ -56,4 +58,4 @@ Stack and build of the screen map page in `web/`. Commands: [README](../README.m
 
 - `src/protocol.ts`: from `spec/protocol.json` (`npm run types`); not in git.
 - `web/generated/`: not in git.
-- `view/view.html`: built; do not edit.
+- `panel/panel.html`: built; do not edit.

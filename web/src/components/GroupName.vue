@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef } from 'vue'
 import type { Target } from '../protocol'
-import { rename } from '../state/map'
+import { rename } from '../state/panel'
 import DragName from './DragName.vue'
 
 // The name of a group in the tab bar. Dragged, it moves the group (not while it is `pinned`). Clicked, the name of a

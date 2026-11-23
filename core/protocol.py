@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal, TypedDict
 
-# The mode of the surface: the map is edited, or a cell drives its control.
+# The mode of the mapper: the map is edited, or a cell drives its control.
 Mode = Literal["edit", "perform"]
 
 
@@ -53,7 +53,7 @@ class ControlState(TypedDict):
 
 class Snapshot(TypedDict):
     """The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the
-    mode of the surface, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control).
+    mode of the mapper, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control).
     `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too. `positions`: bound
     encoders and faders show where their control is at the device and the travel left until pickup. `draft`: the page
     shown is the empty page after the last one, gone once it is left without a binding (pinned rows do not count).
@@ -172,7 +172,7 @@ class Pointer(TypedDict):
 
 
 class Building(TypedDict):
-    """The page is being built again (`Maprebuild`): `running` until the build ends; a build that worked loads the
+    """The page is being built again (`Rebuildpanel`): `running` until the build ends; a build that worked loads the
     page again."""
 
     type: Literal["building"]
@@ -208,17 +208,19 @@ class Target(TypedDict):
 
 class Act(TypedDict):
     """An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from
-    there on down, the bindings of a selection fill `control` and the controls after it. `remove`: bindings are
-    cleared, a group loses its rows, the auto group ends, a page loses its rows and the pages after it move one back
-    (the page before it is shown). `add`: an empty page after a page, shown; the pages after it move one on. `sort`:
+    there on down, the bindings of a selection fill `control` and the controls after it; a page with rows takes the
+    place `page` (its new number), the pages between move one toward the place it left, and the page shown stays
+    shown under its new number. `remove`: bindings are cleared, a group loses its rows, the auto group ends, a page,
+    any page, loses its rows and the pages after it move one back (the page shown stays; the page before it when it
+    was shown). `sort`:
     a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map.
     `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are
     in no group. `restore`: a control, or each selected control, that has a default binding (profile) is bound to it
     on every page in place of its rows; pinned ones stay. `recall`: the map rows of a preset, then its values; it
     becomes the current preset. `reset`: a recall of the current preset; on a control, a selection or a group: the
     values of their targets go back to those of the current preset. A preset: `add` copies its files under the next free
-    number of its name (`intro 02`, `take10`), the current preset stays; of the live state it saves the surface as a
-    new preset, the first free `preset01`, `preset02`, ..., which becomes current; `save` writes the surface into the
+    number of its name (`intro 02`, `take10`), the current preset stays; of the live state it saves the mapper as a
+    new preset, the first free `preset01`, `preset02`, ..., which becomes current; `save` writes the mapper into the
     current preset; `remove` deletes its files (undo brings them back), and the current one returns to the live state,
     recalled. A target without the action: nothing happens."""
 
@@ -227,6 +229,7 @@ class Act(TypedDict):
     target: Target
     control: str
     insert: bool
+    page: int
 
 
 class Properties(TypedDict, total=False):
@@ -297,7 +300,7 @@ class Drive(TypedDict):
 
 
 class Switch(TypedDict):
-    """Sets the mode of the surface (`Mode`), for every page: `edit` or `perform`."""
+    """Sets the mode of the mapper (`Mode`), for every page: `edit` or `perform`."""
 
     type: Literal["switch"]
     mode: Mode

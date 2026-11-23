@@ -1,17 +1,17 @@
-"""Pins of the map of the `surface` COMP, as plans (`Edits.commit` applies one): pinned rows keep their controls on
+"""Pins of the map of the `mapper` COMP, as plans (`Edits.commit` applies one): pinned rows keep their controls on
 every page (`core/pins.py`)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.comp.plans import Plan, plan, refused
-from littlelib.midi.surface.core.edit import live
-from littlelib.midi.surface.core.pins import pin, unpinned
+from littlelib.midi.mapper.comp.plans import Plan, plan, refused
+from littlelib.midi.mapper.core.edit import live
+from littlelib.midi.mapper.core.pins import pin, unpinned
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.groups import Groups
-    from littlelib.midi.surface.comp.mapping import Mapping
-    from littlelib.midi.surface.core.rows import Row
+    from littlelib.midi.mapper.comp.groups import Groups
+    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.core.rows import Row
 
 
 class Pins:

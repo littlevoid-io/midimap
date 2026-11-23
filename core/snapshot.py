@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Collection, Mapping
 
-from littlelib.midi.surface.core.events import State
-from littlelib.midi.surface.core.lights import Light
-from littlelib.midi.surface.core.params import Binding, tint
-from littlelib.midi.surface.core.profile import Control
-from littlelib.midi.surface.core.protocol import (
+from littlelib.midi.mapper.core.events import State
+from littlelib.midi.mapper.core.lights import Light
+from littlelib.midi.mapper.core.params import Binding, tint
+from littlelib.midi.mapper.core.profile import Control
+from littlelib.midi.mapper.core.protocol import (
     Bindings,
     Bound,
     ControlState,
@@ -41,7 +41,7 @@ def snapshot(cells: list[list[str]], page: int, pages: int, selected: list[str],
     """The `state` message: the controls of a state table, the page shown, the selected controls, the status of the
     device, its name, the mode, whether bound encoders and faders show their device positions, whether hit areas
     drive in `edit`, whether the page shown is the draft, the named presets, the current preset (empty: the live
-    state), whether the surface differs from it and the preset note."""
+    state), whether the mapper differs from it and the preset note."""
     header, *rows = cells or [[]]
     controls = [_control(dict(zip(header, row, strict=False))) for row in rows]
     return {"type": "state", "controls": controls, "page": page, "pages": pages, "selected": selected, "status": status,

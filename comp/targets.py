@@ -1,17 +1,17 @@
 """TouchDesigner side of map targets: finding a target's par, describing, reading and writing it, and binding the
-control pars of the `surface` COMP to their targets."""
+control pars of the `mapper` COMP to their targets."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.controls import bindExpression, controlPar
-from littlelib.midi.surface.core.params import ACTION, Binding, Param
-from littlelib.midi.surface.core.rows import PARAMETER
+from littlelib.midi.mapper.comp.controls import bindExpression, controlPar
+from littlelib.midi.mapper.core.params import ACTION, Binding, Param
+from littlelib.midi.mapper.core.rows import PARAMETER
 from littlelib.utils.params.params import requirePar, setIfChanged
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.core.profile import Control
+    from littlelib.midi.mapper.core.profile import Control
 
 # Owner path of a target on the root COMP itself.
 ROOT = "."
@@ -93,7 +93,8 @@ def write(par: Par, value: float) -> bool:
 
 def bindControls(comp: COMP, controls: list[Control], bindings: list[Binding], targets: dict[str, Par]) -> None:
     """Binds each control par of `comp` to the target of its first binding, so edits of the target reach the
-    Parameter Execute DAT of the controls. Unbound controls, actions and pulses become constant 0."""
+    Parameter Execute DAT of the controls. Unbound controls, actions and pulses become constant 0, without a bind
+    expression."""
     first: dict[str, Binding] = {}
     for binding in bindings:
         first.setdefault(binding.control, binding)
@@ -117,6 +118,7 @@ def _bind(par: Par, binding: Binding, target: Par, control: str) -> None:
 
 def _release(par: Par, label: str) -> None:
     setIfChanged(par, "mode", td.ParMode.CONSTANT)
+    setIfChanged(par, "bindExpr", "")
     setIfChanged(par, "val", 0.0)
     setIfChanged(par, "label", label)
 

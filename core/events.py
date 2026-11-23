@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from littlelib.midi.surface.core.lights import Light
+from littlelib.midi.mapper.core.lights import Light
 
 
 class Input(NamedTuple):
@@ -37,7 +37,7 @@ class State(NamedTuple):
     auto: bool = False
     # True when the first binding is pinned.
     pinned: bool = False
-    # How the screen map lights the first binding; None when unbound.
+    # How the panel lights the first binding; None when unbound.
     light: Light | None = None
     # Mapping curve of the first binding (a name of `utils/easing`); empty when unbound or an action.
     curve: str = ""

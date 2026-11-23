@@ -1,48 +1,54 @@
-"""Pages of the map of the `surface` COMP: turning the page, adding and removing pages, as plans (`Edits.commit`
-applies one and shows its page)."""
+"""Pages of the map of the `mapper` COMP: turning the page, moving and removing pages, as plans (`Edits.commit`
+applies one and shows its page). A new page is the draft after the last one, reached by a turn."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.comp.plans import Plan, plan
-from littlelib.midi.surface.core.rows import withoutPage, withPage
+from littlelib.midi.mapper.comp.plans import Plan, plan
+from littlelib.midi.mapper.core.pages import shownAfterRemoval
+from littlelib.midi.mapper.core.rows import renumbered, withoutPage, withPageMoved
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping
+    from littlelib.midi.mapper.comp.mapping import Mapping
 
 
 class Pages:
-    """A page is the rows that name it; rows without a page are on every page. Adding and removing a page are undo
+    """A page is the rows that name it; rows without a page are on every page. Moving and removing a page are undo
     steps; a turn changes no row and is none."""
 
     def __init__(self, mapping: Mapping):
         self._map = mapping
 
     def turn(self, step: int, extend: bool = False) -> Plan:
-        """Shows the page `step` pages on, from the first page to the last one with rows. `extend` (the screen map,
+        """Shows the page `step` pages on, from the first page to the last one with rows. `extend` (the panel,
         `page.next` of a control) reaches the empty page after the last one: a draft, gone once it is left without a
         binding."""
         before, page = self._map.state(), self._map.page()
         last = max(self._map.pages() + extend, page)
         return Plan("Turn page", before, before, min(max(page + step, 1), last))
 
-    def add(self, page: int) -> Plan:
-        """An empty page after `page`, shown: the rows of the pages after it, also those of the auto group, move one
-        page on."""
-        before = self._map.state()
-        self._map.auto.addPage(page)
-        return plan(self._map, "Add page", before, withPage(self._map.rows, page), page + 1)
+    def move(self, page: int, to: int) -> Plan | None:
+        """Page `page` takes the place `to`; the pages between move one toward the place it left (`renumbered`), with
+        the rows of the auto group. Rows without a page stay. The page shown stays shown, under its new number. None
+        unless both are pages with rows: the draft does not move."""
+        pages = self._map.pages()
+        if not (1 <= page <= pages and 1 <= to <= pages):
+            return None
+        before, shown = self._map.state(), renumbered(self._map.page(), page, to)
+        self._map.auto.movePage(page, to)
+        return plan(self._map, "Move page", before, withPageMoved(self._map.rows, page, to), shown)
 
     def remove(self, page: int) -> Plan:
-        """Removes the rows of `page` (the pars of auto rows get no control again); the rows of the pages after it
-        move one page back. The page before it is shown."""
-        before = self._map.state()
+        """Removes the rows of `page`, any page (the pars of auto rows get no control again); the rows of the pages
+        after it move one page back. The page shown stays (`shownAfterRemoval`): the page before `page` when it was
+        `page`."""
+        before, shown = self._map.state(), shownAfterRemoval(self._map.page(), page)
         self._map.auto.removePage(page)
-        return plan(self._map, "Remove page", before, withoutPage(self._map.rows, page), max(page - 1, 1))
+        return plan(self._map, "Remove page", before, withoutPage(self._map.rows, page), shown)
 
     def act(self, action: str) -> Plan:
         """A page action of a control, on the page shown: `page.next`, `page.previous`; Shift turns the page buttons
-        into `page.first` and `page.last` (the last page with rows). Pages are added and removed on the screen map."""
+        into `page.first` and `page.last` (the last page with rows). Pages are moved and removed on the panel."""
         page = self._map.page()
         if action == "page.first":
             return self.turn(1 - page)

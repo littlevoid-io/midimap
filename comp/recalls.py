@@ -1,20 +1,20 @@
-"""Applies the preset plans of the `surface` COMP (`docs/presets.md#recall-order`): files, values and map of a recall,
+"""Applies the preset plans of the `mapper` COMP (`docs/presets.md#recall-order`): files, values and map of a recall,
 reset or delete, and its undo. The plans: `presets.py`; the current preset and the file actions: `library.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.comp.library import Library
-from littlelib.midi.surface.core.display import LIVE as LIVE_LABEL
-from littlelib.midi.surface.core.names import LIVE
-from littlelib.midi.surface.core.presets import writes
+from littlelib.midi.mapper.comp.library import Library
+from littlelib.midi.mapper.core.display import LIVE as LIVE_LABEL
+from littlelib.midi.mapper.core.names import LIVE
+from littlelib.midi.mapper.core.presets import writes
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping
-    from littlelib.midi.surface.comp.plans import Plan
-    from littlelib.midi.surface.comp.rows import State
-    from littlelib.midi.surface.core.events import Action, Write
+    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.comp.plans import Plan
+    from littlelib.midi.mapper.comp.rows import State
+    from littlelib.midi.mapper.core.events import Action, Write
 
 Apply = Callable[[list["Write | Action"]], list[str]]
 
@@ -39,7 +39,7 @@ class Recalls(Library):
         self._recalled(planned.after if forward else planned.before, planned.values[forward], preset)
 
     def bound(self) -> None:
-        """After a bind (`SurfaceExt.Bind`): the renames it followed reach the preset files; the map is compared."""
+        """After a bind (`MapperExt.Bind`): the renames it followed reach the preset files; the map is compared."""
         if self.current in self.retarget(self._map.renames):
             self._load(self.current)
         self.marks.compare()

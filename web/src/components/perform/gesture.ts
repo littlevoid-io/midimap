@@ -15,7 +15,7 @@ import {
 import type { ControlState } from '../../protocol'
 import { drive } from '../../state/drive'
 import { hostKeys, keysOf } from '../../state/keys'
-import { act } from '../../state/map'
+import { act } from '../../state/panel'
 import { follow } from '../../state/pointer'
 import type { Area } from './area'
 

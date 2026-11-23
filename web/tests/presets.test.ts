@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { enabled } from '../src/presets'
 import type { Snapshot } from '../src/protocol'
 import { send } from '../src/state/host'
-import { update } from '../src/state/map'
+import { update } from '../src/state/panel'
 import { switchMode } from '../src/state/mode'
 import * as presets from '../src/state/presets'
 
@@ -57,7 +57,7 @@ test('any preset can be copied or deleted by name; a pick of the live state reca
   presets.duplicatePreset('outro')
   presets.removePreset('outro')
   presets.recall('')
-  const act = { type: 'act', control: '', insert: false }
+  const act = { type: 'act', control: '', insert: false, page: 0 }
   expect(vi.mocked(send).mock.calls.map(([message]) => message)).toEqual([
     { ...act, action: 'add', target: { kind: 'preset', name: 'outro' } },
     { ...act, action: 'remove', target: { kind: 'preset', name: 'outro' } },
@@ -69,7 +69,7 @@ test('save and reset act on the current preset; a pick recalls by name', () => {
   presets.savePreset()
   presets.resetPreset()
   presets.recall('outro')
-  const act = { type: 'act', control: '', insert: false }
+  const act = { type: 'act', control: '', insert: false, page: 0 }
   expect(vi.mocked(send).mock.calls.map(([message]) => message)).toEqual([
     { ...act, action: 'save', target: INTRO },
     { ...act, action: 'reset', target: INTRO },
@@ -85,6 +85,7 @@ test('New adds a preset and opens the name field for it; a rename names the curr
     target: { kind: 'preset', name: '' },
     control: '',
     insert: false,
+    page: 0,
   })
   expect(presets.naming.value).toBe(true)
   presets.renamePreset('verse')

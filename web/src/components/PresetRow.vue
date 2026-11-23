@@ -4,7 +4,7 @@ import { overflows } from '../overflow'
 import { LIVE } from '../presets'
 import { createPreset, current, duplicatePreset, recall, removePreset } from '../state/presets'
 import IconButton from './IconButton.vue'
-import MapTooltip from './MapTooltip.vue'
+import PanelTooltip from './PanelTooltip.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
 // A row of the preset list: `name` ('' for the live state, with its icon). A click recalls it; the current one is
@@ -30,7 +30,7 @@ function create(): void {
 
 <template>
   <div class="group flex h-7 shrink-0 items-center rounded-control pr-0.5 hover:bg-white/14 has-focus-visible:bg-white/14">
-    <MapTooltip :text="name" :disabled="!clipped">
+    <PanelTooltip :text="name" :disabled="!clipped">
       <button
         class="flex h-full min-w-0 grow items-center gap-1.5 pr-2 pl-1.5 text-left text-label outline-none group-hover:text-ink-1"
         :class="name === current ? 'text-ink-1' : 'text-ink-2'"
@@ -43,7 +43,7 @@ function create(): void {
         <SymbolIcon v-if="!name" name="live" :size="16" class="-ml-0.5 text-ink-3" />
         <span ref="text" class="truncate">{{ name || LIVE }}</span>
       </button>
-    </MapTooltip>
+    </PanelTooltip>
     <template v-if="!name">
       <i class="size-6 shrink-0" />
       <IconButton :label="`New preset from ${LIVE}`" :class="ACTION" class="ml-1.5" @click="create">

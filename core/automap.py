@@ -3,9 +3,16 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from littlelib.midi.surface.core.params import SWITCHES, Param
-from littlelib.midi.surface.core.profile import Control
-from littlelib.midi.surface.core.rows import Row, pinned, renamed, withoutPage, withPage
+from littlelib.midi.mapper.core.params import SWITCHES, Param
+from littlelib.midi.mapper.core.profile import Control
+from littlelib.midi.mapper.core.rows import (
+    Row,
+    pinned,
+    renamed,
+    renumbered,
+    withoutPage,
+    withPageMoved,
+)
 
 # Control kinds a parameter takes, in order of preference: everything but switches, and switches (toggle, pulse).
 CONTINUOUS = ("encoder", "fader")
@@ -85,9 +92,9 @@ def joined(manual: list[Row], key: str, params: list[Param], controls: list[Cont
     return manual + [row._replace(group=key, color=color) for row in laid.rows if row not in members]
 
 
-def groupWithPage(group: Group, page: int) -> Group:
-    """`group` with an empty page after `page`."""
-    return group._replace(page=group.page + (group.page > page), rows=tuple(withPage(group.rows, page)))
+def groupWithPageMoved(group: Group, moved: int, to: int) -> Group:
+    """`group` with page `moved` at the place `to`: its start page and rows follow their pages."""
+    return group._replace(page=renumbered(group.page, moved, to), rows=tuple(withPageMoved(group.rows, moved, to)))
 
 
 def groupWithoutPage(group: Group, page: int) -> Group:

@@ -1,18 +1,18 @@
-"""Plans: edits of the map of the `surface` COMP that are not applied."""
+"""Plans: edits of the map of the `mapper` COMP that are not applied."""
 from __future__ import annotations
 
 from collections import Counter
 from typing import TYPE_CHECKING, NamedTuple
 
-from littlelib.midi.surface.core.pages import layered
-from littlelib.midi.surface.core.preview import Live, changes
+from littlelib.midi.mapper.core.pages import layered
+from littlelib.midi.mapper.core.preview import Live, changes
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.files import Texts
-    from littlelib.midi.surface.comp.mapping import Mapping
-    from littlelib.midi.surface.comp.rows import State
-    from littlelib.midi.surface.core.protocol import Change
-    from littlelib.midi.surface.core.rows import Row
+    from littlelib.midi.mapper.comp.files import Texts
+    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.comp.rows import State
+    from littlelib.midi.mapper.core.protocol import Change
+    from littlelib.midi.mapper.core.rows import Row
 
 
 class Plan(NamedTuple):

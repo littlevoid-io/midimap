@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { platePath } from '../plate'
 import { enclosed, enclosure } from '../state/geometry'
-import { snapshot } from '../state/map'
+import { snapshot } from '../state/panel'
 import { toneStyle } from '../tones'
 import TabBar from './TabBar.vue'
 

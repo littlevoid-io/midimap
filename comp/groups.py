@@ -1,12 +1,12 @@
-"""Edits of the groups of the map of the `surface` COMP and of its auto group, as plans (`Edits.commit` applies
+"""Edits of the groups of the map of the `mapper` COMP and of its auto group, as plans (`Edits.commit` applies
 one)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.comp.followed import offered
-from littlelib.midi.surface.comp.plans import Plan, plan
-from littlelib.midi.surface.comp.targets import (
+from littlelib.midi.mapper.comp.followed import offered
+from littlelib.midi.mapper.comp.plans import Plan, plan
+from littlelib.midi.mapper.comp.targets import (
     address,
     describe,
     dialogOrder,
@@ -14,15 +14,15 @@ from littlelib.midi.surface.comp.targets import (
     ownerPath,
     within,
 )
-from littlelib.midi.surface.core.automap import Group, gathered, settled
-from littlelib.midi.surface.core.colors import loosened, tinted
-from littlelib.midi.surface.core.edit import colored, grouped
-from littlelib.midi.surface.core.pages import shown
+from littlelib.midi.mapper.core.automap import Group, gathered, settled
+from littlelib.midi.mapper.core.colors import loosened, tinted
+from littlelib.midi.mapper.core.edit import colored, grouped
+from littlelib.midi.mapper.core.pages import shown
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping
-    from littlelib.midi.surface.core.params import Param
-    from littlelib.midi.surface.core.rows import Row
+    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.core.params import Param
+    from littlelib.midi.mapper.core.rows import Row
 
 
 class Groups:
@@ -36,7 +36,7 @@ class Groups:
     def add(self, sources: list[OP], start: str = "") -> Plan:
         """Writes the pars each of `sources` offers (`offered`) to the map from `start` on, as a group named by the
         owner path of the operator, in the order of its pars. Rows the map has for these pars move there too. Rows of the group
-        without a color get the color of the group (`colors`). The content of the surface is left out."""
+        without a color get the color of the group (`colors`). The content of the mapper is left out."""
         before, root, page = self._map.state(), self._map.root(), self._map.page()
         rows = self._map.rows
         for source in sources:

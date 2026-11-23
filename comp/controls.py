@@ -1,15 +1,15 @@
-"""Page `Controls` of the `surface` COMP: one par per control of the profile, in sections by kind and row."""
+"""Page `Controls` of the `mapper` COMP: one par per control of the profile, in sections by kind and row."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.utils.params.params import sortPage, sortPages
+from littlelib.midi.mapper.comp.pars import CONTROLS_PAGE, sortMapperPages
+from littlelib.utils.params.params import sortPage
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.core.profile import Control
+    from littlelib.midi.mapper.core.profile import Control
     from littlelib.utils.params.params import ParamManager
 
-CONTROLS_PAGE = "Controls"
 KINDS = {"encoder": "Encoders", "fader": "Faders", "button": "Buttons"}
 # The pars of the page in order: name, header label (None: the par of a control), separator above.
 Layout = dict[str, tuple[str | None, bool]]
@@ -52,7 +52,7 @@ def buildControls(params: ParamManager, controls: list[Control]) -> None:
             else:
                 params.ensureParameter(page, name, "Header", label=label, startSection=separated)
         sortPage(page, *layout)
-    sortPages(params.ownerComp, "Surface", CONTROLS_PAGE)
+    sortMapperPages(params.ownerComp)
 
 
 def laidOut(listed: Listed, layout: Layout) -> bool:
@@ -63,12 +63,15 @@ def laidOut(listed: Listed, layout: Layout) -> bool:
 
 def controlLayout(controls: list[Control]) -> Layout:
     """The pars of the `Controls` page in order. Each with the label of a header (None: the par of a control), and
-    whether a separator is drawn above it."""
+    whether a separator is drawn above it. A header is named after its label (`Encodershead`); a kind that comes
+    back after another kind gets its position too (`Encodershead30`)."""
     layout: Layout = {}
     previous: Control | None = None
     for control in controls:
         if previous is None or previous.kind != control.kind:
-            layout[f"Kind{len(layout)}"] = (KINDS.get(control.kind, control.kind.capitalize()), previous is not None)
+            label = KINDS.get(control.kind, control.kind.capitalize())
+            name = f"{label.capitalize()}head"
+            layout[name if name not in layout else f"{name}{len(layout)}"] = (label, previous is not None)
             previous = None
         layout[controlPar(control.name)] = (None, previous is not None and section(previous) != section(control))
         previous = control

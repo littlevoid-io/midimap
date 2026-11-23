@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Target } from '../protocol'
 import { press } from '../state/drag'
-import MapTooltip from './MapTooltip.vue'
+import PanelTooltip from './PanelTooltip.vue'
 
 // A name in the tab bar that drags `target` (`press`, the drag of the cells); not while it is `fixed` (pinned).
 // `tip`: its tooltip.
@@ -10,7 +10,7 @@ defineEmits<{ click: [] }>()
 </script>
 
 <template>
-  <MapTooltip :text="tip">
+  <PanelTooltip :text="tip">
     <span
       role="button"
       class="flex h-6 items-center rounded-control px-1.75 text-label font-medium hover:bg-white/12 active:bg-white/20"
@@ -20,5 +20,5 @@ defineEmits<{ click: [] }>()
     >
       {{ text }}
     </span>
-  </MapTooltip>
+  </PanelTooltip>
 </template>

@@ -1,21 +1,21 @@
-"""The map of the `surface` COMP: the pars the rows and the auto group name, and their bindings per page. The rows,
+"""The map of the `mapper` COMP: the pars the rows and the auto group name, and their bindings per page. The rows,
 the auto group and the page shown: `rows.py`."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.files import collapse
-from littlelib.midi.surface.comp.rows import Rows
-from littlelib.midi.surface.comp.targets import address, describe, find
-from littlelib.midi.surface.core.pages import bindings, layered, missing
-from littlelib.midi.surface.core.rows import isAction, renamed
+from littlelib.midi.mapper.comp.files import collapse
+from littlelib.midi.mapper.comp.rows import Rows
+from littlelib.midi.mapper.comp.targets import address, describe, find
+from littlelib.midi.mapper.core.pages import bindings, layered, missing
+from littlelib.midi.mapper.core.rows import isAction, renamed
 from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from littlelib.midi.surface.core.params import Binding, Param
+    from littlelib.midi.mapper.core.params import Binding, Param
 
 
 class Mapping(Rows):
@@ -57,7 +57,7 @@ class Mapping(Rows):
         self.targets = found | offers
         self.params = params = {name: param for name, par in self.targets.items() if (param := describe(name, par))}
         wanted = [params[name] for name in offers if name in params]
-        self.auto.lay(wanted, self.controls, self.rows, bool(self._comp.par.Closegaps.eval()))
+        self.auto.lay(wanted, self.controls, self.rows, bool(self._comp.par.Followclosegaps.eval()))
         return params
 
     def paged(self) -> list[list[Binding]]:
@@ -73,12 +73,12 @@ class Mapping(Rows):
         return [bindings(self.rows, self.auto.groups(), i, params, self.controls) for i in range(1, pages + 1)]
 
     def _report(self, params: dict[str, Param]) -> None:
-        """Watches the owners of the targets (`opexec_targets`); fills `Missing` and `Automapped`."""
+        """Watches the owners of the targets (`opexec_targets`); fills `Unbound` and `Followedoperator`."""
         pars = self._comp.par
         owners = " ".join(sorted({par.owner.path for par in self.targets.values()}))
         setIfChanged(self._comp.opex("opexec_targets").asType(td.opexecuteDAT).par.op, "val", owners)
-        setIfChanged(pars.Missing, "val", " ".join(missing(self.rows, params, self.controls)))
-        setIfChanged(pars.Automapped, "val", " ".join(group.key for group in self.auto.groups()))
+        setIfChanged(pars.Unbound, "val", " ".join(missing(self.rows, params, self.controls)))
+        setIfChanged(pars.Followedoperator, "val", " ".join(group.key for group in self.auto.groups()))
 
     def collapse(self) -> None:
         """Stores a constant `Mapfile` that is an absolute path inside the project folder relative to it; TouchDesigner
@@ -90,16 +90,16 @@ class Mapping(Rows):
         return {row.control for row, _ in layered(self.rows, self.auto.groups(), page)}
 
     def poll(self) -> None:
-        """Follows the selection of the network editor while `Follow` is on, from the control selected on the map,
-        and binds again when the auto-mapped operator changed its pars."""
-        followed = bool(self._comp.par.Follow.eval()) and self.auto.track(self.page(), self._selected())
+        """Follows the selection of the network editor while `Followselection` is on, from the control selected on the
+        panel, and binds again when the auto-mapped operator changed its pars."""
+        followed = bool(self._comp.par.Followselection.eval()) and self.auto.track(self.page(), self._selected())
         if followed or self.auto.stale(self.root()):
             self._changed()
 
     def _selected(self) -> str:
-        """The first control in profile order that is selected on the screen map (`Selected` of `view`); empty
+        """The first control in profile order that is selected on the panel (`Selected` of `panel`); empty
         without one."""
-        names = self._comp.opex("view").par.Selected.eval().split()
+        names = self._comp.opex("panel").par.Selected.eval().split()
         return next((control.name for control in self.controls if control.name in names), "")
 
     def root(self) -> COMP:

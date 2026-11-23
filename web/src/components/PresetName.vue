@@ -3,7 +3,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { overflows } from '../overflow'
 import { LIVE } from '../presets'
 import { actions, current, naming, renamePreset } from '../state/presets'
-import MapTooltip from './MapTooltip.vue'
+import PanelTooltip from './PanelTooltip.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
 // The name of the current preset, set like the label of a control; the live state: `Live` in a quieter ink after its
@@ -48,7 +48,7 @@ watch(current, (name) => {
     @keydown.escape="draft = null"
     @blur="commit"
   />
-  <MapTooltip v-else-if="current" :text="tip">
+  <PanelTooltip v-else-if="current" :text="tip">
     <span
       role="button"
       class="flex h-6 min-w-0 grow items-center rounded-control px-1.75 text-label font-medium text-ink-1 hover:bg-white/12 active:bg-white/20"
@@ -57,7 +57,7 @@ watch(current, (name) => {
     >
       <span ref="text" class="truncate">{{ current }}</span>
     </span>
-  </MapTooltip>
+  </PanelTooltip>
   <span v-else class="flex h-6 min-w-0 grow items-center gap-1 px-1.75 text-label font-medium text-ink-2">
     <SymbolIcon name="live" :size="16" class="text-ink-3" />{{ LIVE }}
   </span>

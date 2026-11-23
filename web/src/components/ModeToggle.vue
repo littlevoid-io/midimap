@@ -2,13 +2,13 @@
 import { SwitchRoot, SwitchThumb } from 'reka-ui'
 import { computed } from 'vue'
 import { mode, performing, switchMode } from '../state/mode'
-import MapTooltip from './MapTooltip.vue'
+import PanelTooltip from './PanelTooltip.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
-// The mode of the surface: a lock switch; the host holds it, so a switch changes every page. `edit`: the open lock on
-// the left over `well`; `perform`: the closed lock on the right over red. The thumb is a surface of the map (`raised`),
-// as high as the track. The two fills clip each other at the same
-// edge, which sweeps with the thumb; at rest one fills the track. The state is read from `aria-checked`: the tooltip
+// The mode of the mapper: a lock switch; the host holds it, so a switch changes every page. `edit`: the open lock on
+// the left over `well`; `perform`: the closed lock on the right over red. The thumb is a surface of the panel
+// (`raised`), as high as the track. The two fills clip each other at the same edge, which sweeps with the thumb; at
+// rest one fills the track. The state is read from `aria-checked`: the tooltip
 // trigger overwrites `data-state` of the root.
 // The tooltip names what a click does.
 const label = computed(() => (performing.value ? 'Switch to edit mode' : 'Switch to perform mode'))
@@ -19,7 +19,7 @@ function toggle(checked: boolean): void {
 </script>
 
 <template>
-  <MapTooltip :text="label">
+  <PanelTooltip :text="label">
     <SwitchRoot
       :model-value="performing"
       aria-label="Perform mode"
@@ -38,5 +38,5 @@ function toggle(checked: boolean): void {
         <SymbolIcon :name="mode" :size="12" />
       </SwitchThumb>
     </SwitchRoot>
-  </MapTooltip>
+  </PanelTooltip>
 </template>

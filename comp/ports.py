@@ -1,9 +1,9 @@
-"""MIDI ports of the `surface` COMP: `table_device`, which `midiin` and `midiout` read, whether they opened the ports, and
+"""MIDI ports of the `mapper` COMP: `table_device`, which `midiin` and `midiout` read, whether they opened the ports, and
 the device changes that close them."""
 from __future__ import annotations
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.targets import fill
+from littlelib.midi.mapper.comp.targets import fill
 
 DEVICE_HEADER = ("id", "indevice", "outdevice", "definition", "channel")
 

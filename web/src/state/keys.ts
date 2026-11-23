@@ -2,7 +2,7 @@
 import type { Keys } from '../protocol'
 import type { Held } from '../select'
 import { SELECTION } from '../selection'
-import { act } from './map'
+import { act } from './panel'
 import { performing } from './mode'
 import { toggleNames } from './names'
 

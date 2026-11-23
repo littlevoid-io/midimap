@@ -1,11 +1,11 @@
 """Default bindings: a control of the profile can name a target (column `default`). A new map binds it on every page;
-`Restore default` of the screen map binds it again."""
+`Restore default` of the panel binds it again."""
 from __future__ import annotations
 
 from collections.abc import Iterable
 
-from littlelib.midi.surface.core.profile import Control
-from littlelib.midi.surface.core.rows import Row
+from littlelib.midi.mapper.core.profile import Control
+from littlelib.midi.mapper.core.rows import Row
 
 
 def defaults(controls: Iterable[Control]) -> list[Row]:

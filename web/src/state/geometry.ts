@@ -1,9 +1,9 @@
-// The map laid out in the pixels of the page: the place of every control, and the plate of what is selected.
+// The panel laid out in the pixels of the page: the place of every control, and the plate of what is selected.
 import { computed, ref } from 'vue'
 import { place, type Placed } from '../geometry'
 import { enclose } from '../plate'
 import { grid } from '../tracks'
-import { controls, selection } from './map'
+import { controls, selection } from './panel'
 import { selectedRestorable } from './pages'
 
 // The size of the area the controls fill, and the width of the tab of the selection; set by the components that

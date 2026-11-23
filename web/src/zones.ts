@@ -1,4 +1,4 @@
-// Drop zones of the map. The page owns the geometry: a point is looked up in the cells as they are laid out.
+// Drop zones of the panel. The page owns the geometry: a point is looked up in the cells as they are laid out.
 import type { Drop } from './protocol'
 
 // A control ('' for none), and whether a drop there inserts before it.

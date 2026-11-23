@@ -1,15 +1,21 @@
 """Pages and layers: which rows are live on a page, and their bindings."""
 from __future__ import annotations
 
-from littlelib.midi.surface.core.automap import Group
-from littlelib.midi.surface.core.params import Binding, Param, action, resolve
-from littlelib.midi.surface.core.profile import Control
-from littlelib.midi.surface.core.rows import Row, isAction, pinned
+from littlelib.midi.mapper.core.automap import Group
+from littlelib.midi.mapper.core.params import Binding, Param, action, resolve
+from littlelib.midi.mapper.core.profile import Control
+from littlelib.midi.mapper.core.rows import Row, isAction, pinned
 
 
 def pageCount(rows: list[Row]) -> int:
     """The highest page a row names; 1 without paged rows."""
     return max([row.page for row in rows if row.page is not None], default=1)
+
+
+def shownAfterRemoval(shown: int, removed: int) -> int:
+    """The page to show once page `removed` is gone while `shown` was shown: the same page, which moves one back when
+    it came after `removed`; the page before `removed` (at least 1) when it was the one shown."""
+    return max(shown - 1, 1) if removed <= shown else shown
 
 
 def onPage(rows: list[Row], page: int) -> list[Row]:

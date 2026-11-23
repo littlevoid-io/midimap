@@ -1,4 +1,4 @@
-"""Device side of the `surface` COMP: ports, start and readiness, reconnects, feedback through `midiout`. The driver:
+"""Device side of the `mapper` COMP: ports, start and readiness, reconnects, feedback through `midiout`. The driver:
 `driver.py`."""
 from __future__ import annotations
 
@@ -6,17 +6,17 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.driver import Driver
-from littlelib.midi.surface.comp.pars import LED_PARS
-from littlelib.midi.surface.comp.ports import Ports
+from littlelib.midi.mapper.comp.driver import Driver
+from littlelib.midi.mapper.comp.pars import LED_PARS
+from littlelib.midi.mapper.comp.ports import Ports
 from littlelib.utils.params.params import requirePar, setIfChanged
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.core.display import Lines
-    from littlelib.midi.surface.core.events import State
-    from littlelib.midi.surface.core.profile import Control
-    from littlelib.midi.surface.drivers.generic import Message, Report
-    from littlelib.midi.surface.drivers.settings import Settings
+    from littlelib.midi.mapper.core.display import Lines
+    from littlelib.midi.mapper.core.events import State
+    from littlelib.midi.mapper.core.profile import Control
+    from littlelib.midi.mapper.drivers.generic import Message, Report
+    from littlelib.midi.mapper.drivers.settings import Settings
 
 # Device modes in which the host owns the controls (XL3: DAW Mixer, DAW Control).
 HOST_MODES = (1, 2)

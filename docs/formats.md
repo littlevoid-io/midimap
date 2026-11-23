@@ -15,9 +15,9 @@ display	display	1	1	-	-	2	1
 
 | Column | Content |
 |---|---|
-| `kind` | `encoder`, `fader`, `button`; screen map only: `display`, `fixed`, `space` |
-| `row`, `col` | Grid position on the screen map |
-| `source` | MIDI In channel name (`ch16ctrl13`, `ch10n37`); `-` for screen-map kinds |
+| `kind` | `encoder`, `fader`, `button`; panel only: `display`, `fixed`, `space` |
+| `row`, `col` | Grid position on the panel |
+| `source` | MIDI In channel name (`ch16ctrl13`, `ch10n37`); `-` for panel-only kinds |
 | `index` | Address of the LED and display; `-` = no feedback |
 | `width`, `height` | Grid tracks the control spans (default 1) |
 | `join` | Controls with the same name draw as one shape |
@@ -58,15 +58,15 @@ pagedown	page.next	-	-	-	-	-	-	-	-	1
 | `group` | none | Name of the group of the row |
 | `pin` | not pinned | `1`: on every page, no `page`; every layout skips its control |
 
-- No action adds or removes a page: the screen map does. `page.add`, `page.remove`: parse errors.
+- No action adds or removes a page: the panel does. `page.add`, `page.remove`: parse errors.
 - An action binds on a button only; a press runs it.
-- An action row on an encoder or fader binds nothing; `Missing` lists its target.
+- An action row on an encoder or fader binds nothing; `Unbound` lists its target.
 - Several rows of one control drive several targets; the first one is shown.
 - Rows of the map win over auto rows on their pages, by control and by target.
 - A file may lack the columns after `target`: the next edit writes them.
 - A `pin` with a `page` is a parse error.
 - `preset.<name>`: recalls that preset; default label `<name>`. `preset.next`, `preset.previous`: by name.
-- `preset.new`: a new preset from the surface. `preset.save`, `preset.reset`: of the current preset.
+- `preset.new`: a new preset from the mapper. `preset.save`, `preset.reset`: of the current preset.
 - `preset.<next, previous, new, save, reset>` are actions: a preset with such a name cannot be bound.
 
 ## Values
@@ -100,7 +100,7 @@ feedback	value
 
 | Setting | Default | Content |
 |---|---|---|
-| `name` | `MIDI controller` | Device name in the header of the screen map |
+| `name` | `MIDI controller` | Device name in the header of the panel |
 | `start`, `stop` | none | Hex messages to start and release the device; repeat, in order |
 | `ready` | ready at start | First bytes of the answer that makes the device ready |
 | `encoder` | `absolute` | `absolute`, or ticks: `offset` (64 + ticks), `twos` (127 = -1), `signed` (65 = -1) |

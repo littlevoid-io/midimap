@@ -1,12 +1,12 @@
-"""Marks of the current preset on the `surface` COMP (`docs/presets.md`): values that differ from it, a map that
-differs, recall warnings and lit preset buttons. A flush reads target values only, no file. The par `Marks` off hides
+"""Marks of the current preset on the `mapper` COMP (`docs/presets.md`): values that differ from it, a map that
+differs, recall warnings and lit preset buttons. A flush reads target values only, no file. The par `Changemarks` off hides
 the change marks (`changed`, `differs`, lit `preset.save` and `preset.reset`); recall warnings stay."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.surface.comp.targets import read, writable
-from littlelib.midi.surface.core.marks import (
+from littlelib.midi.mapper.comp.targets import read, writable
+from littlelib.midi.mapper.core.marks import (
     changedTargets,
     kept,
     lighted,
@@ -14,15 +14,15 @@ from littlelib.midi.surface.core.marks import (
     sameRows,
     warned,
 )
-from littlelib.midi.surface.core.pages import layered
-from littlelib.midi.surface.core.snapshot import stateCells
+from littlelib.midi.mapper.core.pages import layered
+from littlelib.midi.mapper.core.snapshot import stateCells
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping
-    from littlelib.midi.surface.core.events import State
-    from littlelib.midi.surface.core.marks import Missed
-    from littlelib.midi.surface.core.profile import Control
-    from littlelib.midi.surface.core.rows import Row
+    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.core.events import State
+    from littlelib.midi.mapper.core.marks import Missed
+    from littlelib.midi.mapper.core.profile import Control
+    from littlelib.midi.mapper.core.rows import Row
 
 
 class Marks:
@@ -38,7 +38,7 @@ class Marks:
         self._misses: list[Missed] = []
         self._mapDiffers = False
         # The targets whose value differs from the current preset, and whether a value or the map differs (false in
-        # the live state and with `Marks` off); set by each flush (`lit`).
+        # the live state and with `Changemarks` off); set by each flush (`lit`).
         self._changed: frozenset[str] = frozenset()
         self.differs = False
 
@@ -57,7 +57,7 @@ class Marks:
         self._misses = missed(skipped, self._map.targets, self._map.rows)
 
     def lit(self, states: list[State]) -> list[State]:
-        """Compares the values with the preset (while `Marks` is on) and sets `differs`, then lights the preset
+        """Compares the values with the preset (while `Changemarks` is on) and sets `differs`, then lights the preset
         buttons of `states`."""
         self._changed = self._differing()
         self.differs = self._shown() and (self._mapDiffers or bool(self._changed))
@@ -74,8 +74,8 @@ class Marks:
         return stateCells(profile, states, controls, self._warnings())
 
     def _shown(self) -> bool:
-        """True while a preset is current and `Marks` is on."""
-        return bool(self.current) and bool(self._comp.par.Marks.eval())
+        """True while a preset is current and `Changemarks` is on."""
+        return bool(self.current) and bool(self._comp.par.Changemarks.eval())
 
     def _differing(self) -> frozenset[str]:
         """The targets of every page whose value differs from the preset; none while the marks are hidden."""

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from littlelib.midi.surface.core.rows import Row, actionLabel
+from littlelib.midi.mapper.core.rows import Row, actionLabel
 
 LINEAR = "Linear.None"
 STYLES = ("float", "int", "toggle", "momentary", "pulse", "menu")

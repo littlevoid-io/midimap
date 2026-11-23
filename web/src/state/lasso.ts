@@ -5,7 +5,7 @@ import { ref } from 'vue'
 import { boundIn, type Box } from '../zones'
 import { THRESHOLD } from './drag'
 import { keysOf } from './keys'
-import { click, select, sweep } from './map'
+import { click, select, sweep } from './panel'
 import { performing } from './mode'
 
 // Elements with a press of their own: they start no rectangle. A cell is a button too; one without a binding does.
