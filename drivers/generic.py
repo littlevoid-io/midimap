@@ -14,6 +14,7 @@ from littlelib.midi.mapper.core.profile import (
 )
 from littlelib.midi.mapper.core.values import nearest
 from littlelib.midi.mapper.drivers.settings import ABSOLUTE, Message, Settings
+from littlelib.midi.mapper.drivers.support import Support
 
 FULL = 127
 # Relative encoders: 64 is no motion in `offset`, and bit 6 marks a move down in `twos` and `signed`.
@@ -61,8 +62,11 @@ def level(state: State) -> int:
 
 
 class Generic:
-    """The driver interface of `lcxl3` (`NAME`, `HANDSHAKE`, `start`, `stop`, `decode`, `feedback`, `position`,
-    `title`) for any controller, from its `Settings`."""
+    """The driver interface of `lcxl3` (`NAME`, `HANDSHAKE`, `SUPPORT`, `start`, `stop`, `decode`, `feedback`,
+    `position`, `title`) for any controller, from its `Settings`."""
+
+    # No settings of the `mapper` COMP: the driver table sets the encoder mode; no LED floors, ports or profile.
+    SUPPORT = Support("Generic (no LEDs)")
 
     def __init__(self, settings: Settings):
         self.settings = settings

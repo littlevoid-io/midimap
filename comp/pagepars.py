@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.comp.help import HELP
-from littlelib.midi.mapper.drivers.lcxl3 import LED_MIN, LIT
+from littlelib.midi.mapper.drivers.catalog import DEFAULT, FLOORS
 from littlelib.utils.params.params import sortPage
 
 if TYPE_CHECKING:
@@ -12,12 +12,13 @@ if TYPE_CHECKING:
 
 MAP_PAGE = "Map"
 DEVICE_PAGE = "Device"
-# The par of the LED brightness at position 0 of each kind with an LED (`Ledminencoder`).
-LED_PARS = {kind: f"Ledmin{kind}" for kind in LIT}
+# The par of the LED brightness at position 0 of each kind with an LED on any driver (`Ledminencoder`).
+LED_PARS = {kind: f"Ledmin{kind}" for kind in FLOORS}
 MAP_PARS = ("Root", "Page", "Pages", "Unbound", "Preset", "Changemarks", "Builtinpars", "Pollalways",
             "Followclosegaps")
 DEVICE_PARS = ("Profile", "Relativeencoders", *LED_PARS.values())
-PROFILE = "op.LITTLELIB.fileFolder + '/midi/mapper/profiles/lcxl3.tsv'"
+# The profile of the default driver.
+PROFILE = f"op.LITTLELIB.fileFolder + '/midi/mapper/profiles/{DEFAULT.profile}'"
 # The items of the menu `Preset`: the live state and the presets in the folder (`Presets.menu`).
 PRESETS = "me.ext.MapperExt.Presets.menu"
 
@@ -45,6 +46,6 @@ def buildDevice(params: ParamManager) -> None:
     ensure(page, "Profile", "File", defaultExpr=PROFILE, help=HELP["Profile"])
     ensure(page, "Relativeencoders", "Toggle", False, label="Relative Encoders", help=HELP["Relativeencoders"])
     for kind, name in LED_PARS.items():
-        ensure(page, name, "Float", LED_MIN, label=f"LED Min {kind.capitalize()}", min=0, max=1, clampMin=True,
+        ensure(page, name, "Float", FLOORS[kind], label=f"LED Min {kind.capitalize()}", min=0, max=1, clampMin=True,
                clampMax=True, help=HELP[name])
     sortPage(page, *DEVICE_PARS)

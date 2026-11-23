@@ -38,6 +38,8 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `generic` | `Generic`: any profile, set up by its `Settings` |
 | `settings` | `Settings`, `parseSettings`: the driver table |
 | `lcxl3` | Launch Control XL 3 |
+| `support` | `Support`: what a driver supports (`SUPPORT` of each driver) |
+| `catalog` | `DRIVERS` of the menu `Driver`, `SUPPORTS`, `DEFAULT`, `RELATIVE`, `FLOORS`, `lit` |
 
 ## comp/ (parts of `MapperExt`)
 
@@ -51,7 +53,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `edits` | `Edits`: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen`, `restore` as plans |
 | `groups` | `Groups`: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; auto group `restart`, `resort`, `release` |
 | `plans` | `Plan`, `plan`, `changed`; a plan can show a page |
-| `undo` | `Undo.commit`: a plan as an undo step |
+| `undo` | `Undo.commit`: a plan as an undo step; after an undo or redo the state goes to the panel while unsent |
 | `pages` | `Pages`: `turn`, `move`, `remove`, `act` (also Shift's `page.first`, `page.last`) as plans |
 | `pins` | `Pins`: `bindings`, `group`; a refused pin is a plan with a `note` |
 | `joins` | `Joins`: new pars of operators with a group |

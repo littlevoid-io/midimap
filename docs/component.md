@@ -52,8 +52,12 @@ Page `Device`:
 | Par | Purpose |
 |---|---|
 | `Profile` | Profile table, synced with its file; a table on `in_profile` replaces it |
-| `Relativeencoders` | Encoders send ticks instead of positions |
+| `Relativeencoders` | Encoders send ticks instead of positions; counts only on a driver that supports it |
 | `Ledminencoder`, `Ledminbutton` | LED level at position 0 / button off (0..1, default 0.15) |
+
+- Each driver declares `SUPPORT` (`drivers/support.py`): menu label, relative encoders, LED floors, ports, profile.
+- `LED_PARS`: one `Ledmin<kind>` per kind with a floor on any driver; defaults from its first driver.
+- Defaults of `Inport`, `Outport`, `Profile`: those of the default driver, the first of `Driver`.
 
 - The web panel offers the rest of the map and preset work: those pars sit on `Map`, not `Mapper`.
 - `Build` moves a par to another page by destroying and recreating it: it comes back at its default.
@@ -119,7 +123,7 @@ actions start a section.
 |---|---|
 | `Driver` | A table on `in_driver` |
 | `Profile` | A table on `in_profile` |
-| `Relativeencoders`, `Ledminencoder`, `Ledminbutton` | Driver other than `lcxl3`, or a table on `in_driver` |
+| `Relativeencoders`, `Ledminencoder`, `Ledminbutton` | A driver whose `SUPPORT` lacks it, or a table on `in_driver` |
 | `Panelmode`, `Panelhardwarepositions`, `Panelopen`, `Panelkeyrequired`, `Rebuildpanel`, `Panelnetworkaccess` | `Panelactive` off |
 | `Paneldriveinedit` | `Panelactive` off, or `Panelmode` `perform` |
 | `Panelkey` | `Panelactive` or `Panelkeyrequired` off |

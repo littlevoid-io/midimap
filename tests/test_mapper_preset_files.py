@@ -94,6 +94,20 @@ def test_delete_of_another_preset_is_one_undo_step_that_writes_both_files_back(w
     assert world.presets.remove("gone") is None
 
 
+def test_undo_and_redo_of_such_a_delete_send_the_state_with_the_folder_changed(world: World) -> None:
+    world.write("intro", ROWS, {})
+    world.write("outro", ROWS, {})
+    world.mapper.par.Preset.val = "outro"
+    world.presets.start()
+    world.undo.commit(world.presets.remove("intro"))
+    world.presets.sent = world.presets.shown()
+    world.steps.undo()
+    world.presets.sent = world.presets.shown()
+    world.steps.redo()
+    assert world.sends == [True, True]
+    assert world.presets.names == ["outro"]
+
+
 def test_the_rename_pass_rewrites_every_preset_and_skips_a_collision(world: World) -> None:
     world.write("intro", ROWS, {"noise1:Amp": "0.25"})
     world.write("clash", [Row("k1", "noise1:Amp"), Row("k2", "noise2:Amp")], {})

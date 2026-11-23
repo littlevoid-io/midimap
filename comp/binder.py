@@ -35,7 +35,7 @@ class Binder(LittleExt):
         self.Pages = Pages(self.Map)
         self.Pins = Pins(self.Map, self.Groups)
         self.Presets = Presets(ownerComp, self.Map, self.Apply, self.Flush)
-        self.Undo = Undo(ownerComp, self.Map, self.Presets.settle)
+        self.Undo = Undo(ownerComp, self.Map, self.Presets.settle, self._send)
         self._joins = Joins(ownerComp, self.Map)
 
     def Bind(self) -> None:
@@ -89,6 +89,13 @@ class Binder(LittleExt):
         cells = self.Presets.marks.cells(self._hardware.profile, states)
         fill(self.ownerComp.opex("table_state").asType(td.tableDAT), cells)
         self._hardware.show(states, titleLines(self.Presets.current, self.Map.rows, self.Map.auto.groups(), self.Map.page()))
+
+    def _send(self) -> None:
+        """Sends the state to the panel while its preset fields are unsent (`Library.unsent`): an undo of a delete of
+        a preset that is not current changes the folder only."""
+        if self.Presets.unsent():
+            # `panel/panel.py` imports `MapperExt`: an import of `PanelExt` here would be circular.
+            getattr(self.ownerComp.opex("panel").ext, "PanelExt").Send()
 
     def _read(self, target: str) -> float:
         return read(self.Map.targets[target])

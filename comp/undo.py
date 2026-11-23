@@ -18,10 +18,12 @@ Settle = Callable[["Plan", bool], None]
 class Undo:
     """`commit` applies the plans of `Edits`, `Groups`, `Pages`, `Pins`, `Joins` and `Presets`."""
 
-    def __init__(self, ownerComp: COMP, mapping: Mapping, settle: Settle):
+    def __init__(self, ownerComp: COMP, mapping: Mapping, settle: Settle, send: Callable[[], None]):
         self._comp = ownerComp
         self._map = mapping
         self._settle = settle
+        # After an undo or redo: the state reaches the panel also when no table it watches changed.
+        self._send = send
 
     def commit(self, planned: Plan | None) -> None:
         """Applies `planned` and shows its page. When it changes the map, the auto group, values or the current
@@ -39,6 +41,7 @@ class Undo:
         planned, shown = step
         self._apply(planned, not isUndo)
         self._show(None if planned.page is None else shown if isUndo else planned.page)
+        self._send()
 
     def _apply(self, planned: Plan, forward: bool) -> None:
         """The state after `planned` (`forward`) or before it; with values or a deleted preset through `settle`."""

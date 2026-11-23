@@ -21,6 +21,7 @@ from littlelib.midi.mapper.comp.panelpars import (
     startPanel,
 )
 from littlelib.midi.mapper.core.rows import ACTION_PARS, ACTIONS, PRESET
+from littlelib.midi.mapper.drivers.catalog import DEFAULT, RELATIVE, SUPPORTS, lit
 from littlelib.utils.params.params import (
     orderPages,
     requirePar,
@@ -50,16 +51,22 @@ PAGES = (MAPPER_PAGE, PANEL_PAGE, MAP_PAGE, DEVICE_PAGE, ACTIONS_PAGE, CONTROLS_
 # Pars that are greyed out while their expression is false: they do nothing then.
 # A table on `in_profile` or `in_driver` takes the place of `Profile` or of `Driver` and its settings.
 BUILTIN_DRIVER = "me.op('in_driver').numRows == 0"
-XL3 = f"me.par.Driver == 'lcxl3' and {BUILTIN_DRIVER}"
+
+
+def supported(drivers: tuple[str, ...]) -> str:
+    """The enable expression of a setting that only `drivers` support: one of them is `Driver`, no table on
+    `in_driver`."""
+    return f"me.par.Driver.eval() in {drivers!r} and {BUILTIN_DRIVER}"
+
+
 ENABLED = {
     "Driver": BUILTIN_DRIVER,
     "Profile": "me.op('in_profile').numRows == 0",
-    "Relativeencoders": XL3,
-    **dict.fromkeys(LED_PARS.values(), XL3),
+    "Relativeencoders": supported(RELATIVE),
+    **{name: supported(lit(kind)) for kind, name in LED_PARS.items()},
     "Followclosegaps": "me.par.Followselection or me.par.Followedoperator != ''",
     **PANEL_ENABLED,
 }
-DRIVERS = {"lcxl3": "Launch Control XL 3", "generic": "Generic (no LEDs)"}
 # The default preset folder, relative to the project folder; empty: the project folder.
 PRESET_FOLDER = "presets"
 # The menus of `Inport` and `Outport`: the MIDI ports TouchDesigner sees, read each time a menu opens.
@@ -106,11 +113,11 @@ def _actions(params: ParamManager) -> None:
 def _setup(page: Page, ensure: Ensure) -> None:
     """The sections `Device`, `Map`, `Presets` and `Follow` of page `Mapper`."""
     ensure(page, "Active", "Toggle", True, help=HELP["Active"])
-    ensure(page, "Driver", "Menu", next(iter(DRIVERS)), menuNames=list(DRIVERS), menuLabels=list(DRIVERS.values()),
-           help=HELP["Driver"])
-    ensure(page, "Inport", "String[]", "MIDIIN2 (LCXL3 1 MIDI)", label="In Port", menuSource=PORTS["Inport"],
+    ensure(page, "Driver", "Menu", next(iter(SUPPORTS)), menuNames=list(SUPPORTS),
+           menuLabels=[support.label for support in SUPPORTS.values()], help=HELP["Driver"])
+    ensure(page, "Inport", "String[]", DEFAULT.ports[0], label="In Port", menuSource=PORTS["Inport"],
            help=HELP["Inport"])
-    ensure(page, "Outport", "String[]", "MIDIOUT2 (LCXL3 1 MIDI)", label="Out Port", menuSource=PORTS["Outport"],
+    ensure(page, "Outport", "String[]", DEFAULT.ports[1], label="Out Port", menuSource=PORTS["Outport"],
            help=HELP["Outport"])
     ensure(page, "Reload", "Pulse", startSection=True, help=HELP["Reload"])
     ensure(page, "Status", "String", "", readOnly=True, help=HELP["Status"])

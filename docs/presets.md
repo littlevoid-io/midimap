@@ -117,7 +117,7 @@ flowchart TD
 - A flush follows the controls of the page shown.
 - The poll flushes when a target of another page changed its mark (`Marks.stale`).
 - Without the poll, an edit of a target only on another page waits for the next flush.
-- Device input, page drive and poll send `state` when its preset fields changed (`Library.unsent`).
+- Device input, page drive, poll, undo and redo send `state` when its preset fields changed (`Library.unsent`).
 - `Changemarks` off (`Change Marks`): no `changed`, `differs` false; recall warnings still show.
 - Recall warning: `missing` (par not found) or `driven` (expression, export) on each control naming it.
 - The warning clears when the par can be written again, its rows change, or another recall runs.

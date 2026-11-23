@@ -1,13 +1,11 @@
 """The driver of the `mapper` COMP: the one `Driver` names, or a generic driver set up by the table on `in_driver`."""
 from __future__ import annotations
 
-import littlelib.midi.mapper.drivers.lcxl3 as lcxl3
 import littlelib.td as td
 from littlelib.midi.mapper.comp.targets import cells
+from littlelib.midi.mapper.drivers.catalog import DRIVERS
 from littlelib.midi.mapper.drivers.generic import Generic
 from littlelib.midi.mapper.drivers.settings import ABSOLUTE, Settings, parseSettings
-
-DRIVERS = {"lcxl3": lcxl3, "generic": Generic(Settings())}
 
 
 class Driver:
@@ -28,10 +26,11 @@ class Driver:
         return changed
 
     def relative(self) -> bool:
-        """Encoders send ticks: the encoder mode of the driver settings, else `Relativeencoders`."""
+        """Encoders send ticks: the encoder mode of the driver settings, else `Relativeencoders` on a driver that
+        supports it."""
         if self._configured is not None:
             return self._configured.settings.encoder != ABSOLUTE
-        return bool(self._comp.par.Relativeencoders.eval())
+        return self.current().SUPPORT.relative and bool(self._comp.par.Relativeencoders.eval())
 
     def current(self):
         """The driver module or `Generic` in use."""
