@@ -1,13 +1,14 @@
 from __future__ import annotations
 
-from littlelib.midi.mapper.comp.pars import CONTROLS_PAGE, LED_PARS
+from littlelib.midi.mapper.comp.pagepars import LED_PARS
+from littlelib.midi.mapper.comp.pars import CONTROLS_PAGE
 from littlelib.midi.mapper.core.events import Action
 from littlelib.midi.mapper.core.rows import ACTION_PARS
 from littlelib.midi.mapper.mapper import MapperExt
 from littlelib.midi.mapper.panel.panel import PanelExt
 from littlelib.utils.extensions.extensions import requireExtension
 
-# Pars of the `Mapper` page that restart the device, and those that only bind the page again.
+# Pars that restart the device, and those that only bind the page again.
 RESTART = ("Active", "Driver", "Inport", "Outport", "Relativeencoders")
 BIND = ("Page", "Root", "Followclosegaps")
 # Pars of the presets and of the panel access that change what the panel shows.

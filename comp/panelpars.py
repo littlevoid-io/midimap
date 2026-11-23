@@ -1,4 +1,5 @@
-"""Page `Panel` of the `mapper` COMP: the panel (`panel`), its mode, port, key and network access."""
+"""Pars of the panel (`panel`): its section `Panel` on page `Mapper` (on, open, QR code), and page `Panel`: its mode,
+port, key and network access."""
 from __future__ import annotations
 
 import secrets
@@ -13,16 +14,18 @@ if TYPE_CHECKING:
     from littlelib.utils.params.params import ParamManager
 
 PANEL_PAGE = "Panel"
-# The pars of the page in order: the panel, then the section `Access` (key and network) under its header.
-ACCESS_PARS = ("Panelkeyrequired", "Panelkey", "Panelnetworkaccess", "Panelurl", "Panelshowqrcode")
-PANEL_PARS = ("Panelactive", "Panelmode", "Paneldriveinedit", "Panelhardwarepositions", "Panelport", "Panelopen",
-              "Accesshead", *ACCESS_PARS)
+# The pars of the section `Panel` of page `Mapper`.
+START_PARS = ("Panelactive", "Panelopen", "Panelshowqrcode")
+# The pars of page `Panel` in order: the panel, the section `Access` (key and network) under its header, the rebuild.
+ACCESS_PARS = ("Panelkeyrequired", "Panelkey", "Panelnetworkaccess", "Panelurl")
+PANEL_PARS = ("Panelmode", "Paneldriveinedit", "Panelhardwarepositions", "Panelport", "Accesshead", *ACCESS_PARS,
+              "Rebuildpanel")
 # Pars that are greyed out while their expression is false: they do nothing then.
 ACTIVE = "me.par.Panelactive"
 NETWORK = f"{ACTIVE} and me.par.Panelnetworkaccess"
 PANEL_ENABLED = {
-    **dict.fromkeys(("Panelmode", "Panelhardwarepositions", "Panelopen", "Panelkeyrequired", "Panelnetworkaccess"),
-                    ACTIVE),
+    **dict.fromkeys(("Panelmode", "Panelhardwarepositions", "Panelopen", "Panelkeyrequired", "Panelnetworkaccess",
+                     "Rebuildpanel"), ACTIVE),
     "Paneldriveinedit": f"{ACTIVE} and me.par.Panelmode == 'edit'",
     "Panelkey": f"{ACTIVE} and me.par.Panelkeyrequired",
     "Panelurl": NETWORK,
@@ -38,11 +41,18 @@ PANEL_URL = ("'http://%s:%d/' % (me.op('panel').op('webserver').par.localaddress
 Ensure = Callable[..., Any]
 
 
+def startPanel(page: Page, ensure: Ensure) -> None:
+    """The section `Panel` of page `Mapper`: the panel on or off, open it, show its QR code."""
+    ensure(page, "Panelactive", "Toggle", True, label="Panel Active", help=HELP["Panelactive"])
+    ensure(page, "Panelopen", "Pulse", label="Open Panel", help=HELP["Panelopen"])
+    ensure(page, "Panelshowqrcode", "Pulse", label="Show Panel QR Code", help=HELP["Panelshowqrcode"])
+
+
 def buildPanel(params: ParamManager) -> None:
-    """Page `Panel`: the panel and its mode, then the section `Access`. The page title names the panel: no header."""
+    """Page `Panel`: the mode and port, the section `Access`, then the rebuild. The page title names the panel: no
+    header."""
     page = params.ensurePage(PANEL_PAGE, setToCurrent=False)
     ensure = params.ensureParameter
-    ensure(page, "Panelactive", "Toggle", True, label="Active", help=HELP["Panelactive"])
     ensure(page, "Panelmode", "Menu", MODES[0], label="Mode", menuNames=list(MODES),
            menuLabels=[mode.capitalize() for mode in MODES], help=HELP["Panelmode"])
     ensure(page, "Paneldriveinedit", "Toggle", True, label="Drive in Edit", help=HELP["Paneldriveinedit"])
@@ -50,8 +60,8 @@ def buildPanel(params: ParamManager) -> None:
            help=HELP["Panelhardwarepositions"])
     ensure(page, "Panelport", "Int", 9981, label="Port", min=1024, max=65535, clampMin=True, clampMax=True,
            help=HELP["Panelport"])
-    ensure(page, "Panelopen", "Pulse", label="Open", help=HELP["Panelopen"])
     _access(page, ensure)
+    ensure(page, "Rebuildpanel", "Pulse", label="Rebuild Panel", startSection=True, help=HELP["Rebuildpanel"])
     sortPage(page, *PANEL_PARS)
 
 
@@ -65,4 +75,3 @@ def _access(page: Page, ensure: Ensure) -> None:
         key.val = secrets.token_urlsafe(12)
     ensure(page, "Panelnetworkaccess", "Toggle", False, label="Network Access", help=HELP["Panelnetworkaccess"])
     ensure(page, "Panelurl", "String", defaultExpr=PANEL_URL, readOnly=True, label="URL", help=HELP["Panelurl"])
-    ensure(page, "Panelshowqrcode", "Pulse", label="Show QR Code", help=HELP["Panelshowqrcode"])

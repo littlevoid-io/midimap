@@ -147,7 +147,8 @@ flowchart TD
 
 ## Interface
 
-- Pars: `Presetfolder`, `Preset` (menu: `_live` labelled `Live (no preset)`, then the names), `Changemarks`.
+- Pars: `Presetfolder` (page `Mapper`); `Preset`, `Changemarks` (page `Map`).
+- `Preset` menu: `_live` labelled `Live (no preset)`, then the names.
 - `Presets` (`comp/presets.py`): `recall`, `reset`, `revert`, `remove`, `act`, `pick` return a `Plan`.
 - `Recalls` (`comp/recalls.py`): `settle` applies one; `bound` follows a bind.
 - `Library` (`comp/library.py`): current preset, `create`, `duplicate`, `save`, `saveProject`, `rename`.

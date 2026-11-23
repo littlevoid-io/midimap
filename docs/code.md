@@ -61,8 +61,9 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `ports` | `Ports`: `table_device`, whether the MIDI operators opened the ports |
 | `targets` | `find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill` |
 | `writes` | `applied`: the write loop of `Apply`; returns the skipped targets |
-| `pars` | Page `Mapper`: sections, enable expressions; pages `Actions`, `Dev`; `PAGES` order |
-| `panelpars` | Page `Panel`: the panel pars, `MODES` of `Panelmode`, `PANEL_URL` |
+| `pars` | Page `Mapper`: sections, enable expressions; page `Actions` with `Actionshead`; `PAGES` order |
+| `panelpars` | Section `Panel` of page `Mapper` (`startPanel`), page `Panel`; `MODES` of `Panelmode`, `PANEL_URL` |
+| `pagepars` | Pages `Map` (`buildMap`) and `Device` (`buildDevice`); `LED_PARS` |
 | `controls` | Page `Controls`: one par per control, `controlPar`, `bindExpression`, `controlLayout`; `laidOut` skips a rebuild |
 | `files` | Preset files: `readPreset`, `writePreset` (atomic), `removePreset`, `movePreset`, `renamePreset`, `renamePresets` |
 | `captures` | `capture`: the values of found, writable, capturable targets |

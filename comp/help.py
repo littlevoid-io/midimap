@@ -1,4 +1,4 @@
-"""Help texts of the pars of the `Mapper`, `Panel`, `Actions` and `Dev` pages."""
+"""Help texts of the pars of the `Mapper`, `Panel`, `Map`, `Device` and `Actions` pages."""
 from __future__ import annotations
 
 PORT = "MIDI port name. A device with a separate host (DAW) port: that port. `Outport` empty: no output."
@@ -41,7 +41,7 @@ HELP = {
     "Followclosegaps": "What: pars of the followed operator move up to fill empty controls. When: the operator shows "
                        "or hides pars, or a control is cleared or taken. Off: each par keeps its control.",
 }
-# Page `Panel`.
+# The panel: section `Panel` of page `Mapper`, and page `Panel`.
 HELP |= {
     "Panelactive": "The panel: a web page served on 127.0.0.1 and shown in a Web Render TOP. Off: no server, no "
                    "browser.",
@@ -75,3 +75,5 @@ HELP |= {name: text + DROP for name, text in {
     "Presetsave": "Save the mapper into the current preset. Does nothing in the live state.",
     "Presetreset": "Recall the current preset: map and values. Does nothing in the live state.",
 }.items()}
+HELP["Actionshead"] = ("Drag a pulse of this page by its label onto a button of the panel: that button runs the "
+                       "action. Encoders and faders refuse it. Pulsed here, it runs the action once.")

@@ -17,6 +17,7 @@ Rules of drops, groups, the auto group, pins, pages and undo. Panel: [panel.md](
 - Common pages: `Common`; COMPs also `Extensions`; SOPs none.
 - A dropped par with a row on the page keeps its group and color: the row moves.
 - An `Actions` par of the mapper dropped on a button binds its action (`preset.next`), not the par.
+- Header `Actionshead` of page `Actions` says so: `Drag onto a panel button to map`.
 - So the map stays portable: an action target does not depend on where the mapper sits.
 - On an encoder or fader an action par binds nothing: footer `Actions go on buttons`.
 - A drop with an action par binds only the actions among its pars; other mapper pars bind nothing.

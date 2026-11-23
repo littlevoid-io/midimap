@@ -4,46 +4,60 @@ Pars and TouchDesigner behavior of `mapper.tox`. Network: [architecture.md](arch
 
 ## Pars
 
-Page `Mapper`, in the sections `Device`, `Map`, `Presets` and `Follow`:
+Page order: `Mapper`, `Panel`, `Map`, `Device`, `Actions`, `Controls`.
+
+Page `Mapper`: primary setup only, in the sections `Device`, `Map`, `Presets`, `Follow` and `Panel`:
 
 | Par | Purpose |
 |---|---|
 | `Active` | Off: the device is released (the XL3 leaves DAW mode) |
 | `Driver` | Device protocol; a table on `in_driver` replaces it |
-| `Inport`, `Outport` | MIDI port names; no MIDI Device Mapper entry needed. Empty `Outport`: no output |
-| `Profile` | Profile table, synced with its file; a table on `in_profile` replaces it |
-| `Relativeencoders` | Encoders send ticks instead of positions |
-| `Ledminencoder`, `Ledminbutton` | LED level at position 0 / button off (0..1, default 0.15) |
-| `Reload` | Read the tables again and restart the device |
+| `Inport`, `Outport` | MIDI port names (Str); no MIDI Device Mapper entry needed. Empty `Outport`: no output |
+| `Reload` | Read the tables again and restart the device (under a separator) |
 | `Status` | Device state, or a table error |
 | `Mapfile` | Map table file; relative inside the project folder (forward slashes), else absolute |
-| `Root` | COMP the target paths are relative to (default: the parent) |
-| `Page`, `Pages` | Current page and page count |
-| `Unbound` | Targets that bind nothing: not found, or an action on an encoder or fader |
-| `Builtinpars` | Follow and operator drops also map built-in pars (off: custom only) |
-| `Pollalways` | Poll 4 times a second also without Follow, for pars joining groups |
 | `Presetfolder` | Preset folder; relative as `Mapfile`. Empty: the project folder |
-| `Preset` | Current preset, a menu of `Live (no preset)` and the preset names; a pick recalls it. Empty: the live state |
-| `Changemarks` | Change Marks (default on): off hides `changed` and `differs`; warnings stay |
 | `Followselection` | Map the current operator of the network editor (the auto group) |
 | `Followedoperator` | The followed operator (read-only) |
-| `Followclosegaps` | Close Gaps: lay out a group's pars again without gaps |
+| `Panelactive` | Panel Active: panel on / off (header `Panelhead`) |
+| `Panelopen`, `Panelshowqrcode` | Open Panel in a window; Show Panel QR Code of `Panelurl` |
 
-Page `Panel` (no header: the page title names it), then the section `Access` (header `Accesshead`); page `Dev`:
-`Rebuildpanel`:
+Page `Panel` (no header: the page title names it), the section `Access` (header `Accesshead`), then `Rebuildpanel`:
 
 | Par | Purpose |
 |---|---|
-| `Panelactive`, `Panelport`, `Panelopen` | Panel on / off; port on 127.0.0.1; open it in a window |
 | `Panelmode` | Panel mode for every page: `edit` (default) changes the map, `perform` drives controls |
 | `Paneldriveinedit` | Drive in Edit (default on): LED, track and arc drive in `edit` |
 | `Panelhardwarepositions` | Hardware Positions (default on): device position and pickup travel of encoders and faders |
+| `Panelport` | Port on 127.0.0.1 |
 | `Panelkeyrequired`, `Panelkey` | Key Required (default on); the key, saved with the project |
-| `Panelnetworkaccess`, `Panelurl`, `Panelshowqrcode` | Reach the panel from other machines; its address with key; its QR code |
-| `Rebuildpanel` | Rebuild Panel: `npm run build` in `web`, reload the Web Render TOP |
+| `Panelnetworkaccess`, `Panelurl` | Reach the panel from other machines; its address with key |
+| `Rebuildpanel` | Rebuild Panel (under a separator): `npm run build` in `web`, reload the Web Render TOP |
 
-- Section `Access`: `Panelkeyrequired`, `Panelkey`, `Panelnetworkaccess`, `Panelurl`, `Panelshowqrcode`.
-- Removed 2026-11-23: header `Panelhead`; `Build` adds `Accesshead`, destroys no par.
+Page `Map`: the map, then the preset, then what Follow and drops offer, separated:
+
+| Par | Purpose |
+|---|---|
+| `Root` | COMP the target paths are relative to (default: the parent) |
+| `Page`, `Pages` | Current page and page count |
+| `Unbound` | Targets that bind nothing: not found, or an action on an encoder or fader |
+| `Preset` | Current preset, a menu of `Live (no preset)` and the preset names; a pick recalls it. Empty: the live state |
+| `Changemarks` | Change Marks (default on): off hides `changed` and `differs`; warnings stay |
+| `Builtinpars` | Follow and operator drops also map built-in pars (off: custom only) |
+| `Pollalways` | Poll 4 times a second also without Follow, for pars joining groups |
+| `Followclosegaps` | Follow Close Gaps: lay out the auto group's pars again without gaps |
+
+Page `Device`:
+
+| Par | Purpose |
+|---|---|
+| `Profile` | Profile table, synced with its file; a table on `in_profile` replaces it |
+| `Relativeencoders` | Encoders send ticks instead of positions |
+| `Ledminencoder`, `Ledminbutton` | LED level at position 0 / button off (0..1, default 0.15) |
+
+- The web panel offers the rest of the map and preset work: those pars sit on `Map`, not `Mapper`.
+- `Build` moves a par to another page by destroying and recreating it: it comes back at its default.
+- No MIDI port menu: TouchDesigner 2025.33230 has no operator or Python member listing MIDI devices.
 - Page `Controls`: one par per control, bound to its target on the current page.
 - An unbound control par is constant 0 with an empty `bindExpr`.
 - `Followclosegaps` acts when a mode shows or hides pars, or a control is cleared or taken.
@@ -61,11 +75,11 @@ Page `Panel` (no header: the page title names it), then the section `Access` (he
 - `Panelactive` or `Panelnetworkaccess` off closes `window_qr` (`parexec_mapper` of `mapper`, `Share.close`).
 - `Status`: `off`, `waiting for the device`, `ready`, `device left host mode`, `reconnecting`, `device not connected`.
 - `Controls`: a header per kind (`Encodershead`, `Fadershead`, `Buttonshead`), a separator per row of the device.
-- Page order: `Mapper`, `Panel`, `Controls`, `Actions`, `Dev`.
 
 ## Actions
 
-Page `Actions`: one pulse per action; the preset actions start a section.
+Page `Actions`: header `Actionshead` (`Drag onto a panel button to map`), then one pulse per action; the preset
+actions start a section.
 
 | Par | Label | Action |
 |---|---|---|
@@ -78,7 +92,8 @@ Page `Actions`: one pulse per action; the preset actions start a section.
 | `Presetreset` | Reset Preset | `preset.reset` |
 
 - Names, labels, order: `ACTION_PARS` from `ACTIONS` (`core/rows.py`); `Build` adds the page.
-- `Build` destroys no par: a par of a removed action stays until destroyed by hand.
+- `Build` destroys no undeclared par: a par of a removed action stays until destroyed by hand.
+- The help of `Actionshead`: drag a pulse by its label onto a panel button; encoders and faders refuse it.
 - Removed 2026-11-23: `Pageadd`, `Pageremove`; pages are added and removed on the panel.
 - A pulse runs the action through `MapperExt.Apply`, as a device button: same undo steps.
 - After a pulse `parexec_mapper` sends the state to the panel.

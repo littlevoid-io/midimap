@@ -15,7 +15,8 @@ Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curv
 - A new map (empty table or file, no header) starts with the profile's default bindings.
 - Other controllers: wire a profile table to input 0, a driver table to input 1.
 - Targets: `<owner path below Root>:<par>`, e.g. `geo1/noise1:Amp`; `.:Par` for a par of `Root`.
-- Panel: turn `Panelactive` on (page `Panel`), pulse `Panelopen`.
+- Start page `Mapper`: device, map file, preset folder, Follow, panel; more on `Panel`, `Map`, `Device`.
+- Panel: turn `Panel Active` on (page `Mapper`), pulse `Open Panel`.
 - Presets: files in `Presetfolder` (default `presets`; empty = project folder); `Live` is the state without a preset.
 - Actions on buttons: drag a pulse of the `Actions` page (e.g. `Next Preset`) onto a button cell.
 
@@ -36,7 +37,7 @@ Page, in `web/`:
 | `npm run lint`, `npm run format` | ESLint, Prettier |
 
 - Dev server page: `http://localhost:5183/panel.html?key=<Panelkey>`.
-- `Rebuildpanel` on `mapper` runs the build and reloads the page (needs Node).
+- `Rebuildpanel` (page `Panel` of `mapper`) runs the build and reloads the page (needs Node).
 
 ## Troubleshooting
 

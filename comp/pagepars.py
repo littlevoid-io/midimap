@@ -1,0 +1,50 @@
+"""Pages `Map` and `Device` of the `mapper` COMP: the map and preset settings, the profile and the LED floors."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from littlelib.midi.mapper.comp.help import HELP
+from littlelib.midi.mapper.drivers.lcxl3 import LED_MIN, LIT
+from littlelib.utils.params.params import sortPage
+
+if TYPE_CHECKING:
+    from littlelib.utils.params.params import ParamManager
+
+MAP_PAGE = "Map"
+DEVICE_PAGE = "Device"
+# The par of the LED brightness at position 0 of each kind with an LED (`Ledminencoder`).
+LED_PARS = {kind: f"Ledmin{kind}" for kind in LIT}
+MAP_PARS = ("Root", "Page", "Pages", "Unbound", "Preset", "Changemarks", "Builtinpars", "Pollalways",
+            "Followclosegaps")
+DEVICE_PARS = ("Profile", "Relativeencoders", *LED_PARS.values())
+PROFILE = "op.LITTLELIB.fileFolder + '/midi/mapper/profiles/lcxl3.tsv'"
+# The items of the menu `Preset`: the live state and the presets in the folder (`Presets.menu`).
+PRESETS = "me.ext.MapperExt.Presets.menu"
+
+
+def buildMap(params: ParamManager) -> None:
+    """Page `Map`: the map, then the preset in use, then what Follow and drops offer, each group under a separator."""
+    page = params.ensurePage(MAP_PAGE, setToCurrent=False)
+    ensure = params.ensureParameter
+    ensure(page, "Root", "COMP", defaultExpr="parent()", help=HELP["Root"])
+    ensure(page, "Page", "Int", 1, min=1, clampMin=True, normMin=1, normMax=8, help=HELP["Page"])
+    ensure(page, "Pages", "Int", 1, readOnly=True, help=HELP["Pages"])
+    ensure(page, "Unbound", "String", "", readOnly=True, help=HELP["Unbound"])
+    ensure(page, "Preset", "String[]", "", menuSource=PRESETS, startSection=True, help=HELP["Preset"])
+    ensure(page, "Changemarks", "Toggle", True, label="Change Marks", help=HELP["Changemarks"])
+    ensure(page, "Builtinpars", "Toggle", False, label="Built-in Pars", startSection=True, help=HELP["Builtinpars"])
+    ensure(page, "Pollalways", "Toggle", False, label="Poll Always", help=HELP["Pollalways"])
+    ensure(page, "Followclosegaps", "Toggle", False, label="Follow Close Gaps", help=HELP["Followclosegaps"])
+    sortPage(page, *MAP_PARS)
+
+
+def buildDevice(params: ParamManager) -> None:
+    """Page `Device`: the profile and the settings of supported devices."""
+    page = params.ensurePage(DEVICE_PAGE, setToCurrent=False)
+    ensure = params.ensureParameter
+    ensure(page, "Profile", "File", defaultExpr=PROFILE, help=HELP["Profile"])
+    ensure(page, "Relativeencoders", "Toggle", False, label="Relative Encoders", help=HELP["Relativeencoders"])
+    for kind, name in LED_PARS.items():
+        ensure(page, name, "Float", LED_MIN, label=f"LED Min {kind.capitalize()}", min=0, max=1, clampMin=True,
+               clampMax=True, help=HELP[name])
+    sortPage(page, *DEVICE_PARS)
