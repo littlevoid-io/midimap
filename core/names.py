@@ -1,7 +1,9 @@
 """Preset names without TouchDesigner (`docs/presets.md`): names are file stems in the preset folder; the folder
-listing, the first free name and the step of `preset.next` and `preset.previous`."""
+listing, the stem of the live state, the first free name, the name of a duplicate and the step of `preset.next` and
+`preset.previous`."""
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 
 from littlelib.midi.surface.core.rows import ACTIONS, PRESET
@@ -11,18 +13,26 @@ SUFFIXES = (".map.tsv", ".values.tsv")
 INVALID = '\\/:*?"<>|'
 # Names a `preset.<name>` action cannot reach: `preset.next`, `preset.previous` are actions of their own.
 RESERVED = tuple(action.removeprefix(PRESET) for action in ACTIONS if action.startswith(PRESET))
+# The stem of the files of the live state; the underscore keeps it apart from user names and sorts it first.
+LIVE = "_live"
 NEW = "preset"
+# Digits of a new number: `preset01`, `intro 02`; zero padding keeps plain name order numeric.
+WIDTH = 2
+# The numeric suffix of a name: its trailing ASCII digits.
+SUFFIX = re.compile(r"[0-9]+\Z")
 
 
 def order(name: str) -> tuple[str, str]:
-    """Sort key of names: by name, ignoring case."""
+    """Sort key of names: plain order of the characters, case ignored (no natural sort: `preset10` before
+    `preset2`)."""
     return name.casefold(), name
 
 
 def listed(files: Iterable[str]) -> list[str]:
-    """The presets among the file names of the folder: stems with a map or a values file, sorted."""
+    """The named presets among the file names of the folder: stems with a map or a values file, sorted; the live
+    state is not one."""
     stems = {file[:-len(suffix)] for file in files for suffix in SUFFIXES if file.endswith(suffix) and file != suffix}
-    return sorted(stems, key=order)
+    return sorted((stem for stem in stems if stem.casefold() != LIVE), key=order)
 
 
 def nameNote(name: str, names: Iterable[str]) -> str:
@@ -33,26 +43,44 @@ def nameNote(name: str, names: Iterable[str]) -> str:
         return f"A preset name has no {INVALID}, no control character and no space or dot at its end"
     if name.casefold() in RESERVED:
         return f"{name} is a preset action"
+    if name.casefold() == LIVE:
+        return f"{name} holds the live state"
     if name.casefold() in {other.casefold() for other in names}:
         return f"A preset named {name} exists"
     return ""
 
 
-def freeName(names: Iterable[str]) -> str:
-    """The first `preset<n>` from 1 that `names` do not hold, case ignored."""
+def numberedName(stem: str, number: int, width: int, names: Iterable[str]) -> str:
+    """`<stem><number>` with the number zero-padded to `width` digits, from `number` up to the first that `names` do
+    not hold, case ignored. A number that outgrows `width` takes more digits (`99`, `100`)."""
     taken = {name.casefold() for name in names}
-    number = 1
-    while f"{NEW}{number}" in taken:
+    while f"{stem}{number:0{width}d}".casefold() in taken:
         number += 1
-    return f"{NEW}{number}"
+    return f"{stem}{number:0{width}d}"
+
+
+def freeName(names: Iterable[str]) -> str:
+    """The first free `preset01`, `preset02`, ...; other names such as `preset1` are only taken names."""
+    return numberedName(NEW, 1, WIDTH, names)
+
+
+def copyName(name: str, names: Iterable[str]) -> str:
+    """The name of a duplicate of `name`: its numeric suffix (trailing ASCII digits) counted up to the first free
+    number, as wide as the source's (`take09`, `take10`); without one `<name> 02`, the source counting as the first."""
+    suffix = SUFFIX.search(name)
+    if not suffix:
+        return numberedName(f"{name} ", 2, WIDTH, names)
+    digits = suffix.group()
+    return numberedName(name[:suffix.start()], int(digits) + 1, len(digits), names)
 
 
 def stepped(names: Iterable[str], current: str, step: int) -> str:
-    """The preset `step` names after `current`, by name, round the end; without a current one the first (step on) or
-    the last (step back). Empty without presets."""
+    """The preset `step` names after `current`, by name, round the end; from the live state (`current` empty) or a
+    name not in `names` the first (step on) or the last (step back). Empty without presets."""
     ordered = sorted(names, key=order)
     if not ordered:
         return ""
     if current not in ordered:
         return ordered[0] if step > 0 else ordered[-1]
     return ordered[(ordered.index(current) + step) % len(ordered)]
+

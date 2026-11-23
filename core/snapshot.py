@@ -36,15 +36,16 @@ def stateCells(profile: list[Control], states: list[State], changed: Collection[
 
 
 def snapshot(cells: list[list[str]], page: int, pages: int, selected: list[str], status: str, device: str,
-             mode: Mode, editDrive: bool = False, preset: str = "", differs: bool = False,
-             note: str = "") -> Snapshot:
+             mode: Mode, editDrive: bool = False, presets: list[str] | None = None, preset: str = "",
+             differs: bool = False, note: str = "") -> Snapshot:
     """The `state` message: the controls of a state table, the page shown, the selected controls, the status of the
-    device, its name, the mode, whether hit areas drive in `edit`, the current preset (empty: none), whether the
-    surface differs from it and the preset note."""
+    device, its name, the mode, whether hit areas drive in `edit`, the named presets, the current preset (empty: the
+    live state), whether the surface differs from it and the preset note."""
     header, *rows = cells or [[]]
     controls = [_control(dict(zip(header, row, strict=False))) for row in rows]
     return {"type": "state", "controls": controls, "page": page, "pages": pages, "selected": selected, "status": status,
-            "device": device, "mode": mode, "editDrive": editDrive, "preset": preset, "differs": differs, "note": note}
+            "device": device, "mode": mode, "editDrive": editDrive, "presets": presets or [],
+            "preset": preset, "differs": differs, "note": note}
 
 
 def bindingCells(pages: list[list[Binding]]) -> list[list[str]]:
@@ -59,13 +60,12 @@ def bindingCells(pages: list[list[Binding]]) -> list[list[str]]:
     return rows
 
 
-def bound(cells: list[list[str]], unsorted: list[Target], restorable: list[str], presets: list[str] | None = None,
-          folder: bool = False) -> Bindings:
-    """The `bindings` message: the rows of a bindings table, the groups a sort would change, the controls a restore
-    would change, the names of the presets and whether a preset folder is set."""
+def bound(cells: list[list[str]], unsorted: list[Target], restorable: list[str]) -> Bindings:
+    """The `bindings` message: the rows of a bindings table, the groups a sort would change and the controls a restore
+    would change."""
     header, *rows = cells or [[]]
     return {"type": "bindings", "bindings": [_bound(dict(zip(header, row, strict=False))) for row in rows],
-            "unsorted": unsorted, "restorable": restorable, "presets": presets or [], "folder": folder}
+            "unsorted": unsorted, "restorable": restorable}
 
 
 def _cells(control: Control, state: State | None) -> list[str]:

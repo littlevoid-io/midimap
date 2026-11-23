@@ -297,6 +297,16 @@
       "messages": []
     }
   ],
+  "titles": [
+    {"preset": "intro", "manual": [["pagedown", "page.next"], ["k1", "a:X", 1], ["k1", "a:Y", 3]], "page": 1,
+     "lines": ["intro", "Page 1 / 3", ""]},
+    {"preset": "", "manual": [["pagedown", "page.next"], ["k1", "a:X", 1], ["k1", "a:Y", 3]], "page": 2,
+     "lines": ["Live", "Page 2 / 3", "Empty"]},
+    {"preset": "intro", "manual": [["pagedown", "page.next"], ["k1", "a:X", 1], ["k1", "a:Y", 3]], "page": 4,
+     "lines": ["intro", "Page 4 / 4", "Draft"]},
+    {"preset": "", "manual": [], "page": 1, "lines": ["Live", "Page 1 / 1", "Empty"]},
+    {"preset": "outro", "manual": [["k1", "a:X"]], "page": 1, "lines": ["outro", "Page 1 / 1", ""]}
+  ],
   "automap": [
     {
       "params": [["a:X", "float"], ["a:On", "toggle"], ["a:Shape", "menu"], ["a:Fire", "pulse"], ["b:W", "float"]],
@@ -403,7 +413,8 @@
         ["display", "display", "1", "1", "2", "1", "", "", "", "0", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
       ],
       "info": {"page": 1, "pages": 2, "selected": ["k1"], "status": "ready", "device": "Launch Control XL 3", "mode": "edit",
-               "editDrive": true, "preset": "intro", "differs": true, "note": "Preset intro: skipped a:Y"},
+               "editDrive": true, "presets": ["intro", "outro"], "preset": "intro", "differs": true,
+               "note": "Preset intro: skipped a:Y"},
       "message": {
         "type": "state",
         "controls": [
@@ -414,7 +425,8 @@
           {"control": "display", "kind": "display", "row": 1, "column": 1, "width": 2, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "", "label": "", "text": "", "position": null, "color": null, "group": "", "auto": false, "pinned": false, "curve": "", "type": "", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": false, "warning": ""}
         ],
         "page": 1, "pages": 2, "selected": ["k1"], "status": "ready", "device": "Launch Control XL 3",
-        "mode": "edit", "editDrive": true, "preset": "intro", "differs": true, "note": "Preset intro: skipped a:Y"
+        "mode": "edit", "editDrive": true, "presets": ["intro", "outro"], "preset": "intro", "differs": true,
+        "note": "Preset intro: skipped a:Y"
       }
     }
   ],
@@ -432,8 +444,7 @@
           {"page": 2, "control": "b1", "target": "b:On", "label": "Enable", "color": "0050ff", "group": "b", "auto": true}
         ],
         "unsorted": [{"kind": "group", "name": "a"}],
-        "restorable": ["pageup"],
-        "presets": ["intro", "preset1"], "folder": true
+        "restorable": ["pageup"]
       }
     }
   ],
@@ -476,10 +487,29 @@
     {"note": "intro.", "names": [], "valid": false},
     {"note": "Next", "names": [], "valid": false},
     {"note": "Outro 2", "names": ["intro"], "valid": true},
-    {"free": [], "name": "preset1"},
-    {"free": ["preset1", "Preset2", "intro"], "name": "preset3"},
-    {"files": ["intro.map.tsv", "intro.values.tsv", "b.values.tsv", "notes.txt", ".map.tsv", "Alpha.map.tsv"],
-     "names": ["Alpha", "b", "intro"]}
+    {"note": "_live", "names": [], "valid": false},
+    {"note": "_Live", "names": [], "valid": false},
+    {"note": "_lively", "names": [], "valid": true},
+    {"free": [], "name": "preset01"},
+    {"free": ["preset01", "Preset02", "intro"], "name": "preset03"},
+    {"free": ["preset1", "preset2", "preset01"], "name": "preset02"},
+    {"files": ["intro.map.tsv", "intro.values.tsv", "b.values.tsv", "notes.txt", ".map.tsv", "Alpha.map.tsv",
+               "_live.map.tsv", "_live.values.tsv"],
+     "names": ["Alpha", "b", "intro"]},
+    {"copy": "intro", "names": ["intro"], "name": "intro 02"},
+    {"copy": "intro", "names": ["intro", "Intro 02", "intro 03"], "name": "intro 04"},
+    {"copy": "intro 02", "names": ["intro 02"], "name": "intro 03"},
+    {"copy": "intro 02", "names": ["intro 02", "INTRO 03"], "name": "intro 04"},
+    {"copy": "intro 05", "names": ["intro 01", "intro 05"], "name": "intro 06"},
+    {"copy": "take09", "names": ["take09"], "name": "take10"},
+    {"copy": "take9", "names": ["take9"], "name": "take10"},
+    {"copy": "a007", "names": ["a007"], "name": "a008"},
+    {"copy": "take0", "names": ["take0"], "name": "take1"},
+    {"copy": "v99", "names": ["v99"], "name": "v100"},
+    {"copy": "07", "names": ["07"], "name": "08"},
+    {"copy": "mix 2.5", "names": ["mix 2.5"], "name": "mix 2.6"},
+    {"copy": "a99999999999999999999", "names": [], "name": "a100000000000000000000"},
+    {"copy": "a00000000000000000001", "names": [], "name": "a00000000000000000002"}
   ],
   "presetSteps": [
     {"names": ["b", "a", "C"], "current": "a", "step": 1, "result": "b"},
@@ -487,7 +517,8 @@
     {"names": ["b", "a", "C"], "current": "a", "step": -1, "result": "C"},
     {"names": ["b", "a", "C"], "current": "", "step": 1, "result": "a"},
     {"names": ["b", "a", "C"], "current": "gone", "step": -1, "result": "C"},
-    {"names": [], "current": "", "step": 1, "result": ""}
+    {"names": [], "current": "", "step": 1, "result": ""},
+    {"names": ["preset2", "preset10", "Preset01"], "current": "Preset01", "step": 1, "result": "preset10"}
   ],
   "presetRenames": [
     {"name": "prefix and substring not matched", "pairs": {"geo1:Tx": "geo2:Tx"},
@@ -554,10 +585,9 @@
     }
   ],
   "messages": [
-    {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "edit", "editDrive": true, "preset": "", "differs": false, "note": ""}},
-    {"to": "page", "message": {"type": "state", "controls": [{"control": "k1", "kind": "encoder", "row": 1, "column": 3, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "", "auto": false, "pinned": false, "curve": "Linear.None", "type": "float", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": true, "warning": "missing"}], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "perform", "editDrive": false, "preset": "intro", "differs": true, "note": "Preset intro: skipped a:Y"}},
-    {"to": "page", "message": {"type": "bindings", "bindings": [], "unsorted": [{"kind": "auto", "name": "geo1/noise1"}], "restorable": [], "presets": [], "folder": false}},
-    {"to": "page", "message": {"type": "bindings", "bindings": [], "unsorted": [], "restorable": [], "presets": ["intro", "preset1"], "folder": true}},
+    {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "edit", "editDrive": true, "presets": [], "preset": "", "differs": false, "note": ""}},
+    {"to": "page", "message": {"type": "state", "controls": [{"control": "k1", "kind": "encoder", "row": 1, "column": 3, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "", "auto": false, "pinned": false, "curve": "Linear.None", "type": "float", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": true, "warning": "missing"}], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "perform", "editDrive": false, "presets": ["intro", "preset1"], "preset": "intro", "differs": true, "note": "Preset intro: skipped a:Y"}},
+    {"to": "page", "message": {"type": "bindings", "bindings": [], "unsorted": [{"kind": "auto", "name": "geo1/noise1"}], "restorable": []}},
     {"to": "page", "message": {"type": "hover", "u": 0.25, "v": 0.5, "insert": true}},
     {"to": "page", "message": {"type": "leave"}},
     {"to": "page", "message": {"type": "pointer", "u": 1.25, "v": -0.5}},
@@ -584,6 +614,8 @@
     {"to": "host", "message": {"type": "act", "action": "reset", "target": {"kind": "preset", "name": "intro"}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "act", "action": "reset", "target": {"kind": "group", "name": "geo1/noise1"}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "act", "action": "add", "target": {"kind": "preset", "name": ""}, "control": "", "insert": false}},
+    {"to": "host", "message": {"type": "act", "action": "add", "target": {"kind": "preset", "name": "outro"}, "control": "", "insert": false}},
+    {"to": "host", "message": {"type": "act", "action": "recall", "target": {"kind": "preset", "name": ""}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "act", "action": "save", "target": {"kind": "preset", "name": "intro"}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "act", "action": "remove", "target": {"kind": "preset", "name": "intro"}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "update", "target": {"kind": "preset", "name": "intro"}, "properties": {"name": "outro"}}},

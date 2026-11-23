@@ -15,6 +15,7 @@ from littlelib.midi.surface.drivers.settings import ABSOLUTE, Settings, parseSet
 from littlelib.utils.params.params import requirePar, setIfChanged
 
 if TYPE_CHECKING:
+    from littlelib.midi.surface.core.display import Lines
     from littlelib.midi.surface.core.events import Input, State
     from littlelib.midi.surface.core.profile import Control
 
@@ -30,7 +31,9 @@ Load = Callable[[bool], None]
 class Device:
     def __init__(self, ownerComp: COMP):
         self._comp = ownerComp
+        # What the device shows: the states and title lines sent; None: unknown.
         self._sent: dict[str, State] = {}
+        self._title: Lines | None = None
         self._started = 0.0
         # The driver of the settings of `in_driver`; None: the driver of `Driver`.
         self._configured: Generic | None = None
@@ -57,7 +60,8 @@ class Device:
     def start(self, controls: list[Control]) -> None:
         """Starts or releases the device (`Active`). It is ready once it answered; a driver without a handshake is
         ready at once. A port the MIDI operators cannot open: `device not connected`."""
-        self.ready, self._sent, self._started = False, {}, td.absTime.frame
+        self.ready, self._started = False, td.absTime.frame
+        self.forget()
         connected, self._open = self._ports.opened()
         driver = self._driver()
         if not self._comp.par.Active.eval():
@@ -100,7 +104,8 @@ class Device:
         ready = report.value in HOST_MODES if report.name == "mode" else bool(report.value)
         if td.absTime.frame <= self._started or ready == self.ready:
             return False
-        self.ready, self._sent = ready, {}
+        self.ready = ready
+        self.forget()
         self._status("ready" if ready else "device left host mode")
         return True
 
@@ -109,14 +114,12 @@ class Device:
         return self._driver().NAME
 
     def forget(self) -> None:
-        """The next `show` sends every state again."""
-        self._sent = {}
+        """The next `show` sends every state and the title again."""
+        self._sent, self._title = {}, None
 
-    def title(self, page: int, pages: int, note: str) -> None:
-        self.send(self._driver().title(self._comp.name, f"Page {page}/{pages}", note))
-
-    def show(self, controls: list[Control], states: list[State], positions: list[tuple[str, float]]) -> None:
-        """Sends what changed since the last call, and the encoder `positions` (control, position)."""
+    def show(self, controls: list[Control], states: list[State], positions: list[tuple[str, float]], title: Lines) -> None:
+        """Sends what changed since the last call: the states, the `title` lines of the resting display (a driver
+        without a display sends none), and the encoder `positions` (control, position)."""
         if not self.ready:
             return
         driver = self._driver()
@@ -125,8 +128,10 @@ class Device:
         byName = {control.name: control for control in controls}
         for control, position in positions:
             messages += driver.position(byName[control], position)
+        if title != self._title:
+            messages += driver.title(*title)
         self.send(messages)
-        self._sent = {state.control: state for state in states}
+        self._sent, self._title = {state.control: state for state in states}, title
 
     def send(self, messages: list[Message]) -> None:
         """Sends while the port is open: `midiout` raises on a port it could not open."""

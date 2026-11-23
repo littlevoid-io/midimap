@@ -89,3 +89,16 @@ def renamePreset(folder: Path, name: str, pairs: dict[str, str]) -> bool:
     for path, text in changed:
         writeText(path, text)
     return bool(changed)
+
+
+def renamePresets(folder: Path, names: list[str], pairs: dict[str, str]) -> tuple[list[str], list[str]]:
+    """`renamePreset` on each of `names`: the presets written, and those skipped (an invalid file, a collision or a
+    write error)."""
+    changed, skipped = [], []
+    for name in names:
+        try:
+            if renamePreset(folder, name, pairs):
+                changed.append(name)
+        except (OSError, ValueError):
+            skipped.append(name)
+    return changed, skipped

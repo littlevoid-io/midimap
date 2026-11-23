@@ -55,9 +55,10 @@ class Snapshot(TypedDict):
     """The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the
     mode of the surface, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control).
     `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too (an experiment).
-    `preset`: the name of the current preset (empty: none). `differs`: a value or the map rows differ from the current
-    preset (false without one). `status`: the status of the device. `note`: the last thing to tell about presets, such
-    as targets a recall skipped (empty: none)."""
+    `presets`: the names of the named presets in the preset folder, sorted. `preset`: the name of the current preset
+    (empty: the live state). `differs`: a value or the map rows differ from the current preset (false in the live state
+    and while change marks are off). `status`: the status of the device. `note`: the last thing to tell about presets,
+    such as targets a recall skipped (empty: none)."""
 
     type: Literal["state"]
     controls: list[ControlState]
@@ -68,6 +69,7 @@ class Snapshot(TypedDict):
     device: str
     mode: Mode
     editDrive: bool
+    presets: list[str]
     preset: str
     differs: bool
     note: str
@@ -88,15 +90,12 @@ class Bound(TypedDict):
 class Bindings(TypedDict):
     """Every page of the map, without values. Sent when the map is bound. `unsorted`: the groups (of the map, the
     auto group) that a `sort` would change. `restorable`: the controls that a `restore` would change: they have a
-    default binding (profile), are not at it and not pinned. `presets`: the names of the presets in the preset folder,
-    sorted; also sent after each preset action. `folder`: a preset folder is set (`Presetfolder`): presets are on."""
+    default binding (profile), are not at it and not pinned."""
 
     type: Literal["bindings"]
     bindings: list[Bound]
     unsorted: list[Target]
     restorable: list[str]
-    presets: list[str]
-    folder: bool
 
 
 class Hover(TypedDict):
@@ -192,8 +191,8 @@ class Turn(TypedDict):
 class Target(TypedDict):
     """What an action or a property applies to: the binding of the control `name`, the bindings of the selected
     controls (`name` is not read: the host holds the selection), the group `name` of the map, the auto group
-    (`name`: its key, not read), the page `name` (its number), or the preset `name` (`add`: not read; `reset`, `save`,
-    `remove`, `update`: the current preset)."""
+    (`name`: its key, not read), the page `name` (its number), or the preset `name` (empty: the live state; `reset`,
+    `save`, `update`: the current preset)."""
 
     kind: Literal["control", "selection", "group", "auto", "page", "preset"]
     name: str
@@ -209,9 +208,11 @@ class Act(TypedDict):
     in no group. `restore`: a control, or each selected control, that has a default binding (profile) is bound to it
     on every page in place of its rows; pinned ones stay. `recall`: the map rows of a preset, then its values; it
     becomes the current preset. `reset`: a recall of the current preset; on a control, a selection or a group: the
-    values of their targets go back to those of the current preset. A preset: `add` saves the surface as a new preset
-    `preset<n>`, which becomes current; `save` writes the surface into the current preset; `remove` deletes its files
-    (undo brings them back). A target without the action: nothing happens."""
+    values of their targets go back to those of the current preset. A preset: `add` copies its files under the next free
+    number of its name (`intro 02`, `take10`), the current preset stays; of the live state it saves the surface as a
+    new preset, the first free `preset01`, `preset02`, ..., which becomes current; `save` writes the surface into the
+    current preset; `remove` deletes its files (undo brings them back), and the current one returns to the live state,
+    recalled. A target without the action: nothing happens."""
 
     type: Literal["act"]
     action: Literal["move", "remove", "sort", "keep", "group", "ungroup", "add", "restore", "recall", "reset", "save"]

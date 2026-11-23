@@ -8,11 +8,11 @@ import littlelib.td as td
 from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.comp.mapping import Mapping, State
+    from littlelib.midi.surface.comp.mapping import Mapping
     from littlelib.midi.surface.comp.plans import Plan
 
-# Applies the map, target values and the current preset (None: it stays) of a recall or a reset (`Presets.settle`).
-Settle = Callable[["State", dict[str, str], "str | None"], None]
+# Applies a plan with values or a deleted preset, forward (True) or back (`Presets.settle`).
+Settle = Callable[["Plan", bool], None]
 
 
 class Undo:
@@ -25,7 +25,7 @@ class Undo:
 
     def commit(self, planned: Plan | None) -> None:
         """Applies `planned` and shows its page. When it changes the map, the auto group, values or the current
-        preset, undo and redo bring each back, and the page shown before or after it."""
+        preset, or deletes a preset, undo and redo bring each back, and the page shown before or after it."""
         if planned is None:
             return
         if planned.changes():
@@ -41,12 +41,11 @@ class Undo:
         self._show(None if planned.page is None else shown if isUndo else planned.page)
 
     def _apply(self, planned: Plan, forward: bool) -> None:
-        """The state after `planned` (`forward`) or before it; with values through `settle`."""
-        state = planned.after if forward else planned.before
-        if planned.values is None:
-            self._map.apply(state)
+        """The state after `planned` (`forward`) or before it; with values or a deleted preset through `settle`."""
+        if planned.values is None and planned.removed is None:
+            self._map.apply(planned.after if forward else planned.before)
             return
-        self._settle(state, planned.values[forward], None if planned.preset is None else planned.preset[forward])
+        self._settle(planned, forward)
 
     def _show(self, page: int | None) -> None:
         if page is not None:

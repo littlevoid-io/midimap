@@ -5,7 +5,7 @@ import secrets
 from typing import Any
 
 from littlelib.midi.surface.comp.targets import cells
-from littlelib.midi.surface.core.protocol import Drive, Switch, ToHost
+from littlelib.midi.surface.core.protocol import Act, Drive, Switch, ToHost, Update
 from littlelib.midi.surface.core.snapshot import bound, snapshot
 from littlelib.midi.surface.surface import SurfaceExt
 from littlelib.midi.surface.view.access import answer, respond
@@ -14,7 +14,7 @@ from littlelib.midi.surface.view.drags import Drags
 from littlelib.midi.surface.view.drops import answered, planned
 from littlelib.midi.surface.view.panel import Panel
 from littlelib.midi.surface.view.panels import openParameters
-from littlelib.midi.surface.view.presets import listed, performed, stated
+from littlelib.midi.surface.view.presets import performed, stated
 from littlelib.midi.surface.view.rebuild import Rebuild
 from littlelib.midi.surface.view.restores import restorable
 from littlelib.midi.surface.view.sorts import unsorted
@@ -78,11 +78,11 @@ class ViewExt(LittleExt):
                                   bool(surface.Editdrive.eval()))))
 
     def Publish(self) -> None:
-        """Sends the bindings of every page, the groups a sort would change, the controls a restore would change and
-        the presets to the pages, then the state: a preset action can change both."""
+        """Sends the bindings of every page, the groups a sort would change and the controls a restore would change to
+        the pages, then the state."""
         surface = requireExtension(parent.Surface, SurfaceExt)
         table = cells(self.ownerComp.opex("in_bindings").asType(DAT))
-        self._clients.send(listed(surface, bound(table, unsorted(surface), restorable(surface))))
+        self._clients.send(bound(table, unsorted(surface), restorable(surface)))
         self.Send()
 
     def Receive(self, client: str, data: str) -> None:
@@ -105,8 +105,8 @@ class ViewExt(LittleExt):
             self._clients.send(answered(surface, message, self.Drags.hovered, self._selected()))
         elif message["type"] == "hit":
             surface.Undo.commit(planned(surface, *self.Drags.landed(message), []))
-        elif not performed(surface, message, self.Publish):
-            surface.Undo.commit(planned(surface, message, None, self._selected()))
+        elif not performed(surface, message, self.Send):
+            self._edit(surface, message)
 
     def _perform(self, surface: SurfaceExt, message: Drive | Switch) -> None:
         """`switch` sets `Mode` of the surface; `drive` drives a control in `perform`, and in `edit` while `Editdrive`
@@ -116,6 +116,13 @@ class ViewExt(LittleExt):
             setIfChanged(pars.Mode, "val", message["mode"])
         elif pars.Mode.eval() == "perform" or pars.Editdrive.eval():
             surface.Drive(message["control"], message["value"])
+
+    def _edit(self, surface: SurfaceExt, message: Act | Update) -> None:
+        """Applies an edit of the map or of a preset. A preset edit also sends the state: the delete of a preset that
+        is not current changes no table the view watches."""
+        surface.Undo.commit(planned(surface, message, None, self._selected()))
+        if message["target"]["kind"] == "preset":
+            self.Send()
 
     def _selected(self) -> list[str]:
         return self.ownerComp.par.Selected.eval().split()

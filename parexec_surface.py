@@ -9,6 +9,8 @@ from littlelib.utils.extensions.extensions import requireExtension
 # Pars of the `Surface` page that restart the device, and those that only bind the page again.
 RESTART = ("Active", "Driver", "Inport", "Outport", "Relative")
 BIND = ("Page", "Root", "Closegaps")
+# Pars of the presets that change what the screen map shows.
+SHOWN = ("Presetfolder", "Marks")
 
 
 def onPulse(par: Par) -> None:
@@ -31,9 +33,18 @@ def onValueChange(par: Par, prev) -> None:
         surface.Map.collapse()
     elif par.name == "Preset":
         surface.Undo.commit(surface.Presets.pick(par.eval()))
-    elif par.name == "Presetfolder":
-        surface.Presets.start()
-        requireExtension(par.owner.opex("view"), ViewExt).Publish()
+    elif par.name in SHOWN:
+        _show(par, surface)
     elif par.name == "Follow" and not par.eval():
         # Auto-map ends with `Follow`: what was not saved to the map is gone.
         surface.Undo.commit(surface.Groups.release())
+
+
+def _show(par: Par, surface: SurfaceExt) -> None:
+    """`Presetfolder` lists the folder again, `Marks` shows or hides the change marks; then the screen map gets the
+    state."""
+    if par.name == "Presetfolder":
+        surface.Presets.start()
+    else:
+        surface.Flush()
+    requireExtension(par.owner.opex("view"), ViewExt).Send()

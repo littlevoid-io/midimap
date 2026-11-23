@@ -13,8 +13,8 @@ from littlelib.midi.surface.comp.presets import Presets
 from littlelib.midi.surface.comp.targets import bindControls, cells, fill, read
 from littlelib.midi.surface.comp.undo import Undo
 from littlelib.midi.surface.comp.writes import acted, applied
+from littlelib.midi.surface.core.display import titleLines
 from littlelib.midi.surface.core.events import Action, Input, Write
-from littlelib.midi.surface.core.pages import pageNote
 from littlelib.midi.surface.core.profile import Control, bindable, parseProfile
 from littlelib.midi.surface.core.session import Session
 from littlelib.midi.surface.core.snapshot import bindingCells
@@ -88,13 +88,12 @@ class SurfaceExt(LittleExt):
         self._device.reconnect(self.Load)
 
     def Bind(self) -> None:
-        """Makes the page of `Page` live: session bindings, control pars, device title. Fills `table_bindings`."""
+        """Makes the page of `Page` live: session bindings, control pars, then a flush. Fills `table_bindings`."""
         paged, page = self.Map.paged(), self.Map.page()
         self.Presets.bound()
         fill(self.ownerComp.opex("table_bindings").asType(tableDAT), bindingCells(paged))
         self._session.bind(paged[page - 1])
         bindControls(self.ownerComp, self._controls, paged[page - 1], self.Map.targets)
-        self._device.title(page, len(paged), pageNote(self.Map.rows, self.Map.auto.groups(), page))
         self.Flush()
 
     def Receive(self, message: Message) -> None:
@@ -125,16 +124,19 @@ class SurfaceExt(LittleExt):
         self.Undo.commit(self._joins.check())
 
     def Flush(self) -> None:
-        """Sends what changed since the last flush. A removed target binds the page again first."""
+        """Sends what changed since the last flush, the device title too: the current preset and the page. A removed
+        target binds the page again first."""
         if not all(par.valid for par in self.Map.targets.values()):
             self.Bind()
             return
         states = self.Presets.marks.lit(self._session.states(self._read))
         fill(self.ownerComp.opex("table_state").asType(tableDAT), self.Presets.marks.cells(self._profile, states))
-        self._device.show(self._controls, states, [] if self._device.relative() else self._session.syncs(states))
+        title = titleLines(self.Presets.current, self.Map.rows, self.Map.auto.groups(), self.Map.page())
+        self._device.show(self._controls, states, [] if self._device.relative() else self._session.syncs(states), title)
 
     def Save(self) -> None:
-        """The project is saved (`execute_save`): the current preset's files are written where they changed."""
+        """The project is saved (`execute_save`): the files of the current preset, or of the live state, are written
+        where they changed."""
         self.Presets.saveProject()
 
     def Relight(self) -> None:

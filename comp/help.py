@@ -44,8 +44,12 @@ HELP = {
               "device is connected to or disconnected from the computer.",
     "Status": "Device and table state.",
     "Missing": "Map targets that are not found below `Root`.",
-    "Presetfolder": "Folder of the presets: a map and a values file each. A folder inside the project folder is stored "
-                    "relative to it (default `presets`). Empty: presets off.",
+    "Presetfolder": "Folder of the presets: a map and a values file each, and those of the live state (`_live`). A "
+                    "folder inside the project folder is stored relative to it (default `presets`). Empty: the "
+                    "project folder.",
     "Preset": "The current preset: its map and values are what reset brings back and what changes are marked against. "
-              "A pick recalls it. A project save writes it; without one it creates `default`.",
+              "A pick recalls it. Empty or `Live`: the live state, a free edit without a preset, kept in its own "
+              "files. A project save writes the current preset or the live state.",
+    "Marks": "On: controls that differ from the current preset are marked on the screen map, and a dot shows beside "
+             "its name. Off: no change marks; recall warnings still show.",
 }

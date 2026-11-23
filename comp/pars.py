@@ -19,7 +19,7 @@ SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Devicehead": ("Device", ("Active", "Driver", "Inport", "Outport", "Profile", "Relative", *LED_PARS.values(),
                               "Reload", "Status")),
     "Maphead": ("Map", ("Mapfile", "Root", "Page", "Pages", "Missing")),
-    "Presethead": ("Presets", ("Presetfolder", "Preset")),
+    "Presethead": ("Presets", ("Presetfolder", "Preset", "Marks")),
     "Autohead": ("Auto-map", ("Follow", "Builtin", "Closegaps", "Pollalways", "Automapped")),
     "Viewhead": ("Screen Map", ("Map", "Mode", "Editdrive", "Mapport", "Openmap", "Maprebuild", "Mapremote", "Mapurl", "Mapqr")),
 }
@@ -47,9 +47,9 @@ DRIVERS = ("lcxl3", "generic")
 MODES: tuple[Mode, ...] = get_args(Mode)
 PROFILE = "op.LITTLELIB.fileFolder + '/midi/surface/profiles/lcxl3.tsv'"
 # The last address the Web Server DAT of the view offers: a network address when the machine has one.
-# The items of the menu `Preset`: the presets in the folder (`Presets.menu`).
+# The items of the menu `Preset`: the live state and the presets in the folder (`Presets.menu`).
 PRESETS = "me.ext.SurfaceExt.Presets.menu"
-# The default preset folder, relative to the project folder.
+# The default preset folder, relative to the project folder; empty: the project folder.
 PRESET_FOLDER = "presets"
 MAPURL = ("'http://%s:%d/?key=%s' % (me.op('view').op('webserver').par.localaddress.menuNames[-1], "
           "int(me.par.Mapport), me.op('view').par.Key) if me.par.Map and me.par.Mapremote else ''")
@@ -105,6 +105,7 @@ def _presets(page: Page, ensure: Ensure) -> None:
     folder = ensure(page, "Presetfolder", "Folder", PRESET_FOLDER, label="Preset Folder", help=HELP["Presetfolder"])
     setIfChanged(folder, "default", PRESET_FOLDER)
     ensure(page, "Preset", "String[]", "", menuSource=PRESETS, help=HELP["Preset"])
+    ensure(page, "Marks", "Toggle", True, label="Change Marks", help=HELP["Marks"])
 
 
 def _screen(page: Page, ensure: Ensure) -> None:
