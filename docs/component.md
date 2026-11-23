@@ -26,6 +26,7 @@ Pars and TouchDesigner behavior of `surface.tox`. Network: [architecture.md](arc
 | `Map`, `Mapport`, `Openmap` | Screen map on / off; port on 127.0.0.1; open it in a window |
 | `Mode` | Screen map mode for every page: `edit` (default) changes the map, `perform` drives controls |
 | `Editdrive` | Drive in Edit (default on): LED, track and arc drive in `edit` |
+| `Showhardwarepositions` | Show Hardware Positions (default on): device position and pickup travel of encoders and faders |
 | `Maprebuild` | Rebuild Map: `npm run build` in `web`, reload the Web Render TOP |
 | `Mapremote`, `Mapurl`, `Mapqr` | Reach the map from other machines; its address with key; its QR code |
 | `Reload` | Read the tables again and restart the device |
@@ -42,6 +43,7 @@ Pars and TouchDesigner behavior of `surface.tox`. Network: [architecture.md](arc
 - Button LEDs look dimmer at low levels. XL3 faders have no LED.
 - `Mode`: the page sets it with `switch`; a change of `Mode` or `Preset` reaches the page through `parexec_surface` of `view`.
 - `Editdrive`: reaches the page through `parexec_surface` once the tox lists it ([values.md](values.md#drive-in-edit)).
+- `Showhardwarepositions`: for every page; reaches it through `parexec_surface` once the tox lists it.
 - `Maprebuild` needs Node; the page header shows `Rebuilding`; a failed build is logged.
 - `Mapremote` off (default): 127.0.0.1 only. `Mapurl` is read-only.
 - `Status`: `off`, `waiting for the device`, `ready`, `device left host mode`, `reconnecting`, `device not connected`.
@@ -88,7 +90,7 @@ Page `Actions`: one pulse per action; the preset actions start a section.
 | `Driver` | A table on `in_driver` |
 | `Profile` | A table on `in_profile` |
 | `Relative`, `Ledminencoder`, `Ledminbutton` | Driver other than `lcxl3`, or a table on `in_driver` |
-| `Mode`, `Openmap`, `Maprebuild`, `Mapremote` | `Map` off |
+| `Mode`, `Showhardwarepositions`, `Openmap`, `Maprebuild`, `Mapremote` | `Map` off |
 | `Editdrive` | `Map` off, or `Mode` `perform` |
 | `Mapurl`, `Mapqr` | `Map` or `Mapremote` off |
 

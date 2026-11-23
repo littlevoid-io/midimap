@@ -48,6 +48,7 @@ Stack and build of the screen map page in `web/`. Commands: [README](../README.m
 - Icons are glyphs of Material Symbols Rounded, by code point.
 - Printed icons: `ICONS` in `src/icons.ts`. Page icons: `SYMBOLS` in `src/glyphs.ts`.
 - To add an icon: add its code point there and rebuild.
+- Code points: in the private use area, or Plane 15 for newer symbols (`dashboard_2_edit` U+FFFD7).
 - `npm run build` writes `web/generated/symbols.woff2` (not in git): the font cut to those glyphs.
 - Size and weight: `--icon-*` variables in `src/styles.css`.
 

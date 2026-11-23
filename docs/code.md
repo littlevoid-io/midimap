@@ -100,6 +100,9 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 - Lights: `lights.ts`, `arcs.ts`, `tones.ts`, `flare.ts`, `lights.css`, `cells.ts`, `overview.ts`.
 - Curves: `easing.ts`, `curves.ts`. Tests: `web/tests/`.
 - `components/`: `MapHeader`, `PageOverview`, `MapGrid`, `ControlCell` and faces, `TabBar` and parts, `MapFooter`.
+- `ModeToggle`: Reka `ToggleGroup` of the modes, items are `IconButton`s.
+- `MapTooltip`: the one tooltip of the page; `IconButton` wraps a button in it.
+- Symbols of the page: `SYMBOLS` in `glyphs.ts`; printed icons: `ICONS` in `icons.ts`.
 
 ## Shared and tests
 

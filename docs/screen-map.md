@@ -14,12 +14,19 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 - The draft page (empty, after the last one): dashed frame, dimmed and blurred `Draft` overlay.
 - Leaving the draft without a binding removes it; pins alone do not keep it.
 - `?` or the question mark button shows control names, the status and the footer help line.
-- Header icons are `IconButton`s: `label` is the tooltip and `aria-label`.
-- The header toggles the mode: icons `Edit mode` and `Perform mode`; a click sends `switch`, the host holds it.
+- Header and footer icons are `IconButton`s: `label` is the tooltip and `aria-label`.
+- Header, right: page maps, add and remove page, the mode toggle.
+- Footer, left: the selection (control, binding, group).
+- Footer, right: warning, note or help line, then the `?` button (`Control names`) at the end.
+- The `?` icon is `ink-3`, quieter than the header icons; `ink-1` while on or hovered.
+- The mode is one toggle group in the header (`ModeToggle`): `Edit mode`, `Perform mode`.
+- Icons: `dashboard_2_edit` for `Edit`, `instant_mix` for `Perform`.
+- A pick sends `switch`; the host holds the mode. A click on the current mode keeps it.
 
 ## Tooltips
 
-- Every icon button, page map, preset name, group and binding name has a tooltip (`MapTooltip`).
+- Every icon button, mode item, page map, preset name, group and binding name has a tooltip (`MapTooltip`).
+- No tooltip: color swatches, curve picker items, labels, dots and footer fields.
 - Opens after 400 ms of hover; a neighbour within 300 ms opens at once.
 - Closes when the pointer leaves, on a press and on a click.
 - A shortcut shows after the text: `?` for names, `Delete` for clear.
@@ -73,7 +80,7 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 
 - The `display` cell is laid out like a control cell: name on the label line, page on the value line.
 - Name: `text-label` medium, at the label inset (5 px top, 9 px left); hover fill reaches into the inset.
-- `Live`: `instant_mix` icon and quieter ink (`ink-2`), in the cell and the list.
+- `Live`: `sensors` icon and quieter ink (`ink-2`), in the cell and the list.
 - A click on the name renames it in place; not for `Live`. A cut name shows in full in its tooltip.
 - `differs`: the accent dot at the top right, as `changed` on a control cell.
 - Value line: `Page 1 / 3` (`text-value`, `ink-3`), below the name so it does not read as part of it.
@@ -103,7 +110,8 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 - A button with a profile `icon` draws its light as that icon, below the legend.
 - Icon at rest: an outline for pulse, momentary, action. Unbound: the empty-track tone.
 - A bound icon button shows its label above the icon; an action binding keeps its legend.
-- The magnet button shows each bound fader's device position as a white line.
+- With `positions` (par `Showhardwarepositions`), each bound fader shows its device position as a white line.
+- `Showhardwarepositions` off: values only, no pickup indicator; the page has no button for it.
 - A fader waiting for takeover has the travel left outlined.
 - The value hover adds a virtual knob on encoders and faders ([Hover](#hover)).
 - Fader positions survive map changes. An encoder the host sets (XL3) has no indicator.

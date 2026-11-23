@@ -17,6 +17,7 @@ const surface = {
   // The live state (preset ''): kept when the surface leaves it.
   live: new Map<string, number>(),
   editDrive: new URLSearchParams(location.search).get('editdrive') !== '0',
+  positions: new URLSearchParams(location.search).get('positions') !== '0',
 }
 surface.presets.set('intro', new Map(surface.values))
 surface.live = new Map(surface.values)
@@ -46,7 +47,7 @@ function stateOf(control: ControlState): ControlState {
 
 export function snapshotOf(): Snapshot {
   const controls = LAYOUT.map(stateOf)
-  const { mode, editDrive, page, selected, preset } = surface
+  const { mode, editDrive, positions, page, selected, preset } = surface
   const presets = [...surface.presets.keys()].sort(byName)
   const differs = controls.some((control) => control.changed)
   return {
@@ -59,6 +60,7 @@ export function snapshotOf(): Snapshot {
     device: 'Launch Control XL 3',
     mode,
     editDrive,
+    positions,
     draft: page === PAGES,
     presets,
     preset,

@@ -29,6 +29,8 @@ HELP = {
             "controls.",
     "Editdrive": "On: in Edit, a press on the LED of a button, the track of a fader or the arc of an "
                  "encoder drives it, as in Perform; the rest of the cell still selects and drags.",
+    "Showhardwarepositions": "On: the screen map shows where each bound encoder and fader sits on the device, and the "
+                     "travel left until pickup. Off: values only. For every page.",
     "Mapremote":"On: other machines reach the screen map at `Map URL`. No TLS: for trusted networks only.",
     "Mapurl": "Address of the screen map for another machine, with `Map Key` while `Require Key` is on.",
     "Mapkeyed": "On: a page needs `Map Key` in its address to load and to connect. Off: every machine that reaches "

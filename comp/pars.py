@@ -23,8 +23,8 @@ SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Maphead": ("Map", ("Mapfile", "Root", "Page", "Pages", "Missing")),
     "Presethead": ("Presets", ("Presetfolder", "Preset", "Marks")),
     "Autohead": ("Auto-map", ("Follow", "Builtin", "Closegaps", "Pollalways", "Automapped")),
-    "Viewhead": ("Screen Map", ("Map", "Mode", "Editdrive", "Mapport", "Openmap", "Maprebuild", "Mapkeyed", "Mapkey",
-                             "Mapremote", "Mapurl", "Mapqr")),
+    "Viewhead": ("Screen Map", ("Map", "Mode", "Editdrive", "Showhardwarepositions", "Mapport", "Openmap", "Maprebuild",
+                             "Mapkeyed", "Mapkey", "Mapremote", "Mapurl", "Mapqr")),
 }
 SETUP_PARS = tuple(name for header, (_, names) in SECTIONS.items() for name in (header, *names))
 # The page of the action pulses (`ACTION_PARS`).
@@ -42,6 +42,7 @@ ENABLED = {
     "Openmap": "me.par.Map",
     "Mode": "me.par.Map",
     "Editdrive": "me.par.Map and me.par.Mode == 'edit'",
+    "Showhardwarepositions": "me.par.Map",
     "Maprebuild": "me.par.Map",
     "Mapkeyed": "me.par.Map",
     "Mapkey": "me.par.Map and me.par.Mapkeyed",
@@ -134,6 +135,7 @@ def _screen(page: Page, ensure: Ensure) -> None:
     ensure(page, "Mode", "Menu", MODES[0], menuNames=list(MODES), menuLabels=[mode.capitalize() for mode in MODES],
            help=HELP["Mode"])
     ensure(page, "Editdrive", "Toggle", True, label="Drive in Edit", help=HELP["Editdrive"])
+    ensure(page, "Showhardwarepositions", "Toggle", True, label="Show Hardware Positions", help=HELP["Showhardwarepositions"])
     ensure(page, "Mapport", "Int", 9981, label="Map Port", min=1024, max=65535, clampMin=True, clampMax=True,
            help=HELP["Mapport"])
     ensure(page, "Openmap", "Pulse", label="Open Map", help=HELP["Openmap"])
@@ -145,5 +147,3 @@ def _screen(page: Page, ensure: Ensure) -> None:
     ensure(page, "Mapremote", "Toggle", False, label="Map From Network", help=HELP["Mapremote"])
     ensure(page, "Mapurl", "String", defaultExpr=MAPURL, readOnly=True, label="Map URL", help=HELP["Mapurl"])
     ensure(page, "Mapqr", "Pulse", label="Map QR Code", help=HELP["Mapqr"])
-
-

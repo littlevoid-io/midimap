@@ -5,8 +5,8 @@ from littlelib.utils.extensions.extensions import requireExtension
 
 
 def onValueChange(par: Par, prev) -> None:
-    """`Page`, `Pages`, `Status`, `Automapped`, `Mode`, `Editdrive`, `Preset`, `Mapkey` or `Mapkeyed` of the surface
-    changed."""
+    """`Page`, `Pages`, `Status`, `Automapped`, `Mode`, `Editdrive`, `Showhardwarepositions`, `Preset`, `Mapkey` or
+    `Mapkeyed` of the surface changed."""
     view = requireExtension(parent.View, ViewExt)
     if par.name in ("Mapkey", "Mapkeyed"):
         view.Rekey()

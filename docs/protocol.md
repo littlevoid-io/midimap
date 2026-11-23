@@ -14,7 +14,7 @@ Messages of page and host, the map server and panel input.
 
 | Message | Content |
 |---|---|
-| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `draft`, `presets`, `preset`, `differs`, `note` |
+| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `positions`, `draft`, `presets`, `preset`, `differs`, `note` |
 | `bindings` | Every page, without values; `unsorted`, `restorable`, `unpinnable` |
 | `hover`, `leave` | A TouchDesigner drag is over a point, or gone |
 | `locate` | Which control is at this point: a drop |
@@ -38,6 +38,7 @@ Messages of page and host, the map server and panel input.
 - Also after device input, a page `drive` or a poll that changed `presets`, `preset`, `differs` or `note`.
 - `mode`: par `Mode` of `surface`. Preset fields: `view/presets.py`.
 - `editDrive`: par `Editdrive` of `surface`; the page shows its `Edit` hit areas only while on.
+- `positions`: par `Showhardwarepositions` of `surface`; encoders and faders show device position and pickup travel.
 - `draft`: the page shown is past the last page with rows; pinned rows do not count.
 
 ## From the page

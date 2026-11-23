@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { building, snapshot, status } from '../state/map'
 import { performing } from '../state/mode'
-import { names, toggleNames } from '../state/names'
+import { names } from '../state/names'
 import { addPage, removePage } from '../state/pages'
-import { positions, togglePositions } from '../state/positions'
 import IconButton from './IconButton.vue'
 import ModeToggle from './ModeToggle.vue'
 import PageOverview from './PageOverview.vue'
@@ -33,26 +32,6 @@ const READY = 'ready'
       </template>
       <span class="mx-1.5 h-4 w-px bg-hair-2" />
       <ModeToggle />
-      <span class="mx-1.5 h-4 w-px bg-hair-2" />
-      <IconButton
-        label="Control positions"
-        class="size-6.5"
-        :class="{ 'bg-white/12 text-ink-1': positions }"
-        :aria-pressed="positions"
-        @click="togglePositions"
-      >
-        <SymbolIcon name="position" />
-      </IconButton>
-      <IconButton
-        label="Control names"
-        shortcut="?"
-        class="size-6.5"
-        :class="{ 'bg-white/12 text-ink-1': names }"
-        :aria-pressed="names"
-        @click="toggleNames"
-      >
-        <SymbolIcon name="help" />
-      </IconButton>
     </span>
   </header>
 </template>

@@ -35,17 +35,18 @@ def stateCells(profile: list[Control], states: list[State], changed: Collection[
                                     for control, (mark, warning) in zip(profile, marks, strict=True)]
 
 
-def snapshot(cells: list[list[str]], page: int, pages: int, selected: list[str], status: str, device: str,
-             mode: Mode, editDrive: bool = False, draft: bool = False, presets: list[str] | None = None,
+def snapshot(cells: list[list[str]], page: int, pages: int, selected: list[str], status: str, device: str, mode: Mode,
+             positions: bool, editDrive: bool = False, draft: bool = False, presets: list[str] | None = None,
              preset: str = "", differs: bool = False, note: str = "") -> Snapshot:
     """The `state` message: the controls of a state table, the page shown, the selected controls, the status of the
-    device, its name, the mode, whether hit areas drive in `edit`, whether the page shown is the draft, the named
-    presets, the current preset (empty: the live state), whether the surface differs from it and the preset note."""
+    device, its name, the mode, whether bound encoders and faders show their device positions, whether hit areas
+    drive in `edit`, whether the page shown is the draft, the named presets, the current preset (empty: the live
+    state), whether the surface differs from it and the preset note."""
     header, *rows = cells or [[]]
     controls = [_control(dict(zip(header, row, strict=False))) for row in rows]
     return {"type": "state", "controls": controls, "page": page, "pages": pages, "selected": selected, "status": status,
-            "device": device, "mode": mode, "editDrive": editDrive, "draft": draft, "presets": presets or [],
-            "preset": preset, "differs": differs, "note": note}
+            "device": device, "mode": mode, "editDrive": editDrive, "positions": positions, "draft": draft,
+            "presets": presets or [], "preset": preset, "differs": differs, "note": note}
 
 
 def bindingCells(pages: list[list[Binding]]) -> list[list[str]]:

@@ -2,8 +2,10 @@
 import { computed } from 'vue'
 import { selected, selection } from '../state/map'
 import { performing } from '../state/mode'
-import { names } from '../state/names'
+import { names, toggleNames } from '../state/names'
 import { note, warning } from '../state/preview'
+import IconButton from './IconButton.vue'
+import SymbolIcon from './SymbolIcon.vue'
 
 const HELP = 'Drop a parameter or an operator on a control. Ctrl or Shift selects more, Delete clears.'
 const PERFORM_HELP = 'Drag a fader or an encoder up or down, with Shift in fine steps. Press a button.'
@@ -38,5 +40,15 @@ const help = computed(() => (performing.value ? PERFORM_HELP : HELP))
     <span v-else class="ml-auto truncate" :class="note ? 'text-ink-2' : 'text-ink-3'">{{
       note || (names ? help : '')
     }}</span>
+    <!-- Quieter than the header icons until on or hovered. -->
+    <IconButton
+      label="Control names"
+      shortcut="?"
+      class="size-6.5 shrink-0 text-ink-3 aria-pressed:bg-white/12 aria-pressed:text-ink-1"
+      :aria-pressed="names"
+      @click="toggleNames"
+    >
+      <SymbolIcon name="help" />
+    </IconButton>
   </footer>
 </template>
