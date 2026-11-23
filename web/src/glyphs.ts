@@ -23,8 +23,8 @@ export const SYMBOLS = {
   moved: 0xe5c8, // arrow_forward
   busy: 0xe9d0, // progress_activity
   // The modes of the surface. `edit` is in the supplementary private use area.
-  edit: 0xfffd7, // dashboard_2_edit
-  perform: 0xe026, // instant_mix
+  edit: 0xf656, // lock_open_right
+  perform: 0xe897, // lock
   // Presets: open the list, the current one, the live state, new, a copy, reset to it.
   expand: 0xe5cf, // expand_more
   live: 0xe51e, // sensors

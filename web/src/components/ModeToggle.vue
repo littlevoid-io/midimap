@@ -25,7 +25,7 @@ function pick(value: AcceptableValue | AcceptableValue[] | undefined): void {
     type="single"
     :model-value="mode"
     aria-label="Mode"
-    class="flex items-center gap-px rounded-tab bg-well p-0.75 inset-ring inset-ring-hair-2"
+    class="flex items-center gap-px rounded-tab bg-well inset-ring inset-ring-hair-2"
     @update:model-value="pick"
   >
     <ToggleGroupItem v-for="option in MODES" :key="option.mode" :value="option.mode" as-child>
