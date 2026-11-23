@@ -3,6 +3,7 @@ import { nextTick, ref, useTemplateRef } from 'vue'
 import type { Target } from '../protocol'
 import { press } from '../state/drag'
 import { rename } from '../state/map'
+import MapTooltip from './MapTooltip.vue'
 
 // The name of a group in the tab bar. Dragged, it moves the group (not while it is `pinned`). Clicked, the name of a
 // group of the map is edited in place: Enter, or leaving the field, renames the group; Escape leaves the name as it
@@ -37,14 +38,15 @@ function commit(): void {
     @keydown.escape="draft = null"
     @blur="commit"
   />
-  <span
-    v-else
-    class="flex h-6 items-center rounded-control px-1.75 text-label font-medium hover:bg-white/12 active:bg-white/20"
-    :class="pinned ? 'cursor-default' : 'cursor-grab'"
-    :title="`Rename ${name}`"
-    @pointerdown="pinned || press(group, $event)"
-    @click="edit"
-  >
-    {{ name }}
-  </span>
+  <MapTooltip v-else :text="pinned ? 'Rename group' : 'Rename or drag group'">
+    <span
+      role="button"
+      class="flex h-6 items-center rounded-control px-1.75 text-label font-medium hover:bg-white/12 active:bg-white/20"
+      :class="pinned ? 'cursor-default' : 'cursor-grab'"
+      @pointerdown="pinned || press(group, $event)"
+      @click="edit"
+    >
+      {{ name }}
+    </span>
+  </MapTooltip>
 </template>

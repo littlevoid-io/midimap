@@ -1,0 +1,49 @@
+// The controls of the fixture host: the Launch Control XL 3 as `profiles/lcxl3.tsv` lays it out, some of them bound.
+import type { ControlState } from '../protocol'
+
+type Layout = Pick<ControlState, 'kind' | 'row' | 'column'> & Partial<ControlState>
+export type Binding = Pick<ControlState, 'label' | 'type'> & Partial<ControlState>
+
+function control(name: string, layout: Layout): ControlState {
+  const place = { width: 1, height: 1, join: '', legend: '', icon: '', size: 0 }
+  const binding = { target: '', label: '', text: '', position: null, color: null, group: '', auto: false }
+  const light = { pinned: false, curve: '', type: '', steps: 0, index: null, origin: null }
+  const device = { physical: null, pickup: false, changed: false, warning: '' }
+  return { control: name, ...place, ...binding, ...light, ...device, ...layout }
+}
+
+function row(prefix: string, first: number, kind: string, row: number, extra: Partial<ControlState> = {}) {
+  return Array.from({ length: 8 }, (_, i) => control(`${prefix}${first + i}`, { kind, row, column: 3 + i, ...extra }))
+}
+
+export const LAYOUT: ControlState[] = [
+  control('display', { kind: 'display', row: 1, column: 1, width: 2 }),
+  control('pageup', { kind: 'button', row: 2, column: 1, join: 'page', legend: 'Page', icon: 'chevron-up' }),
+  control('pagedown', { kind: 'button', row: 2, column: 2, join: 'page', icon: 'chevron-down' }),
+  control('record', { kind: 'button', row: 4, column: 1, width: 2, join: 'transport', icon: 'circle' }),
+  control('play', { kind: 'button', row: 5, column: 1, width: 2, join: 'transport', icon: 'play' }),
+  control('shift', { kind: 'button', row: 6, column: 1, width: 2, legend: 'Shift' }),
+  control('mode', { kind: 'fixed', row: 7, column: 1, width: 2, legend: 'Mode' }),
+  ...row('k', 1, 'encoder', 1),
+  ...row('k', 9, 'encoder', 2),
+  ...row('k', 17, 'encoder', 3),
+  ...row('s', 1, 'fader', 4, { height: 4 }),
+  ...row('b', 1, 'button', 8, { join: 'row8' }),
+  ...row('b', 9, 'button', 9, { join: 'row9' }),
+]
+
+const NOISE = { group: 'noise', color: 'ff8000', type: 'float' }
+// The bindings of the fixture by control; `k11` lost its target at the last recall.
+export const BINDINGS: Record<string, Binding> = {
+  k1: { label: 'Amplitude', ...NOISE },
+  k2: { label: 'Period', ...NOISE },
+  k3: { label: 'Harmonics', ...NOISE, type: 'int', steps: 5 },
+  k4: { label: 'Type', ...NOISE, type: 'menu', steps: 4 },
+  k11: { label: 'Gain', type: 'float', color: '00a0ff', warning: 'missing' },
+  s1: { label: 'Opacity', type: 'float', color: '40d070' },
+  s2: { label: 'Offset', type: 'float', color: '40d070', origin: 0.5 },
+  s3: { label: 'Steps', type: 'int', steps: 12, color: '40d070' },
+  b1: { label: 'Bypass', type: 'toggle', color: 'ff4060' },
+  b2: { label: 'Flash', type: 'momentary', color: 'ff4060' },
+  b3: { label: 'Reset', type: 'pulse', color: 'ff4060' },
+}

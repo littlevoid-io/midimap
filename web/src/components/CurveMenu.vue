@@ -41,7 +41,6 @@ function pick(curve: string): void {
             v-for="choice in CHOICES"
             :key="choice"
             :aria-label="curveName(choice)"
-            :title="curveName(choice)"
             :aria-pressed="choice === curve"
             class="flex size-7 items-center justify-center rounded-control text-ink-2 hover:bg-white/14 hover:text-ink-1 aria-pressed:bg-white/14 aria-pressed:text-accent"
             @pointerenter="hovered = choice"

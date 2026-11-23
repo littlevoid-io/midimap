@@ -5,7 +5,8 @@ import { spanStyle, type Pickup } from '../pickup'
 
 // The track of a fader: a bar from the origin (the bottom, or zero of a range across it, with a tick there), segments
 // stacked from the bottom, or a switch (full when on). A bound track shows a mark at its origin at every value. Over it
-// the pickup indicator (`pickup`): a line at the physical position, the travel left outlined.
+// the pickup indicator (`pickup`): a line at the physical position, the travel left outlined. `data-track`: the
+// track whose height a drag in `perform` travels (`FaderDrive`).
 const props = defineProps<{ light: Light; pickup: Pickup | null }>()
 
 const bar = computed(() => {
@@ -20,14 +21,14 @@ const fill = computed(() => {
 </script>
 
 <template>
-  <span v-if="light.shape === 'segments'" class="track segments">
+  <span v-if="light.shape === 'segments'" class="track segments" data-track>
     <i
       v-for="(segment, index) in light.segments"
       :key="index"
       :class="{ 'lit glow': segment.lit, faded: segment.faded }"
     />
   </span>
-  <span v-else class="track bar">
+  <span v-else class="track bar" data-track>
     <i v-if="bar?.origin != null" class="tick" :style="{ bottom: `${bar.origin * 100}%` }" />
     <i v-if="bar" class="mark" :style="{ bottom: `calc(${bar.from * 100}% - ${bar.from * 3}px)` }" />
     <i v-if="fill" class="fill glow" :style="fill" />

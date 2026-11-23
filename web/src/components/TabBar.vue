@@ -12,13 +12,14 @@ import CurveMenu from './CurveMenu.vue'
 import GroupPart from './GroupPart.vue'
 import IconButton from './IconButton.vue'
 import PinButton from './PinButton.vue'
+import ResetButton from './ResetButton.vue'
 import RestoreButton from './RestoreButton.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
 // The tab of the plate: the actions of what is selected (`selection`). The group every selected binding is in (by its
 // name); a whole group shows nothing else. Then the bindings of several selected controls, or the binding of one (by
 // the name of its control) outside a group. Inside a group one selected control has its curve after a divider: a
-// curve belongs to a binding. Restore shows while a selected control is not at its default binding; without a
+// curve belongs to a binding. Reset shows while a control of the target differs from the preset. Restore shows while a selected control is not at its default binding; without a
 // selected binding it is all the bar holds. Last, after a divider, the parameters of what is selected. Its width
 // shapes the plate, which places it.
 // The selected bindings of the map: an auto row is in no group of the map and has no color.
@@ -45,6 +46,8 @@ const place = computed(() => {
   <div
     v-if="place"
     ref="bar"
+    role="toolbar"
+    aria-label="Selection"
     class="pointer-events-auto absolute flex w-max cursor-default items-center gap-px p-0.75 whitespace-nowrap"
     :style="place"
   >
@@ -79,13 +82,14 @@ const place = computed(() => {
         />
         <PinButton :target="SELECTION" :pinned="manual.every((control) => control.pinned)" noun="bindings" />
       </template>
+      <ResetButton :target="SELECTION" :controls="selection.bound" />
       <RestoreButton />
-      <IconButton label="Clear bindings" class="h-6 w-6.5" @click="act('remove', SELECTION)"
+      <IconButton label="Clear bindings" shortcut="Delete" class="h-6 w-6.5" @click="act('remove', SELECTION)"
         ><SymbolIcon name="delete"
       /></IconButton>
     </template>
     <template v-else-if="binding && selected && selection.group">
-      <template v-if="(!selected.auto && shaped(selected)) || selectedRestorable.length">
+      <template v-if="(!selected.auto && shaped(selected)) || selected.changed || selectedRestorable.length">
         <span class="mx-1 h-4 w-px bg-white/16" />
         <CurveMenu
           v-if="!selected.auto && shaped(selected)"
@@ -93,6 +97,7 @@ const place = computed(() => {
           :curve="selected.curve"
           @pick="recurve(binding, $event)"
         />
+        <ResetButton :target="binding" :controls="[selected]" />
         <RestoreButton />
       </template>
     </template>
@@ -111,8 +116,9 @@ const place = computed(() => {
         @pick="recurve(binding, $event)"
       />
       <PinButton v-if="!selected.auto" :target="binding" :pinned="selected.pinned" noun="binding" />
+      <ResetButton :target="binding" :controls="[selected]" />
       <RestoreButton />
-      <IconButton label="Clear binding" class="h-6 w-6.5" @click="act('remove', binding)"
+      <IconButton label="Clear binding" shortcut="Delete" class="h-6 w-6.5" @click="act('remove', binding)"
         ><SymbolIcon name="delete"
       /></IconButton>
     </template>

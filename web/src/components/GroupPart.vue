@@ -8,10 +8,11 @@ import ColorMenu from './ColorMenu.vue'
 import GroupName from './GroupName.vue'
 import IconButton from './IconButton.vue'
 import PinButton from './PinButton.vue'
+import ResetButton from './ResetButton.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
-// The group part of the tab: the name, then sort, color, pin, ungroup and remove; the auto group has sort, save to
-// map and remove. Sort shows only where it would change the group (the host tells). `group`: the group of the
+// The group part of the tab: the name, then sort, color, pin, reset, ungroup and remove; the auto group has sort,
+// save to map and remove. Sort shows only where it would change the group (the host tells). `group`: the group of the
 // selection; `lead`: its first control.
 const props = defineProps<{ group: Target; lead: ControlState }>()
 // A pinned group does not move until it is unpinned.
@@ -33,6 +34,7 @@ const sortable = computed(() => holds(unsorted.value, props.group))
   <template v-if="group.kind === 'group'">
     <ColorMenu label="Color of the group" :color="lead.color" @pick="recolor(group, $event)" />
     <PinButton :target="group" :pinned="fixed" noun="group" />
+    <ResetButton :target="group" :controls="selection.members" />
     <IconButton label="Ungroup" class="h-6 w-6.5" @click="act('ungroup', group)"
       ><SymbolIcon name="ungroup"
     /></IconButton>

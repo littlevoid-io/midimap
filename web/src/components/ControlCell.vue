@@ -8,18 +8,22 @@ import type { Change, ControlState } from '../protocol'
 import { SELECTION } from '../selection'
 import { dragged, press } from '../state/drag'
 import { keysOf } from '../state/keys'
-import { begin } from '../state/lasso'
 import { click, controls, picked, selection } from '../state/map'
+import { drivesInEdit, performing } from '../state/mode'
 import { touches } from '../state/touch'
 import { tonesOf, toneStyle, TOUCH_STYLE } from '../tones'
 import { touchLight } from '../touch'
 import ButtonFace from './ButtonFace.vue'
 import EncoderFace from './EncoderFace.vue'
 import FaderFace from './FaderFace.vue'
+import ButtonDrive from './perform/ButtonDrive.vue'
+import EncoderDrive from './perform/EncoderDrive.vue'
+import FaderDrive from './perform/FaderDrive.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
 // A control on the map. `place`: its rectangle and corners. `insert`: a drop inserts before it. `change`: what the
-// previewed edit does to it.
+// previewed edit does to it. In `perform` a bound cell carries the gesture of its kind (`perform/`), which drives it;
+// in `edit` too while `drivesInEdit`, over the hit area of the gesture only.
 const props = defineProps<{
   control: ControlState
   place: Placed
@@ -28,6 +32,7 @@ const props = defineProps<{
   change?: Change
 }>()
 const FACES = { encoder: EncoderFace, fader: FaderFace }
+const DRIVES = { encoder: EncoderDrive, fader: FaderDrive, button: ButtonDrive }
 const BADGES = { added: 'add', replaced: 'replaced', moved: 'moved', removed: 'remove' } as const
 const NAMED = 56
 // Tall enough for a legend above its face.
@@ -47,6 +52,12 @@ const narrow = computed(() => props.place.width < NAMED)
 const tall = computed(() => props.place.height >= TALL)
 const line = computed(() => lineOf(props.control, props.change, controls.value))
 const face = computed(() => FACES[props.control.kind as keyof typeof FACES] ?? ButtonFace)
+// The gesture of the cell in `perform`, and over its hit area in `edit` while `drivesInEdit`; none without a binding.
+const gesture = computed(() =>
+  (performing.value || drivesInEdit.value) && props.control.target
+    ? DRIVES[props.control.kind as keyof typeof DRIVES]
+    : undefined,
+)
 useFlare(
   cell,
   () => props.control.target,
@@ -63,17 +74,16 @@ const lifted = computed(() => {
 })
 
 // A press on a bound cell can start a drag: of its binding, or of every selected binding when it is one of several;
-// a pinned binding stays where it is. On a cell without a binding it can start the selection rectangle, which also
-// takes its click.
+// a pinned binding stays where it is. A press on a cell without a binding starts the selection rectangle (`lasso`),
+// which also takes its click. A press and click the gesture of the cell took (`defaultPrevented`) do neither.
 function pressed(event: PointerEvent): void {
-  if (!props.control.target) return begin(event, props.control.control)
-  if (props.control.pinned) return
+  if (event.defaultPrevented || performing.value || !props.control.target || props.control.pinned) return
   const many = props.selected && picked.value.length > 1
   press(many ? SELECTION : { kind: 'control', name: props.control.control }, event)
 }
 
 function clicked(event: MouseEvent): void {
-  if (props.control.target) click(props.control.control, keysOf(event))
+  if (props.control.target && !performing.value && !event.defaultPrevented) click(props.control.control, keysOf(event))
 }
 </script>
 
@@ -83,7 +93,7 @@ function clicked(event: MouseEvent): void {
     class="cell"
     :class="[
       control.kind,
-      { bound: control.target, auto: control.auto, pinned: control.pinned, selected, lifted, narrow, tall },
+      { bound: control.target, auto: control.auto, pinned: control.pinned, selected, lifted, narrow, tall, performing },
       change?.kind,
     ]"
     :style
@@ -94,8 +104,10 @@ function clicked(event: MouseEvent): void {
   >
     <span class="face"><component :is="face" :control :line :light /></span>
     <SymbolIcon v-if="control.pinned" name="pin" class="pin" :size="13" filled />
+    <i v-if="control.changed" class="changed" />
     <span v-if="change" class="badge"><SymbolIcon :name="BADGES[change.kind]" :size="14" :weight="700" /></span>
     <span v-if="insert" class="insert" :style="insertBar(place)" />
+    <component :is="gesture" v-if="gesture" :control />
   </button>
 </template>
 

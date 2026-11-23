@@ -1,15 +1,21 @@
 <script setup lang="ts">
-// A button that shows an icon. `label` names it for assistive technology and is its native tooltip: it appears only
-// while the pointer rests on the button. Attributes go to the button.
-defineProps<{ label: string }>()
+import MapTooltip from './MapTooltip.vue'
+
+// A button that shows an icon. `label` names it for assistive technology and is its tooltip; `shortcut` the key that
+// does the same. Attributes go to the button.
+defineOptions({ inheritAttrs: false })
+defineProps<{ label: string; shortcut?: string }>()
 </script>
 
 <template>
-  <button
-    :aria-label="label"
-    :title="label"
-    class="grid place-items-center rounded-control text-ink-2 hover:bg-white/14 hover:text-ink-1 active:bg-white/20 disabled:opacity-35 disabled:hover:bg-transparent"
-  >
-    <slot />
-  </button>
+  <MapTooltip :text="label" :shortcut>
+    <button
+      v-bind="$attrs"
+      :aria-label="label"
+      :aria-keyshortcuts="shortcut"
+      class="grid place-items-center rounded-control text-ink-2 hover:bg-white/14 hover:text-ink-1 active:bg-white/20 disabled:opacity-35 disabled:hover:bg-transparent"
+    >
+      <slot />
+    </button>
+  </MapTooltip>
 </template>

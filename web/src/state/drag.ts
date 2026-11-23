@@ -16,6 +16,8 @@ export const THRESHOLD = 6
 export const insert = ref('')
 // What is dragged inside the page, once the pointer is THRESHOLD away from its press.
 export const dragged = ref<Target | null>(null)
+// An item of the host is over the panel (`hover` until `leave` or `locate`).
+export const dropping = ref(false)
 let drag: { target: Target; x: number; y: number; active: boolean } | null = null
 
 // Marks `zone` as the place of an insert. No mark: null, a drop that replaces (the preview marks what it changes),
@@ -67,17 +69,20 @@ export function watchDrags(): void {
 
 export function hover(message: Hover): void {
   const zone = panelZone(message.u, message.v)
+  dropping.value = true
   mark(zone, message.insert)
   preview({ type: 'drop', ...zone })
 }
 
 export function leave(): void {
+  dropping.value = false
   mark(null)
   preview(null)
 }
 
 // The drop of the host: the page answers with the zone at its point.
 export function locate(message: Locate): void {
+  dropping.value = false
   mark(null)
   settle()
   send({ type: 'hit', id: message.id, ...panelZone(message.u, message.v) })

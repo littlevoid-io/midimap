@@ -24,6 +24,14 @@ export const SYMBOLS = {
   replaced: 0xe8d4, // swap_horiz
   moved: 0xe5c8, // arrow_forward
   busy: 0xe9d0, // progress_activity
+  // The modes of the surface.
+  edit: 0xe3c9,
+  perform: 0xe913, // touch_app
+  // Presets: open the list, the current one, new, reset to it.
+  expand: 0xe5cf, // expand_more
+  check: 0xe5ca,
+  create: 0xe02e, // library_add
+  reset: 0xf053, // restart_alt
 }
 
 export type SymbolName = keyof typeof SYMBOLS

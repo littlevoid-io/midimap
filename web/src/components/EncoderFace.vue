@@ -21,5 +21,5 @@ defineProps<{ control: ControlState; line: Line; light: Light }>()
     <span class="truncate text-value" :class="LINE_TONES[line.tone]">{{ line.text }}</span>
     <span :class="NAME">{{ control.control }}</span>
   </span>
-  <EncoderArc class="absolute right-1.5 bottom-1.25" :light :pickup="pickupOf(control, positions)" />
+  <EncoderArc class="absolute right-1.5 bottom-1.25" :light :pickup="pickupOf(control, positions)" data-arc />
 </template>

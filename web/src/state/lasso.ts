@@ -1,19 +1,33 @@
-// The selection rectangle: a drag from empty space of the map, or from a control without a binding, selects the
-// bound controls it touches (`swept`: Ctrl adds them, Shift takes them out). A press without a drag is a click: on
-// the control, or on empty space, which clears the selection.
+// The selection rectangle: a drag from empty space of the page (header, footer, gaps and margins included), or from a
+// control without a binding, selects the bound controls it touches (`swept`: Ctrl adds them, Shift takes them out). A
+// press without a drag is a click: on the control, or on empty space, which clears the selection.
 import { ref } from 'vue'
 import { boundIn, type Box } from '../zones'
 import { THRESHOLD } from './drag'
 import { keysOf } from './keys'
 import { click, select, sweep } from './map'
+import { performing } from './mode'
+
+// Elements with a press of their own: they start no rectangle. A cell is a button too; one without a binding does.
+const INTERACTIVE = 'button, input, textarea, select, a[href], [role="button"], [role="toolbar"]'
 
 // The rectangle while it is dragged, in pixels of the page.
 export const box = ref<Box | null>(null)
 let origin: { x: number; y: number; control: string } | null = null
 
-// A press on empty space, or on `control`.
-export function begin(event: PointerEvent, control = ''): void {
-  origin = { x: event.clientX, y: event.clientY, control }
+// The control a press on `element` starts from: '' for empty space, null for an element with its own press.
+function originOf(element: Element): string | null {
+  const hit = element.closest(INTERACTIVE)
+  if (!hit) return ''
+  const control = hit.getAttribute('data-control')
+  return control !== null && !hit.classList.contains('bound') ? control : null
+}
+
+// A press anywhere on the page (one listener on its root). Nothing is selected in `perform`.
+export function begin(event: PointerEvent): void {
+  if (performing.value || !(event.target instanceof Element)) return
+  const control = originOf(event.target)
+  if (control !== null) origin = { x: event.clientX, y: event.clientY, control }
 }
 
 function stretch(event: PointerEvent): void {

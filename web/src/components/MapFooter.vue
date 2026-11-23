@@ -1,18 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { selected, selection } from '../state/map'
+import { performing } from '../state/mode'
 import { names } from '../state/names'
 import { note } from '../state/preview'
 
 const HELP = 'Drop a parameter or an operator on a control. Ctrl or Shift selects more, Delete clears.'
+const PERFORM_HELP = 'Drag a fader or an encoder up or down, with Shift in fine steps. Press a button.'
+// `perform` shows no selection.
 // The selection: one control with its binding, a count, or a whole group by its name and its controls.
 const name = computed(() => {
   const { kind, picked, control } = selection.value
+  if (performing.value) return ''
   if (kind === 'controls') return `${picked.length} controls`
   return control?.control ?? ''
 })
-const bound = computed(() => (selected.value?.target ? selected.value : null))
-const whole = computed(() => (selection.value.kind === 'group' ? selection.value.members : null))
+const bound = computed(() => (selected.value?.target && !performing.value ? selected.value : null))
+const whole = computed(() => (selection.value.kind === 'group' && !performing.value ? selection.value.members : null))
+const help = computed(() => (performing.value ? PERFORM_HELP : HELP))
 </script>
 
 <template>
@@ -29,6 +34,6 @@ const whole = computed(() => (selection.value.kind === 'group' ? selection.value
         <span class="font-mono">{{ bound.target }}</span>{{ bound.auto ? ' (auto)' : '' }}
       </span>
     </template>
-    <span class="ml-auto truncate" :class="note ? 'text-ink-2' : 'text-ink-3'">{{ note || (names ? HELP : '') }}</span>
+    <span class="ml-auto truncate" :class="note ? 'text-ink-2' : 'text-ink-3'">{{ note || (names ? help : '') }}</span>
   </footer>
 </template>

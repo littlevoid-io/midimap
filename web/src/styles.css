@@ -82,8 +82,10 @@
   --color-hair-2: rgb(255 255 255 / 0.11);
   --color-glass: rgb(26 31 42 / 0.74);
   --color-online: #00fa7d;
-  /* What differs from the usual: a curve that is not linear. */
+  /* What differs from the usual: a curve that is not linear, a value or preset that differs from the preset. */
   --color-accent: #ffb547;
+  /* A value the last recall could not apply (`warning` of a control). */
+  --color-warning: #ff7a6b;
   --blur-glass: 14px;
   --radius-seam: 3px;
   --radius-control: 6px;
@@ -98,6 +100,14 @@
   --text-legend--line-height: 14px;
   --text-name: 10.5px;
   --text-name--line-height: 12px;
+  /* A tooltip fades in after its delay (`MapTooltip`); it closes at once. */
+  --animate-tip: tip 120ms ease-out;
+  @keyframes tip {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+  }
 }
 
 @layer base {

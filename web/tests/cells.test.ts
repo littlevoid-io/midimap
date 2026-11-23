@@ -13,6 +13,12 @@ test('a cell shows its value, the label it loses struck, or where its new bindin
   expect(lineOf(HERE, { ...CHANGE, kind: 'moved' }, [HERE, THERE])).toEqual({ text: 'from k9', tone: 'note' })
 })
 
+test('a cell with a recall warning shows it in place of its value; a previewed change goes first', () => {
+  const missing = { ...HERE, warning: 'missing' }
+  expect(lineOf(missing, undefined, [missing, THERE])).toEqual({ text: 'missing', tone: 'warning' })
+  expect(lineOf(missing, { ...CHANGE, kind: 'replaced' }, [missing, THERE])).toEqual({ text: 'Old', tone: 'old' })
+})
+
 test('lit tones keep the lightness order of the LEDs; white stays grey', () => {
   const grey = tonesOf('ffffff').lit
   expect(grey.slice(1, 3)).toBe(grey.slice(3, 5))
