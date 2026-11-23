@@ -62,6 +62,8 @@ ENABLED = {
 DRIVERS = {"lcxl3": "Launch Control XL 3", "generic": "Generic (no LEDs)"}
 # The default preset folder, relative to the project folder; empty: the project folder.
 PRESET_FOLDER = "presets"
+# The menus of `Inport` and `Outport`: the MIDI ports TouchDesigner sees, read each time a menu opens.
+PORTS = {"Inport": "tdu.ParMenu(sysinfo.MIDIInputs)", "Outport": "tdu.ParMenu(sysinfo.MIDIOutputs)"}
 
 
 def buildPages(params: ParamManager) -> Page:
@@ -106,8 +108,10 @@ def _setup(page: Page, ensure: Ensure) -> None:
     ensure(page, "Active", "Toggle", True, help=HELP["Active"])
     ensure(page, "Driver", "Menu", next(iter(DRIVERS)), menuNames=list(DRIVERS), menuLabels=list(DRIVERS.values()),
            help=HELP["Driver"])
-    ensure(page, "Inport", "String", "MIDIIN2 (LCXL3 1 MIDI)", label="In Port", help=HELP["Inport"])
-    ensure(page, "Outport", "String", "MIDIOUT2 (LCXL3 1 MIDI)", label="Out Port", help=HELP["Outport"])
+    ensure(page, "Inport", "String[]", "MIDIIN2 (LCXL3 1 MIDI)", label="In Port", menuSource=PORTS["Inport"],
+           help=HELP["Inport"])
+    ensure(page, "Outport", "String[]", "MIDIOUT2 (LCXL3 1 MIDI)", label="Out Port", menuSource=PORTS["Outport"],
+           help=HELP["Outport"])
     ensure(page, "Reload", "Pulse", startSection=True, help=HELP["Reload"])
     ensure(page, "Status", "String", "", readOnly=True, help=HELP["Status"])
     ensure(page, "Mapfile", "File", "", label="Map File", help=HELP["Mapfile"])

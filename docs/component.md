@@ -12,7 +12,7 @@ Page `Mapper`: primary setup only, in the sections `Device`, `Map`, `Presets`, `
 |---|---|
 | `Active` | Off: the device is released (the XL3 leaves DAW mode) |
 | `Driver` | Device protocol; a table on `in_driver` replaces it |
-| `Inport`, `Outport` | MIDI port names (Str); no MIDI Device Mapper entry needed. Empty `Outport`: no output |
+| `Inport`, `Outport` | MIDI port names (StrMenu of the ports TouchDesigner sees; free text accepted); no MIDI Device Mapper entry needed. Empty `Outport`: no output |
 | `Reload` | Read the tables again and restart the device (under a separator) |
 | `Status` | Device state, or a table error |
 | `Mapfile` | Map table file; relative inside the project folder (forward slashes), else absolute |
@@ -57,7 +57,9 @@ Page `Device`:
 
 - The web panel offers the rest of the map and preset work: those pars sit on `Map`, not `Mapper`.
 - `Build` moves a par to another page by destroying and recreating it: it comes back at its default.
-- No MIDI port menu: TouchDesigner 2025.33230 has no operator or Python member listing MIDI devices.
+- Port menus: `menuSource` `tdu.ParMenu(sysinfo.MIDIInputs)` / `MIDIOutputs`, read each time a menu opens.
+- A device plugged in or unplugged while TouchDesigner runs updates the menu; the par value stays (checked 2026-11-23).
+- A name not in the menu is kept as typed: the MIDI operators open it as before.
 - Page `Controls`: one par per control, bound to its target on the current page.
 - An unbound control par is constant 0 with an empty `bindExpr`.
 - `Followclosegaps` acts when a mode shows or hides pars, or a control is cleared or taken.

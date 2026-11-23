@@ -15,6 +15,7 @@ from littlelib.midi.mapper.comp.panelpars import (
 from littlelib.midi.mapper.comp.pars import (
     ACTIONS_HEADER,
     PAGES,
+    PORTS,
     SETUP_PARS,
     buildPages,
 )
@@ -119,6 +120,8 @@ def test_the_start_page_holds_the_primary_setup_in_sections() -> None:
     assert params.made["Panelhead"] == ("Header", {"label": "Panel", "startSection": True})
     labels = {name: params.made[name][1]["label"] for name in START_PARS}
     assert labels == {"Panelactive": "Panel Active", "Panelopen": "Open Panel", "Panelshowqrcode": "Show Panel QR Code"}
+    assert {name: params.made[name][0] for name in PORTS} == dict.fromkeys(PORTS, "String[]")
+    assert all(params.made[name][1]["menuSource"] == source for name, source in PORTS.items())
 
 
 def test_the_pages_come_in_order_and_each_par_sits_on_one_page() -> None:

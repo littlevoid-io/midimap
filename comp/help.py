@@ -1,7 +1,8 @@
 """Help texts of the pars of the `Mapper`, `Panel`, `Map`, `Device` and `Actions` pages."""
 from __future__ import annotations
 
-PORT = "MIDI port name. A device with a separate host (DAW) port: that port. `Outport` empty: no output."
+PORT = ("MIDI port name. A device with a separate host (DAW) port: that port. `Outport` empty: no output. The menu "
+        "lists the ports TouchDesigner sees, also after a device is plugged in. Any name can be typed.")
 LED_MIN = "On supported devices only. LED brightness at the lowest value, or of a button that is off."
 HELP = {
     "Active": "Off: the device is released (it leaves its host mode) and input is ignored.",
