@@ -5,6 +5,7 @@ import { BINDINGS, LAYOUT, type Binding } from './layout'
 import { byName, copyName, freeName } from './names'
 
 const ITEMS = ['Sparse', 'Random', 'Harmonic', 'Simplex']
+// The last page stands in for the draft of the host.
 const PAGES = 3
 const surface = {
   mode: 'edit' as Snapshot['mode'],
@@ -58,6 +59,7 @@ export function snapshotOf(): Snapshot {
     device: 'Launch Control XL 3',
     mode,
     editDrive,
+    draft: page === PAGES,
     presets,
     preset,
     differs,

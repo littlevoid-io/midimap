@@ -413,7 +413,7 @@
         ["display", "display", "1", "1", "2", "1", "", "", "", "0", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
       ],
       "info": {"page": 1, "pages": 2, "selected": ["k1"], "status": "ready", "device": "Launch Control XL 3", "mode": "edit",
-               "editDrive": true, "presets": ["intro", "outro"], "preset": "intro", "differs": true,
+               "editDrive": true, "draft": false, "presets": ["intro", "outro"], "preset": "intro", "differs": true,
                "note": "Preset intro: skipped a:Y"},
       "message": {
         "type": "state",
@@ -425,7 +425,7 @@
           {"control": "display", "kind": "display", "row": 1, "column": 1, "width": 2, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "", "label": "", "text": "", "position": null, "color": null, "group": "", "auto": false, "pinned": false, "curve": "", "type": "", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": false, "warning": ""}
         ],
         "page": 1, "pages": 2, "selected": ["k1"], "status": "ready", "device": "Launch Control XL 3",
-        "mode": "edit", "editDrive": true, "presets": ["intro", "outro"], "preset": "intro", "differs": true,
+        "mode": "edit", "editDrive": true, "draft": false, "presets": ["intro", "outro"], "preset": "intro", "differs": true,
         "note": "Preset intro: skipped a:Y"
       }
     }
@@ -590,8 +590,8 @@
     }
   ],
   "messages": [
-    {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "edit", "editDrive": true, "presets": [], "preset": "", "differs": false, "note": ""}},
-    {"to": "page", "message": {"type": "state", "controls": [{"control": "k1", "kind": "encoder", "row": 1, "column": 3, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "", "auto": false, "pinned": false, "curve": "Linear.None", "type": "float", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": true, "warning": "missing"}], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "perform", "editDrive": false, "presets": ["intro", "preset1"], "preset": "intro", "differs": true, "note": "Preset intro: skipped a:Y"}},
+    {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "edit", "editDrive": true, "draft": false, "presets": [], "preset": "", "differs": false, "note": ""}},
+    {"to": "page", "message": {"type": "state", "controls": [{"control": "k1", "kind": "encoder", "row": 1, "column": 3, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "", "auto": false, "pinned": false, "curve": "Linear.None", "type": "float", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": true, "warning": "missing"}], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "perform", "editDrive": false, "draft": false, "presets": ["intro", "preset1"], "preset": "intro", "differs": true, "note": "Preset intro: skipped a:Y"}},
     {"to": "page", "message": {"type": "bindings", "bindings": [], "unsorted": [{"kind": "auto", "name": "geo1/noise1"}], "restorable": []}},
     {"to": "page", "message": {"type": "hover", "u": 0.25, "v": 0.5, "insert": true}},
     {"to": "page", "message": {"type": "leave"}},

@@ -14,7 +14,7 @@ Messages of page and host, the map server and panel input.
 
 | Message | Content |
 |---|---|
-| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `presets`, `preset`, `differs`, `note` |
+| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `draft`, `presets`, `preset`, `differs`, `note` |
 | `bindings` | Every page, without values; `unsorted`, `restorable` |
 | `hover`, `leave` | A TouchDesigner drag is over a point, or gone |
 | `locate` | Which control is at this point: a drop |
@@ -35,6 +35,7 @@ Messages of page and host, the map server and panel input.
 - The host sends `state` after each preset file action and after a project save.
 - `mode`: par `Mode` of `surface`. Preset fields: `view/presets.py`.
 - `editDrive`: par `Editdrive` of `surface`; the page shows its `Edit` hit areas only while on.
+- `draft`: the page shown is past the last page with rows; pinned rows do not count.
 
 ## From the page
 

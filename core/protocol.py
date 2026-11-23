@@ -55,7 +55,9 @@ class Snapshot(TypedDict):
     """The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the
     mode of the surface, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control).
     `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too (an experiment).
-    `presets`: the names of the named presets in the preset folder, sorted. `preset`: the name of the current preset
+    `draft`: the page shown is the empty page after the last one, gone once it is left without a binding (pinned
+    rows do not count). `presets`: the names of the named presets in the preset folder, sorted. `preset`: the name
+    of the current preset
     (empty: the live state). `differs`: a value or the map rows differ from the current preset (false in the live state
     and while change marks are off). `status`: the status of the device. `note`: the last thing to tell about presets,
     such as targets a recall skipped (empty: none)."""
@@ -69,6 +71,7 @@ class Snapshot(TypedDict):
     device: str
     mode: Mode
     editDrive: bool
+    draft: bool
     presets: list[str]
     preset: str
     differs: bool

@@ -75,9 +75,10 @@ class ViewExt(LittleExt):
         state = cells(self.ownerComp.opex("in_state").asType(DAT))
         extension = requireExtension(parent.Surface, SurfaceExt)
         device = extension.DeviceName()
+        draft = extension.Map.page() > extension.Map.pages()
         self._clients.send(stated(extension, snapshot(state, int(surface.Page.eval()), int(surface.Pages.eval()),
                                   self._selected(), surface.Status.eval(), device, surface.Mode.eval(),
-                                  bool(surface.Editdrive.eval()))))
+                                  bool(surface.Editdrive.eval()), draft)))
 
     def Publish(self) -> None:
         """Sends the bindings of every page, the groups a sort would change and the controls a restore would change to

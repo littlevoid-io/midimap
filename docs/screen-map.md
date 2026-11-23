@@ -11,6 +11,8 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 - The dot is green while the status is `ready`; the preset note follows the status when set.
 - The header shows every page as a small map: a dot per control in its binding color.
 - A click on a page map shows that page.
+- The draft page (empty, after the last one): dashed frame, dimmed and blurred `Draft` overlay.
+- Leaving the draft without a binding removes it; pins alone do not keep it.
 - `?` or the question mark button shows control names, the status and the footer help line.
 - Header icons are `IconButton`s: `label` is the tooltip and `aria-label`.
 - The header toggles the mode: icons `Edit mode` and `Perform mode`; a click sends `switch`, the host holds it.
