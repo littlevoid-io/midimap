@@ -89,7 +89,9 @@ Messages of page and host, the map server and panel input.
 - `Mapremote` on: the server listens on every network address.
 - Open `Mapurl`: `http://<address>:<Mapport>/?key=<Key>`; the key changes every start.
 - `Mapqr` opens a QR code window of `Mapurl` at the cursor, fully on its display.
+- Below the code (`view/panel_qr`): `Mapurl` as a link to the default browser, `Copy` to the clipboard.
 - The QR code is drawn on this machine (`view/script_qr`, OpenCV of TouchDesigner).
+- The image holds the code only; `panel_qr` gives it its quiet zone (`Pad`) and sizes itself and `window_qr` to it.
 - `Mapqr` does nothing while `Mapurl` is empty.
 - No TLS: key and edits cross the network in plain text; trusted networks only.
 - Pointer events: drags work with mouse, finger and pen.

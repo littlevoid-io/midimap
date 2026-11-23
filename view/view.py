@@ -17,6 +17,7 @@ from littlelib.midi.surface.view.panels import openParameters
 from littlelib.midi.surface.view.presets import performed, stated
 from littlelib.midi.surface.view.rebuild import Rebuild
 from littlelib.midi.surface.view.restores import restorable
+from littlelib.midi.surface.view.share import Share
 from littlelib.midi.surface.view.sorts import unsorted
 from littlelib.utils.extensions.extensions import requireExtension
 from littlelib.utils.extensions.little_ext import LittleExt
@@ -33,8 +34,8 @@ class ViewExt(LittleExt):
     `core/protocol.py`. `Send` gives the page the state snapshot (`in_state`, the surface pars), `Publish` the bindings
     of every page (`in_bindings`) and the groups a sort would change; `Receive` applies its messages, answers its
     previews and opens parameter dialogs; `Drags` takes the items dragged over the panel and dropped on it; `Panel`
-    hands it the mouse and the wheel of the panel. `ShowQr` opens the QR code of the address for another machine (`script_qr`,
-    `window_qr`)."""
+    hands it the mouse and the wheel of the panel. `Share` shows, opens and copies the address for another machine
+    (`share.py`)."""
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
@@ -42,6 +43,7 @@ class ViewExt(LittleExt):
         self._rebuild = Rebuild(ownerComp, self._logger, self._clients.send)
         self.Drags = Drags(self._clients.send)
         self.Panel = Panel(ownerComp, self._clients.send, lambda: parent.Surface.par.Mode.eval() == "perform")
+        self.Share = Share(ownerComp, lambda: parent.Surface.par.Mapurl.eval())
 
     def onInitTD(self) -> None:
         self.Build()
@@ -137,9 +139,3 @@ class ViewExt(LittleExt):
     def Rebuild(self) -> None:
         """Builds the page again and loads it into a new browser (`rebuild.py`)."""
         self._rebuild.start()
-
-    def ShowQr(self) -> None:
-        """Opens the window of the QR code (`window_qr`: at the cursor, moved onto its display). Nothing while `Mapurl`
-        is empty (`Map` or `Mapremote` off)."""
-        if parent.Surface.par.Mapurl.eval():
-            self.ownerComp.opex("window_qr").asType(windowCOMP).par.winopen.pulse()

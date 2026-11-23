@@ -87,6 +87,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `panels.py`, `sorts.py`, `restores.py` | `openParameters`, `unsorted`, `restorable` |
 | `presets.py` | Preset recall, reset, delete and file actions of the page; preset fields of `state` |
 | `notes.py`, `qr.py`, `rebuild.py` | Footer notes of a drop, `qrImage`, `Maprebuild` |
+| `share.py` | `Share`: `window_qr` of `Mapurl`, its link and copy |
 | `view.html`, `error.html` | The built page; the error page |
 
 ## web/src

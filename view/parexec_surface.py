@@ -13,7 +13,7 @@ def onPulse(par: Par) -> None:
     """`Openmap`, `Maprebuild` or `Mapqr` of the surface."""
     view = requireExtension(parent.View, ViewExt)
     if par.name == "Mapqr":
-        view.ShowQr()
+        view.Share.show()
     elif par.name == "Maprebuild":
         view.Rebuild()
     else:

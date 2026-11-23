@@ -31,7 +31,7 @@ HELP = {
                  "encoder drives it, as in Perform; the rest of the cell still selects and drags.",
     "Mapremote":"On: other machines reach the screen map at `Map URL`. No TLS: for trusted networks only.",
     "Mapurl": "Address of the screen map for another machine. Its key changes with every start.",
-    "Mapqr": "Open a window with the QR code of `Map URL`. Does nothing while `Map URL` is empty (`Map From Network` off).",
+    "Mapqr": "Open a window with the QR code of `Map URL`, its link and a Copy button. Does nothing while `Map URL` is empty (`Map From Network` off).",
     "Mapport": "Port of the screen map. One per surface COMP.",
     "Openmap": "Open the screen map in a window.",
     "Maprebuild": "For work on the page: build it again from `web` (needs Node), start its browser again and load it.",
