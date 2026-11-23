@@ -20,7 +20,7 @@ export const LINE_TONES: Record<Line['tone'], string> = {
   value: 'font-mono text-ink-2',
   old: 'text-ink-3 line-through',
   note: 'text-ink-3',
-  warning: 'text-warning',
+  warning: 'text-alert',
 }
 // The name of a control: shown while the map shows names, on a cell wide enough for it. It does not shrink: a value
 // beside it does.

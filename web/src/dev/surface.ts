@@ -68,7 +68,7 @@ export function snapshotOf(): Snapshot {
 }
 
 export function bindingsOf(): Bindings {
-  return { type: 'bindings', bindings: [], unsorted: [], restorable: [] }
+  return { type: 'bindings', bindings: [], unsorted: [], restorable: [], unpinnable: [] }
 }
 
 // A toggle flips on a press; a value with steps takes the nearest step.

@@ -27,11 +27,12 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 - Focus opens one from the keyboard only; touch opens none.
 - Checked in the Web Render TOP (2026-11-22): a hover through `interactMouse` opens one; leaving closes it.
 - A changed value: an accent dot at the top right of its cell (`changed`).
-- A recall warning (`warning`, e.g. `missing`) replaces the value line, in the warning tone; below a printed icon.
+- A recall warning (`warning`, e.g. `missing`) replaces the value line, in the alert tone (`--color-alert`); below a printed icon.
 
 ## Perform
 
 - `Perform` hides selection, plate, tab bar, page add and remove; Delete and drags do nothing.
+- Drops from TouchDesigner still bind in `Perform`; to be refused ([PLAN](../PLAN.md#fixes)).
 - A bound cell carries the gesture of its kind (`web/src/components/perform`); unbound cells do nothing.
 - Fader: vertical drag from the press, relative to the host position; a tap sends nothing.
 - Encoder: vertical and horizontal drag; up or right is more.
@@ -60,19 +61,19 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 - `Area.aimed` (`perform/area.ts`) sets `.drive.aimed`; the cell sets `--hover` with `:has()`.
 - Hover tracks plain `pointermove` without buttons; `pointerleave` clears it, also off the page.
 
-## Drive in Edit (experiment)
+## Drive in Edit
 
 - With `editDrive` (par `Editdrive`), `Edit` drives from three hit areas: LED, fader track, encoder arc.
 - Hit area: the shape grown by `PAD` px; the drive element covers the cell and tests the press point.
 - A press it takes is marked `defaultPrevented`: the cell starts no drag and selects nothing.
 - Any other press goes on to the cell: select, cell drag, rectangle as before.
-- Rules and open items: [values.md](values.md#drive-in-edit-experiment-2026-11-22).
+- Rules: [values.md](values.md#drive-in-edit).
 
 ## Presets
 
 - The `display` cell is laid out like a control cell: name on the label line, page on the value line.
 - Name: `text-label` medium, at the label inset (5 px top, 9 px left); hover fill reaches into the inset.
-- `Live`: `sensors` icon and quieter ink (`ink-2`), in the cell and the list.
+- `Live`: `instant_mix` icon and quieter ink (`ink-2`), in the cell and the list.
 - A click on the name renames it in place; not for `Live`. A cut name shows in full in its tooltip.
 - `differs`: the accent dot at the top right, as `changed` on a control cell.
 - Value line: `Page 1 / 3` (`text-value`, `ink-3`), below the name so it does not read as part of it.
@@ -81,7 +82,7 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 - `expand_more` opens the list below the cell: `Live`, a divider, then the presets; the current one is checked.
 - A pick recalls and closes the list. Rows: `h-7`, `text-label`, check and icons 16 px.
 - Row actions show on hover or keyboard focus and keep their space: duplicate, then delete apart.
-- Delete turns to the warning tone on hover; it acts at once (undo restores).
+- Delete turns to the alert tone on hover; it acts at once (undo restores).
 - The `Live` row duplicates into a new preset, from the place of delete.
 - Then the list closes and the name field opens.
 

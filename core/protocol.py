@@ -54,10 +54,9 @@ class ControlState(TypedDict):
 class Snapshot(TypedDict):
     """The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the
     mode of the surface, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control).
-    `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too (an experiment).
-    `draft`: the page shown is the empty page after the last one, gone once it is left without a binding (pinned
-    rows do not count). `presets`: the names of the named presets in the preset folder, sorted. `preset`: the name
-    of the current preset
+    `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too. `draft`: the page
+    shown is the empty page after the last one, gone once it is left without a binding (pinned rows do not count).
+    `presets`: the names of the named presets in the preset folder, sorted. `preset`: the name of the current preset
     (empty: the live state). `differs`: a value or the map rows differ from the current preset (false in the live state
     and while change marks are off). `status`: the status of the device. `note`: the last thing to tell about presets,
     such as targets a recall skipped (empty: none)."""
@@ -93,12 +92,14 @@ class Bound(TypedDict):
 class Bindings(TypedDict):
     """Every page of the map, without values. Sent when the map is bound. `unsorted`: the groups (of the map, the
     auto group) that a `sort` would change. `restorable`: the controls that a `restore` would change: they have a
-    default binding (profile), are not at it and not pinned."""
+    default binding (profile), are not at it and not pinned. `unpinnable`: the groups of the map whose pin does
+    not fit."""
 
     type: Literal["bindings"]
     bindings: list[Bound]
     unsorted: list[Target]
     restorable: list[str]
+    unpinnable: list[Target]
 
 
 class Hover(TypedDict):
@@ -139,12 +140,14 @@ class Change(TypedDict):
 
 class Changes(TypedDict):
     """The answer to `Preview`, on the page shown. `note`: a line about the edit for the user (a drop of an operator
-    that has a group moves the group, a drop on a pinned control does nothing, a pin does not fit); empty: none."""
+    that has a group moves the group, a drop on a pinned control does nothing, a pin does not fit); empty: none.
+    `refused`: the edit changes nothing and `note` says why."""
 
     type: Literal["changes"]
     id: int
     changes: list[Change]
     note: str
+    refused: bool
 
 
 class Keys(TypedDict):

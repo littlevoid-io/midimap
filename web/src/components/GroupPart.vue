@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { ControlState, Target } from '../protocol'
 import { holds } from '../selection'
 import { act, recolor, selection } from '../state/map'
-import { unsorted } from '../state/pages'
+import { unpinnable, unsorted } from '../state/pages'
 import ColorMenu from './ColorMenu.vue'
 import GroupName from './GroupName.vue'
 import IconButton from './IconButton.vue'
@@ -33,7 +33,7 @@ const sortable = computed(() => holds(unsorted.value, props.group))
   </IconButton>
   <template v-if="group.kind === 'group'">
     <ColorMenu label="Color of the group" :color="lead.color" @pick="recolor(group, $event)" />
-    <PinButton :target="group" :pinned="fixed" noun="group" />
+    <PinButton :target="group" :pinned="fixed" :blocked="!fixed && holds(unpinnable, group)" noun="group" />
     <ResetButton :target="group" :controls="selection.members" />
     <IconButton label="Ungroup" class="h-6 w-6.5" @click="act('ungroup', group)"
       ><SymbolIcon name="ungroup"

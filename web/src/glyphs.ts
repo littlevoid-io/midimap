@@ -29,7 +29,7 @@ export const SYMBOLS = {
   perform: 0xe913, // touch_app
   // Presets: open the list, the current one, the live state, new, a copy, reset to it.
   expand: 0xe5cf, // expand_more
-  live: 0xe51e, // sensors
+  live: 0xe026, // instant_mix
   check: 0xe5ca,
   create: 0xe02e, // library_add
   duplicate: 0xe14d, // content_copy

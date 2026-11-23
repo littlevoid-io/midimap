@@ -14,6 +14,7 @@ from littlelib.midi.surface.view.drags import Drags
 from littlelib.midi.surface.view.drops import answered, planned
 from littlelib.midi.surface.view.panel import Panel
 from littlelib.midi.surface.view.panels import openParameters
+from littlelib.midi.surface.view.pins import unpinnable
 from littlelib.midi.surface.view.presets import performed, stated
 from littlelib.midi.surface.view.rebuild import Rebuild
 from littlelib.midi.surface.view.restores import restorable
@@ -81,11 +82,11 @@ class ViewExt(LittleExt):
                                   bool(surface.Editdrive.eval()), draft)))
 
     def Publish(self) -> None:
-        """Sends the bindings of every page, the groups a sort would change and the controls a restore would change to
-        the pages, then the state."""
+        """Sends the bindings of every page, the groups a sort would change, the controls a restore would change and
+        the groups a pin would refuse to the pages, then the state."""
         surface = requireExtension(parent.Surface, SurfaceExt)
         table = cells(self.ownerComp.opex("in_bindings").asType(DAT))
-        self._clients.send(bound(table, unsorted(surface), restorable(surface)))
+        self._clients.send(bound(table, unsorted(surface), restorable(surface), unpinnable(surface)))
         self.Send()
 
     def Receive(self, client: str, data: str) -> None:
@@ -113,7 +114,7 @@ class ViewExt(LittleExt):
 
     def _perform(self, surface: SurfaceExt, message: Drive | Switch) -> None:
         """`switch` sets `Mode` of the surface; `drive` drives a control in `perform`, and in `edit` while `Editdrive`
-        is on (an experiment: the hit areas of the page drive in `edit`)."""
+        is on (the hit areas of the page drive in `edit`)."""
         pars = parent.Surface.par
         if message["type"] == "switch":
             setIfChanged(pars.Mode, "val", message["mode"])

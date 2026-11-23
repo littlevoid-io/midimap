@@ -8,6 +8,12 @@ const SETTLE_MS = 600
 export const changes = shallowRef(new Map<string, Change>())
 // What the host says about the previewed edit ('' for nothing).
 export const note = ref('')
+// Why the edit previewed last changes nothing ('' for none): it stays while the edit is previewed, then for WARN_MS;
+// asked for by a click (`again`), for WARN_MS from its answer.
+export const warning = ref('')
+const WARN_MS = 6000
+let fading: ReturnType<typeof setTimeout> | undefined
+let clicked = false
 // The edit previewed last, as JSON, and the id of its request.
 let previewed = 'null'
 let asked = 0
@@ -24,20 +30,33 @@ function show(found: Change[], said = ''): void {
   note.value = said
 }
 
+// Starts the time after which the warning goes.
+function fade(): void {
+  clearTimeout(fading)
+  if (warning.value) fading = setTimeout(() => (warning.value = ''), WARN_MS)
+}
+
 // Asks the host what `edit` would change (null: nothing is dragged). The marks of the preview before stay until the
-// answer comes.
-export function preview(edit: Edit | null): void {
+// answer comes. `again`: asks also when `edit` is the one previewed last (a click shows its warning again).
+export function preview(edit: Edit | null, again = false): void {
   const key = JSON.stringify(edit)
-  if (key === previewed) return
+  if (key === previewed && !again) return
   previewed = key
   asked += 1
+  clicked = again
+  fade()
   if (edit) send({ type: 'preview', id: asked, edit })
   else show([])
 }
 
 // The answer of the host; one to an older request is dropped.
 export function answered(message: Changes): void {
-  if (message.id === asked) show(message.changes, message.note)
+  if (message.id !== asked) return
+  show(message.changes, message.refused ? '' : message.note)
+  if (!message.refused) return
+  clearTimeout(fading)
+  warning.value = message.note
+  if (clicked) fade()
 }
 
 // A drop: the marks stay until a state has other bindings (the edit arrived), at most SETTLE_MS. Without this the

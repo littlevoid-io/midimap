@@ -7,7 +7,7 @@ import { snapshot } from './map'
 
 export const mode = computed(() => snapshot.value?.mode ?? 'edit')
 export const performing = computed(() => mode.value === 'perform')
-// An experiment: in `edit` the hit areas of the bound cells drive too (`editDrive`, par `Editdrive` of the host).
+// In `edit` the hit areas of the bound cells drive too (`editDrive`, par `Editdrive` of the host).
 export const drivesInEdit = computed(() => snapshot.value?.editDrive ?? false)
 
 export function switchMode(next: Switch['mode']): void {

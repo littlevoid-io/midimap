@@ -57,7 +57,7 @@ function create(): void {
       <IconButton
         :label="`Delete ${name}`"
         :class="ACTION"
-        class="ml-1.5 hover:text-warning"
+        class="ml-1.5 hover:text-alert"
         @click="removePreset(name)"
       >
         <SymbolIcon name="delete" :size="16" />

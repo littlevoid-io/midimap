@@ -1,5 +1,5 @@
 // The hit area of a drive (`components/perform`), an element over the whole cell. In `perform` the whole cell drives;
-// in `edit` (an experiment, `drivesInEdit`) only the shape of the control (`shape`, a selector in the cell: the LED of
+// in `edit` (`drivesInEdit`) only the shape of the control (`shape`, a selector in the cell: the LED of
 // a button, the track of a fader, the arc of an encoder) grown by `pad` px. A press the drive takes is marked
 // (`preventDefault`): the cell leaves it alone, so it starts no cell drag and changes no selection. Any other press
 // goes on to the cell. While the pointer is over the hit area or the drive holds it, the drive is `aimed`: the cell

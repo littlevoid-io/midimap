@@ -444,7 +444,8 @@
           {"page": 2, "control": "b1", "target": "b:On", "label": "Enable", "color": "0050ff", "group": "b", "auto": true}
         ],
         "unsorted": [{"kind": "group", "name": "a"}],
-        "restorable": ["pageup"]
+        "restorable": ["pageup"],
+        "unpinnable": [{"kind": "group", "name": "a"}]
       }
     }
   ],
@@ -592,13 +593,13 @@
   "messages": [
     {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "edit", "editDrive": true, "draft": false, "presets": [], "preset": "", "differs": false, "note": ""}},
     {"to": "page", "message": {"type": "state", "controls": [{"control": "k1", "kind": "encoder", "row": 1, "column": 3, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "", "auto": false, "pinned": false, "curve": "Linear.None", "type": "float", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": true, "warning": "missing"}], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "perform", "editDrive": false, "draft": false, "presets": ["intro", "preset1"], "preset": "intro", "differs": true, "note": "Preset intro: skipped a:Y"}},
-    {"to": "page", "message": {"type": "bindings", "bindings": [], "unsorted": [{"kind": "auto", "name": "geo1/noise1"}], "restorable": []}},
+    {"to": "page", "message": {"type": "bindings", "bindings": [], "unsorted": [{"kind": "auto", "name": "geo1/noise1"}], "restorable": [], "unpinnable": []}},
     {"to": "page", "message": {"type": "hover", "u": 0.25, "v": 0.5, "insert": true}},
     {"to": "page", "message": {"type": "leave"}},
     {"to": "page", "message": {"type": "pointer", "u": 1.25, "v": -0.5}},
     {"to": "page", "message": {"type": "building", "running": true}},
     {"to": "page", "message": {"type": "locate", "id": 3, "u": 0.25, "v": 0.5}},
-    {"to": "page", "message": {"type": "changes", "id": 7, "changes": [{"control": "k2", "kind": "moved", "target": "a:X", "color": "ffffff", "auto": false}], "note": ""}},
+    {"to": "page", "message": {"type": "changes", "id": 7, "changes": [{"control": "k2", "kind": "moved", "target": "a:X", "color": "ffffff", "auto": false}], "note": "", "refused": false}},
     {"to": "host", "message": {"type": "select", "controls": ["k1", "k2"]}},
     {"to": "host", "message": {"type": "act", "action": "group", "target": {"kind": "selection", "name": ""}, "control": "", "insert": false}},
     {"to": "host", "message": {"type": "page", "step": -1}},

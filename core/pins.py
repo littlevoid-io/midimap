@@ -9,7 +9,7 @@ from littlelib.midi.surface.core.rows import Row, pinned
 
 # Why a pin is refused: the note of its plan.
 TOO_LARGE = "Too large to pin: a page has fewer free controls of its kind"
-NO_ROOM = "No room to pin: a binding in the way finds no free control"
+NO_ROOM = "No remaining space left to pin"
 # The kinds a row can move between: encoders and faders, buttons.
 KINDS = (CONTINUOUS, SWITCH)
 

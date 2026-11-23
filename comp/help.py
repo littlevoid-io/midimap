@@ -27,7 +27,7 @@ HELP = {
     "Map": "Screen map (`view`): a page in a Web Render TOP, served on 127.0.0.1. Off: no server, no browser process.",
     "Mode": "Mode of the screen map, for every page. Edit: change the mapping. Perform: the cells drive their "
             "controls.",
-    "Editdrive": "Experiment. On: in Edit, a press on the LED of a button, the track of a fader or the arc of an "
+    "Editdrive": "On: in Edit, a press on the LED of a button, the track of a fader or the arc of an "
                  "encoder drives it, as in Perform; the rest of the cell still selects and drags.",
     "Mapremote":"On: other machines reach the screen map at `Map URL`. No TLS: for trusted networks only.",
     "Mapurl": "Address of the screen map for another machine. Its key changes with every start.",

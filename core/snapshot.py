@@ -60,12 +60,13 @@ def bindingCells(pages: list[list[Binding]]) -> list[list[str]]:
     return rows
 
 
-def bound(cells: list[list[str]], unsorted: list[Target], restorable: list[str]) -> Bindings:
-    """The `bindings` message: the rows of a bindings table, the groups a sort would change and the controls a restore
-    would change."""
+def bound(cells: list[list[str]], unsorted: list[Target], restorable: list[str],
+          unpinnable: list[Target]) -> Bindings:
+    """The `bindings` message: the rows of a bindings table, the groups a sort would change, the controls a restore
+    would change and the groups a pin would refuse."""
     header, *rows = cells or [[]]
     return {"type": "bindings", "bindings": [_bound(dict(zip(header, row, strict=False))) for row in rows],
-            "unsorted": unsorted, "restorable": restorable}
+            "unsorted": unsorted, "restorable": restorable, "unpinnable": unpinnable}
 
 
 def _cells(control: Control, state: State | None) -> list[str]:

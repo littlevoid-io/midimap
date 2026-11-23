@@ -72,8 +72,10 @@
   --color-online: #00fa7d;
   /* What differs from the usual: a curve that is not linear, a value or preset that differs from the preset. */
   --color-accent: #ffb547;
-  /* A value the last recall could not apply (`warning` of a control). */
-  --color-warning: #ff7a6b;
+  /* An edit that is refused: its note in the footer. */
+  --color-warning: #ffe14a;
+  /* A value the last recall could not apply (`warning` of a control); a delete. */
+  --color-alert: #ff7a6b;
   --blur-glass: 14px;
   --radius-seam: 3px;
   --radius-control: 6px;

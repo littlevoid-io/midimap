@@ -44,12 +44,14 @@ def dropped(items: list[Any]) -> Dropped | None:
 
 
 def answered(surface: SurfaceExt, preview: Preview, items: Dropped | None, selected: list[str]) -> Changes:
-    """The answer to `preview`: what its edit would change on the page shown, and the note of its plan, else a note
-    on a drop of operators that have a group."""
+    """The answer to `preview`: what its edit would change on the page shown, and the note of its plan (`refused`:
+    it changes nothing), else a note on a drop of operators that have a group."""
     edit = preview["edit"]
     found = planned(surface, edit, items, selected)
     note = found.note if found and found.note else noted(surface, items) if edit["type"] == "drop" else ""
-    return {"type": "changes", "id": preview["id"], "changes": changed(found, surface.Map.page()), "note": note}
+    refused = bool(found and found.note and not found.changes())
+    return {"type": "changes", "id": preview["id"], "changes": changed(found, surface.Map.page()), "note": note,
+            "refused": refused}
 
 
 def planned(surface: SurfaceExt, edit: Edit, items: Dropped | None, selected: list[str]) -> Plan | None:

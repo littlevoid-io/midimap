@@ -84,7 +84,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `drags.py` | `Drags`: TouchDesigner items dragged over the panel and dropped |
 | `panel.py` | `Panel`: mouse and wheel of the panel for the page; `pointer` while held |
 | `drops.py` | Dropped items and protocol edits as plans |
-| `panels.py`, `sorts.py`, `restores.py` | `openParameters`, `unsorted`, `restorable` |
+| `panels.py`, `sorts.py`, `restores.py`, `pins.py` | `openParameters`, `unsorted`, `restorable`, `unpinnable` |
 | `presets.py` | Preset recall, reset, delete and file actions of the page; preset fields of `state` |
 | `notes.py`, `qr.py`, `rebuild.py` | Footer notes of a drop, `qrImage`, `Maprebuild` |
 | `share.py` | `Share`: `window_qr` of `Mapurl`, its link and copy |

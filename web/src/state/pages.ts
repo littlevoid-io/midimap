@@ -11,8 +11,11 @@ export const unsorted = shallowRef<Target[]>([])
 // The controls a restore would change, and those of them that are selected: without any, no restore button.
 export const restorable = shallowRef<string[]>([])
 export const selectedRestorable = computed(() => restoring(selection.value, restorable.value))
+// The groups whose pin does not fit: their pin button is muted.
+export const unpinnable = shallowRef<Target[]>([])
 
 export function bind(message: Bindings): void {
+  unpinnable.value = message.unpinnable
   bindings.value = message.bindings
   unsorted.value = message.unsorted
   restorable.value = message.restorable

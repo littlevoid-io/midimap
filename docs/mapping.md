@@ -74,9 +74,12 @@ Rules of drops, groups, the auto group, pins, pages and undo. Screen map: [scree
 - Rows of other pages on those controls move to the next free control of their kind.
 - No room on the page: to the next page with room, else a new page at the end.
 - A group is not split: its rows of that page move together.
-- A row without a page needs a control free on every page; none: `No room to pin`.
+- A row without a page needs a control free on every page; none: `No remaining space left to pin`.
 - A group spanning pages is laid out once, parameter order, from its first control.
-- Refused when a kind has fewer free controls than the group has rows.
+- Refused when a kind has fewer free controls than the group has rows: `Too large to pin`.
+- A refused edit: its note in the footer in `--color-warning`, while hovered and 6 s after; 6 s after a click.
+- A group whose pin is refused has a muted pin button; a click shows the note again.
+- Bindings and selections: no muted button; the note shows on hover only.
 - Nothing lands on a pinned control: drops, moves, inserts, group moves, auto-map skip it.
 - A drop on it does nothing: footer `Pinned: unpin to change`, cursor `not-allowed`.
 - Pinned bindings and groups do not move or sort; clear, color, remove work.

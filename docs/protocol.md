@@ -15,16 +15,17 @@ Messages of page and host, the map server and panel input.
 | Message | Content |
 |---|---|
 | `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `draft`, `presets`, `preset`, `differs`, `note` |
-| `bindings` | Every page, without values; `unsorted`, `restorable` |
+| `bindings` | Every page, without values; `unsorted`, `restorable`, `unpinnable` |
 | `hover`, `leave` | A TouchDesigner drag is over a point, or gone |
 | `locate` | Which control is at this point: a drop |
-| `changes` | Answer to a preview, with a `note` for the footer |
+| `changes` | Answer to a preview, with a `note` for the footer; `refused`: the edit changes nothing |
 | `keys` | Ctrl and Shift held over the panel |
 | `pointer` | The cursor of a held drag, also beyond the panel |
 | `building` | `Maprebuild` runs |
 
 - `unsorted`: groups a sort would change (`view/sorts.py`).
 - `restorable`: controls a restore would change, from `Edits.restore` plans (`view/restores.py`).
+- `unpinnable`: groups of the map whose pin does not fit, from `Pins.group` plans (`view/pins.py`).
 - `pinned` of a control in `state` marks a pinned binding.
 - `changed`, `warning` of a control in `state`: preset marks of the page shown.
 - In `state` (every `Flush`): what changes with values, a recall (an `Apply`) or a par of `surface`.
