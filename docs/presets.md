@@ -1,6 +1,6 @@
 # Presets
 
-Status: built (2026-11-22); live state built and checked in TouchDesigner 2026-11-22. Decisions, findings, open items: [PLAN](../PLAN.md#live-state-2026-11-22).
+Status: built (2026-11-22); live state built and checked in TouchDesigner 2026-11-22. Decisions, findings, open items: [PLAN](history.md#live-state-2026-11-22).
 
 A preset holds the manual map and its values, recalled on demand. The live state is free editing without a preset.
 
@@ -56,6 +56,7 @@ flowchart TD
 - Action names (case ignored): `next`, `previous`, `new`, `save`, `reset`.
 - A file with an action name still lists, recalls and steps; only `preset.<name>` cannot reach it.
 - A recall replaces `table_map`; a missing file of the preset is skipped.
+- A target only the map before binds keeps its value on a recall (decided 2026-11-23).
 - Device actions: `preset.<name>` (lit while current); `preset.next`, `preset.previous` cycle the named presets.
 - From the live state `preset.next` recalls the first preset by name, `preset.previous` the last.
 - `preset.new`: New. `preset.save`: Save. `preset.reset`: Reset. Save and Reset do nothing in Live.

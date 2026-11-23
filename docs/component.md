@@ -25,7 +25,7 @@ Pars and TouchDesigner behavior of `surface.tox`. Network: [architecture.md](arc
 | `Marks` | Change Marks (default on): off hides `changed` and `differs`; warnings stay |
 | `Map`, `Mapport`, `Openmap` | Screen map on / off; port on 127.0.0.1; open it in a window |
 | `Mode` | Screen map mode for every page: `edit` (default) changes the map, `perform` drives controls |
-| `Editdrive` | Drive in Edit (experiment, default on): LED, track and arc drive in `edit` |
+| `Editdrive` | Drive in Edit (default on): LED, track and arc drive in `edit` |
 | `Maprebuild` | Rebuild Map: `npm run build` in `web`, reload the Web Render TOP |
 | `Mapremote`, `Mapurl`, `Mapqr` | Reach the map from other machines; its address with key; its QR code |
 | `Reload` | Read the tables again and restart the device |
@@ -40,7 +40,7 @@ Pars and TouchDesigner behavior of `surface.tox`. Network: [architecture.md](arc
 - An encoder LED grows from `Ledminencoder` to the full binding color with its value.
 - Button LEDs look dimmer at low levels. XL3 faders have no LED.
 - `Mode`: the page sets it with `switch`; a change of `Mode` or `Preset` reaches the page through `parexec_surface` of `view`.
-- `Editdrive`: reaches the page through `parexec_surface` once the tox lists it ([values.md](values.md#drive-in-edit-experiment-2026-11-22)).
+- `Editdrive`: reaches the page through `parexec_surface` once the tox lists it ([values.md](values.md#drive-in-edit)).
 - `Maprebuild` needs Node; the page header shows `Rebuilding`; a failed build is logged.
 - `Mapremote` off (default): 127.0.0.1 only. `Mapurl` is read-only.
 - `Status`: `off`, `waiting for the device`, `ready`, `device left host mode`, `reconnecting`, `device not connected`.

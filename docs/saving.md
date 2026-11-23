@@ -1,6 +1,6 @@
 # Saving
 
-Status: the save callback is built (`execute_save`, 2026-11-22); the rest is designed. Plan: [PLAN](../PLAN.md#values-state-presets). Inventory: state of 2026-11-22.
+Status: the save callback is built (`execute_save`, 2026-11-22); the rest is designed. Plan: [PLAN](../PLAN.md#tox-changes). Inventory: state of 2026-11-22.
 
 What a project save writes, and which data changes `surface.tox`.
 
@@ -35,8 +35,9 @@ What a project save writes, and which data changes `surface.tox`.
 | `table_profile`, `text_page` | `syncfile` of `Profile`, `view.html` | `surface.tox`, `view.tox` | no: change with their files | Kept |
 | `Mapurl`, `webserver`, `webrender`, `midiin`, `lfo_poll` pars | Expressions | Expression text | no | Kept |
 | Target par values | Device, page, recall | Target owners | no | Also `<Preset>.values.tsv` on save |
-| Mode, preset list, warnings, change marks | Not built | - | - | Memory; baseline read from `<Preset>.values.tsv` |
-| Current preset name | `Library._choose` | Parent, `surface.tox` | yes | Par `Preset`: user intent, in the parent; empty: live |
+| `Mode` | `ViewExt._perform` on `switch`, user | Parent, `surface.tox` | yes: every toggle on the page | Memory; see decisions |
+| Preset list, warnings, change marks | `Folder`, `Marks` | Memory | no | Kept |
+| `Preset` | `Library._choose`, user | Parent, `surface.tox` | yes: every recall, new, delete | Kept as user intent; empty: live. The one exception to the first rule |
 
 ## What marks a tox changed
 
@@ -50,6 +51,7 @@ What a project save writes, and which data changes `surface.tox`.
 ## Rules
 
 - Code writes no par value of `surface` or `view`; pars hold what the user sets.
+- Not met today: `Status`, `Missing`, `Automapped`, `Pages`, `Page`, `Mode`, `Preset`, `Selected`, `Key` (table above).
 - Derived state lives in extension members (`tdu.Dependency`); a read-only par shows it by expression.
 - Operator pars that follow the map use expressions on members, not constants.
 - Tables filled from memory are Script DATs: cooked output, not saved (assumed).

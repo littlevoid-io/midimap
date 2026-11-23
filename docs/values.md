@@ -1,6 +1,6 @@
 # Values
 
-Status: built (2026-11-22); checked in TouchDesigner. Open: confirm the gestures. Experiment: drive in `Edit`, checked in TouchDesigner (2026-11-22). Decisions: [PLAN](../PLAN.md#values-state-presets).
+Status: built (2026-11-22); checked in TouchDesigner. Decisions: [history](history.md#values-state-presets).
 
 Adjust parameters from the screen map: a cell acts like its control on the device.
 
@@ -15,9 +15,9 @@ Adjust parameters from the screen map: a cell acts like its control on the devic
 - Help text: the `label` of each icon, its tooltip (`MapTooltip`) and `aria-label`.
 - The `?` toggle (`names`) shows control names, status and the footer help line, not icon labels.
 
-## Drive in Edit (experiment, 2026-11-22)
+## Drive in Edit
 
-- Par `Editdrive` (`Drive in Edit`, default on); `state` carries it as `editDrive`. Decisions: [PLAN](../PLAN.md#drive-in-edit-experiment-2026-11-22).
+- Par `Editdrive` (`Drive in Edit`, default on); `state` carries it as `editDrive`. Confirmed by the owner 2026-11-23. Decisions: [history](history.md#drive-in-edit-experiment-2026-11-22).
 - In `Edit` three hit areas drive: button LED (or printed icon), fader track, encoder arc.
 - Hit area: the shape grown by `PAD` px (4), a constant of each drive component.
 - A press there drives as in `Perform`: no selection, cell drag or rectangle.
@@ -81,7 +81,7 @@ flowchart TD
 
 ## Interaction rules
 
-- Built from the candidates of the design; to confirm by the owner.
+- Built from the candidates of the design; confirmed by the owner 2026-11-23.
 - One component per control kind holds its gesture and constants: `web/src/components/perform`.
 - Fader and encoder share `Gesture` (`perform/gesture.ts`); maths in `web/src/gestures.ts`.
 - `web/src/state/drive.ts` only sends `drive`.

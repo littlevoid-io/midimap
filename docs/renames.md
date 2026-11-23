@@ -1,6 +1,6 @@
 # Preset renames
 
-Status: built (2026-11-22); checked in TouchDesigner (owner rename, its undo). Decisions and open items: [PLAN](../PLAN.md#values-state-presets).
+Status: built (2026-11-22); checked in TouchDesigner (owner rename, its undo). Decisions and open items: [history](history.md#values-state-presets).
 
 Rename pairs the live map detects are applied to every preset file in `Presetfolder`.
 

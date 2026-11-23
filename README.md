@@ -30,7 +30,7 @@ Page, in `web/`:
 | Command | Effect |
 |---|---|
 | `npm install` | Packages; generates `src/protocol.ts` from `spec/protocol.json` |
-| `npm run build` | Types, type check, `view/view.html`; then pulse `reload` on `view/webrender` |
+| `npm run build` | Types, type check, `view/view.html`; then pulse `reloadsrc` on `view/webrender` |
 | `npm run dev` | Dev server on port 5183; socket passed on to `Mapport` (9981) |
 | `npm run test` | vitest: vector messages against the schema, drag edits |
 | `npm run lint`, `npm run format` | ESLint, Prettier |
@@ -49,7 +49,7 @@ Page, in `web/`:
 - Wrong `Mapurl`: with several network adapters it takes the last address.
 - An icon draws nothing: its name is not in `web/src/icons.ts`.
 - No mouse wheel on the map: `Mouse Wheel` of the `view` panel is off.
-- Known issues: [PLAN](PLAN.md#upcoming-fixes-2026-11-22).
+- Known issues: [PLAN](PLAN.md#fixes).
 
 ## Docs
 
@@ -66,4 +66,5 @@ Page, in `web/`:
 - [Presets](docs/presets.md): live state, files, actions, marks.
 - [Renames](docs/renames.md): target renames in preset files.
 - [Saving](docs/saving.md): project save, tox changes.
-- [PLAN](PLAN.md): terms, decisions, phases, findings.
+- [PLAN](PLAN.md): terms, decisions, open phases, open questions.
+- [History](docs/history.md): dated decisions, findings, check records.
