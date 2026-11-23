@@ -31,11 +31,14 @@ Stack and build of the screen map page in `web/`. Commands: [README](../README.m
 
 - `npm run dev`, then `/fixture.html`: the page with a fake host, no TouchDesigner.
 - `src/dev/` feeds `state` and `bindings`, applies page messages and logs each with `console.debug`.
-- `?folder=0`: presets off. The build takes `view.html` only: the fixture stays out.
+- `k2` and `s1` wait for pickup, `s2` is picked up: the pickup indicator shows.
+- The fixture keeps presets and the live state in memory. The build takes `view.html` only: the fixture stays out.
+- Fixture preset names (`src/dev/names.ts`) follow the host's [naming](presets.md#naming); tested with the vectors.
 
 ## Look
 
 - Design tokens (colors, fonts, radii, text sizes): `@theme` of `src/styles.css`.
+- Glow and value hover: `src/lights.css` (`--flare`, `--touch`, `--hover`, `glow` utilities).
 - Binding colors become OKLCH tones in `src/tones.ts`.
 - IBM Plex Sans and IBM Plex Mono (values) come from `@fontsource`, inlined.
 - The page loads nothing from the network.

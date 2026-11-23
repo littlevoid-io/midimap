@@ -20,8 +20,9 @@ Pars and TouchDesigner behavior of `surface.tox`. Network: [architecture.md](arc
 | `Page`, `Pages` | Current page and page count |
 | `Relative` | Encoders send ticks instead of positions |
 | `Ledminencoder`, `Ledminbutton` | LED level at position 0 / button off (0..1, default 0.15) |
-| `Presetfolder` | Preset folder; relative as `Mapfile`. Empty: presets off |
-| `Preset` | Current preset, a menu of the preset names; a pick recalls it |
+| `Presetfolder` | Preset folder; relative as `Mapfile`. Empty: the project folder |
+| `Preset` | Current preset, a menu of `Live` and the preset names; a pick recalls it. Empty: the live state |
+| `Marks` | Change Marks (default on): off hides `changed` and `differs`; warnings stay |
 | `Map`, `Mapport`, `Openmap` | Screen map on / off; port on 127.0.0.1; open it in a window |
 | `Mode` | Screen map mode for every page: `edit` (default) changes the map, `perform` drives controls |
 | `Editdrive` | Drive in Edit (experiment, default on): LED, track and arc drive in `edit` |
@@ -49,10 +50,12 @@ Pars and TouchDesigner behavior of `surface.tox`. Network: [architecture.md](arc
 ## Presets
 
 - Model, actions and marks: [presets.md](presets.md).
-- `Preset` menu: `menuSource` is `SurfaceExt.Presets.menu`, the names in the folder.
-- Code writes `Preset` on recall, new, rename and delete; a pick of the same name is ignored.
-- A `Presetfolder` change lists the folder again and publishes the names to the screen map.
-- `execute_save` (`onProjectPreSave`) writes the current preset's files (`SurfaceExt.Save`).
+- `Preset` menu: `menuSource` is `SurfaceExt.Presets.menu`: `_live` (label `Live`), then the names.
+- Code writes `Preset` on recall, new, rename and delete; the live state writes it empty.
+- A pick of the current preset is ignored; a pick of empty or `_live` recalls the live state.
+- A `Presetfolder` change lists the folder again and sends the state to the screen map.
+- A `Marks` change flushes and sends the state (`parexec_surface` of `surface`).
+- `execute_save` (`onProjectPreSave`) writes the current preset or the live state, then sends the state.
 - Preset status notes show after `Status` on the screen map; `Status` itself is not written.
 
 ## Greyed out

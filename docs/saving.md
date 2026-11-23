@@ -7,7 +7,7 @@ What a project save writes, and which data changes `surface.tox`.
 ## Summary
 
 - A project save writes the current preset: `<Preset>.map.tsv` and `<Preset>.values.tsv`.
-- Without a current preset it creates the preset `default` (taken: `preset<n>`), now current.
+- In the live state it writes `_live.map.tsv` and `_live.values.tsv`; no preset is created.
 - Callback: `onProjectPreSave` of a new Execute DAT `execute_save` inside `surface`.
 - Tox saves (`savetoxes`, `COMP.save`) run no surface code for now.
 - Goal: an edit changes the target owners' toxes and text files, not `surface.tox`.
@@ -36,7 +36,7 @@ What a project save writes, and which data changes `surface.tox`.
 | `Mapurl`, `webserver`, `webrender`, `midiin`, `lfo_poll` pars | Expressions | Expression text | no | Kept |
 | Target par values | Device, page, recall | Target owners | no | Also `<Preset>.values.tsv` on save |
 | Mode, preset list, warnings, change marks | Not built | - | - | Memory; baseline read from `<Preset>.values.tsv` |
-| Current preset name | `Library._choose` | Parent, `surface.tox` | yes | Par `Preset`: user intent, in the parent |
+| Current preset name | `Library._choose` | Parent, `surface.tox` | yes | Par `Preset`: user intent, in the parent; empty: live |
 
 ## What marks a tox changed
 
@@ -68,16 +68,17 @@ sequenceDiagram
   X->>H: Save
   H->>F: write map
   H->>F: write values
-  H-->>X: status
+  X->>H: send state
   T->>T: write toe
 ```
 
 - `execute_save`: Execute DAT, `projectpresave` on; `onProjectPreSave()` calls `SurfaceExt.Save()`.
+- Then `ViewExt.Send`: the page gets the note of the save at once.
 - Runs before the toe is written (default callback text: "Called before the project is saved").
 - Text: `toCells` of the map rows; `Store.values` of the number targets. Written as `<file>.tmp`, then `os.replace`.
 - `OSError`: logged and shown in the page status line; nothing is raised into the save.
-- No current preset: the surface is saved as `default` (taken, case ignored: the first free `preset<n>`).
-- Empty `Presetfolder`: presets off, nothing written, no note.
+- Live state current: the surface is saved as the live state (`_live`); the current preset stays.
+- Empty `Presetfolder`: the files go to the project folder.
 - Triggers: File > Save, Save As, Ctrl/Cmd+S (native save), `project.save()`, MCP `save_project`.
 - No trigger: `savetoxes` (also its part of Ctrl+S), Ctrl+Alt+S, `COMP.save`, `Save External .tox`.
 - Rejected: Table DAT `write` (Write on Toe Save): order with `onProjectPreSave` unknown, contents stay in the tox.
@@ -90,7 +91,7 @@ sequenceDiagram
 | Page `Controls` | Keep bound pars; Parameter Execute DAT on the targets | Parameter Execute DAT, `op` and `pars` by expression; drop the page |
 | Live map | Table DAT synced to `Mapfile`; File In DAT, edits write the file | File In DAT; an edit without a map file stays in memory |
 | Mode | Memory, `Edit` at start; par | Memory |
-| No current preset at save | Write nothing; create `default` | Decided 2026-11-22: create `default` |
+| No current preset at save | Write nothing; create `default`; write the live state | Decided 2026-11-22 (second): write the live state |
 | Tox save hook | None; `OnPreSaveTox` of `savetoxes` (needs no outside reference) | None now; `OnPreSaveTox` later |
 
 ## Sources
@@ -98,7 +99,7 @@ sequenceDiagram
 - Verified in TouchDesigner 2025.33230 (read only): `surface` pars and tables as in the table; `dirty` false.
 - Verified in TouchDesigner: Execute DAT `projectpresave`, `projectpostsave`; callbacks in `tdutils/DATScripts/executeDAT.py`.
 - Verified in TouchDesigner: `projectpresavepulse` of `execute_save` runs `onProjectPreSave`; a real project save not tested.
-- Verified by the pulse (2026-11-22): a new folder gets `default`; with `default` there, `preset1`; an empty `Presetfolder` writes nothing.
+- Verified by the pulse (2026-11-22, superseded by the live state): a new folder got `default`; with `default` there, `preset1`.
 - Verified in docs: `reloadcustom`, `savebackup`, Table DAT `syncfile`, `write`, `tdu.Dependency`.
 - Verified in code: `comp/device.py`, `comp/mapping.py`, `comp/targets.py`, `comp/undo.py`, `view/view.py`.
 - Assumed: dirty rules, Script DAT output not saved, `project.save()` fires the callback, native Ctrl+S save.

@@ -7,6 +7,7 @@ Rename pairs the live map detects are applied to every preset file in `Presetfol
 ## Summary
 
 - Reuses the pairs of `Mapping.retarget`; exact full-cell match in both files of every preset.
+- The live state's files (`_live`) are rewritten too.
 - A collision or an invalid file skips that preset; both files stay unchanged.
 - Not trackable without brittle code: unheld targets, cut-and-paste moves, renames while closed.
 - Those show on recall as the warning `missing`; the status line names the targets.
@@ -25,8 +26,8 @@ flowchart TD
 
 - `Mapping.retarget` returns pairs with old != new; `Mapping.paged` keeps them as `Mapping.renames`.
 - `SurfaceExt.Bind` calls `Presets.bound`, which passes them to `Presets.retarget`.
-- Named `retarget`, not `rename`: `Presets.rename(name)` renames the current preset.
-- `Presets.retarget` lists the folder, reads both files of each preset fresh, writes changed ones.
+- Named `retarget`, not `rename`: `Library.rename(name)` renames the current preset.
+- `Folder.retarget` lists the folder, reads both files of each preset fresh, writes changed ones.
 - The current preset's files are read into memory again when they changed.
 - Core `renamedPreset(mapText, valuesText, pairs)` returns both texts or raises `ValueError`.
 - Map: `parseMap`, `rows.renamed`, `toCells` (group cells follow); values: `target` cells.
@@ -58,7 +59,7 @@ flowchart TD
 | When files are rewritten | At once on detection; at the next project save | At once: no pending pairs to compose or lose; same moment as `Mapfile` today |
 | Collision | Skip the preset; rewrite anyway | Skip: a rewrite merges two targets into one name |
 | Pars of a renamed owner absent live | Exact targets only; also `<old owner>:<any par>` | Exact only, as asked; revisit if `missing` marks pile up |
-| `Root` change, opt-out | Rewrite or leave; always on or a par | Leave: every address moves, not a rename. Always on: empty `Presetfolder` turns presets off |
+| `Root` change, opt-out | Rewrite or leave; always on or a par | Leave: every address moves, not a rename. Always on: presets cannot be turned off |
 
 ## Use case
 

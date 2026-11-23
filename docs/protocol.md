@@ -14,8 +14,8 @@ Messages of page and host, the map server and panel input.
 
 | Message | Content |
 |---|---|
-| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `preset`, `differs`, `note` |
-| `bindings` | Every page, without values; `unsorted`, `restorable`, `presets`, `folder` |
+| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `presets`, `preset`, `differs`, `note` |
+| `bindings` | Every page, without values; `unsorted`, `restorable` |
 | `hover`, `leave` | A TouchDesigner drag is over a point, or gone |
 | `locate` | Which control is at this point: a drop |
 | `changes` | Answer to a preview, with a `note` for the footer |
@@ -28,10 +28,11 @@ Messages of page and host, the map server and panel input.
 - `pinned` of a control in `state` marks a pinned binding.
 - `changed`, `warning` of a control in `state`: preset marks of the page shown.
 - In `state` (every `Flush`): what changes with values, a recall (an `Apply`) or a par of `surface`.
-- So `state` carries `mode`, `preset`, `differs`, `note`, `changed` and `warning`.
+- So `state` carries `mode`, `presets`, `preset`, `differs`, `note`, `changed` and `warning`.
+- `presets`: the named presets, sorted; with every `state`, so the list never lags the current preset.
+- `preset` empty: the live state; the page shows it as `Live`.
 - `status`: the device status only; `note`: the last preset note (empty: none).
-- In `bindings` (every `Bind`): `presets` and `folder`, which change only with the preset folder.
-- The host also sends `bindings` after each preset action.
+- The host sends `state` after each preset file action and after a project save.
 - `mode`: par `Mode` of `surface`. Preset fields: `view/presets.py`.
 - `editDrive`: par `Editdrive` of `surface`; the page shows its `Edit` hit areas only while on.
 
@@ -50,7 +51,10 @@ Messages of page and host, the map server and panel input.
 | `switch` | Sets the mode of the surface: `edit` or `perform` |
 
 - `act` actions: `move`, `remove`, `sort`, `keep`, `group`, `ungroup`, `add`, `restore`, `recall`, `reset`, `save`.
-- `keep` saves the auto group; `add` adds a page after a page, or a new preset.
+- `keep` saves the auto group; `add` adds a page after a page.
+- Preset `add`: a copy under the next free number ([naming](presets.md#naming)); of `name` empty (live state): a new preset from the surface.
+- Preset `remove`: deletes `name`, one undo step; the current one returns to the live state.
+- Preset `recall` of `name` empty: the live state.
 - `reset` of the preset: map and values; of a control, selection, group or auto group: values only.
 - `update` properties: `color`, `group` (new name), `pin`, `curve`, `name` (new preset name).
 - `pin` true pins; false moves rows onto the page shown.
@@ -65,7 +69,7 @@ Messages of page and host, the map server and panel input.
 | `group` | A group of the map |
 | `auto` | The auto group |
 | `page` | The page numbered `name` |
-| `preset` | The preset `name`; `add`: not read; `reset`, `save`, `remove`, `update`: the current one |
+| `preset` | The preset `name` (empty: the live state); `reset`, `save`, `update`: the current one |
 
 - A target without the action does nothing.
 

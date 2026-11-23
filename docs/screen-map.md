@@ -17,7 +17,7 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 
 ## Tooltips
 
-- Every icon button, page map, preset name and group name has a tooltip (`MapTooltip`).
+- Every icon button, page map, preset name, group and binding name has a tooltip (`MapTooltip`).
 - Opens after 400 ms of hover; a neighbour within 300 ms opens at once.
 - Closes when the pointer leaves, on a press and on a click.
 - A shortcut shows after the text: `?` for names, `Delete` for clear.
@@ -39,6 +39,25 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 - Button: 1 on press, 0 on release, cancel or lost capture.
 - Each gesture captures its pointer: two fingers drive two cells.
 
+## Hover
+
+- Two hovers, one at a time but for the value hover fade-out: cell hover (select or drag), value hover (drive).
+- Cell hover: raised fill and rim, in `Edit` only.
+- Value hover: over a drive hit area, and during a drive drag.
+- Hit area: the padded shape in `Edit`, the whole bound cell in `Perform`.
+- Value hover: the light glows at half a flare (`--hover-glow`).
+- Fader: a knob outline at the parameter position, filled with the cell.
+- Encoder: a knob outline across the ring at the parameter position.
+- The physical line or tick (pickup indicator) stays above the knob.
+- Picked up, the knob frames the physical line; while waiting, it ends the travel outline.
+- Button: an outline 3 px around the LED or printed icon.
+- Fades in 120 ms; fades out 260 ms after 180 ms, ease-out quart (`--hover-*`, `lights.css`).
+- Moving on to the cell hover: the cell hover shows at once, the value hover fades out.
+- Reduced motion: no fades. Unbound cells show neither hover.
+- A dragged fader or encoder shows no press fill; a pressed button does.
+- `Area.aimed` (`perform/area.ts`) sets `.drive.aimed`; the cell sets `--hover` with `:has()`.
+- Hover tracks plain `pointermove` without buttons; `pointerleave` clears it, also off the page.
+
 ## Drive in Edit (experiment)
 
 - With `editDrive` (par `Editdrive`), `Edit` drives from three hit areas: LED, fader track, encoder arc.
@@ -49,10 +68,20 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 
 ## Presets
 
-- With `folder` on, the `display` cell shows the current preset, else `No preset`; the page number moves top right.
-- An accent dot beside the name while `differs`; a click on the name renames it in place.
-- `expand_more` opens the preset list; a pick recalls, the current one is checked.
-- Buttons New, Save, Reset, Delete; disabled ones are dimmed. After New the name field opens.
+- The `display` cell is laid out like a control cell: name on the label line, page on the value line.
+- Name: `text-label` medium, at the label inset (5 px top, 9 px left); hover fill reaches into the inset.
+- `Live`: `sensors` icon and quieter ink (`ink-2`), in the cell and the list.
+- A click on the name renames it in place; not for `Live`. A cut name shows in full in its tooltip.
+- `differs`: the accent dot at the top right, as `changed` on a control cell.
+- Value line: `Page 1 / 3` (`text-value`, `ink-3`), below the name so it does not read as part of it.
+- Label line, right: Save and Reset (tab bar size), dimmed while `Live` is current.
+- Name and `expand_more` fill the label line up to the buttons, with a 4 px gap.
+- `expand_more` opens the list below the cell: `Live`, a divider, then the presets; the current one is checked.
+- A pick recalls and closes the list. Rows: `h-7`, `text-label`, check and icons 16 px.
+- Row actions show on hover or keyboard focus and keep their space: duplicate, then delete apart.
+- Delete turns to the warning tone on hover; it acts at once (undo restores).
+- The `Live` row duplicates into a new preset, from the place of delete.
+- Then the list closes and the name field opens.
 
 ## Lights
 
@@ -73,6 +102,7 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 - A bound icon button shows its label above the icon; an action binding keeps its legend.
 - The magnet button shows each bound fader's device position as a white line.
 - A fader waiting for takeover has the travel left outlined.
+- The value hover adds a virtual knob on encoders and faders ([Hover](#hover)).
 - Fader positions survive map changes. An encoder the host sets (XL3) has no indicator.
 - An unbound control that moves shows its position in a neutral tone; the glow fades in 1.8 s.
 
@@ -101,7 +131,9 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 - Sort: non-buttons from the group's first encoder or fader, toggles and pulses from its first button.
 - Color sets the `color` of every row; `Default color` empties it.
 - Binding part (outside a group): name, color, pin, clear.
-- Selection part: group (`group1`, `group2`, ...), ungroup, color, clear.
+- Selection part: name (`3 bindings`), group (`group1`, `group2`, ...), ungroup, color, clear.
+- Binding or selection name: drag it onto a control, as a drag of the cells.
+- A pinned binding, or a selection of pinned ones, has a plain name: no drag.
 - Rename a group: click its name, type, Enter; Escape keeps it. Another group's name joins both.
 - `keyboardin` of `view` passes keys to the page while the panel has focus.
 - Pin: binding, selection, group; hover marks the bindings it would move.
@@ -123,6 +155,8 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 - Drag a bound control onto another: its binding moves, by replace or insert.
 - Map rows and auto rows both move; a row without a page moves on every page.
 - Drag a selection: its bindings move to that control and the next of its kind.
+- The binding or selection name in the tab bar starts the same drag (`DragName`).
+- It reaches cells whose press drives (Drive in Edit), e.g. page and transport buttons.
 - An insert shows a bar on the left of the control.
 - A point in a grid gap counts for the control right of it or below it.
 - During a drag, controls the drop would change get a dashed outline in their new color.

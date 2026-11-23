@@ -3,7 +3,7 @@
 Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curves, pages, colors, display text and a screen map.
 
 - Built: `surface.tox` with map file, default bindings, pages, groups, auto-map, pins, curves, screen map, reconnect, generic driver.
-- Built: values from the screen map (`Perform`), presets (default folder `presets`).
+- Built: values from the screen map (`Perform`), presets and the live state (default folder `presets`).
 - Not built: the web host.
 
 ## Setup
@@ -59,7 +59,7 @@ Page, in `web/`:
 - [Protocol](docs/protocol.md): messages, map server, other machines.
 - [Web page](docs/web.md): stack, look, icons.
 - [Values](docs/values.md): modes, page input, gestures.
-- [Presets](docs/presets.md): files, actions, marks.
+- [Presets](docs/presets.md): live state, files, actions, marks.
 - [Renames](docs/renames.md): target renames in preset files.
 - [Saving](docs/saving.md): project save, tox changes.
 - [PLAN](PLAN.md): terms, decisions, phases, findings.

@@ -40,6 +40,20 @@ Value math, device start and drivers. Driver table: [formats.md](formats.md#driv
 - Map, pages, auto group and fader and button positions stay.
 - `Reload` also restarts the device.
 
+## Display text
+
+- Resting text: the stationary display, three lines (`core/display.py`, `titleLines`).
+- Line 1: the current preset; `Live` without one (`LIVE`).
+- Line 2: `Page <page> / <pages>`; the count includes a draft page shown.
+- Line 3: the page note: `Draft`, `Empty` or nothing.
+- `Flush` composes it; `Device.show` sends it when a line changed, after states and positions.
+- Updates: page or page count change, preset recall, new, rename, delete, undo.
+- Sent again after start, readiness change, reconnect and `Relight` (`forget`).
+- Temporary text: name and value of an encoder or fader, on touch or change.
+- The device shows and times out the temporary text (feature control 113); the host sends no timer.
+- No truncation: characters outside ASCII 20-7E hex become `?`.
+- A driver without a display (`Generic`) returns no `title` messages.
+
 ## Drivers
 
 - A driver is a module (`lcxl3`) or an object (`Generic`).

@@ -24,6 +24,8 @@ Adjust parameters from the screen map: a cell acts like its control on the devic
 - Wheel and double click work there too; elsewhere the cell keeps its `Edit` gestures.
 - Unbound cells have no hit area. Off: no hit areas; `view` ignores `drive` in `Edit`.
 - The cursor of the gesture shows over the hit area only.
+- Over the hit area the cell shows the value hover, not the cell hover ([screen map](screen-map.md#hover)).
+- The Web Render TOP draws no cursor: the value hover is the only sign there.
 - A drag goes on beyond the panel: in `Edit` the host also sends `pointer` while held.
 
 ## Write path
@@ -68,7 +70,7 @@ flowchart TD
 ## Undo
 
 - Live value writes (device, page) are no undo steps.
-- Preset recall and reset are one undo step each; other preset actions are none.
+- Preset recall, reset and delete are one undo step each; other preset actions are none.
 - `Plan` gains `values` (before, after) and the current preset: shared by recall and reset.
 
 ## Fine adjustment

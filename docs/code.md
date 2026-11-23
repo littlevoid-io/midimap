@@ -11,7 +11,8 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `rows` | `Row`, `parseMap`, `toCells`, `renamed`, `pinned`, `withPage`, `withoutPage` |
 | `events` | `Input`, `Write`, `Action`, `State` |
 | `params`, `values` | `Param`, `Binding`; value math |
-| `pages` | `bindings`, `layered`, `shown` |
+| `pages` | `bindings`, `layered`, `shown`, `pageNote` |
+| `display` | `titleLines`: resting text of the device display; `LIVE` |
 | `automap` | `Group`, `lay`, `settled`, `gathered`, `joined` |
 | `edit` | `assign`, `clear`, `colored`, `grouped`, `packed`, `shifted`, `remapped` |
 | `colors` | `PALETTE`, `fresh`, `tinted` |
@@ -28,7 +29,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `paths` | `collapsed`: a path relative to the project folder |
 | `presets` | Values file: `parseValues`, `valueCells`, `formatted`, `captured`, `writes`, `renamedPreset` |
 | `marks` | `differs`, `changedTargets`, `sameRows`, recall warnings (`missed`, `kept`, `warned`), `lighted` |
-| `names` | Preset names: `listed`, `nameNote`, `freeName`, `stepped` |
+| `names` | Preset names: `LIVE`, `listed`, `nameNote`, `numberedName`, `freeName`, `copyName`, `stepped` |
 
 ## drivers/ (no TouchDesigner)
 
@@ -58,11 +59,12 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `writes` | `applied`: the write loop of `Apply`; returns the skipped targets |
 | `pars` | Page `Surface`: sections, enable expressions, `MODES` of `Mode` |
 | `controls` | Page `Controls`: one par per control, `controlPar`, `controlLayout` |
-| `files` | Preset files: `readPreset`, `writePreset` (atomic), `removePreset`, `movePreset`, `renamePreset` |
+| `files` | Preset files: `readPreset`, `writePreset` (atomic), `removePreset`, `movePreset`, `renamePreset`, `renamePresets` |
 | `captures` | `capture`: the values of found, writable, capturable targets |
-| `marks` | `Marks`: `changed` cells, `differs`, recall warnings, lit `preset.<name>` buttons |
-| `library` | `Library`: the folder, current preset in memory, `create`, `save`, `rename`, `delete` |
-| `presets` | `Presets(Library)`: `recall`, `reset`, `revert`, `act`, `pick` as plans; `settle`, `retarget` |
+| `marks` | `Marks`: `changed` cells, `differs` (par `Marks`), recall warnings, lit `preset.<name>` buttons |
+| `folder` | `Folder`: path, listing, `keepLive`, file writes, deleted files, `retarget` |
+| `library` | `Library(Folder)`: current preset in memory, `create`, `duplicate`, `save`, `saveProject`, `rename` |
+| `presets` | `Presets(Library)`: `recall`, `reset`, `revert`, `remove`, `act`, `pick` as plans; `settle` |
 
 ## Root of the folder
 
@@ -83,16 +85,16 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `panel.py` | `Panel`: mouse and wheel of the panel for the page; `pointer` while held |
 | `drops.py` | Dropped items and protocol edits as plans |
 | `panels.py`, `sorts.py`, `restores.py` | `openParameters`, `unsorted`, `restorable` |
-| `presets.py` | Preset recall, reset and file actions of the page; preset fields of `state`, `bindings` |
+| `presets.py` | Preset recall, reset, delete and file actions of the page; preset fields of `state` |
 | `notes.py`, `qr.py`, `rebuild.py` | Footer notes of a drop, `qrImage`, `Maprebuild` |
 | `view.html`, `error.html` | The built page; the error page |
 
 ## web/src
 
 - `state/`: `host`, `map`, `lasso`, `preview`, `drag`, `pages`, `messages`, `geometry`, `names`, `keys`, `pointer`, `drive`.
-- Indicators: `pickup.ts`, `touch.ts`, `state/positions`, `state/touch`.
+- Indicators: `pickup.ts` (pickup, virtual knob), `touch.ts`, `state/positions`, `state/touch`.
 - Geometry: `zones.ts`, `geometry.ts`, `plate.ts`, `outline.ts`; edits of a drag: `edits.ts`.
-- Lights: `lights.ts`, `arcs.ts`, `tones.ts`, `flare.ts`, `cells.ts`, `overview.ts`.
+- Lights: `lights.ts`, `arcs.ts`, `tones.ts`, `flare.ts`, `lights.css`, `cells.ts`, `overview.ts`.
 - Curves: `easing.ts`, `curves.ts`. Tests: `web/tests/`.
 - `components/`: `MapHeader`, `PageOverview`, `MapGrid`, `ControlCell` and faces, `TabBar` and parts, `MapFooter`.
 
@@ -101,7 +103,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 - `profiles/`: device profiles. `spec/protocol.json`: messages.
 - `spec/palette.json`: colors of `core/colors.py`, compared by a test.
 - `spec/vectors.json`: cases shared with the web port.
-- Vector keys: values, curves, texts, session, XL3 bytes, auto-map, shifts, edits, snapshot, bindings, preview, messages.
+- Vector keys: values, curves, texts, session, XL3 bytes, titles, auto-map, shifts, edits, snapshot, bindings, preview, messages.
 - Preset keys: `presetValues`, `presetDiffers`, `presetNames`, `presetSteps`, `presetRenames`.
 - `session`: a case has `bindings`, `values` and `steps`; a binding lists only cells unlike `binding()` of `tests/surface_helpers.py`.
 - A step: `input` (control, value, relative) or `drive` (control, position), optional `set` (values first), `results`, optional `pickup`.
