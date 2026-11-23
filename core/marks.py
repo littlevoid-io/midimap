@@ -1,5 +1,5 @@
 """Marks of the current preset without TouchDesigner (`docs/presets.md`): which values and maps differ from it, the
-warnings of a recall, and the `preset.<name>` buttons lit while their preset is current."""
+warnings of a recall, and the lit preset buttons."""
 from __future__ import annotations
 
 from collections import Counter
@@ -14,6 +14,8 @@ from littlelib.midi.surface.core.values import TOLERANCE, nearest
 
 # Why a recall could not apply a value: its par is not found, or an expression or an export drives it.
 MISSING, DRIVEN = "missing", "driven"
+# Actions whose buttons are lit while the surface differs from the current preset.
+CHANGES = ("preset.save", "preset.reset")
 
 
 class Missed(NamedTuple):
@@ -66,10 +68,18 @@ def warned(misses: Iterable[Missed], live: Iterable[Row]) -> dict[str, str]:
     return controls
 
 
-def lighted(states: list[State], current: str) -> list[State]:
-    """`states` with each `preset.<name>` button lit as a toggle: on while that preset is current."""
-    return [state._replace(position=float(presetName(state.target) == current), light=Light("toggle"))
-            if presetName(state.target) else state for state in states]
+def lighted(states: list[State], current: str, differs: bool) -> list[State]:
+    """`states` with the preset buttons lit as toggles: `preset.<name>` on while that preset is current, `preset.save`
+    and `preset.reset` while the surface `differs` from the current preset."""
+    return [_lit(state, current, differs) for state in states]
+
+
+def _lit(state: State, current: str, differs: bool) -> State:
+    name = presetName(state.target)
+    if not name and state.target not in CHANGES:
+        return state
+    on = name == current if name else differs
+    return state._replace(position=float(on), light=Light("toggle"))
 
 
 def _naming(rows: list[Row], target: str) -> tuple[Row, ...]:

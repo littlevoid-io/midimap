@@ -11,7 +11,8 @@ from littlelib.midi.surface.core.rows import ACTIONS, PRESET
 SUFFIXES = (".map.tsv", ".values.tsv")
 # Characters a file stem cannot hold.
 INVALID = '\\/:*?"<>|'
-# Names a `preset.<name>` action cannot reach: `preset.next`, `preset.previous` are actions of their own.
+# Names a `preset.<name>` action cannot reach (`next`, `previous`, `new`, `save`, `reset`): those are actions of their
+# own. A rename to one is refused; a file with such a stem still lists and recalls, but no target binds it by name.
 RESERVED = tuple(action.removeprefix(PRESET) for action in ACTIONS if action.startswith(PRESET))
 # The stem of the files of the live state; the underscore keeps it apart from user names and sorts it first.
 LIVE = "_live"

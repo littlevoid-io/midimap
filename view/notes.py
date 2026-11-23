@@ -15,6 +15,8 @@ if TYPE_CHECKING:
 
 # The note of an edit of something pinned.
 PINNED = "Pinned: unpin to change"
+# The note of a drop of an action par on a control other than a button.
+BUTTONS = "Actions go on buttons"
 
 
 def noted(surface: SurfaceExt, items: Dropped | None) -> str:

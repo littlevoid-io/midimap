@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from littlelib.midi.surface.comp.controls import CONTROLS_PAGE
 from littlelib.midi.surface.comp.pars import LED_PARS
+from littlelib.midi.surface.core.events import Action
+from littlelib.midi.surface.core.rows import ACTION_PARS
 from littlelib.midi.surface.surface import SurfaceExt
 from littlelib.midi.surface.view.view import ViewExt
 from littlelib.utils.extensions.extensions import requireExtension
@@ -14,8 +16,14 @@ SHOWN = ("Presetfolder", "Marks")
 
 
 def onPulse(par: Par) -> None:
+    """`Reload` restarts the device. A par of page `Actions` runs its action as a device button does; then the screen
+    map gets the state, as a save may change only `differs`."""
+    surface = requireExtension(par.owner, SurfaceExt)
     if par.name == "Reload":
-        requireExtension(par.owner, SurfaceExt).Load(restart=True)
+        surface.Load(restart=True)
+    elif par.name in ACTION_PARS:
+        surface.Apply([Action(ACTION_PARS[par.name])])
+        requireExtension(par.owner.opex("view"), ViewExt).Send()
 
 
 def onValueChange(par: Par, prev) -> None:

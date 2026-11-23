@@ -36,13 +36,18 @@ class Edits:
         self._map = mapping
 
     def assign(self, start: str, pars: list[Par], insert: bool = False) -> Plan | None:
-        """Binds `pars` to `start` and the controls of its kind after it, in place of what is bound there (also an auto row);
-        `insert` moves those bindings down instead (nothing happens without room). Pinned controls are skipped. A par
-        that has a row on the page keeps its cells: its group and color. The new rows share one color (`colors`).
-        Pars without a number and pars of the surface are left out."""
-        before, page, root, pins = self._map.state(), self._map.page(), self._map.root(), pinned(self._map.rows)
+        """Binds the targets of `pars` from `start` on (`place`). Pars without a number and pars of the surface are
+        left out."""
+        root = self._map.root()
         outside = [par for par in pars if not within(self._comp, par.owner)]
-        targets = [address(root, par) for par in outside if describe("", par) is not None]
+        return self.place(start, [address(root, par) for par in outside if describe("", par) is not None], insert)
+
+    def place(self, start: str, targets: list[str], insert: bool = False, name: str = "Map parameter") -> Plan | None:
+        """Binds `targets` (parameters or actions) to `start` and the controls of its kind after it, in place of what
+        is bound there (also an auto row); `insert` moves those bindings down instead (nothing happens without room).
+        Pinned controls are skipped. A target that has a row on the page keeps its cells: its group and color. The new
+        rows share one color (`colors`). `name`: the undo step."""
+        before, page, pins = self._map.state(), self._map.page(), pinned(self._map.rows)
         moves = shifted(self._map.controls, self._map.bound(page), start, len(targets), pins) if insert else {}
         if moves is None or not targets:
             return None
@@ -52,7 +57,7 @@ class Edits:
         added = [row for row in rows if row not in kept]
         for row in added:
             self._map.auto.clear(row.control, page)
-        return plan(self._map, "Map parameter", before, tinted(rows, added, self._map.controls, page))
+        return plan(self._map, name, before, tinted(rows, added, self._map.controls, page))
 
     def move(self, source: str, control: str, insert: bool = False) -> Plan | None:
         """Moves the binding of `source` to `control`, in place of the binding there; `insert` moves the bindings from

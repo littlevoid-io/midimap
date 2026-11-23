@@ -1,4 +1,4 @@
-"""Help texts of the pars of the `Surface` page."""
+"""Help texts of the pars of the `Surface` and `Actions` pages."""
 from __future__ import annotations
 
 HELP = {
@@ -53,3 +53,16 @@ HELP = {
     "Marks": "On: controls that differ from the current preset are marked on the screen map, and a dot shows beside "
              "its name. Off: no change marks; recall warnings still show.",
 }
+# Page `Actions`: what a pulse does; a drop of the par on a button of the screen map binds its action (`DROP`).
+DROP = " Drop it on a button of the screen map to bind the action there."
+HELP |= {name: text + DROP for name, text in {
+    "Pagenext": "Show the next page, up to the empty page after the last one.",
+    "Pageprevious": "Show the page before.",
+    "Pageadd": "Add an empty page after the page shown and show it.",
+    "Pageremove": "Remove the page shown: its rows go, later pages move back.",
+    "Presetnext": "Recall the next preset by name; from the live state the first.",
+    "Presetprevious": "Recall the previous preset by name; from the live state the last.",
+    "Presetnew": "Save the surface as a new preset (`preset01`, `preset02`, ...), which becomes current.",
+    "Presetsave": "Save the surface into the current preset. Does nothing in the live state.",
+    "Presetreset": "Recall the current preset: map and values. Does nothing in the live state.",
+}.items()}

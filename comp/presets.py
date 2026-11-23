@@ -53,8 +53,12 @@ class Presets(Library):
 
     def act(self, action: str) -> Plan | None:
         """A device action: `preset.next`, `preset.previous` recall the next or previous named preset (from the live
-        state the first or the last), `preset.<name>` the preset `name`."""
+        state the first or the last), `preset.<name>` the preset `name`, `preset.reset` the current one. `preset.new`
+        and `preset.save` are file actions (`create`, `save`): no plan."""
         self._list()
+        own = {"preset.new": self.create, "preset.save": self.save, "preset.reset": self.reset}.get(action)
+        if own is not None:
+            return own()
         step = STEPS.get(action)
         name = presetName(action) if step is None else stepped(self.names, self.current, step)
         return self.recall(name) if name else None
@@ -82,8 +86,7 @@ class Presets(Library):
         return self.recall(self.current, "Reset preset") if self.current else None
 
     def revert(self, targets: Iterable[str]) -> Plan | None:
-        """The plan of a reset of `targets` (of a control, the selection or a group): their values go back to those of
-        the current preset. None without a target that has one."""
+        """A plan that resets `targets` (a control, the selection, a group) to the current preset; None without one."""
         wanted = [target for target in dict.fromkeys(targets) if target in self._values]
         if not wanted:
             return None
@@ -105,8 +108,7 @@ class Presets(Library):
         return None if planned is None else planned._replace(removed=removed)
 
     def settle(self, planned: Plan, forward: bool) -> None:
-        """Applies a plan with values or a deleted preset, or its undo (`forward` False) (`Undo.commit`): the deleted
-        files first, then the values of a recall or a reset (`_recalled`)."""
+        """Applies a plan with values or a deleted preset, or its undo (`forward` False): files first, then values."""
         if not self._map.live():
             return
         if planned.removed is not None:
@@ -118,8 +120,7 @@ class Presets(Library):
         self._recalled(planned.after if forward else planned.before, planned.values[forward], preset)
 
     def bound(self) -> None:
-        """After a bind (`SurfaceExt.Bind`): renames the live map followed reach the preset files, and the map is
-        compared with the preset's map."""
+        """After a bind (`SurfaceExt.Bind`): the renames it followed reach the preset files; the map is compared."""
         if self.current in self.retarget(self._map.renames):
             self._load(self.current)
         self.marks.compare()
@@ -145,5 +146,4 @@ class Presets(Library):
 
     def _last(self, rows: list[Row]) -> int:
         """The page shown, limited to the last page of `rows` and the auto group."""
-        auto = [row for group in self._map.auto.groups() for row in group.rows]
-        return min(self._map.page(), pageCount(rows + auto))
+        return min(self._map.page(), pageCount(rows + [row for group in self._map.auto.groups() for row in group.rows]))

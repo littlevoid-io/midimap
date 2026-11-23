@@ -6,7 +6,8 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 import littlelib.td as td
 from littlelib.midi.surface.comp.plans import changed, refused
-from littlelib.midi.surface.view.notes import PINNED, fixed, noted
+from littlelib.midi.surface.core.rows import ACTION_PARS
+from littlelib.midi.surface.view.notes import BUTTONS, PINNED, fixed, noted
 from littlelib.midi.surface.view.presets import recalled
 
 if TYPE_CHECKING:
@@ -64,10 +65,23 @@ def planned(surface: SurfaceExt, edit: Edit, items: Dropped | None, selected: li
 
 
 def land(surface: SurfaceExt, items: Dropped, control: str, insert: bool) -> Plan | None:
-    """Operators are written to the map as groups from `control` on (none: the first control), pars are bound to it."""
+    """Operators are written to the map as groups from `control` on (none: the first control). Action pars of the
+    surface (page `Actions`) bind their actions (`placed`); other pars are bound to the control."""
     if items.sources:
         return surface.Groups.add(items.sources, control)
-    return surface.Edits.assign(control, items.pars, insert) if control else None
+    if not control:
+        return None
+    comp = surface.ownerComp
+    actions = [ACTION_PARS[par.name] for par in items.pars if par.owner == comp and par.name in ACTION_PARS]
+    return placed(surface, actions, control, insert) if actions else surface.Edits.assign(control, items.pars, insert)
+
+
+def placed(surface: SurfaceExt, actions: list[str], control: str, insert: bool) -> Plan | None:
+    """Binds `actions` from `control` on; a control other than a button refuses them, with a note."""
+    kinds = {item.name: item.kind for item in surface.Map.controls}
+    if kinds.get(control) != "button":
+        return refused(surface.Map, BUTTONS)
+    return surface.Edits.place(control, actions, insert, "Map action")
 
 
 def acted(surface: SurfaceExt, edit: Act, selected: list[str]) -> Plan | None:

@@ -1,6 +1,6 @@
 """Marks of the current preset on the `surface` COMP (`docs/presets.md`): values that differ from it, a map that
-differs, recall warnings and lit `preset.<name>` buttons. A flush reads target values only, no file. The par `Marks`
-off hides the change marks (`changed`, `differs`); recall warnings stay."""
+differs, recall warnings and lit preset buttons. A flush reads target values only, no file. The par `Marks` off hides
+the change marks (`changed`, `differs`, lit `preset.save` and `preset.reset`); recall warnings stay."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -37,8 +37,9 @@ class Marks:
         self._values: dict[str, str] = {}
         self._misses: list[Missed] = []
         self._mapDiffers = False
-        # A value or the map differs from the current preset (false in the live state and with `Marks` off); set by
-        # each flush.
+        # The targets whose value differs from the current preset, and whether a value or the map differs (false in
+        # the live state and with `Marks` off); set by each flush (`lit`).
+        self._changed: set[str] = set()
         self.differs = False
 
     def set(self, current: str, rows: list[Row] | None, values: dict[str, str]) -> None:
@@ -56,15 +57,17 @@ class Marks:
         self._misses = missed(skipped, self._map.targets, self._map.rows)
 
     def lit(self, states: list[State]) -> list[State]:
-        return lighted(states, self.current)
+        """Compares the values with the preset (while `Marks` is on) and sets `differs`, then lights the preset
+        buttons of `states`."""
+        shown = bool(self.current) and bool(self._comp.par.Marks.eval())
+        self._changed = changedTargets(self._reads(), self._values, self._map.params) if shown else set()
+        self.differs = shown and (self._mapDiffers or bool(self._changed))
+        return lighted(states, self.current, self.differs)
 
     def cells(self, profile: list[Control], states: list[State]) -> list[list[str]]:
-        """The state table with the marks of the page shown: controls whose first binding differs from the preset
-        (while `Marks` is on), and recall warnings. Sets `differs`."""
-        shown = bool(self.current) and bool(self._comp.par.Marks.eval())
-        changed = changedTargets(self._reads(), self._values, self._map.params) if shown else set()
-        self.differs = shown and (self._mapDiffers or bool(changed))
-        controls = {state.control for state in states if state.target in changed}
+        """The state table with the marks of the page shown: controls whose first binding differed from the preset at
+        the last `lit`, and recall warnings."""
+        controls = {state.control for state in states if state.target in self._changed}
         return stateCells(profile, states, controls, self._warnings())
 
     def _reads(self) -> dict[str, float]:

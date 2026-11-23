@@ -19,7 +19,11 @@ MODES = ("range", "toggle", "pulse")
 PARAMETER = ":"
 # Action and its default label. Any other `preset.<name>` recalls the preset `name`, labeled with it.
 ACTIONS = {"page.next": "Next page", "page.previous": "Previous page", "page.add": "Add page",
-           "page.remove": "Remove page", "preset.next": "Next preset", "preset.previous": "Previous preset"}
+           "page.remove": "Remove page", "preset.next": "Next preset", "preset.previous": "Previous preset",
+           "preset.new": "New preset", "preset.save": "Save preset", "preset.reset": "Reset preset"}
+# The pulse par of each action on the page `Actions` of the surface COMP (`Pagenext`): a pulse runs the action, a
+# drop of the par on a button binds it.
+ACTION_PARS = {action.replace(".", "").capitalize(): action for action in ACTIONS}
 PRESET = "preset."
 COLOR = re.compile(r"[0-9a-f]{6}$")
 # The `pin` cell of a pinned row.
