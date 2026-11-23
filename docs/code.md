@@ -43,8 +43,11 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 | Module | Content |
 |---|---|
+| `binder` | `Binder`, base of `SurfaceExt`: the parts; `Bind`, `Receive`, `Drive`, `Apply`, `Poll`, `Flush` |
+| `hardware` | `Hardware`: profile, page `Controls`, `Session`, `Device`; `read`, `take`, `decode`, `show` |
 | `help` | Help texts of the pars |
-| `mapping` | `Mapping`: `table_map`, target pars, `resolve`, `paged`, `poll`, `state`, `apply` |
+| `rows` | `Rows`, base of `Mapping`: `table_map` rows read back after a write, auto group, `state`, `apply`, `unchanged`, `page` |
+| `mapping` | `Mapping(Rows)`: target pars, `retarget`, `resolve`, `paged`, `poll` |
 | `edits` | `Edits`: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen`, `restore` as plans |
 | `groups` | `Groups`: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; auto group `restart`, `resort`, `release` |
 | `plans` | `Plan`, `plan`, `changed`; a plan can show a page |
@@ -53,12 +56,13 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `pins` | `Pins`: `bindings`, `group`; a refused pin is a plan with a `note` |
 | `joins` | `Joins`: new pars of operators with a group |
 | `followed` | `Followed`: the auto group, `offered` pars |
-| `device` | `Device`: driver, start, readiness, `reconnect`, feedback |
+| `device` | `Device`: start, readiness, `reconnect`, feedback |
+| `driver` | `Driver`: the driver of `Driver` or of `in_driver`; `settings`, `configure`, `relative`, `current` |
 | `ports` | `Ports`: `table_device`, whether the MIDI operators opened the ports |
 | `targets` | `find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill` |
 | `writes` | `applied`: the write loop of `Apply`; returns the skipped targets |
 | `pars` | Page `Surface`: sections, enable expressions, `MODES` of `Mode`; page `Actions` |
-| `controls` | Page `Controls`: one par per control, `controlPar`, `controlLayout` |
+| `controls` | Page `Controls`: one par per control, `controlPar`, `controlLayout`; `laidOut` skips a rebuild |
 | `files` | Preset files: `readPreset`, `writePreset` (atomic), `removePreset`, `movePreset`, `renamePreset`, `renamePresets` |
 | `captures` | `capture`: the values of found, writable, capturable targets |
 | `marks` | `Marks`: `changed` cells, `differs` (par `Marks`), `stale`, recall warnings, lit `preset.<name>` buttons |
@@ -69,7 +73,9 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 ## Root of the folder
 
-- `surface.py`: `SurfaceExt` (`Load`, `Bind`, `Receive`, `Drive`, `Apply`, `Flush`, `Poll`, `Reconnect`).
+- `surface.py`: `SurfaceExt(Binder)`: `Load`, `Changed`, `Start`, `Reconnect`, `Relight`, `Save`.
+- `Changed`: a table of `datexec_tables`; `table_map` holding the rows bound loads nothing.
+- An edit writes `table_map` and binds at once: one bind per edit and per recall.
 - `Apply`: the one write entry of values and actions ([values.md](values.md#write-path)).
 - `Drive`: a control input from the page; `ViewExt` calls it in `perform`, in `edit` with `Editdrive`.
 - `SurfaceExt` members: `Map`, `Edits`, `Groups`, `Pages`, `Pins`, `Presets`, `Undo`.
@@ -80,6 +86,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | Module | Content |
 |---|---|
 | `view.py` | `ViewExt` |
+| `messages.py` | `Messages`: page messages (`ToHost`) applied to the surface; `selected` |
 | `clients.py` | The connected pages |
 | `access.py` | No TouchDesigner: the HTTP answer, the key check |
 | `drags.py` | `Drags`: TouchDesigner items dragged over the panel and dropped |

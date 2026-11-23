@@ -9,7 +9,8 @@ from littlelib.midi.surface.core.preview import Live, changes
 
 if TYPE_CHECKING:
     from littlelib.midi.surface.comp.files import Texts
-    from littlelib.midi.surface.comp.mapping import Mapping, State
+    from littlelib.midi.surface.comp.mapping import Mapping
+    from littlelib.midi.surface.comp.rows import State
     from littlelib.midi.surface.core.protocol import Change
     from littlelib.midi.surface.core.rows import Row
 

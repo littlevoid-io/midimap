@@ -53,13 +53,14 @@ sequenceDiagram
   G->>V: edit
   V->>H: plan
   H->>M: undo step, new rows
-  M-->>H: load and bind
+  H->>H: bind
   H->>G: bindings, then state
 ```
 
 - `state`: the page shown, with values; sent on every `Flush`.
 - `bindings`: every page, without values; sent on every `Bind`.
 - An edit is a `Plan` (map before and after) without side effects.
+- An applied plan writes `table_map` and binds at once; `datexec_tables` then loads nothing.
 - `Undo.commit` applies a plan as one step of the TouchDesigner undo stack.
 
 ## Where data lives
@@ -79,8 +80,8 @@ sequenceDiagram
 
 ```
 table_profile, in_profile ── switch_profile ─┐
-in_driver ───────────────────────────────────┼─ datexec_tables ── SurfaceExt.Load
-table_map ───────────────────────────────────┘
+in_driver ───────────────────────────────────┼─ datexec_tables ── SurfaceExt.Changed ── SurfaceExt.Load
+table_map ───────────────────────────────────┘   (not for table_map holding the rows bound: an edit binds at once)
 execute_devices ── SurfaceExt.Reconnect ── Device.reconnect ── SurfaceExt.Load (30 frames later)
 midiin ── midiin_callbacks ── SurfaceExt.Receive ── SurfaceExt.Apply ── targets; preset fields changed ── ViewExt.Send
 parexec_surface (control pars, setup pars) ── SurfaceExt.Flush / Bind ── midiout

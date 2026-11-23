@@ -11,11 +11,20 @@ if TYPE_CHECKING:
 
 CONTROLS_PAGE = "Controls"
 KINDS = {"encoder": "Encoders", "fader": "Faders", "button": "Buttons"}
+# The pars of the page in order: name, header label (None: the par of a control), separator above.
+Layout = dict[str, tuple[str | None, bool]]
+Listed = list[tuple[str, str | None, bool]]
 
 
 def controlPar(control: str) -> str:
     """Name of a control's par on the `Controls` page (`k1` -> `K1`)."""
     return control.capitalize()
+
+
+def bindExpression(owner: str, name: str) -> str:
+    """`bindExpr` of a control par bound to par `name` of the operator at path `owner`. None while no operator is
+    there: a renamed owner is bound again by `opexec_targets` without an error in between."""
+    return f"op('{owner}').par.{name} if op('{owner}') else None"
 
 
 def section(control: Control) -> tuple[str, int]:
@@ -26,25 +35,34 @@ def section(control: Control) -> tuple[str, int]:
 
 def buildControls(params: ParamManager, controls: list[Control]) -> None:
     """One Float par per control on the `Controls` page, in profile order, with a header where the kind changes and a
-    separator where the section changes. Pars of other controls are removed."""
+    separator where the section changes. Pars of other controls are removed. A page laid out already is left alone:
+    a rebuild resets the labels the binds set, and a frame that changes a par definition stalls about 100 ms."""
     page = params.ensurePage(CONTROLS_PAGE, setToCurrent=False)
     layout = controlLayout(controls)
-    for par in list(page.pars):
-        if par.name not in layout:
-            par.destroy()
-    for name, (label, separated) in layout.items():
-        if label is None:
-            params.ensureParameter(page, name, "Float", 0.0, startSection=separated)
-        else:
-            params.ensureParameter(page, name, "Header", label=label, startSection=separated)
-    sortPage(page, *layout)
+    listed = [(par.name, par.label if par.style == "Header" else None, par.startSection) for par in page.pars]
+    if not laidOut(listed, layout):
+        for par in list(page.pars):
+            if par.name not in layout:
+                par.destroy()
+        for name, (label, separated) in layout.items():
+            if label is None:
+                params.ensureParameter(page, name, "Float", 0.0, startSection=separated)
+            else:
+                params.ensureParameter(page, name, "Header", label=label, startSection=separated)
+        sortPage(page, *layout)
     sortPages(params.ownerComp, "Surface", CONTROLS_PAGE)
 
 
-def controlLayout(controls: list[Control]) -> dict[str, tuple[str | None, bool]]:
+def laidOut(listed: Listed, layout: Layout) -> bool:
+    """True when the pars of the page (`listed`: name, label of a header else None, separator above) are those of
+    `layout`, in its order."""
+    return listed == [(name, label, separated) for name, (label, separated) in layout.items()]
+
+
+def controlLayout(controls: list[Control]) -> Layout:
     """The pars of the `Controls` page in order. Each with the label of a header (None: the par of a control), and
     whether a separator is drawn above it."""
-    layout: dict[str, tuple[str | None, bool]] = {}
+    layout: Layout = {}
     previous: Control | None = None
     for control in controls:
         if previous is None or previous.kind != control.kind:

@@ -1,0 +1,91 @@
+"""The parts of `SurfaceExt` and its live path: the page shown bound, input applied to the targets, feedback sent.
+Loading and the device lifecycle: `surface.py`."""
+from __future__ import annotations
+
+import littlelib.td as td
+from littlelib.midi.surface.comp.edits import Edits
+from littlelib.midi.surface.comp.groups import Groups
+from littlelib.midi.surface.comp.hardware import Hardware
+from littlelib.midi.surface.comp.joins import Joins
+from littlelib.midi.surface.comp.mapping import Mapping
+from littlelib.midi.surface.comp.pages import Pages
+from littlelib.midi.surface.comp.pins import Pins
+from littlelib.midi.surface.comp.presets import Presets
+from littlelib.midi.surface.comp.targets import bindControls, fill, read
+from littlelib.midi.surface.comp.undo import Undo
+from littlelib.midi.surface.comp.writes import acted, applied
+from littlelib.midi.surface.core.display import titleLines
+from littlelib.midi.surface.core.events import Action, Input, Write
+from littlelib.midi.surface.core.snapshot import bindingCells
+from littlelib.midi.surface.drivers.generic import Message, Report
+from littlelib.utils.extensions.little_ext import LittleExt
+
+
+class Binder(LittleExt):
+    """`Bind` makes one page live and fills `table_bindings`, `Apply` writes values and runs actions, `Flush` sends
+    feedback and fills `table_state`. `Map` holds the map; `Edits`, `Groups`, `Pages` and `Pins` plan edits, `Undo`
+    commits them."""
+
+    def __init__(self, ownerComp: COMP):
+        super().__init__(ownerComp)
+        self._hardware = Hardware(ownerComp, self._params)
+        self.Map = Mapping(ownerComp, self.Bind)
+        self.Edits = Edits(ownerComp, self.Map)
+        self.Groups = Groups(ownerComp, self.Map)
+        self.Pages = Pages(self.Map)
+        self.Pins = Pins(self.Map, self.Groups)
+        self.Presets = Presets(ownerComp, self.Map, self.Apply, self.Flush)
+        self.Undo = Undo(ownerComp, self.Map, self.Presets.settle)
+        self._joins = Joins(ownerComp, self.Map)
+
+    def Bind(self) -> None:
+        """Makes the page of `Page` live: session bindings, control pars, then a flush. Fills `table_bindings`."""
+        paged, page = self.Map.paged(), self.Map.page()
+        self.Presets.bound()
+        fill(self.ownerComp.opex("table_bindings").asType(td.tableDAT), bindingCells(paged))
+        self._hardware.session.bind(paged[page - 1])
+        bindControls(self.ownerComp, self._hardware.controls, paged[page - 1], self.Map.targets)
+        self.Flush()
+
+    def Receive(self, message: Message) -> None:
+        """One device message (`midiin`): a report that changes readiness binds again; input applies while ready."""
+        event, device = self._hardware.decode(message), self._hardware.device
+        if isinstance(event, Report):
+            if device.report(event):
+                self.Bind()
+            return
+        if event is not None and device.ready:
+            self.Apply(self._hardware.session.input(event, self._read))
+
+    def Drive(self, control: str, value: float) -> list[str]:
+        """A control input from the page (`docs/values.md`): a position 0..1, a button 1 pressed and 0 released. Works
+        without a device. Returns the targets skipped."""
+        return self.Apply(self._hardware.session.drive(Input(control, value), self._read))
+
+    def Apply(self, results: list[Write | Action]) -> list[str]:
+        """The one write entry: values in par units to the targets of the current map, actions through `Undo.commit`
+        (`docs/values.md`). No undo step for the values; works without a device. Returns the targets skipped."""
+        skipped = applied(results, self.Map.targets, lambda name: self.Undo.commit(acted(name, self.Pages, self.Presets)))
+        self.Flush()
+        return skipped
+
+    def Poll(self) -> None:
+        """A tick of `lfo_poll`: follows the selection, binds a changed operator, joins new pars, flushes stale marks."""
+        self.Map.poll()
+        self.Undo.commit(self._joins.check())
+        if self.Presets.marks.stale():
+            self.Flush()
+
+    def Flush(self) -> None:
+        """Sends what changed since the last flush, the device title too: the current preset and the page. A removed
+        target binds the page again first."""
+        if not all(par.valid for par in self.Map.targets.values()):
+            self.Bind()
+            return
+        states = self.Presets.marks.lit(self._hardware.session.states(self._read))
+        cells = self.Presets.marks.cells(self._hardware.profile, states)
+        fill(self.ownerComp.opex("table_state").asType(td.tableDAT), cells)
+        self._hardware.show(states, titleLines(self.Presets.current, self.Map.rows, self.Map.auto.groups(), self.Map.page()))
+
+    def _read(self, target: str) -> float:
+        return read(self.Map.targets[target])

@@ -4,24 +4,21 @@ import json
 from typing import Any
 
 from littlelib.midi.surface.comp.targets import cells
-from littlelib.midi.surface.core.protocol import Act, Drive, Switch, ToHost, Update
 from littlelib.midi.surface.core.snapshot import bound, snapshot
 from littlelib.midi.surface.surface import SurfaceExt
 from littlelib.midi.surface.view.access import answer, respond
 from littlelib.midi.surface.view.clients import Clients
 from littlelib.midi.surface.view.drags import Drags
-from littlelib.midi.surface.view.drops import answered, planned
+from littlelib.midi.surface.view.messages import Messages, selected
 from littlelib.midi.surface.view.panel import Panel
-from littlelib.midi.surface.view.panels import openParameters
 from littlelib.midi.surface.view.pins import unpinnable
-from littlelib.midi.surface.view.presets import performed, stated
+from littlelib.midi.surface.view.presets import stated
 from littlelib.midi.surface.view.rebuild import Rebuild
 from littlelib.midi.surface.view.restores import restorable
 from littlelib.midi.surface.view.share import Share
 from littlelib.midi.surface.view.sorts import unsorted
 from littlelib.utils.extensions.extensions import requireExtension
 from littlelib.utils.extensions.little_ext import LittleExt
-from littlelib.utils.params.params import setIfChanged
 
 HELP = {
     "Selected": "Controls selected on the map, separated by spaces.",
@@ -32,7 +29,7 @@ class ViewExt(LittleExt):
     """Screen map of the surface: a page in `webrender`, served by `webserver`. The messages are those of
     `core/protocol.py`. `Send` gives the page the state snapshot (`in_state`, the surface pars), `Publish` the bindings
     of every page (`in_bindings`) and the groups a sort would change; `Receive` applies its messages, answers its
-    previews and opens parameter dialogs; `Drags` takes the items dragged over the panel and dropped on it; `Panel`
+    previews and opens parameter dialogs (`messages.py`); `Drags` takes the items dragged over the panel and dropped on it; `Panel`
     hands it the mouse and the wheel of the panel. `Share` shows, opens and copies the address for another machine
     (`share.py`)."""
 
@@ -43,6 +40,7 @@ class ViewExt(LittleExt):
         self.Drags = Drags(self._clients.send, lambda: requireExtension(parent.Surface, SurfaceExt))
         self.Panel = Panel(ownerComp, self._clients.send, lambda: parent.Surface.par.Mode.eval() == "perform")
         self.Share = Share(ownerComp, lambda: parent.Surface.par.Mapurl.eval())
+        self._messages = Messages(ownerComp, self._clients.send, self.Send, self.Drags)
 
     def onInitTD(self) -> None:
         self.Build()
@@ -83,7 +81,7 @@ class ViewExt(LittleExt):
         device = extension.DeviceName()
         draft = extension.Map.page() > extension.Map.pages()
         self._clients.send(stated(extension, snapshot(state, int(surface.Page.eval()), int(surface.Pages.eval()),
-                                  self._selected(), surface.Status.eval(), device, surface.Mode.eval(),
+                                  selected(self.ownerComp), surface.Status.eval(), device, surface.Mode.eval(),
                                   bool(surface.Showhardwarepositions.eval()), bool(surface.Editdrive.eval()), draft)))
 
     def Publish(self) -> None:
@@ -95,48 +93,9 @@ class ViewExt(LittleExt):
         self.Send()
 
     def Receive(self, client: str, data: str) -> None:
-        """One message of a page (`ToHost`). A `preview` is answered with `changes`; an edit is applied."""
-        if client not in self._clients:
-            return
-        message: ToHost = json.loads(data)
-        surface = requireExtension(parent.Surface, SurfaceExt)
-        if message["type"] == "drive" or message["type"] == "switch":
-            self._perform(surface, message)
-            return
-        if message["type"] == "select":
-            setIfChanged(self.ownerComp.par.Selected, "val", " ".join(message["controls"]))
-            self.Send()
-        elif message["type"] == "page":
-            surface.Undo.commit(surface.Pages.turn(message["step"], extend=True))
-        elif message["type"] == "open":
-            openParameters(surface, message["target"], self._selected())
-        elif message["type"] == "preview":
-            self._clients.send(answered(surface, message, self.Drags.hovered, self._selected()))
-        elif message["type"] == "hit":
-            surface.Undo.commit(planned(surface, *self.Drags.landed(message), []))
-        elif not performed(surface, message, self.Send):
-            self._edit(surface, message)
-
-    def _perform(self, surface: SurfaceExt, message: Drive | Switch) -> None:
-        """`switch` sets `Mode` of the surface; `drive` drives a control in `perform`, and in `edit` while `Editdrive`
-        is on (the hit areas of the page drive in `edit`). A preset action it ran sends the state."""
-        pars = parent.Surface.par
-        if message["type"] == "switch":
-            setIfChanged(pars.Mode, "val", message["mode"])
-        elif pars.Mode.eval() == "perform" or pars.Editdrive.eval():
-            surface.Drive(message["control"], message["value"])
-            if surface.Presets.unsent():
-                self.Send()
-
-    def _edit(self, surface: SurfaceExt, message: Act | Update) -> None:
-        """Applies an edit of the map or of a preset. A preset edit also sends the state: the delete of a preset that
-        is not current changes no table the view watches."""
-        surface.Undo.commit(planned(surface, message, None, self._selected()))
-        if message["target"]["kind"] == "preset":
-            self.Send()
-
-    def _selected(self) -> list[str]:
-        return self.ownerComp.par.Selected.eval().split()
+        """One message of a page (`ToHost`, `messages.py`) from a client that was accepted."""
+        if client in self._clients:
+            self._messages.receive(requireExtension(parent.Surface, SurfaceExt), json.loads(data))
 
     def Key(self, key: str, character: str, ctrl: bool = False, shift: bool = False) -> None:
         """A key pressed while the panel has the focus, for the page: text typed into a field of it."""

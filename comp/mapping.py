@@ -1,62 +1,45 @@
-"""The map of the `surface` COMP: the rows of `table_map`, the auto group and the pars they name."""
+"""The map of the `surface` COMP: the pars the rows and the auto group name, and their bindings per page. The rows,
+the auto group and the page shown: `rows.py`."""
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
 from littlelib.midi.surface.comp.files import collapse
-from littlelib.midi.surface.comp.followed import Followed, Saved
-from littlelib.midi.surface.comp.targets import address, cells, describe, fill, find
-from littlelib.midi.surface.core.defaults import defaults
-from littlelib.midi.surface.core.pages import bindings, layered, missing, pageCount
-from littlelib.midi.surface.core.rows import Row, isAction, parseMap, renamed, toCells
+from littlelib.midi.surface.comp.rows import Rows
+from littlelib.midi.surface.comp.targets import address, describe, find
+from littlelib.midi.surface.core.pages import bindings, layered, missing
+from littlelib.midi.surface.core.rows import isAction, renamed
 from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from littlelib.midi.surface.core.params import Binding, Param
-    from littlelib.midi.surface.core.profile import Control
-
-# The rows of the map and the auto group: what an edit changes and an undo brings back.
-State = tuple[list[Row], Saved]
 
 
-class Mapping:
-    """New rows are written to `table_map`: `datexec_tables` then loads and binds again. Any other change (the auto
-    group lives in memory) calls `changed`. Edits: `comp/edits.py`."""
+class Mapping(Rows):
+    """Binds the rows and the auto group: `paged` finds the target pars and returns the bindings of every page. Edits:
+    `comp/edits.py`."""
 
     def __init__(self, ownerComp: COMP, changed: Callable[[], None]):
-        self._comp = ownerComp
-        self._changed = changed
-        self.rows: list[Row] = []
-        self.auto = Followed(ownerComp)
-        self.controls: list[Control] = []
+        super().__init__(ownerComp, changed)
         # Par of every parameter target that is found: of the rows (below `Root`), and of the auto-mapped operator.
         self.targets: dict[str, Par] = {}
         self.params: dict[str, Param] = {}
         # The renames (old to new) of the last bind, for the preset files.
         self.renames: dict[str, str] = {}
 
-    def load(self, controls: list[Control]) -> None:
-        """Reads `table_map`; raises ValueError on an invalid table. An empty table (a new map: no header either) gets
-        the default rows of the profile first."""
-        table = self._table()
-        if not table.numRows:
-            fill(table, toCells(defaults(controls)))
-        self.rows = parseMap(cells(table))
-        self.controls = controls
-
     def retarget(self) -> dict[str, str]:
         """Renames the targets whose par was renamed or moved with its owner, in the rows and in `table_map`. The rows
-        change at once, so the bind that follows names the new paths; `datexec_tables` then loads the same rows.
+        change at once, so the bind that follows names the new paths; `datexec_tables` then finds the table unchanged.
         Returns the renames, old to new."""
         root = self.root()
         moved = {name: address(root, par) for name, par in self.targets.items() if par.valid}
         self.auto.retarget(moved)
         rows = renamed(self.rows, moved)
         if rows != self.rows:
-            self.rows = rows
-            fill(self._table(), toCells(rows))
+            self._write(rows)
         return {old: new for old, new in moved.items() if old != new}
 
     def resolve(self) -> dict[str, Param]:
@@ -96,13 +79,6 @@ class Mapping:
         reads a relative file path from the project folder."""
         collapse(self._comp.par.Mapfile)
 
-    def pages(self) -> int:
-        return pageCount(self.rows + [row for group in self.auto.groups() for row in group.rows])
-
-    def page(self) -> int:
-        """`Page`, from 1 to the empty page after the last one."""
-        return min(max(int(self._comp.par.Page.eval()), 1), self.pages() + 1)
-
     def bound(self, page: int) -> set[str]:
         """Controls with a live binding on `page`."""
         return {row.control for row, _ in layered(self.rows, self.auto.groups(), page)}
@@ -120,27 +96,6 @@ class Mapping:
         names = self._comp.opex("view").par.Selected.eval().split()
         return next((control.name for control in self.controls if control.name in names), "")
 
-    def state(self) -> State:
-        return list(self.rows), self.auto.save()
-
-    def apply(self, state: State) -> None:
-        """Makes `state` the map. Nothing happens on a `Mapping` that is not `live` (an old undo step)."""
-        if not self.live():
-            return
-        rows, saved = state
-        self.auto.restore(saved)
-        if rows != self.rows and fill(self._table(), toCells(rows)):
-            self.rows = rows
-        else:
-            self._changed()
-
-    def live(self) -> bool:
-        """False on a `Mapping` whose extension was replaced."""
-        return any(getattr(extension, "Map", None) is self for extension in self._comp.extensions)
-
     def root(self) -> COMP:
         root = self._comp.par.Root.eval()
         return (self._comp.parent() if root is None else root).asType(td.COMP)
-
-    def _table(self) -> tableDAT:
-        return self._comp.opex("table_map").asType(td.tableDAT)

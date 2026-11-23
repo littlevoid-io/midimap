@@ -5,4 +5,4 @@ from littlelib.utils.extensions.extensions import requireExtension
 
 
 def onTableChange(dat: DAT) -> None:
-    requireExtension(parent.Surface, SurfaceExt).Load()
+    requireExtension(parent.Surface, SurfaceExt).Changed(dat.name)
