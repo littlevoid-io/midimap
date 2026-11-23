@@ -47,7 +47,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `hardware` | `Hardware`: profile, page `Controls`, `Session`, `Device`; `read`, `take`, `decode`, `show` |
 | `help` | Help texts of the pars |
 | `rows` | `Rows`, base of `Mapping`: `table_map` rows read back after a write, auto group, `state`, `apply`, `unchanged`, `page` |
-| `mapping` | `Mapping(Rows)`: target pars, `retarget`, `resolve`, `paged`, `poll` |
+| `mapping` | `Mapping(Rows)`: target pars, `retarget`, `moved`, `resolve`, `paged`, `poll` |
 | `edits` | `Edits`: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen`, `restore` as plans |
 | `groups` | `Groups`: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; auto group `restart`, `resort`, `release` |
 | `plans` | `Plan`, `plan`, `changed`; a plan can show a page |
@@ -62,7 +62,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `targets` | `find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill` |
 | `writes` | `applied`: the write loop of `Apply`; returns the skipped targets |
 | `pars` | Page `Surface`: sections, enable expressions, `MODES` of `Mode`; page `Actions` |
-| `controls` | Page `Controls`: one par per control, `controlPar`, `controlLayout`; `laidOut` skips a rebuild |
+| `controls` | Page `Controls`: one par per control, `controlPar`, `bindExpression`, `controlLayout`; `laidOut` skips a rebuild |
 | `files` | Preset files: `readPreset`, `writePreset` (atomic), `removePreset`, `movePreset`, `renamePreset`, `renamePresets` |
 | `captures` | `capture`: the values of found, writable, capturable targets |
 | `marks` | `Marks`: `changed` cells, `differs` (par `Marks`), `stale`, recall warnings, lit `preset.<name>` buttons |

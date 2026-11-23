@@ -41,7 +41,7 @@ flowchart TD
 
 | Case | Covered | Note |
 |---|---|---|
-| Owner, parent COMP or auto-group operator renamed | Yes, at once | `onNameChange`, `onPathChange` of `opexec_targets` |
+| Owner, parent COMP or auto-group operator renamed | Yes, at once | `onNameChange`, `onPathChange` of `opexec_targets`; else the next `Flush` |
 | Par renamed | Yes, late | At the next bind: page change, table change, `Reload` |
 | Target only in preset files, or renamed while closed | No | No held par, no event; recall warning |
 | Other pars of a renamed owner, absent live | No | Exact match only; see decisions |

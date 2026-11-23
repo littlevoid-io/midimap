@@ -45,7 +45,7 @@ class Binder(LittleExt):
         fill(self.ownerComp.opex("table_bindings").asType(td.tableDAT), bindingCells(paged))
         self._hardware.session.bind(paged[page - 1])
         bindControls(self.ownerComp, self._hardware.controls, paged[page - 1], self.Map.targets)
-        self.Flush()
+        self._show()
 
     def Receive(self, message: Message) -> None:
         """One device message (`midiin`): a report that changes readiness binds again; input applies while ready."""
@@ -77,11 +77,14 @@ class Binder(LittleExt):
             self.Flush()
 
     def Flush(self) -> None:
-        """Sends what changed since the last flush, the device title too: the current preset and the page. A removed
-        target binds the page again first."""
-        if not all(par.valid for par in self.Map.targets.values()):
+        """Sends what changed since the last flush, the device title too: the current preset and the page. A removed,
+        renamed or moved target binds the page again instead."""
+        if self.Map.moved():
             self.Bind()
             return
+        self._show()
+
+    def _show(self) -> None:
         states = self.Presets.marks.lit(self._hardware.session.states(self._read))
         cells = self.Presets.marks.cells(self._hardware.profile, states)
         fill(self.ownerComp.opex("table_state").asType(td.tableDAT), cells)

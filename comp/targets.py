@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.controls import controlPar
+from littlelib.midi.surface.comp.controls import bindExpression, controlPar
 from littlelib.midi.surface.core.params import ACTION, Binding, Param
 from littlelib.midi.surface.core.rows import PARAMETER
 from littlelib.utils.params.params import requirePar, setIfChanged
@@ -108,7 +108,7 @@ def bindControls(comp: COMP, controls: list[Control], bindings: list[Binding], t
 
 
 def _bind(par: Par, binding: Binding, target: Par, control: str) -> None:
-    setIfChanged(par, "bindExpr", f"op('{target.owner.path}').par.{target.name}")
+    setIfChanged(par, "bindExpr", bindExpression(target.owner.id, target.owner.path, target.name))
     setIfChanged(par, "mode", td.ParMode.BIND)
     setIfChanged(par, "label", f"{control}: {binding.label}")
     setIfChanged(par, "normMin", min(binding.low, binding.high))

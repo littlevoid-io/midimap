@@ -21,10 +21,12 @@ def controlPar(control: str) -> str:
     return control.capitalize()
 
 
-def bindExpression(owner: str, name: str) -> str:
-    """`bindExpr` of a control par bound to par `name` of the operator at path `owner`. None while no operator is
-    there: a renamed owner is bound again by `opexec_targets` without an error in between."""
-    return f"op('{owner}').par.{name} if op('{owner}') else None"
+def bindExpression(owner: int, path: str, name: str) -> str:
+    """`bindExpr` of a control par bound to par `name` of the operator with id `owner` while it is at `path`; else
+    None. A rename leaves no error until `opexec_targets` binds again; an id that a reload gave another operator binds
+    nothing. No lookup by path: TouchDesigner builds the extension again when an operator appears at a path that a
+    bind looked up while the Parameter Execute DAT ran, and the new one has lost the renames it followed."""
+    return f"op({owner}).par.{name} if op({owner}) and op({owner}).path == '{path}' else None"
 
 
 def section(control: Control) -> tuple[str, int]:

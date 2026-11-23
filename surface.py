@@ -15,12 +15,6 @@ class SurfaceExt(Binder):
     and `Flush`: `comp/binder.py`; the profile, the session and the device: `comp/hardware.py`."""
 
     def onInitTD(self) -> None:
-        # One frame later: TouchDesigner builds the extension again when an operator appears at a path that `onInitTD`
-        # looked up, as a target owner renamed back does; the new extension has lost the renames it followed.
-        run("args[0].Initialize()", self, delayFrames=1)
-
-    def Initialize(self) -> None:
-        """Loads the map and lists the presets once the extension is built."""
         self.Map.collapse()
         self.Load()
         self.Presets.start()

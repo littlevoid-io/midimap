@@ -42,6 +42,12 @@ class Mapping(Rows):
             self._write(rows)
         return {old: new for old, new in moved.items() if old != new}
 
+    def moved(self) -> bool:
+        """True when a target par is gone or its owner was renamed or moved: a bind is due. `opexec_targets` can miss a
+        rename (seen after a rename of the parent and back); the control par that lost its target still flushes."""
+        root = self.root()
+        return any(not par.valid or address(root, par) != name for name, par in self.targets.items())
+
     def resolve(self) -> dict[str, Param]:
         """Finds the target pars and lays out the auto group; returns what the mapping needs to know of each target."""
         root = self.root()

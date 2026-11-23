@@ -25,7 +25,7 @@ What a project save writes, and which data changes `surface.tox`.
 | `Status` | `Device._status`, `Load` errors | Parent, `surface.tox` | yes: differs per machine and device | Memory (`tdu.Dependency`); par by expression |
 | `Missing`, `Automapped`, `Pages` | `Mapping.report`, `Bind` | Parent, `surface.tox` | yes: follow targets, selection, map | As `Status` |
 | `Page` | Device page actions, `Undo._show`, user | Parent, `surface.tox` | yes | Memory; see decisions |
-| Page `Controls`: `bindExpr`, `label`, `normMin`, `normMax`, `mode` | `bindControls` on `Bind` | Parent, `surface.tox` | yes: absolute owner paths, every edit or page | Removed; see decisions |
+| Page `Controls`: `bindExpr`, `label`, `normMin`, `normMax`, `mode` | `bindControls` on `Bind` | Parent, `surface.tox` | yes: owner ids and absolute paths, every edit or page | Removed; see decisions |
 | Control par set, headers | `buildControls` on `Load` | Parent, `surface.tox` | no: changes with the profile only | Kept |
 | `opexec_targets.par.op` | `Mapping.report` (constant, absolute paths) | `surface.tox` | yes | Expression on `SurfaceExt.Owners` |
 | `table_map` rows | Edits, `retarget`, default rows | `surface.tox`, `Mapfile` | yes: every edit | File In DAT; see decisions |

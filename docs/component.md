@@ -109,6 +109,7 @@ Page `Actions`: one pulse per action; the preset actions start a section.
 - Targets driven by an expression or an export are not written.
 - Pars of the surface COMP are not bound; its `Actions` pars bind their actions instead.
 - A renamed or moved owner, or a renamed par, keeps its rows; table and file are rewritten.
-- An owner rename is followed at once (`opexec_targets`).
+- A control par binds its owner by id, only while the owner is at the bound path.
+- An owner rename is followed at once: `opexec_targets`, else the next `Flush` (`Mapping.moved`).
 - A par rename is followed at the next bind: page change, table change, `Reload`.
 - A removed target is listed in `Missing`; its row binds again when the target is back.
