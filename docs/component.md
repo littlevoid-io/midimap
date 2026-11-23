@@ -30,13 +30,14 @@ Pars and TouchDesigner behavior of `surface.tox`. Network: [architecture.md](arc
 | `Mapremote`, `Mapurl`, `Mapqr` | Reach the map from other machines; its address with key; its QR code |
 | `Reload` | Read the tables again and restart the device |
 | `Status` | Device state, or a table error |
-| `Missing` | Targets that are not found |
+| `Missing` | Targets that bind nothing: not found, or an action on an encoder or fader |
 | Page `Controls` | One par per control, bound to its target on the current page |
 
 - `Closegaps` acts when a mode shows or hides pars, or a control is cleared or taken.
 - `Closegaps` off: auto rows keep their controls.
 - `Pollalways` off: the poll runs while `Follow` is on or an operator is auto-mapped.
-- Device `page.next` / `page.previous`: change the page; with `shift` held: add or remove a page.
+- The poll also refreshes preset marks of targets on other pages ([presets.md](presets.md#changes-and-warnings)).
+- Device `page.next` / `page.previous`: change the page; with `shift` held: the last or the first page.
 - An encoder LED grows from `Ledminencoder` to the full binding color with its value.
 - Button LEDs look dimmer at low levels. XL3 faders have no LED.
 - `Mode`: the page sets it with `switch`; a change of `Mode` or `Preset` reaches the page through `parexec_surface` of `view`.
@@ -55,8 +56,6 @@ Page `Actions`: one pulse per action; the preset actions start a section.
 |---|---|---|
 | `Pagenext` | Next Page | `page.next` |
 | `Pageprevious` | Previous Page | `page.previous` |
-| `Pageadd` | Add Page | `page.add` |
-| `Pageremove` | Remove Page | `page.remove` |
 | `Presetnext` | Next Preset | `preset.next` |
 | `Presetprevious` | Previous Preset | `preset.previous` |
 | `Presetnew` | New Preset | `preset.new` |
@@ -64,6 +63,8 @@ Page `Actions`: one pulse per action; the preset actions start a section.
 | `Presetreset` | Reset Preset | `preset.reset` |
 
 - Names, labels, order: `ACTION_PARS` from `ACTIONS` (`core/rows.py`); `Build` adds the page.
+- `Build` destroys no par: a par of a removed action stays until destroyed by hand.
+- Removed 2026-11-23: `Pageadd`, `Pageremove`; pages are added and removed on the screen map.
 - A pulse runs the action through `SurfaceExt.Apply`, as a device button: same undo steps.
 - After a pulse `parexec_surface` sends the state to the screen map.
 - A pulse from a script runs its action after that script, not inside it.
@@ -75,7 +76,7 @@ Page `Actions`: one pulse per action; the preset actions start a section.
 - `Preset` menu: `menuSource` is `SurfaceExt.Presets.menu`: `_live` (label `Live`), then the names.
 - Code writes `Preset` on recall, new, rename and delete; the live state writes it empty.
 - A pick of the current preset is ignored; a pick of empty or `_live` recalls the live state.
-- A `Presetfolder` change lists the folder again and sends the state to the screen map.
+- A `Presetfolder` change lists the folder again, clears the note and sends the state to the screen map.
 - A `Marks` change flushes and sends the state (`parexec_surface` of `surface`).
 - `execute_save` (`onProjectPreSave`) writes the current preset or the live state, then sends the state.
 - Preset status notes show after `Status` on the screen map; `Status` itself is not written.

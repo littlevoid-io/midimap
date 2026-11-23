@@ -31,9 +31,11 @@ Messages of page and host, the map server and panel input.
 - In `state` (every `Flush`): what changes with values, a recall (an `Apply`) or a par of `surface`.
 - So `state` carries `mode`, `presets`, `preset`, `differs`, `note`, `changed` and `warning`.
 - `presets`: the named presets, sorted; with every `state`, so the list never lags the current preset.
+- The preset folder is listed again for each `state`.
 - `preset` empty: the live state; the page shows it as `Live`.
 - `status`: the device status only; `note`: the last preset note (empty: none).
 - The host sends `state` after each preset file action and after a project save.
+- Also after device input, a page `drive` or a poll that changed `presets`, `preset`, `differs` or `note`.
 - `mode`: par `Mode` of `surface`. Preset fields: `view/presets.py`.
 - `editDrive`: par `Editdrive` of `surface`; the page shows its `Edit` hit areas only while on.
 - `draft`: the page shown is past the last page with rows; pinned rows do not count.

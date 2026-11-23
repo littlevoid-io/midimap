@@ -7,6 +7,8 @@ A preset holds the manual map and its values, recalled on demand. The live state
 ## Model
 
 - A preset is two tsv files in the folder of `Presetfolder`: `<name>.map.tsv`, `<name>.values.tsv`.
+- A stem lists as a preset only while both files exist (decided 2026-11-23).
+- A stem with one file is no preset; its name still counts as taken.
 - Captured: the manual map rows and the values of their float, int, menu and toggle targets.
 - Left out: pulse and momentary pars, pars driven by an expression or export.
 - Left out: auto group, page shown, selection, profile, driver, surface pars.
@@ -55,7 +57,7 @@ flowchart TD
 - Also refused: control characters, a space or dot at the end, `_live`, the action names.
 - Action names (case ignored): `next`, `previous`, `new`, `save`, `reset`.
 - A file with an action name still lists, recalls and steps; only `preset.<name>` cannot reach it.
-- A recall replaces `table_map`; a missing file of the preset is skipped.
+- A recall replaces `table_map`; a file gone since the listing is skipped.
 - A target only the map before binds keeps its value on a recall (decided 2026-11-23).
 - Device actions: `preset.<name>` (lit while current); `preset.next`, `preset.previous` cycle the named presets.
 - From the live state `preset.next` recalls the first preset by name, `preset.previous` the last.
@@ -71,7 +73,7 @@ flowchart TD
 - That number keeps at least the source's width; it grows past it (`99`, `100`).
 - Duplicate of a name without a suffix: `<name> 02` (the source is the first), then the next free.
 - New: the first free `preset01`, `preset02`, ...; width 2.
-- Free: no name in the folder equal to it, case ignored.
+- Free: no stem of a preset file in the folder equal to it, case ignored.
 - Lower free numbers are not reused: a duplicate always counts up from its source.
 - A name of digits only is all suffix: `07` gives `08`.
 - Numbers of any length count exactly (Python `int`, `BigInt` in the web fixture).
@@ -102,7 +104,7 @@ flowchart TD
 | Rename of the current one | The same, under the new name |
 | Undo, redo of a recall, reset or delete | The one before, after it |
 | Project save | Unchanged: no preset is created |
-| Project start | The stored `Preset`; empty or without files: the live state; nothing recalled |
+| Project start | The stored `Preset`; empty or without both files: the live state; nothing recalled |
 
 - The host keeps the current preset's files in memory: read at start, recall, new, save.
 
@@ -111,8 +113,11 @@ flowchart TD
 - A value differs: a float by over 1e-6 of its range (`normMin`..`normMax`); others when rounded.
 - Cell mark (`changed`): the first binding of the control differs; page shown only.
 - The map differs: its rows differ from `<name>.map.tsv`; another order alone is no change.
-- `differs`: a value or the map differs; refreshed by each flush, no file read.
-- A flush follows the controls of the page shown: an edit of a target on another page waits.
+- `differs`: a value of any page or the map differs; refreshed by each flush, no file read.
+- A flush follows the controls of the page shown.
+- The poll flushes when a target of another page changed its mark (`Marks.stale`).
+- Without the poll, an edit of a target only on another page waits for the next flush.
+- Device input, page drive and poll send `state` when its preset fields changed (`Library.unsent`).
 - `Marks` off (`Change Marks`): no `changed`, `differs` false; recall warnings still show.
 - Recall warning: `missing` (par not found) or `driven` (expression, export) on each control naming it.
 - The warning clears when the par can be written again, its rows change, or another recall runs.
@@ -124,10 +129,12 @@ flowchart TD
 - New value texts: whole numbers without a point, else the shortest text that reads back the same.
 - Values are written through `SurfaceExt.Apply` ([values.md](values.md#write-path)).
 - Auto group and page shown stay on recall; the page is limited to the last page.
-- Preset actions work in `Edit` and `Perform`. The folder is listed at start and before each.
+- Preset actions work in `Edit` and `Perform`.
+- The folder is listed at start, before each preset action and for each `state` (`Folder.scan`).
+- Start (also a `Presetfolder` change) clears the note.
 - A rename the live map follows is applied to every preset file and the live state ([renames.md](renames.md)).
 - Project save: [saving.md](saving.md); tox saves write no preset.
-- Empty `Presetfolder`: a project file named `<x>.map.tsv` lists as a preset `<x>`.
+- Empty `Presetfolder`: project files `<x>.map.tsv` and `<x>.values.tsv` list as a preset `<x>`.
 
 ## Recall order
 
@@ -141,9 +148,11 @@ flowchart TD
 ## Interface
 
 - Pars: `Presetfolder`, `Preset` (menu: `_live` labelled `Live`, then the names), `Marks`.
-- `Presets` (`comp/presets.py`): `recall`, `reset`, `revert`, `remove`, `act`, `pick` return a `Plan`; `settle` applies one.
+- `Presets` (`comp/presets.py`): `recall`, `reset`, `revert`, `remove`, `act`, `pick` return a `Plan`.
+- `Recalls` (`comp/recalls.py`): `settle` applies one; `bound` follows a bind.
 - `Library` (`comp/library.py`): current preset, `create`, `duplicate`, `save`, `saveProject`, `rename`.
-- `Folder` (`comp/folder.py`): path, listing, `keepLive`, file writes, deleted files, `retarget`.
+- `Library.shown`, `sent`, `unsent`: the preset fields of `state`, as last sent.
+- `Folder` (`comp/folder.py`): path, listing (`scan`: `names`, `taken`), `keepLive`, file writes, `retarget`.
 - No TouchDesigner: `core/presets.py`, `core/marks.py`, `core/names.py`; cases in `spec/vectors.json`.
 - Protocol: `state` carries `presets` and `preset` (empty: live); `act` `recall`, `reset`, `add`, `save`, `remove`.
 - Files: [formats.md](formats.md#map), [formats.md](formats.md#values).

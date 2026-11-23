@@ -41,10 +41,11 @@ class Pages:
         return plan(self._map, "Remove page", before, withoutPage(self._map.rows, page), max(page - 1, 1))
 
     def act(self, action: str) -> Plan:
-        """A page action of a control, on the page shown: `page.next`, `page.previous`, `page.add`, `page.remove`."""
+        """A page action of a control, on the page shown: `page.next`, `page.previous`; Shift turns the page buttons
+        into `page.first` and `page.last` (the last page with rows). Pages are added and removed on the screen map."""
         page = self._map.page()
-        if action == "page.add":
-            return self.add(page)
-        if action == "page.remove":
-            return self.remove(page)
+        if action == "page.first":
+            return self.turn(1 - page)
+        if action == "page.last":
+            return self.turn(self._map.pages() - page)
         return self.turn(1, extend=True) if action == "page.next" else self.turn(-1)

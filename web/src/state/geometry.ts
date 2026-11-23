@@ -1,7 +1,8 @@
 // The map laid out in the pixels of the page: the place of every control, and the plate of what is selected.
 import { computed, ref } from 'vue'
-import { grid, place, type Placed } from '../geometry'
+import { place, type Placed } from '../geometry'
 import { enclose } from '../plate'
+import { grid } from '../tracks'
 import { controls, selection } from './map'
 import { selectedRestorable } from './pages'
 

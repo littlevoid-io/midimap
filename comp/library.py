@@ -20,9 +20,12 @@ if TYPE_CHECKING:
     from littlelib.midi.surface.comp.mapping import Mapping
     from littlelib.midi.surface.core.rows import Row
 
+# The preset fields of the `state` message: `presets`, `preset`, `differs`, `note`.
+Shown = tuple[tuple[str, ...], str, bool, str]
+
 
 class Library(Folder):
-    """The current preset is the par `Preset`; empty, or a name without files in the folder: the live state. The
+    """The current preset is the par `Preset`; empty, or a name without both files in the folder: the live state. The
     current preset's files are read into memory at start, recall, new and save; `marks` compares the surface with
     them. The files of the live state (stem `LIVE`) are written when the surface leaves it and on a project save."""
 
@@ -32,15 +35,26 @@ class Library(Folder):
         self.marks = Marks(ownerComp, mapping)
         self.current = ""
         self._values: dict[str, str] = {}
+        # The preset fields of the last `state` message (`view/presets.py`); None before the first.
+        self.sent: Shown | None = None
+
+    def shown(self) -> Shown:
+        """The preset fields of the `state` message: the named presets, the current one, whether the surface differs
+        from it, and the note."""
+        return tuple(self.names), self.current, self.marks.differs, self.note
+
+    def unsent(self) -> bool:
+        """True when the preset fields changed since the last `state` message, e.g. by a device action."""
+        return self.shown() != self.sent
 
     def create(self) -> None:
         """Saves the surface as the first free `preset01`, `preset02`, ... (`freeName`), which becomes current. From
         the live state its files are written first."""
-        self._list()
+        self.scan()
         self.note = ""
         if not self.current:
             self._write(LIVE, {})
-        self._keep(freeName(self.names), {})
+        self._keep(freeName(self.taken), {})
 
     def duplicate(self, name: str) -> None:
         """Copies both files of the preset `name` under its next free number (`copyName`); the current preset stays.
@@ -48,14 +62,14 @@ class Library(Folder):
         if not name:
             self.create()
             return
-        self._list()
+        self.scan()
         if name not in self.names:
             self.note = f"No preset {name}"
             return
         folder, self.note = self.path(), ""
-        self._attempt(f"Preset {name} not copied", writePreset, folder, copyName(name, self.names),
+        self._attempt(f"Preset {name} not copied", writePreset, folder, copyName(name, self.taken),
                       readPreset(folder, name))
-        self._list()
+        self.scan()
 
     def save(self) -> None:
         """Writes the surface into the files of the current preset."""
@@ -73,7 +87,7 @@ class Library(Folder):
 
     def nameNote(self, name: str) -> str:
         """Why the current preset cannot be renamed to `name`; empty when it can."""
-        return nameNote(name, [other for other in self.names if other != self.current])
+        return nameNote(name, [other for other in self.taken if other != self.current])
 
     def rename(self, name: str) -> None:
         """Renames both files of the current preset; it stays current under `name`. A refused name goes to `note`."""
@@ -90,9 +104,9 @@ class Library(Folder):
             self._choose(name)
 
     def _load(self, name: str) -> None:
-        """Lists the folder; `name` becomes current with its files in memory (a name without files: the live state).
+        """Lists the folder; `name` becomes current with its files in memory (a name without both files: the live state).
         An invalid file is left out, with a note."""
-        self._list()
+        self.scan()
         self.current = name if name in self.names else ""
         rows: list[Row] | None = None
         self._values = {}

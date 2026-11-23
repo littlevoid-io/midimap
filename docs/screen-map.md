@@ -32,7 +32,7 @@ The page in `view`: display, selection, tab bar and drags. Edit rules: [mapping.
 ## Perform
 
 - `Perform` hides selection, plate, tab bar, page add and remove; Delete and drags do nothing.
-- Drops from TouchDesigner still bind in `Perform`; to be refused ([PLAN](../PLAN.md#fixes)).
+- Drops from TouchDesigner bind nothing in `Perform`: footer note ([mapping](mapping.md#drops)).
 - A bound cell carries the gesture of its kind (`web/src/components/perform`); unbound cells do nothing.
 - Fader: vertical drag from the press, relative to the host position; a tap sends nothing.
 - Encoder: vertical and horizontal drag; up or right is more.

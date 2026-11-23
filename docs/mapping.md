@@ -23,7 +23,10 @@ Rules of drops, groups, the auto group, pins, pages and undo. Screen map: [scree
 - The action row carries the current page, as any drop; pin it to keep it on every page.
 - A pinned button refuses it: footer `Pinned: unpin to change`.
 - A dragged par arrives as `ParGroup` or `Par`; both bind the same.
-- Other surface pars are still accepted while dragged; their drop does nothing, without a note.
+- Surface pars without an action: refused on hover and drop, footer `Only the Actions pars of the surface bind`.
+- Mode `Perform`: every drop is refused, footer `Perform: switch to Edit to map`.
+- Refusals (`drops.refusal`): a `changes` answer with `refused`; the drop's plan changes nothing.
+- A refused drag of pars sends `hover` with `insert` false: no insert bar.
 - A new row carries the current page; it replaces rows of that page on its control or target.
 - Rows without a page stay; the page row covers them on its control.
 - Every edit is written to `table_map`, and through it to the map file.
@@ -93,7 +96,9 @@ Rules of drops, groups, the auto group, pins, pages and undo. Screen map: [scree
 - `Add a page after this one`: inserts an empty page, shows it; later rows move on.
 - `Remove this page`: deletes the page's rows, shows the page before; later pages move back.
 - Removed auto rows: their pars get no control again in the auto group.
-- Rows without a page stay. Shift + page buttons on the device do the same.
+- Rows without a page stay. Pages are added and removed on the screen map only.
+- Shift + page buttons on the device: Shift + next shows the last page, Shift + previous the first.
+- The last page: the last one with rows, not the draft.
 
 ## Undo
 

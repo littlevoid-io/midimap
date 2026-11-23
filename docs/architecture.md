@@ -82,10 +82,11 @@ table_profile, in_profile ── switch_profile ─┐
 in_driver ───────────────────────────────────┼─ datexec_tables ── SurfaceExt.Load
 table_map ───────────────────────────────────┘
 execute_devices ── SurfaceExt.Reconnect ── Device.reconnect ── SurfaceExt.Load (30 frames later)
-midiin ── midiin_callbacks ── SurfaceExt.Receive ── SurfaceExt.Apply ── targets
+midiin ── midiin_callbacks ── SurfaceExt.Receive ── SurfaceExt.Apply ── targets; preset fields changed ── ViewExt.Send
 parexec_surface (control pars, setup pars) ── SurfaceExt.Flush / Bind ── midiout
 opexec_targets (target owners) ── SurfaceExt.Bind
 lfo_poll ── chopexec_poll ── SurfaceExt.Poll ── Mapping.poll ── SurfaceExt.Bind; Joins.check ── Undo.commit
+                                                 Marks.stale ── SurfaceExt.Flush; preset fields changed ── ViewExt.Send
 SurfaceExt.Flush ── table_state ── view (in_state ── datexec_state ── ViewExt.Send ── webserver ── page)
 SurfaceExt.Bind ── table_bindings ── view (in_bindings ── datexec_state ── ViewExt.Publish ── webserver ── page)
 ```

@@ -81,14 +81,14 @@ class Mapping:
         setIfChanged(self._comp.par.Pages, "val", pages)
         setIfChanged(self._comp.par.Page, "val", page)
         self._report(params)
-        return [bindings(self.rows, self.auto.groups(), number, params) for number in range(1, pages + 1)]
+        return [bindings(self.rows, self.auto.groups(), i, params, self.controls) for i in range(1, pages + 1)]
 
     def _report(self, params: dict[str, Param]) -> None:
         """Watches the owners of the targets (`opexec_targets`); fills `Missing` and `Automapped`."""
         pars = self._comp.par
         owners = " ".join(sorted({par.owner.path for par in self.targets.values()}))
         setIfChanged(self._comp.opex("opexec_targets").asType(td.opexecuteDAT).par.op, "val", owners)
-        setIfChanged(pars.Missing, "val", " ".join(missing(self.rows, params)))
+        setIfChanged(pars.Missing, "val", " ".join(missing(self.rows, params, self.controls)))
         setIfChanged(pars.Automapped, "val", " ".join(group.key for group in self.auto.groups()))
 
     def collapse(self) -> None:

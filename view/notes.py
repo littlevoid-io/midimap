@@ -1,5 +1,5 @@
 """What the footer of the screen map says about an edit: a drop of an operator that has a group, an edit of
-something pinned."""
+something pinned, a drop that binds nothing."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -17,6 +17,10 @@ if TYPE_CHECKING:
 PINNED = "Pinned: unpin to change"
 # The note of a drop of an action par on a control other than a button.
 BUTTONS = "Actions go on buttons"
+# The note of a drop in the mode `perform`.
+PERFORM = "Perform: switch to Edit to map"
+# The note of a drop of pars of the surface none of which is an action.
+SURFACE = "Only the Actions pars of the surface bind"
 
 
 def noted(surface: SurfaceExt, items: Dropped | None) -> str:

@@ -119,9 +119,11 @@ class SurfaceExt(LittleExt):
         return skipped
 
     def Poll(self) -> None:
-        """A tick of `lfo_poll`: follows the editor selection, binds a changed operator, adds its new pars to its group."""
+        """A tick of `lfo_poll`: follows the selection, binds a changed operator, joins new pars, flushes stale marks."""
         self.Map.poll()
         self.Undo.commit(self._joins.check())
+        if self.Presets.marks.stale():
+            self.Flush()
 
     def Flush(self) -> None:
         """Sends what changed since the last flush, the device title too: the current preset and the page. A removed

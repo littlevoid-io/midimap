@@ -149,7 +149,7 @@
       ]
     },
     {
-      "name": "action runs on a press; with shift held a page action is a page edit",
+      "name": "action runs on a press; with shift held a page action jumps to the last or first page",
       "bindings": [
         {"control": "pagedown", "target": "page.next", "mode": "action", "stepped": true, "style": "action"},
         {"control": "pageup", "target": "page.previous", "mode": "action", "stepped": true, "style": "action"}
@@ -159,8 +159,8 @@
         {"input": ["pagedown", 1, false], "results": [["page.next"]]},
         {"input": ["pagedown", 0, false], "results": []},
         {"input": ["shift", 1, false], "results": []},
-        {"input": ["pagedown", 1, false], "results": [["page.add"]]},
-        {"input": ["pageup", 1, false], "results": [["page.remove"]]},
+        {"input": ["pagedown", 1, false], "results": [["page.last"]]},
+        {"input": ["pageup", 1, false], "results": [["page.first"]]},
         {"input": ["shift", 0, false], "results": []},
         {"input": ["pageup", 1, false], "results": [["page.previous"]]}
       ]
@@ -214,14 +214,14 @@
       ]
     },
     {
-      "name": "drive: an action runs on a press; shift held at the device makes a page action a page edit",
+      "name": "drive: an action runs on a press; shift held at the device makes a page action jump to the last page",
       "bindings": [{"control": "pagedown", "target": "page.next", "mode": "action", "stepped": true, "style": "action"}],
       "values": {},
       "steps": [
         {"drive": ["pagedown", 1], "results": [["page.next"]]},
         {"drive": ["pagedown", 0], "results": []},
         {"input": ["shift", 1, false], "results": []},
-        {"drive": ["pagedown", 1], "results": [["page.add"]]}
+        {"drive": ["pagedown", 1], "results": [["page.last"]]}
       ]
     }
   ],
@@ -491,7 +491,8 @@
     {"note": "Save", "names": [], "valid": false},
     {"note": "RESET", "names": [], "valid": false},
     {"note": "saved", "names": [], "valid": true},
-    {"files": ["save.map.tsv", "reset.values.tsv", "intro.map.tsv"], "names": ["intro", "reset", "save"]},
+    {"files": ["save.map.tsv", "save.values.tsv", "reset.map.tsv", "reset.values.tsv", "intro.map.tsv",
+               "intro.values.tsv"], "names": ["intro", "reset", "save"], "taken": ["intro", "reset", "save"]},
     {"note": "Outro 2", "names": ["intro"], "valid": true},
     {"note": "_live", "names": [], "valid": false},
     {"note": "_Live", "names": [], "valid": false},
@@ -499,9 +500,9 @@
     {"free": [], "name": "preset01"},
     {"free": ["preset01", "Preset02", "intro"], "name": "preset03"},
     {"free": ["preset1", "preset2", "preset01"], "name": "preset02"},
-    {"files": ["intro.map.tsv", "intro.values.tsv", "b.values.tsv", "notes.txt", ".map.tsv", "Alpha.map.tsv",
-               "_live.map.tsv", "_live.values.tsv"],
-     "names": ["Alpha", "b", "intro"]},
+    {"files": ["intro.map.tsv", "intro.values.tsv", "b.values.tsv", "notes.txt", ".map.tsv", ".values.tsv",
+               "Alpha.map.tsv", "Alpha.values.tsv", "surface.map.tsv", "_live.map.tsv", "_live.values.tsv"],
+     "names": ["Alpha", "intro"], "taken": ["Alpha", "_live", "b", "intro", "surface"]},
     {"copy": "intro", "names": ["intro"], "name": "intro 02"},
     {"copy": "intro", "names": ["intro", "Intro 02", "intro 03"], "name": "intro 04"},
     {"copy": "intro 02", "names": ["intro 02"], "name": "intro 03"},

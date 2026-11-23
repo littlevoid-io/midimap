@@ -21,8 +21,8 @@ HELP = {
     "Pollalways": "On: the surface checks 4 times a second, also without auto-map: pars an operator gets later join "
                   "its group. Off: it checks only while `Follow Selection` is on or an operator is auto-mapped.",
     "Automapped": "The operator that is auto-mapped: its pars fill free controls.",
-    "Page": "Current page of the map. One past the last page is an empty page to fill. Device: Shift + next page adds "
-            "a page, Shift + previous page removes the current one.",
+    "Page": "Current page of the map. One past the last page is an empty page to fill. Device: Shift + next page shows "
+            "the last page, Shift + previous page the first one.",
     "Pages": "Number of pages, the empty page included while it is shown.",
     "Map": "Screen map (`view`): a page in a Web Render TOP, served on 127.0.0.1. Off: no server, no browser process.",
     "Mode": "Mode of the screen map, for every page. Edit: change the mapping. Perform: the cells drive their "
@@ -47,7 +47,7 @@ HELP = {
     "Reload": "Read the profile and the map again and restart the device. The device also restarts by itself when a "
               "device is connected to or disconnected from the computer.",
     "Status": "Device and table state.",
-    "Missing": "Map targets that are not found below `Root`.",
+    "Missing": "Map targets that bind nothing: not found below `Root`, or an action on an encoder or a fader.",
     "Presetfolder": "Folder of the presets: a map and a values file each, and those of the live state (`_live`). A "
                     "folder inside the project folder is stored relative to it (default `presets`). Empty: the "
                     "project folder.",
@@ -62,8 +62,6 @@ DROP = " Drop it on a button of the screen map to bind the action there."
 HELP |= {name: text + DROP for name, text in {
     "Pagenext": "Show the next page, up to the empty page after the last one.",
     "Pageprevious": "Show the page before.",
-    "Pageadd": "Add an empty page after the page shown and show it.",
-    "Pageremove": "Remove the page shown: its rows go, later pages move back.",
     "Presetnext": "Recall the next preset by name; from the live state the first.",
     "Presetprevious": "Recall the previous preset by name; from the live state the last.",
     "Presetnew": "Save the surface as a new preset (`preset01`, `preset02`, ...), which becomes current.",

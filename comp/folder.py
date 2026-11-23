@@ -15,7 +15,7 @@ from littlelib.midi.surface.comp.files import (
     renamePresets,
     writePreset,
 )
-from littlelib.midi.surface.core.names import LIVE, listed
+from littlelib.midi.surface.core.names import LIVE, listed, taken
 from littlelib.midi.surface.core.presets import cellsText, valueCells
 from littlelib.midi.surface.core.rows import isAction, toCells
 
@@ -24,12 +24,14 @@ if TYPE_CHECKING:
 
 
 class Folder:
-    """`names`: the named presets in the folder, listed at start and before each preset action. `note`: the last
-    thing to tell about presets, for the status line."""
+    """`names`: the named presets in the folder (both files), listed at start, before each preset action and with each
+    `state` message (`scan`). `taken`: the stems with any preset file. `note`: the last thing to tell about presets,
+    for the status line."""
 
     def __init__(self, ownerComp: COMP, mapping: Mapping):
         self._comp, self._map = ownerComp, mapping
         self.names: list[str] = []
+        self.taken: set[str] = set()
         self.note = ""
 
     def path(self) -> Path:
@@ -47,7 +49,7 @@ class Folder:
         skipped and stays unchanged."""
         if not pairs:
             return []
-        self._list()
+        self.scan()
         changed, skipped = renamePresets(self.path(), [*self.names, LIVE], pairs)
         if changed or skipped:
             skips = f"; skipped {', '.join(skipped)}" if skipped else ""
@@ -69,7 +71,7 @@ class Folder:
             self._attempt(f"Preset {name} not restored", writePreset, self.path(), name, texts)
         else:
             self._attempt(f"Preset {name} not deleted", removePreset, self.path(), name)
-        self._list()
+        self.scan()
 
     def _parameters(self) -> list[str]:
         """The parameter targets of the map rows."""
@@ -84,6 +86,8 @@ class Folder:
             return False
         return True
 
-    def _list(self) -> None:
+    def scan(self) -> None:
+        """Lists the folder: `names`, `taken`."""
         folder = self.path()
-        self.names = listed(os.listdir(folder)) if folder.is_dir() else []
+        files = os.listdir(folder) if folder.is_dir() else []
+        self.names, self.taken = listed(files), taken(files)

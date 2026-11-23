@@ -48,17 +48,19 @@ pagedown	page.next	-	-	-	-	-	-	-	-	1
 
 | Column | Default | Content |
 |---|---|---|
-| `target` | | `<owner>:<parameter>`, `page.<next, previous, add, remove>`, `preset.<next, previous, new, save, reset, name>` |
+| `target` | | `<owner>:<parameter>`, `page.<next, previous>`, `preset.<next, previous, new, save, reset, name>` |
 | `page` | every page | Page from 1; replaces the every-page rows of its control there, except pinned |
 | `mode` | by parameter | `range`, `toggle` (press flips `min` / `max`), `pulse` (`max` while pressed) |
 | `min`, `max` | parameter range | Output range; `min` above `max` inverts |
 | `curve` | `Linear.None` | `utils/easing` name `<Family>.<In, Out, InOut, OutIn>` |
-| `label` | parameter label; action name | Display name (`Next page`, `Add page`) |
+| `label` | parameter label; action name | Display name (`Next page`, `Save preset`) |
 | `color` | white; auto rows blue | `rrggbb` |
 | `group` | none | Name of the group of the row |
 | `pin` | not pinned | `1`: on every page, no `page`; every layout skips its control |
 
-- `page.add`: an empty page after the current one. `page.remove`: the current page.
+- No action adds or removes a page: the screen map does. `page.add`, `page.remove`: parse errors.
+- An action binds on a button only; a press runs it.
+- An action row on an encoder or fader binds nothing; `Missing` lists its target.
 - Several rows of one control drive several targets; the first one is shown.
 - Rows of the map win over auto rows on their pages, by control and by target.
 - A file may lack the columns after `target`: the next edit writes them.

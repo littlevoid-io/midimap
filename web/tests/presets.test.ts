@@ -32,24 +32,24 @@ beforeEach(() => {
   update(STATE)
 })
 
-test('New is always enabled; Rename and Delete need a current preset; Save and Reset also a difference', () => {
-  const all = { create: true, rename: true, save: true, reset: true, remove: true }
+test('Rename needs a current preset; Save and Reset also a difference', () => {
+  const all = { rename: true, save: true, reset: true }
   expect(enabled('intro', true)).toEqual(all)
   expect(enabled('intro', false)).toEqual({ ...all, save: false, reset: false })
-  expect(enabled('', true)).toEqual({ create: true, rename: false, save: false, reset: false, remove: false })
+  expect(enabled('', true)).toEqual({ rename: false, save: false, reset: false })
 })
 
 test('the enabled actions follow the state of the host', () => {
   expect(presets.actions.value.save).toBe(true)
   update({ ...STATE, differs: false })
-  expect(presets.actions.value).toMatchObject({ save: false, reset: false, remove: true })
+  expect(presets.actions.value).toEqual({ rename: true, save: false, reset: false })
 })
 
 test('the names and the current preset come with the state; the live state is the empty name', () => {
   expect([presets.presets.value, presets.current.value]).toEqual([['intro', 'outro'], 'intro'])
   update({ ...STATE, presets: ['intro', 'outro', 'preset3'], preset: '' })
   expect([presets.presets.value, presets.current.value]).toEqual([['intro', 'outro', 'preset3'], ''])
-  expect(presets.actions.value).toEqual({ create: true, rename: false, save: false, reset: false, remove: false })
+  expect(presets.actions.value).toEqual({ rename: false, save: false, reset: false })
 })
 
 test('any preset can be copied or deleted by name; a pick of the live state recalls the empty name', () => {

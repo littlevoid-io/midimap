@@ -11,13 +11,13 @@ from littlelib.midi.surface.core.values import clamp, isOn, nextStep, toValue
 Read = Callable[[str], float]
 # Soft takeover: a fader within this distance of the parameter's position picks it up.
 PICKUP = 0.03
-# The control of the profile that, while held, turns the page actions into page edits.
+# The control of the profile that, while held, turns the page actions into jumps to the last and the first page.
 SHIFT = "shift"
-SHIFTED = {"page.next": "page.add", "page.previous": "page.remove"}
+SHIFTED = {"page.next": "page.last", "page.previous": "page.first"}
 
 
 def acted(event: Input, binding: Binding, shifted: bool) -> Action | None:
-    """The action of a press; with `shifted` (the `SHIFT` control held) a page action becomes a page edit."""
+    """The action of a press; with `shifted` (`SHIFT` held) a page action jumps to the last or first page."""
     if event.value <= 0 or event.relative:
         return None
     return Action(SHIFTED.get(binding.target, binding.target) if shifted else binding.target)

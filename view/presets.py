@@ -60,8 +60,11 @@ def performed(surface: SurfaceExt, message: ToHost, send: Callable[[], None]) ->
 
 
 def stated(surface: SurfaceExt, message: Snapshot) -> Snapshot:
-    """`message` with the named presets, the current one (empty: the live state), whether the surface differs from it,
-    and the preset note."""
+    """`message` with the named presets (the folder listed again), the current one (empty: the live state), whether
+    the surface differs from it, and the preset note. The fields are kept as sent (`Library.unsent`)."""
     presets = surface.Presets
-    return {**message, "presets": presets.names, "preset": presets.current, "differs": presets.marks.differs,
-            "note": presets.note}
+    presets.scan()
+    shown = presets.shown()
+    presets.sent = shown
+    names, current, differs, note = shown
+    return {**message, "presets": list(names), "preset": current, "differs": differs, "note": note}

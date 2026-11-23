@@ -5,17 +5,19 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from littlelib.midi.surface.view.drops import Dropped, dropped
+from littlelib.midi.surface.view.drops import Dropped, dropped, refusal
 
 if TYPE_CHECKING:
     from littlelib.midi.surface.core.protocol import Drop, Hit, ToPage
+    from littlelib.midi.surface.surface import SurfaceExt
 
 
 class Drags:
-    """`send` hands a message to the pages."""
+    """`send` hands a message to the pages; `surface` returns the extension of the surface."""
 
-    def __init__(self, send: Callable[[ToPage], None]):
+    def __init__(self, send: Callable[[ToPage], None], surface: Callable[[], SurfaceExt]):
         self._send = send
+        self._surface = surface
         # What was dropped last, by the id of its hit test.
         self._drops: dict[int, Dropped] = {}
         self._drop = 0
@@ -45,6 +47,9 @@ class Drags:
         return self.hovered is not None
 
     def point(self, u: float, v: float) -> None:
-        """The cursor of a drag over the panel: the page marks what a drop there does."""
-        if self.hovered is not None:
-            self._send({"type": "hover", "u": u, "v": v, "insert": not self.hovered.sources})
+        """The cursor of a drag over the panel: the page marks what a drop there does. Pars insert; operators and a
+        drop that is refused (`refusal`) do not."""
+        if self.hovered is None:
+            return
+        insert = not self.hovered.sources and not refusal(self._surface(), self.hovered)
+        self._send({"type": "hover", "u": u, "v": v, "insert": insert})

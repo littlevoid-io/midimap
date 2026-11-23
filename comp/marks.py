@@ -39,7 +39,7 @@ class Marks:
         self._mapDiffers = False
         # The targets whose value differs from the current preset, and whether a value or the map differs (false in
         # the live state and with `Marks` off); set by each flush (`lit`).
-        self._changed: set[str] = set()
+        self._changed: frozenset[str] = frozenset()
         self.differs = False
 
     def set(self, current: str, rows: list[Row] | None, values: dict[str, str]) -> None:
@@ -59,16 +59,27 @@ class Marks:
     def lit(self, states: list[State]) -> list[State]:
         """Compares the values with the preset (while `Marks` is on) and sets `differs`, then lights the preset
         buttons of `states`."""
-        shown = bool(self.current) and bool(self._comp.par.Marks.eval())
-        self._changed = changedTargets(self._reads(), self._values, self._map.params) if shown else set()
-        self.differs = shown and (self._mapDiffers or bool(self._changed))
+        self._changed = self._differing()
+        self.differs = self._shown() and (self._mapDiffers or bool(self._changed))
         return lighted(states, self.current, self.differs)
+
+    def stale(self) -> bool:
+        """True when the targets whose value differs from the preset, on any page, changed since the last `lit`."""
+        return self._differing() != self._changed
 
     def cells(self, profile: list[Control], states: list[State]) -> list[list[str]]:
         """The state table with the marks of the page shown: controls whose first binding differed from the preset at
         the last `lit`, and recall warnings."""
         controls = {state.control for state in states if state.target in self._changed}
         return stateCells(profile, states, controls, self._warnings())
+
+    def _shown(self) -> bool:
+        """True while a preset is current and `Marks` is on."""
+        return bool(self.current) and bool(self._comp.par.Marks.eval())
+
+    def _differing(self) -> frozenset[str]:
+        """The targets of every page whose value differs from the preset; none while the marks are hidden."""
+        return frozenset(changedTargets(self._reads(), self._values, self._map.params)) if self._shown() else frozenset()
 
     def _reads(self) -> dict[str, float]:
         """The values of the preset's targets that the map binds."""

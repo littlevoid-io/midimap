@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from littlelib.midi.surface.core.automap import Group
 from littlelib.midi.surface.core.params import Binding, Param, action, resolve
+from littlelib.midi.surface.core.profile import Control
 from littlelib.midi.surface.core.rows import Row, isAction, pinned
 
 
@@ -46,16 +47,28 @@ def shown(manual: list[Row], group: Group) -> list[Row]:
     return [row for page in pages for row, auto in layered(manual, [group], page) if auto]
 
 
-def bindings(manual: list[Row], groups: list[Group], page: int, params: dict[str, Param]) -> list[Binding]:
-    """Bindings of `page`. Parameter rows whose target is not in `params` are left out (see `missing`)."""
-    live = layered(manual, groups, page)
-    return [_binding(row, auto, params) for row, auto in live if isAction(row.target) or row.target in params]
+def bindings(manual: list[Row], groups: list[Group], page: int, params: dict[str, Param],
+             controls: list[Control]) -> list[Binding]:
+    """Bindings of `page`. Rows that bind nothing (`binds`) are left out (see `missing`)."""
+    live, moving = layered(manual, groups, page), _moving(controls)
+    return [_binding(row, auto, params) for row, auto in live if binds(row, params, moving)]
 
 
-def missing(rows: list[Row], params: dict[str, Param]) -> list[str]:
-    """Parameter targets of `rows` that `params` does not hold, in row order."""
-    targets = [row.target for row in rows if not isAction(row.target) and row.target not in params]
-    return list(dict.fromkeys(targets))
+def missing(rows: list[Row], params: dict[str, Param], controls: list[Control]) -> list[str]:
+    """Targets of `rows` that bind nothing (`binds`), in row order."""
+    moving = _moving(controls)
+    return list(dict.fromkeys(row.target for row in rows if not binds(row, params, moving)))
+
+
+def binds(row: Row, params: dict[str, Param], moving: set[str]) -> bool:
+    """True when `row` binds: a parameter target of `params`, or an action on a control that is not in `moving` (the
+    encoders and faders). An action runs on a press of a button only."""
+    return row.control not in moving if isAction(row.target) else row.target in params
+
+
+def _moving(controls: list[Control]) -> set[str]:
+    """The names of the controls that send positions: every kind but `button`."""
+    return {control.name for control in controls if control.kind != "button"}
 
 
 def _binding(row: Row, auto: bool, params: dict[str, Param]) -> Binding:

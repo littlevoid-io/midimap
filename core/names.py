@@ -1,5 +1,5 @@
 """Preset names without TouchDesigner (`docs/presets.md`): names are file stems in the preset folder; the folder
-listing, the stem of the live state, the first free name, the name of a duplicate and the step of `preset.next` and
+listing, the stems taken, the stem of the live state, the first free name, the name of a duplicate and the step of `preset.next` and
 `preset.previous`."""
 from __future__ import annotations
 
@@ -29,11 +29,23 @@ def order(name: str) -> tuple[str, str]:
     return name.casefold(), name
 
 
+def stems(files: Iterable[str], suffix: str) -> set[str]:
+    """The stems of the file names that end with `suffix`."""
+    return {file[:-len(suffix)] for file in files if file.endswith(suffix) and file != suffix}
+
+
 def listed(files: Iterable[str]) -> list[str]:
-    """The named presets among the file names of the folder: stems with a map or a values file, sorted; the live
-    state is not one."""
-    stems = {file[:-len(suffix)] for file in files for suffix in SUFFIXES if file.endswith(suffix) and file != suffix}
-    return sorted((stem for stem in stems if stem.casefold() != LIVE), key=order)
+    """The named presets among the file names of the folder: stems with both a map and a values file, sorted; the
+    live state is not one."""
+    names = list(files)
+    both = set.intersection(*(stems(names, suffix) for suffix in SUFFIXES))
+    return sorted((stem for stem in both if stem.casefold() != LIVE), key=order)
+
+
+def taken(files: Iterable[str]) -> set[str]:
+    """The stems with a map or a values file: names a new, copied or renamed preset cannot take."""
+    names = list(files)
+    return set().union(*(stems(names, suffix) for suffix in SUFFIXES))
 
 
 def nameNote(name: str, names: Iterable[str]) -> str:

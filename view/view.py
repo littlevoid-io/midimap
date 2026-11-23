@@ -40,7 +40,7 @@ class ViewExt(LittleExt):
         super().__init__(ownerComp)
         self._clients = Clients(ownerComp, self._key)
         self._rebuild = Rebuild(ownerComp, self._logger, self._clients.send)
-        self.Drags = Drags(self._clients.send)
+        self.Drags = Drags(self._clients.send, lambda: requireExtension(parent.Surface, SurfaceExt))
         self.Panel = Panel(ownerComp, self._clients.send, lambda: parent.Surface.par.Mode.eval() == "perform")
         self.Share = Share(ownerComp, lambda: parent.Surface.par.Mapurl.eval())
 
@@ -119,12 +119,14 @@ class ViewExt(LittleExt):
 
     def _perform(self, surface: SurfaceExt, message: Drive | Switch) -> None:
         """`switch` sets `Mode` of the surface; `drive` drives a control in `perform`, and in `edit` while `Editdrive`
-        is on (the hit areas of the page drive in `edit`)."""
+        is on (the hit areas of the page drive in `edit`). A preset action it ran sends the state."""
         pars = parent.Surface.par
         if message["type"] == "switch":
             setIfChanged(pars.Mode, "val", message["mode"])
         elif pars.Mode.eval() == "perform" or pars.Editdrive.eval():
             surface.Drive(message["control"], message["value"])
+            if surface.Presets.unsent():
+                self.Send()
 
     def _edit(self, surface: SurfaceExt, message: Act | Update) -> None:
         """Applies an edit of the map or of a preset. A preset edit also sends the state: the delete of a preset that

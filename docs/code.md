@@ -11,7 +11,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `rows` | `Row`, `ACTIONS`, `ACTION_PARS`, `parseMap`, `toCells`, `renamed`, `pinned`, `withPage`, `withoutPage` |
 | `events` | `Input`, `Write`, `Action`, `State` |
 | `params`, `values` | `Param`, `Binding`; value math |
-| `pages` | `bindings`, `layered`, `shown`, `pageNote` |
+| `pages` | `bindings`, `binds` (actions on buttons only), `missing`, `layered`, `shown`, `pageNote` |
 | `display` | `titleLines`: resting text of the device display; `LIVE` |
 | `automap` | `Group`, `lay`, `settled`, `gathered`, `joined` |
 | `edit` | `assign`, `clear`, `colored`, `grouped`, `packed`, `shifted`, `remapped` |
@@ -29,7 +29,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `paths` | `collapsed`: a path relative to the project folder |
 | `presets` | Values file: `parseValues`, `valueCells`, `formatted`, `captured`, `writes`, `renamedPreset` |
 | `marks` | `differs`, `changedTargets`, `sameRows`, recall warnings (`missed`, `kept`, `warned`), `lighted` |
-| `names` | Preset names: `LIVE`, `listed`, `nameNote`, `numberedName`, `freeName`, `copyName`, `stepped` |
+| `names` | Preset names: `LIVE`, `listed`, `taken`, `nameNote`, `numberedName`, `freeName`, `copyName`, `stepped` |
 
 ## drivers/ (no TouchDesigner)
 
@@ -49,7 +49,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `groups` | `Groups`: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; auto group `restart`, `resort`, `release` |
 | `plans` | `Plan`, `plan`, `changed`; a plan can show a page |
 | `undo` | `Undo.commit`: a plan as an undo step |
-| `pages` | `Pages`: `turn`, `add`, `remove` as plans |
+| `pages` | `Pages`: `turn`, `add`, `remove`, `act` (also Shift's `page.first`, `page.last`) as plans |
 | `pins` | `Pins`: `bindings`, `group`; a refused pin is a plan with a `note` |
 | `joins` | `Joins`: new pars of operators with a group |
 | `followed` | `Followed`: the auto group, `offered` pars |
@@ -61,10 +61,11 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `controls` | Page `Controls`: one par per control, `controlPar`, `controlLayout` |
 | `files` | Preset files: `readPreset`, `writePreset` (atomic), `removePreset`, `movePreset`, `renamePreset`, `renamePresets` |
 | `captures` | `capture`: the values of found, writable, capturable targets |
-| `marks` | `Marks`: `changed` cells, `differs` (par `Marks`), recall warnings, lit `preset.<name>` buttons |
-| `folder` | `Folder`: path, listing, `keepLive`, file writes, deleted files, `retarget` |
-| `library` | `Library(Folder)`: current preset in memory, `create`, `duplicate`, `save`, `saveProject`, `rename` |
-| `presets` | `Presets(Library)`: `recall`, `reset`, `revert`, `remove`, `act`, `pick` as plans; `settle` |
+| `marks` | `Marks`: `changed` cells, `differs` (par `Marks`), `stale`, recall warnings, lit `preset.<name>` buttons |
+| `folder` | `Folder`: path, listing (`scan`), `keepLive`, file writes, deleted files, `retarget` |
+| `library` | `Library(Folder)`: current preset in memory, `create`, `duplicate`, `save`, `saveProject`, `rename`, `unsent` |
+| `recalls` | `Recalls(Library)`: `settle` applies a preset plan; `bound` |
+| `presets` | `Presets(Recalls)`: `recall`, `reset`, `revert`, `remove`, `act`, `pick` as plans |
 
 ## Root of the folder
 
@@ -83,10 +84,11 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `access.py` | No TouchDesigner: the HTTP answer, the key check |
 | `drags.py` | `Drags`: TouchDesigner items dragged over the panel and dropped |
 | `panel.py` | `Panel`: mouse and wheel of the panel for the page; `pointer` while held |
-| `drops.py` | Dropped items and protocol edits as plans |
+| `drops.py` | Dropped items as plans, the answer to a preview; `refusal` of a drop |
+| `edits.py` | Protocol edits `act` and `update` as plans |
 | `panels.py`, `sorts.py`, `restores.py`, `pins.py` | `openParameters`, `unsorted`, `restorable`, `unpinnable` |
 | `presets.py` | Preset recall, reset, delete and file actions of the page; preset fields of `state` |
-| `notes.py`, `qr.py`, `rebuild.py` | Footer notes of a drop, `qrImage`, `Maprebuild` |
+| `notes.py`, `qr.py`, `rebuild.py` | Footer notes of a drop and of refusals, `qrImage`, `Maprebuild` |
 | `share.py` | `Share`: `window_qr` of `Mapurl`, its link and copy |
 | `view.html`, `error.html` | The built page; the error page |
 
@@ -94,7 +96,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 - `state/`: `host`, `map`, `lasso`, `preview`, `drag`, `pages`, `messages`, `geometry`, `names`, `keys`, `pointer`, `drive`.
 - Indicators: `pickup.ts` (pickup, virtual knob), `touch.ts`, `state/positions`, `state/touch`.
-- Geometry: `zones.ts`, `geometry.ts`, `plate.ts`, `outline.ts`; edits of a drag: `edits.ts`.
+- Geometry: `zones.ts`, `tracks.ts`, `geometry.ts`, `plate.ts`, `outline.ts`; edits of a drag: `edits.ts`.
 - Lights: `lights.ts`, `arcs.ts`, `tones.ts`, `flare.ts`, `lights.css`, `cells.ts`, `overview.ts`.
 - Curves: `easing.ts`, `curves.ts`. Tests: `web/tests/`.
 - `components/`: `MapHeader`, `PageOverview`, `MapGrid`, `ControlCell` and faces, `TabBar` and parts, `MapFooter`.

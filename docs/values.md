@@ -45,6 +45,7 @@ flowchart TD
 - Targets come from `Map.targets`: targets of the current map only.
 - Missing targets and pars driven by an expression or export are skipped and returned.
 - Actions run through `Undo.commit(Pages.act)`.
+- Only buttons carry actions: an action row on an encoder or fader binds nothing ([formats](formats.md)).
 - One `Flush` per call. No undo step, no gate on device readiness.
 
 ## Page input
@@ -55,7 +56,7 @@ flowchart TD
 - Handled like device input, through every binding of the control (`core/drive.py`, shared with `input`).
 - `Session.drive` records no hardware position (`_physical`) and skips soft takeover.
 - The device position stays known: a far fader then waits for pickup.
-- Shift held at the device turns a driven page action into a page edit.
+- Shift held at the device turns a driven page action into a jump to the last or first page.
 - The page sends positions, not values: value math stays in Core.
 - No local value: the cell draws host state.
 - Vectors: `session` steps `input` (device) or `drive` (page).
