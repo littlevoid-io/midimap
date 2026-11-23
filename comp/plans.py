@@ -15,13 +15,21 @@ if TYPE_CHECKING:
 
 class Plan(NamedTuple):
     """The name of the undo step of an edit, the map before and after it, the page shown after it (None: the page
-    stays) and a note for the user (why a refused edit changes nothing)."""
+    stays) and a note for the user (why a refused edit changes nothing). A recall or a reset also carries target
+    values (before, after; value texts by target) and a recall the current preset (before, after; empty: none)."""
 
     name: str
     before: State
     after: State
     page: int | None = None
     note: str = ""
+    values: tuple[dict[str, str], dict[str, str]] | None = None
+    preset: tuple[str, str] | None = None
+
+    def changes(self) -> bool:
+        """True when the plan changes the map, the auto group, values or the current preset."""
+        return any(pair is not None and pair[0] != pair[1] for pair in ((self.before, self.after), self.values,
+                                                                          self.preset))
 
 
 def plan(mapping: Mapping, name: str, before: State, rows: list[Row], page: int | None = None) -> Plan:

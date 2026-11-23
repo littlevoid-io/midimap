@@ -5,14 +5,16 @@ import secrets
 from typing import Any
 
 from littlelib.midi.surface.comp.targets import cells
-from littlelib.midi.surface.core.protocol import ToHost
+from littlelib.midi.surface.core.protocol import Drive, Switch, ToHost
 from littlelib.midi.surface.core.snapshot import bound, snapshot
 from littlelib.midi.surface.surface import SurfaceExt
 from littlelib.midi.surface.view.access import answer, respond
 from littlelib.midi.surface.view.clients import Clients
 from littlelib.midi.surface.view.drags import Drags
 from littlelib.midi.surface.view.drops import answered, planned
+from littlelib.midi.surface.view.panel import Panel
 from littlelib.midi.surface.view.panels import openParameters
+from littlelib.midi.surface.view.presets import listed, performed, stated
 from littlelib.midi.surface.view.rebuild import Rebuild
 from littlelib.midi.surface.view.restores import restorable
 from littlelib.midi.surface.view.sorts import unsorted
@@ -30,8 +32,8 @@ class ViewExt(LittleExt):
     """Screen map of the surface: a page in `webrender`, served by `webserver`. The messages are those of
     `core/protocol.py`. `Send` gives the page the state snapshot (`in_state`, the surface pars), `Publish` the bindings
     of every page (`in_bindings`) and the groups a sort would change; `Receive` applies its messages, answers its
-    previews and opens parameter dialogs; `Drags` takes the items dragged over the panel and dropped on it; `Mouse`
-    hands it the held mouse. `ShowQr` opens the QR code of the address for another machine (`script_qr`,
+    previews and opens parameter dialogs; `Drags` takes the items dragged over the panel and dropped on it; `Panel`
+    hands it the mouse and the wheel of the panel. `ShowQr` opens the QR code of the address for another machine (`script_qr`,
     `window_qr`)."""
 
     def __init__(self, ownerComp: COMP):
@@ -39,8 +41,7 @@ class ViewExt(LittleExt):
         self._clients = Clients(ownerComp)
         self._rebuild = Rebuild(ownerComp, self._logger, self._clients.send)
         self.Drags = Drags(self._clients.send)
-        # Ctrl and Shift as the pages know them.
-        self._keys = (False, False)
+        self.Panel = Panel(ownerComp, self._clients.send, lambda: parent.Surface.par.Mode.eval() == "perform")
 
     def onInitTD(self) -> None:
         self.Build()
@@ -70,16 +71,19 @@ class ViewExt(LittleExt):
         """Sends the state snapshot to the pages."""
         surface = parent.Surface.par
         state = cells(self.ownerComp.opex("in_state").asType(DAT))
-        device = requireExtension(parent.Surface, SurfaceExt).DeviceName()
-        self._clients.send(snapshot(state, int(surface.Page.eval()), int(surface.Pages.eval()),
-                                    self._selected(), surface.Status.eval(), device))
+        extension = requireExtension(parent.Surface, SurfaceExt)
+        device = extension.DeviceName()
+        self._clients.send(stated(extension, snapshot(state, int(surface.Page.eval()), int(surface.Pages.eval()),
+                                  self._selected(), surface.Status.eval(), device, surface.Mode.eval(),
+                                  bool(surface.Editdrive.eval()))))
 
     def Publish(self) -> None:
-        """Sends the bindings of every page, the groups a sort would change and the controls a restore would change
-        to the pages."""
+        """Sends the bindings of every page, the groups a sort would change, the controls a restore would change and
+        the presets to the pages, then the state: a preset action can change both."""
         surface = requireExtension(parent.Surface, SurfaceExt)
         table = cells(self.ownerComp.opex("in_bindings").asType(DAT))
-        self._clients.send(bound(table, unsorted(surface), restorable(surface)))
+        self._clients.send(listed(surface, bound(table, unsorted(surface), restorable(surface))))
+        self.Send()
 
     def Receive(self, client: str, data: str) -> None:
         """One message of a page (`ToHost`). A `preview` is answered with `changes`; an edit is applied."""
@@ -87,6 +91,9 @@ class ViewExt(LittleExt):
             return
         message: ToHost = json.loads(data)
         surface = requireExtension(parent.Surface, SurfaceExt)
+        if message["type"] == "drive" or message["type"] == "switch":
+            self._perform(surface, message)
+            return
         if message["type"] == "select":
             setIfChanged(self.ownerComp.par.Selected, "val", " ".join(message["controls"]))
             self.Send()
@@ -98,19 +105,20 @@ class ViewExt(LittleExt):
             self._clients.send(answered(surface, message, self.Drags.hovered, self._selected()))
         elif message["type"] == "hit":
             surface.Undo.commit(planned(surface, *self.Drags.landed(message), []))
-        else:
+        elif not performed(surface, message, self.Publish):
             surface.Undo.commit(planned(surface, message, None, self._selected()))
+
+    def _perform(self, surface: SurfaceExt, message: Drive | Switch) -> None:
+        """`switch` sets `Mode` of the surface; `drive` drives a control in `perform`, and in `edit` while `Editdrive`
+        is on (an experiment: the hit areas of the page drive in `edit`)."""
+        pars = parent.Surface.par
+        if message["type"] == "switch":
+            setIfChanged(pars.Mode, "val", message["mode"])
+        elif pars.Mode.eval() == "perform" or pars.Editdrive.eval():
+            surface.Drive(message["control"], message["value"])
 
     def _selected(self) -> list[str]:
         return self.ownerComp.par.Selected.eval().split()
-
-    def Mouse(self, u: float, v: float, held: bool, ctrl: bool = False, shift: bool = False) -> None:
-        """The left button over the panel, for the page: its press, the moves while it is held, its release. `ctrl`
-        and `shift`: the keys held with it, sent to the page when they change (the panel passes it no keys)."""
-        if (ctrl, shift) != self._keys:
-            self._keys = (ctrl, shift)
-            self._clients.send({"type": "keys", "ctrl": ctrl, "shift": shift})
-        self.ownerComp.opex("webrender").asType(webrenderTOP).interactMouse(u, v, left=held)
 
     def Key(self, key: str, character: str, ctrl: bool = False, shift: bool = False) -> None:
         """A key pressed while the panel has the focus, for the page: text typed into a field of it."""

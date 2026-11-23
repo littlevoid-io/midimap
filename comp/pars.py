@@ -1,16 +1,15 @@
-"""Custom pars of the `surface` COMP: page `Surface` in sections, and page `Controls` with one par per control of the
-profile, in sections by kind and row."""
+"""Custom pars of the `surface` COMP: page `Surface` in sections. Page `Controls`: `controls.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, get_args
 
 from littlelib.midi.surface.comp.help import HELP
+from littlelib.midi.surface.core.protocol import Mode
 from littlelib.midi.surface.drivers.lcxl3 import LED_MIN, LIT
-from littlelib.utils.params.params import requirePar, setIfChanged, sortPage, sortPages
+from littlelib.utils.params.params import requirePar, setIfChanged, sortPage
 
 if TYPE_CHECKING:
-    from littlelib.midi.surface.core.profile import Control
     from littlelib.utils.params.params import ParamManager
 
 # The par of the LED brightness at position 0 of each kind with an LED (`Ledminencoder`).
@@ -20,8 +19,9 @@ SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Devicehead": ("Device", ("Active", "Driver", "Inport", "Outport", "Profile", "Relative", *LED_PARS.values(),
                               "Reload", "Status")),
     "Maphead": ("Map", ("Mapfile", "Root", "Page", "Pages", "Missing")),
+    "Presethead": ("Presets", ("Presetfolder", "Preset")),
     "Autohead": ("Auto-map", ("Follow", "Builtin", "Closegaps", "Pollalways", "Automapped")),
-    "Viewhead": ("Screen Map", ("Map", "Mapport", "Openmap", "Maprebuild", "Mapremote", "Mapurl", "Mapqr")),
+    "Viewhead": ("Screen Map", ("Map", "Mode", "Editdrive", "Mapport", "Openmap", "Maprebuild", "Mapremote", "Mapurl", "Mapqr")),
 }
 SETUP_PARS = tuple(name for header, (_, names) in SECTIONS.items() for name in (header, *names))
 # Pars that are greyed out while their expression is false: they do nothing then.
@@ -35,24 +35,25 @@ ENABLED = {
     **dict.fromkeys(LED_PARS.values(), XL3),
     "Closegaps": "me.par.Follow or me.par.Automapped != ''",
     "Openmap": "me.par.Map",
+    "Mode": "me.par.Map",
+    "Editdrive": "me.par.Map and me.par.Mode == 'edit'",
     "Maprebuild": "me.par.Map",
     "Mapremote": "me.par.Map",
     "Mapurl": "me.par.Map and me.par.Mapremote",
     "Mapqr": "me.par.Map and me.par.Mapremote",
 }
 DRIVERS = ("lcxl3", "generic")
-CONTROLS_PAGE = "Controls"
-KINDS = {"encoder": "Encoders", "fader": "Faders", "button": "Buttons"}
+# The modes of the screen map, `edit` (the default) first.
+MODES: tuple[Mode, ...] = get_args(Mode)
 PROFILE = "op.LITTLELIB.fileFolder + '/midi/surface/profiles/lcxl3.tsv'"
 # The last address the Web Server DAT of the view offers: a network address when the machine has one.
+# The items of the menu `Preset`: the presets in the folder (`Presets.menu`).
+PRESETS = "me.ext.SurfaceExt.Presets.menu"
+# The default preset folder, relative to the project folder.
+PRESET_FOLDER = "presets"
 MAPURL = ("'http://%s:%d/?key=%s' % (me.op('view').op('webserver').par.localaddress.menuNames[-1], "
           "int(me.par.Mapport), me.op('view').par.Key) if me.par.Map and me.par.Mapremote else ''")
 Ensure = Callable[..., Any]
-
-
-def controlPar(control: str) -> str:
-    """Name of a control's par on the `Controls` page (`k1` -> `K1`)."""
-    return control.capitalize()
 
 
 def buildPages(params: ParamManager) -> Page:
@@ -63,6 +64,7 @@ def buildPages(params: ParamManager) -> Page:
         ensure(page, header, "Header", label=label, startSection=index > 0)
     _device(page, ensure)
     _map(page, ensure)
+    _presets(page, ensure)
     _screen(page, ensure)
     for name, expression in ENABLED.items():
         setIfChanged(requirePar(params.ownerComp, name), "enableExpr", expression)
@@ -99,8 +101,17 @@ def _map(page: Page, ensure: Ensure) -> None:
     ensure(page, "Automapped", "String", "", readOnly=True, label="Auto-mapped", help=HELP["Automapped"])
 
 
+def _presets(page: Page, ensure: Ensure) -> None:
+    folder = ensure(page, "Presetfolder", "Folder", PRESET_FOLDER, label="Preset Folder", help=HELP["Presetfolder"])
+    setIfChanged(folder, "default", PRESET_FOLDER)
+    ensure(page, "Preset", "String[]", "", menuSource=PRESETS, help=HELP["Preset"])
+
+
 def _screen(page: Page, ensure: Ensure) -> None:
     ensure(page, "Map", "Toggle", True, label="Screen Map", help=HELP["Map"])
+    ensure(page, "Mode", "Menu", MODES[0], menuNames=list(MODES), menuLabels=[mode.capitalize() for mode in MODES],
+           help=HELP["Mode"])
+    ensure(page, "Editdrive", "Toggle", True, label="Drive in Edit", help=HELP["Editdrive"])
     ensure(page, "Mapport", "Int", 9981, label="Map Port", min=1024, max=65535, clampMin=True, clampMax=True,
            help=HELP["Mapport"])
     ensure(page, "Openmap", "Pulse", label="Open Map", help=HELP["Openmap"])
@@ -110,38 +121,3 @@ def _screen(page: Page, ensure: Ensure) -> None:
     ensure(page, "Mapqr", "Pulse", label="Map QR Code", help=HELP["Mapqr"])
 
 
-def section(control: Control) -> tuple[str, int]:
-    """Controls with the same section sit together on the `Controls` page: the numbered controls of a kind in one row
-    of the grid (`k1`..`k8`), or all the named controls of a kind (`solo`, `play`)."""
-    return control.kind, control.row if control.name[-1].isdigit() else 0
-
-
-def buildControls(params: ParamManager, controls: list[Control]) -> None:
-    """One Float par per control on the `Controls` page, in profile order, with a header where the kind changes and a
-    separator where the section changes. Pars of other controls are removed."""
-    page = params.ensurePage(CONTROLS_PAGE, setToCurrent=False)
-    layout = controlLayout(controls)
-    for par in list(page.pars):
-        if par.name not in layout:
-            par.destroy()
-    for name, (label, separated) in layout.items():
-        if label is None:
-            params.ensureParameter(page, name, "Float", 0.0, startSection=separated)
-        else:
-            params.ensureParameter(page, name, "Header", label=label, startSection=separated)
-    sortPage(page, *layout)
-    sortPages(params.ownerComp, "Surface", CONTROLS_PAGE)
-
-
-def controlLayout(controls: list[Control]) -> dict[str, tuple[str | None, bool]]:
-    """The pars of the `Controls` page in order. Each with the label of a header (None: the par of a control), and
-    whether a separator is drawn above it."""
-    layout: dict[str, tuple[str | None, bool]] = {}
-    previous: Control | None = None
-    for control in controls:
-        if previous is None or previous.kind != control.kind:
-            layout[f"Kind{len(layout)}"] = (KINDS.get(control.kind, control.kind.capitalize()), previous is not None)
-            previous = None
-        layout[controlPar(control.name)] = (None, previous is not None and section(previous) != section(control))
-        previous = control
-    return layout

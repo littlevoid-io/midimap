@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from littlelib.midi.surface.core.rows import ACTIONS, isAction
+from littlelib.midi.surface.core.rows import ACTIONS, actionLabel, isAction
 from littlelib.midi.surface.core.tables import DEFAULT, body
 
 PROFILE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "col", "source", "index", "width", "height", "join",
@@ -109,7 +109,7 @@ def _control(lineNumber: int, values: list[str]) -> Control:
     if fixed != (source == DEFAULT) or not (fixed or _isSource(source)):
         rule = "is `-` for a fixed kind, else a MIDI In channel name (channel 1-16, number 0-127)"
         raise ValueError(f"profile line {lineNumber}: source {source!r}: a source {rule}")
-    if default != DEFAULT and (fixed or (isAction(default) and default not in ACTIONS)):
+    if default != DEFAULT and (fixed or (isAction(default) and not actionLabel(default))):
         rule = "is `-` for a fixed kind, else a parameter (owner:name) or one of"
         raise ValueError(f"profile line {lineNumber}: default {default!r}: a default {rule} {tuple(ACTIONS)}")
     row, column, index, width, height, size = _numbers(lineNumber, values)

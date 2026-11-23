@@ -25,7 +25,11 @@ HELP = {
             "a page, Shift + previous page removes the current one.",
     "Pages": "Number of pages, the empty page included while it is shown.",
     "Map": "Screen map (`view`): a page in a Web Render TOP, served on 127.0.0.1. Off: no server, no browser process.",
-    "Mapremote": "On: other machines reach the screen map at `Map URL`. No TLS: for trusted networks only.",
+    "Mode": "Mode of the screen map, for every page. Edit: change the mapping. Perform: the cells drive their "
+            "controls.",
+    "Editdrive": "Experiment. On: in Edit, a press on the LED of a button, the track of a fader or the arc of an "
+                 "encoder drives it, as in Perform; the rest of the cell still selects and drags.",
+    "Mapremote":"On: other machines reach the screen map at `Map URL`. No TLS: for trusted networks only.",
     "Mapurl": "Address of the screen map for another machine. Its key changes with every start.",
     "Mapqr": "Open a window with the QR code of `Map URL`. Does nothing while `Map URL` is empty (`Map From Network` off).",
     "Mapport": "Port of the screen map. One per surface COMP.",
@@ -40,4 +44,8 @@ HELP = {
               "device is connected to or disconnected from the computer.",
     "Status": "Device and table state.",
     "Missing": "Map targets that are not found below `Root`.",
+    "Presetfolder": "Folder of the presets: a map and a values file each. A folder inside the project folder is stored "
+                    "relative to it (default `presets`). Empty: presets off.",
+    "Preset": "The current preset: its map and values are what reset brings back and what changes are marked against. "
+              "A pick recalls it. A project save writes it; without one it creates `default`.",
 }

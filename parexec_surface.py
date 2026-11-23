@@ -1,7 +1,9 @@
 from __future__ import annotations
 
-from littlelib.midi.surface.comp.pars import CONTROLS_PAGE, LED_PARS
+from littlelib.midi.surface.comp.controls import CONTROLS_PAGE
+from littlelib.midi.surface.comp.pars import LED_PARS
 from littlelib.midi.surface.surface import SurfaceExt
+from littlelib.midi.surface.view.view import ViewExt
 from littlelib.utils.extensions.extensions import requireExtension
 
 # Pars of the `Surface` page that restart the device, and those that only bind the page again.
@@ -27,6 +29,11 @@ def onValueChange(par: Par, prev) -> None:
         surface.Relight()
     elif par.name == "Mapfile":
         surface.Map.collapse()
+    elif par.name == "Preset":
+        surface.Undo.commit(surface.Presets.pick(par.eval()))
+    elif par.name == "Presetfolder":
+        surface.Presets.start()
+        requireExtension(par.owner.opex("view"), ViewExt).Publish()
     elif par.name == "Follow" and not par.eval():
         # Auto-map ends with `Follow`: what was not saved to the map is gone.
         surface.Undo.commit(surface.Groups.release())

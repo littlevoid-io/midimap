@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from typing import Literal, TypedDict
 
+# The mode of the surface: the map is edited, or a cell drives its control.
+Mode = Literal["edit", "perform"]
+
 
 class ControlState(TypedDict):
     """A row of the profile with its first binding on the page shown; unbound or of a fixed kind (`display`, `fixed`, `space`):
@@ -14,7 +17,10 @@ class ControlState(TypedDict):
     (`float`, `int`, `menu`, `toggle`, `momentary`, `pulse`, `action`), `steps` of an `int` or a `menu` (else 0) with
     `index`, the step of the value, and `origin`, the position of zero of a `float` whose range crosses it. `physical`:
     where the control is at the device (0..1; a button: 1 pressed), bound or not; null until it moved or was set.
-    `pickup`: the control writes only after soft takeover and is not yet where its parameter is."""
+    `pickup`: the control writes only after soft takeover and is not yet where its parameter is. `changed`: the value
+    of the first binding differs from the current preset (false without a current preset or a preset value).
+    `warning`: why the last recall could not apply the value of the first binding, a short text such as `missing`
+    (empty: none)."""
 
     control: str
     kind: str
@@ -41,10 +47,17 @@ class ControlState(TypedDict):
     origin: float | None
     physical: float | None
     pickup: bool
+    changed: bool
+    warning: str
 
 
 class Snapshot(TypedDict):
-    """The page shown, with values. Sent whenever one of them changes. `device`: the name of the device."""
+    """The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the
+    mode of the surface, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control).
+    `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too (an experiment).
+    `preset`: the name of the current preset (empty: none). `differs`: a value or the map rows differ from the current
+    preset (false without one). `status`: the status of the device. `note`: the last thing to tell about presets, such
+    as targets a recall skipped (empty: none)."""
 
     type: Literal["state"]
     controls: list[ControlState]
@@ -53,6 +66,11 @@ class Snapshot(TypedDict):
     selected: list[str]
     status: str
     device: str
+    mode: Mode
+    editDrive: bool
+    preset: str
+    differs: bool
+    note: str
 
 
 class Bound(TypedDict):
@@ -70,12 +88,15 @@ class Bound(TypedDict):
 class Bindings(TypedDict):
     """Every page of the map, without values. Sent when the map is bound. `unsorted`: the groups (of the map, the
     auto group) that a `sort` would change. `restorable`: the controls that a `restore` would change: they have a
-    default binding (profile), are not at it and not pinned."""
+    default binding (profile), are not at it and not pinned. `presets`: the names of the presets in the preset folder,
+    sorted; also sent after each preset action. `folder`: a preset folder is set (`Presetfolder`): presets are on."""
 
     type: Literal["bindings"]
     bindings: list[Bound]
     unsorted: list[Target]
     restorable: list[str]
+    presets: list[str]
+    folder: bool
 
 
 class Hover(TypedDict):
@@ -133,6 +154,16 @@ class Keys(TypedDict):
     shift: bool
 
 
+class Pointer(TypedDict):
+    """The cursor of the panel of the host moved while its left button is held in `perform`: (u, v) from the bottom
+    left of the page, beyond 0..1 outside it. The host passes these moves as no mouse event: the page moves a drag of
+    a control by them."""
+
+    type: Literal["pointer"]
+    u: float
+    v: float
+
+
 class Building(TypedDict):
     """The page is being built again (`Maprebuild`): `running` until the build ends; a build that worked loads the
     page again."""
@@ -141,7 +172,7 @@ class Building(TypedDict):
     running: bool
 
 
-ToPage = Snapshot | Bindings | Hover | Leave | Locate | Changes | Keys | Building
+ToPage = Snapshot | Bindings | Hover | Leave | Locate | Changes | Keys | Pointer | Building
 
 
 class Select(TypedDict):
@@ -161,9 +192,10 @@ class Turn(TypedDict):
 class Target(TypedDict):
     """What an action or a property applies to: the binding of the control `name`, the bindings of the selected
     controls (`name` is not read: the host holds the selection), the group `name` of the map, the auto group
-    (`name`: its key, not read), or the page `name` (its number)."""
+    (`name`: its key, not read), the page `name` (its number), or the preset `name` (`add`: not read; `reset`, `save`,
+    `remove`, `update`: the current preset)."""
 
-    kind: Literal["control", "selection", "group", "auto", "page"]
+    kind: Literal["control", "selection", "group", "auto", "page", "preset"]
     name: str
 
 
@@ -175,10 +207,14 @@ class Act(TypedDict):
     a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map.
     `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are
     in no group. `restore`: a control, or each selected control, that has a default binding (profile) is bound to it
-    on every page in place of its rows; pinned ones stay. A target without the action: nothing happens."""
+    on every page in place of its rows; pinned ones stay. `recall`: the map rows of a preset, then its values; it
+    becomes the current preset. `reset`: a recall of the current preset; on a control, a selection or a group: the
+    values of their targets go back to those of the current preset. A preset: `add` saves the surface as a new preset
+    `preset<n>`, which becomes current; `save` writes the surface into the current preset; `remove` deletes its files
+    (undo brings them back). A target without the action: nothing happens."""
 
     type: Literal["act"]
-    action: Literal["move", "remove", "sort", "keep", "group", "ungroup", "add", "restore"]
+    action: Literal["move", "remove", "sort", "keep", "group", "ungroup", "add", "restore", "recall", "reset", "save"]
     target: Target
     control: str
     insert: bool
@@ -188,16 +224,17 @@ class Properties(TypedDict, total=False):
     """Cells of map rows. `color`: `rrggbb`, empty for the default color. `group`: the new name of a group; only a
     group has it. `pin`: pinned on every page on their controls, or unpinned onto the page shown; the auto group
     has none. `curve`: the mapping curve of the parameter rows, a name of `utils/easing` (`Linear.None`: the
-    default)."""
+    default). `name`: the new name of a preset, a file stem; only a preset has it."""
 
     color: str
     group: str
     pin: bool
     curve: str
+    name: str
 
 
 class Update(TypedDict):
-    """Sets `properties` on the rows of `target` in the map. The auto group has none."""
+    """Sets `properties` on the rows of `target` in the map, or renames a preset (`name`). The auto group has none."""
 
     type: Literal["update"]
     target: Target
@@ -241,4 +278,20 @@ class Preview(TypedDict):
     edit: Edit
 
 
-ToHost = Select | Turn | Act | Update | Hit | Preview | Open
+class Drive(TypedDict):
+    """A control input from the page, handled like device input through every binding of `control`; the page sends
+    it in `perform`. `value`: a position 0..1; a button sends 1 on press, 0 on release."""
+
+    type: Literal["drive"]
+    control: str
+    value: float
+
+
+class Switch(TypedDict):
+    """Sets the mode of the surface (`Mode`), for every page: `edit` or `perform`."""
+
+    type: Literal["switch"]
+    mode: Mode
+
+
+ToHost = Select | Turn | Act | Update | Hit | Preview | Open | Drive | Switch

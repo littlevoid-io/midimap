@@ -5,7 +5,7 @@
   "$defs": {
     "ControlState": {
       "type": "object",
-      "description": "A row of the profile with its first binding on the page shown; unbound or of a fixed kind (`display`, `fixed`, `space`): empty cells. Layout: `width` x `height` grid cells from `row`, `column`; rows with the same `join` form one body; `legend` and `icon` (a name of `web/src/icons.ts`) are printed on the device; `size`: its width in px where it is narrower than its cells (0: its cells). `pinned`: that binding is pinned. `curve`: its mapping curve, a name of `utils/easing` (empty: unbound or an action). Light: `type` (`float`, `int`, `menu`, `toggle`, `momentary`, `pulse`, `action`), `steps` of an `int` or a `menu` (else 0) with `index`, the step of the value, and `origin`, the position of zero of a `float` whose range crosses it. `physical`: where the control is at the device (0..1; a button: 1 pressed), bound or not; null until it moved or was set. `pickup`: the control writes only after soft takeover and is not yet where its parameter is.",
+      "description": "A row of the profile with its first binding on the page shown; unbound or of a fixed kind (`display`, `fixed`, `space`): empty cells. Layout: `width` x `height` grid cells from `row`, `column`; rows with the same `join` form one body; `legend` and `icon` (a name of `web/src/icons.ts`) are printed on the device; `size`: its width in px where it is narrower than its cells (0: its cells). `pinned`: that binding is pinned. `curve`: its mapping curve, a name of `utils/easing` (empty: unbound or an action). Light: `type` (`float`, `int`, `menu`, `toggle`, `momentary`, `pulse`, `action`), `steps` of an `int` or a `menu` (else 0) with `index`, the step of the value, and `origin`, the position of zero of a `float` whose range crosses it. `physical`: where the control is at the device (0..1; a button: 1 pressed), bound or not; null until it moved or was set. `pickup`: the control writes only after soft takeover and is not yet where its parameter is. `changed`: the value of the first binding differs from the current preset (false without a current preset or a preset value). `warning`: why the last recall could not apply the value of the first binding, a short text such as `missing` (empty: none).",
       "properties": {
         "control": {"type": "string"},
         "kind": {"type": "string"},
@@ -31,14 +31,16 @@
         "index": {"type": ["integer", "null"]},
         "origin": {"type": ["number", "null"]},
         "physical": {"type": ["number", "null"]},
-        "pickup": {"type": "boolean"}
+        "pickup": {"type": "boolean"},
+        "changed": {"type": "boolean"},
+        "warning": {"type": "string"}
       },
-      "required": ["control", "kind", "row", "column", "width", "height", "join", "legend", "icon", "size", "target", "label", "text", "position", "color", "group", "auto", "pinned", "curve", "type", "steps", "index", "origin", "physical", "pickup"],
+      "required": ["control", "kind", "row", "column", "width", "height", "join", "legend", "icon", "size", "target", "label", "text", "position", "color", "group", "auto", "pinned", "curve", "type", "steps", "index", "origin", "physical", "pickup", "changed", "warning"],
       "additionalProperties": false
     },
     "Snapshot": {
       "type": "object",
-      "description": "The page shown, with values. Sent whenever one of them changes. `device`: the name of the device.",
+      "description": "The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the mode of the surface, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control). `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too (an experiment). `preset`: the name of the current preset (empty: none). `differs`: a value or the map rows differ from the current preset (false without one). `status`: the status of the device. `note`: the last thing to tell about presets, such as targets a recall skipped (empty: none).",
       "properties": {
         "type": {"const": "state"},
         "controls": {
@@ -49,9 +51,14 @@
         "pages": {"type": "integer"},
         "selected": {"type": "array", "items": {"type": "string"}},
         "status": {"type": "string"},
-        "device": {"type": "string"}
+        "device": {"type": "string"},
+        "mode": {"enum": ["edit", "perform"]},
+        "editDrive": {"type": "boolean"},
+        "preset": {"type": "string"},
+        "differs": {"type": "boolean"},
+        "note": {"type": "string"}
       },
-      "required": ["type", "controls", "page", "pages", "selected", "status", "device"],
+      "required": ["type", "controls", "page", "pages", "selected", "status", "device", "mode", "editDrive", "preset", "differs", "note"],
       "additionalProperties": false
     },
     "Bound": {
@@ -71,7 +78,7 @@
     },
     "Bindings": {
       "type": "object",
-      "description": "Every page of the map, without values. Sent when the map is bound. `unsorted`: the groups (of the map, the auto group) that a `sort` would change. `restorable`: the controls that a `restore` would change: they have a default binding (profile), are not at it and not pinned.",
+      "description": "Every page of the map, without values. Sent when the map is bound. `unsorted`: the groups (of the map, the auto group) that a `sort` would change. `restorable`: the controls that a `restore` would change: they have a default binding (profile), are not at it and not pinned. `presets`: the names of the presets in the preset folder, sorted; also sent after each preset action. `folder`: a preset folder is set (`Presetfolder`): presets are on.",
       "properties": {
         "type": {"const": "bindings"},
         "bindings": {
@@ -82,9 +89,11 @@
           "type": "array",
           "items": {"$ref": "#/$defs/Target"}
         },
-        "restorable": {"type": "array", "items": {"type": "string"}}
+        "restorable": {"type": "array", "items": {"type": "string"}},
+        "presets": {"type": "array", "items": {"type": "string"}},
+        "folder": {"type": "boolean"}
       },
-      "required": ["type", "bindings", "unsorted", "restorable"],
+      "required": ["type", "bindings", "unsorted", "restorable", "presets", "folder"],
       "additionalProperties": false
     },
     "Hover": {
@@ -159,6 +168,17 @@
       "required": ["type", "ctrl", "shift"],
       "additionalProperties": false
     },
+    "Pointer": {
+      "type": "object",
+      "description": "The cursor of the panel of the host moved while its left button is held in `perform`: (u, v) from the bottom left of the page, beyond 0..1 outside it. The host passes these moves as no mouse event: the page moves a drag of a control by them.",
+      "properties": {
+        "type": {"const": "pointer"},
+        "u": {"type": "number"},
+        "v": {"type": "number"}
+      },
+      "required": ["type", "u", "v"],
+      "additionalProperties": false
+    },
     "ToPage": {
       "description": "A message of the host to the page.",
       "oneOf": [
@@ -169,6 +189,7 @@
         {"$ref": "#/$defs/Locate"},
         {"$ref": "#/$defs/Changes"},
         {"$ref": "#/$defs/Keys"},
+        {"$ref": "#/$defs/Pointer"},
         {"$ref": "#/$defs/Building"}
       ]
     },
@@ -204,9 +225,9 @@
     },
     "Target": {
       "type": "object",
-      "description": "What an action or a property applies to: the binding of the control `name`, the bindings of the selected controls (`name` is not read: the host holds the selection), the group `name` of the map, the auto group (`name`: its key, not read), or the page `name` (its number).",
+      "description": "What an action or a property applies to: the binding of the control `name`, the bindings of the selected controls (`name` is not read: the host holds the selection), the group `name` of the map, the auto group (`name`: its key, not read), the page `name` (its number), or the preset `name` (`add`: not read; `reset`, `save`, `remove`, `update`: the current preset).",
       "properties": {
-        "kind": {"enum": ["control", "selection", "group", "auto", "page"]},
+        "kind": {"enum": ["control", "selection", "group", "auto", "page", "preset"]},
         "name": {"type": "string"}
       },
       "required": ["kind", "name"],
@@ -214,10 +235,10 @@
     },
     "Act": {
       "type": "object",
-      "description": "An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from there on down, the bindings of a selection fill `control` and the controls after it. `remove`: bindings are cleared, a group loses its rows, the auto group ends, a page loses its rows and the pages after it move one back (the page before it is shown). `add`: an empty page after a page, shown; the pages after it move one on. `sort`: a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map. `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are in no group. `restore`: a control, or each selected control, that has a default binding (profile) is bound to it on every page in place of its rows; pinned ones stay. A target without the action: nothing happens.",
+      "description": "An action on `target`. `move`: to `control`; the binding of a control with `insert` moves the bindings from there on down, the bindings of a selection fill `control` and the controls after it. `remove`: bindings are cleared, a group loses its rows, the auto group ends, a page loses its rows and the pages after it move one back (the page before it is shown). `add`: an empty page after a page, shown; the pages after it move one on. `sort`: a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map. `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are in no group. `restore`: a control, or each selected control, that has a default binding (profile) is bound to it on every page in place of its rows; pinned ones stay. `recall`: the map rows of a preset, then its values; it becomes the current preset. `reset`: a recall of the current preset; on a control, a selection or a group: the values of their targets go back to those of the current preset. A preset: `add` saves the surface as a new preset `preset<n>`, which becomes current; `save` writes the surface into the current preset; `remove` deletes its files (undo brings them back). A target without the action: nothing happens.",
       "properties": {
         "type": {"const": "act"},
-        "action": {"enum": ["move", "remove", "sort", "keep", "group", "ungroup", "add", "restore"]},
+        "action": {"enum": ["move", "remove", "sort", "keep", "group", "ungroup", "add", "restore", "recall", "reset", "save"]},
         "target": {"$ref": "#/$defs/Target"},
         "control": {"type": "string"},
         "insert": {"type": "boolean"}
@@ -227,19 +248,20 @@
     },
     "Properties": {
       "type": "object",
-      "description": "Cells of map rows. `color`: `rrggbb`, empty for the default color. `group`: the new name of a group; only a group has it. `pin`: pinned on every page on their controls, or unpinned onto the page shown; the auto group has none. `curve`: the mapping curve of the parameter rows, a name of `utils/easing` (`Linear.None`: the default).",
+      "description": "Cells of map rows. `color`: `rrggbb`, empty for the default color. `group`: the new name of a group; only a group has it. `pin`: pinned on every page on their controls, or unpinned onto the page shown; the auto group has none. `curve`: the mapping curve of the parameter rows, a name of `utils/easing` (`Linear.None`: the default). `name`: the new name of a preset, a file stem; only a preset has it.",
       "properties": {
         "color": {"type": "string"},
         "group": {"type": "string"},
         "pin": {"type": "boolean"},
-        "curve": {"type": "string"}
+        "curve": {"type": "string"},
+        "name": {"type": "string"}
       },
       "required": [],
       "additionalProperties": false
     },
     "Update": {
       "type": "object",
-      "description": "Sets `properties` on the rows of `target` in the map. The auto group has none.",
+      "description": "Sets `properties` on the rows of `target` in the map, or renames a preset (`name`). The auto group has none.",
       "properties": {
         "type": {"const": "update"},
         "target": {"$ref": "#/$defs/Target"},
@@ -300,6 +322,27 @@
       "required": ["type", "id", "edit"],
       "additionalProperties": false
     },
+    "Drive": {
+      "type": "object",
+      "description": "A control input from the page, handled like device input through every binding of `control`; the page sends it in `perform`. `value`: a position 0..1; a button sends 1 on press, 0 on release.",
+      "properties": {
+        "type": {"const": "drive"},
+        "control": {"type": "string"},
+        "value": {"type": "number"}
+      },
+      "required": ["type", "control", "value"],
+      "additionalProperties": false
+    },
+    "Switch": {
+      "type": "object",
+      "description": "Sets the mode of the surface (`Mode`), for every page: `edit` or `perform`.",
+      "properties": {
+        "type": {"const": "switch"},
+        "mode": {"enum": ["edit", "perform"]}
+      },
+      "required": ["type", "mode"],
+      "additionalProperties": false
+    },
     "ToHost": {
       "description": "A message of the page to the host.",
       "oneOf": [
@@ -309,7 +352,9 @@
         {"$ref": "#/$defs/Update"},
         {"$ref": "#/$defs/Hit"},
         {"$ref": "#/$defs/Preview"},
-        {"$ref": "#/$defs/Open"}
+        {"$ref": "#/$defs/Open"},
+        {"$ref": "#/$defs/Drive"},
+        {"$ref": "#/$defs/Switch"}
       ]
     }
   }

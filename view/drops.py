@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 import littlelib.td as td
 from littlelib.midi.surface.comp.plans import changed, refused
 from littlelib.midi.surface.view.notes import PINNED, fixed, noted
+from littlelib.midi.surface.view.presets import recalled
 
 if TYPE_CHECKING:
     from littlelib.midi.surface.comp.edits import Edits
@@ -70,9 +71,11 @@ def land(surface: SurfaceExt, items: Dropped, control: str, insert: bool) -> Pla
 
 
 def acted(surface: SurfaceExt, edit: Act, selected: list[str]) -> Plan | None:
-    """An action on bindings (of a control, of the selection), a group of the map, the auto group or a page; None
-    where the target has no such action."""
+    """An action on bindings (of a control, of the selection), a group of the map, the auto group, a page or a preset;
+    None where the target has no such action. A reset and a recall are those of the presets (`presets.py`)."""
     kind, name, action = edit["target"]["kind"], edit["target"]["name"], edit["action"]
+    if kind == "preset" or action == "reset":
+        return recalled(surface, edit, selected)
     if kind in BINDINGS:
         return onBindings(surface.Edits, edit, selected if kind == "selection" else [name])
     if kind == "auto":
@@ -108,10 +111,13 @@ def onAuto(groups: Groups, action: str, control: str) -> Plan | None:
 
 def updated(surface: SurfaceExt, edit: Update, selected: list[str]) -> Plan | None:
     """Properties set on the rows of bindings or of a group of the map; None for the auto group, a page or without
-    any."""
+    any. A preset rename is a file action (`presets.performed`): a refused name is a plan with its note."""
     kind, name, properties = edit["target"]["kind"], edit["target"]["name"], edit["properties"]
     controls = selected if kind == "selection" else [name]
-    if kind in ("auto", "page"):
+    if kind == "preset" and "name" in properties:
+        note = surface.Presets.nameNote(properties["name"])
+        return refused(surface.Map, note) if note else None
+    if kind in ("auto", "page", "preset"):
         return None
     if "pin" in properties:
         on = properties["pin"]

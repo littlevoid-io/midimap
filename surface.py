@@ -1,37 +1,32 @@
 from __future__ import annotations
 
+from littlelib.midi.surface.comp.controls import buildControls
 from littlelib.midi.surface.comp.device import Device
 from littlelib.midi.surface.comp.edits import Edits
 from littlelib.midi.surface.comp.groups import Groups
 from littlelib.midi.surface.comp.joins import Joins
 from littlelib.midi.surface.comp.mapping import Mapping
 from littlelib.midi.surface.comp.pages import Pages
-from littlelib.midi.surface.comp.pars import buildControls, buildPages
+from littlelib.midi.surface.comp.pars import buildPages
 from littlelib.midi.surface.comp.pins import Pins
-from littlelib.midi.surface.comp.targets import (
-    bindControls,
-    cells,
-    fill,
-    read,
-    write,
-)
+from littlelib.midi.surface.comp.presets import Presets
+from littlelib.midi.surface.comp.targets import bindControls, cells, fill, read
 from littlelib.midi.surface.comp.undo import Undo
-from littlelib.midi.surface.core.events import Action
-from littlelib.midi.surface.core.pages import bindings, pageNote
+from littlelib.midi.surface.comp.writes import acted, applied
+from littlelib.midi.surface.core.events import Action, Input, Write
+from littlelib.midi.surface.core.pages import pageNote
 from littlelib.midi.surface.core.profile import Control, bindable, parseProfile
 from littlelib.midi.surface.core.session import Session
-from littlelib.midi.surface.core.snapshot import bindingCells, stateCells
+from littlelib.midi.surface.core.snapshot import bindingCells
 from littlelib.midi.surface.drivers.generic import Message, Report, bySource
 from littlelib.utils.extensions.little_ext import LittleExt
 from littlelib.utils.params.params import setIfChanged
 
 
 class SurfaceExt(LittleExt):
-    """MIDI controller mapped to parameters. `Load` reads the profile, driver and map tables, `Bind` makes one page
-    live and fills `table_bindings` (every page), `Receive` turns device messages into parameter writes, `Flush` sends
-    feedback and fills `table_state` (the page shown); the screen map (`view`) reads both tables. `Map` holds the map;
-    `Edits`, `Groups`, `Pages` and `Pins` plan its edits, `Undo` commits them (README, `Code`). The control pars
-    (page `Controls`) are bound to their targets: an edit anywhere reaches `parexec_surface`, which flushes."""
+    """MIDI controller mapped to parameters (`docs/code.md`). `Load` reads the profile, driver and map tables, `Bind`
+    makes one page live and fills `table_bindings`, `Apply` writes values and runs actions, `Flush` sends feedback and
+    fills `table_state`. `Map` holds the map; `Edits`, `Groups`, `Pages` and `Pins` plan edits, `Undo` commits them."""
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
@@ -41,7 +36,8 @@ class SurfaceExt(LittleExt):
         self.Groups = Groups(ownerComp, self.Map)
         self.Pages = Pages(self.Map)
         self.Pins = Pins(self.Map, self.Groups)
-        self.Undo = Undo(ownerComp, self.Map)
+        self.Presets = Presets(ownerComp, self.Map, self.Bind, self.Apply, self.Flush)
+        self.Undo = Undo(ownerComp, self.Map, self.Presets.settle)
         self._joins = Joins(ownerComp, self.Map)
         self._controls: list[Control] = []
         # Every row of the profile, fixed kinds too: the rows of `table_state`.
@@ -52,14 +48,14 @@ class SurfaceExt(LittleExt):
     def onInitTD(self) -> None:
         self.Map.collapse()
         self.Load()
+        self.Presets.start()
 
     def Build(self) -> None:
         self.ownerComp.currentPage = buildPages(self._params)
         self.Load()
 
     def Load(self, restart: bool = False) -> None:
-        """Reads the tables (an invalid one is reported in `Status` and nothing changes). The device is started when it
-        is not ready, its ports or driver settings changed or `restart` is set; otherwise only the page is bound again."""
+        """Reads the tables (an invalid one: `Status`, no change); starts the device if needed, else binds the page."""
         try:
             profile = parseProfile(cells(self.ownerComp.opex("switch_profile").asType(DAT)))
             settings = self._device.settings()
@@ -93,42 +89,38 @@ class SurfaceExt(LittleExt):
 
     def Bind(self) -> None:
         """Makes the page of `Page` live: session bindings, control pars, device title. Fills `table_bindings`."""
-        mapping, pars = self.Map, self.ownerComp.par
-        mapping.retarget()
-        params = mapping.resolve()
-        page = mapping.page()
-        pages = max(mapping.pages(), page)
-        setIfChanged(pars.Pages, "val", pages)
-        setIfChanged(pars.Page, "val", page)
-        paged = [bindings(mapping.rows, mapping.auto.groups(), number, params) for number in range(1, pages + 1)]
+        paged, page = self.Map.paged(), self.Map.page()
+        self.Presets.bound()
         fill(self.ownerComp.opex("table_bindings").asType(tableDAT), bindingCells(paged))
         self._session.bind(paged[page - 1])
-        bindControls(self.ownerComp, self._controls, paged[page - 1], mapping.targets)
-        self.Map.report(params)
-        self._device.title(page, pages, pageNote(mapping.rows, mapping.auto.groups(), page))
+        bindControls(self.ownerComp, self._controls, paged[page - 1], self.Map.targets)
+        self._device.title(page, len(paged), pageNote(self.Map.rows, self.Map.auto.groups(), page))
         self.Flush()
 
     def Receive(self, message: Message) -> None:
-        """One device message (`midiin`). A report that changes readiness binds the page again; control input is
-        applied while the device is ready."""
+        """One device message (`midiin`): a report that changes readiness binds again; input applies while ready."""
         event = self._device.decode(self._sources, message)
         if isinstance(event, Report):
             if self._device.report(event):
                 self.Bind()
             return
-        if event is None or not self._device.ready:
-            return
-        for result in self._session.input(event, self._read):
-            if isinstance(result, Action):
-                self.Undo.commit(self.Pages.act(result.name))
-            else:
-                write(self.Map.targets[result.target], result.value)
+        if event is not None and self._device.ready:
+            self.Apply(self._session.input(event, self._read))
+
+    def Drive(self, control: str, value: float) -> list[str]:
+        """A control input from the page (`docs/values.md`): a position 0..1, a button 1 pressed and 0 released. Works
+        without a device. Returns the targets skipped."""
+        return self.Apply(self._session.drive(Input(control, value), self._read))
+
+    def Apply(self, results: list[Write | Action]) -> list[str]:
+        """The one write entry: values in par units to the targets of the current map, actions through `Undo.commit`
+        (`docs/values.md`). No undo step for the values; works without a device. Returns the targets skipped."""
+        skipped = applied(results, self.Map.targets, lambda name: self.Undo.commit(acted(name, self.Pages, self.Presets)))
         self.Flush()
+        return skipped
 
     def Poll(self) -> None:
-        """A tick of `lfo_poll`, 4 per second (TouchDesigner has no event for these): follows the selection of the
-        network editor, binds again when the auto-mapped operator changed its pars, and adds the pars an operator
-        with a group got to its group."""
+        """A tick of `lfo_poll`: follows the editor selection, binds a changed operator, adds its new pars to its group."""
         self.Map.poll()
         self.Undo.commit(self._joins.check())
 
@@ -137,9 +129,13 @@ class SurfaceExt(LittleExt):
         if not all(par.valid for par in self.Map.targets.values()):
             self.Bind()
             return
-        states = self._session.states(self._read)
-        fill(self.ownerComp.opex("table_state").asType(tableDAT), stateCells(self._profile, states))
+        states = self.Presets.marks.lit(self._session.states(self._read))
+        fill(self.ownerComp.opex("table_state").asType(tableDAT), self.Presets.marks.cells(self._profile, states))
         self._device.show(self._controls, states, [] if self._device.relative() else self._session.syncs(states))
+
+    def Save(self) -> None:
+        """The project is saved (`execute_save`): the current preset's files are written where they changed."""
+        self.Presets.saveProject()
 
     def Relight(self) -> None:
         """Sends every LED, display text and position again (an `Ledmin<kind>` par changed)."""

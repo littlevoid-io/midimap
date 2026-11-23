@@ -17,9 +17,10 @@ REQUIRED = 2
 MODES = ("range", "toggle", "pulse")
 # A target with `:` is a parameter (`<owner>:<parameter>`); every other target is one of the actions.
 PARAMETER = ":"
-# Action and its default label.
+# Action and its default label. Any other `preset.<name>` recalls the preset `name`, labeled with it.
 ACTIONS = {"page.next": "Next page", "page.previous": "Previous page", "page.add": "Add page",
-           "page.remove": "Remove page"}
+           "page.remove": "Remove page", "preset.next": "Next preset", "preset.previous": "Previous preset"}
+PRESET = "preset."
 COLOR = re.compile(r"[0-9a-f]{6}$")
 # The `pin` cell of a pinned row.
 PINNED = "1"
@@ -45,6 +46,17 @@ class Row(NamedTuple):
 
 def isAction(target: str) -> bool:
     return PARAMETER not in target
+
+
+def presetName(target: str) -> str:
+    """The preset a `preset.<name>` action recalls; empty for any other target (`preset.next` too)."""
+    named = isAction(target) and target.startswith(PRESET) and target not in ACTIONS
+    return target.removeprefix(PRESET) if named else ""
+
+
+def actionLabel(target: str) -> str:
+    """The default label of an action: of `ACTIONS`, or the name of the preset it recalls."""
+    return ACTIONS.get(target) or presetName(target)
 
 
 def parseMap(cells: list[list[str]]) -> list[Row]:
@@ -93,8 +105,9 @@ def _row(lineNumber: int, line: list[str]) -> Row:
     control, target, page, mode, low, high, curve, label, color, group, pin = cells
     if not control or not target:
         raise ValueError(f"map line {lineNumber}: needs a control and a target")
-    if isAction(target) and target not in ACTIONS:
-        raise ValueError(f"map line {lineNumber}: target {target!r} is neither a parameter (owner:name) nor one of {tuple(ACTIONS)}")
+    if isAction(target) and not actionLabel(target):
+        actions = (*ACTIONS, f"{PRESET}<name>")
+        raise ValueError(f"map line {lineNumber}: target {target!r} is neither a parameter (owner:name) nor one of {actions}")
     if mode and mode not in MODES:
         raise ValueError(f"map line {lineNumber}: mode {mode!r} is not one of {MODES}")
     if curve and curve not in EASINGS:

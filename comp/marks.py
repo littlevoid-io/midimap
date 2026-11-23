@@ -1,0 +1,83 @@
+"""Marks of the current preset on the `surface` COMP (`docs/presets.md`): values that differ from it, a map that
+differs, recall warnings and lit `preset.<name>` buttons. A flush reads target values only, no file."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from littlelib.midi.surface.comp.targets import read, writable
+from littlelib.midi.surface.core.marks import (
+    changedTargets,
+    kept,
+    lighted,
+    missed,
+    sameRows,
+    warned,
+)
+from littlelib.midi.surface.core.pages import layered
+from littlelib.midi.surface.core.snapshot import stateCells
+
+if TYPE_CHECKING:
+    from littlelib.midi.surface.comp.mapping import Mapping
+    from littlelib.midi.surface.core.events import State
+    from littlelib.midi.surface.core.marks import Missed
+    from littlelib.midi.surface.core.profile import Control
+    from littlelib.midi.surface.core.rows import Row
+
+
+class Marks:
+    """Compares the map and the target values with the files of the current preset that `Presets` holds in memory
+    (`set`)."""
+
+    def __init__(self, mapping: Mapping):
+        self._map = mapping
+        self.current = ""
+        # The current preset's map rows (None: no map file) and value texts by target.
+        self._rows: list[Row] | None = None
+        self._values: dict[str, str] = {}
+        self._misses: list[Missed] = []
+        self._mapDiffers = False
+        # A value or the map differs from the current preset (false without one); set by each flush.
+        self.differs = False
+
+    def set(self, current: str, rows: list[Row] | None, values: dict[str, str]) -> None:
+        """The current preset and its files; the map is compared again."""
+        self.current, self._rows, self._values = current, rows, values
+        self.compare()
+
+    def compare(self) -> None:
+        """Compares the rows of the map with those of the preset's map file (after a bind); order alone is no
+        change."""
+        self._mapDiffers = self._rows is not None and not sameRows(self._map.rows, self._rows)
+
+    def recalled(self, skipped: list[str]) -> None:
+        """The warnings of a recall, in place of those before: the targets whose value it could not apply."""
+        self._misses = missed(skipped, self._map.targets, self._map.rows)
+
+    def lit(self, states: list[State]) -> list[State]:
+        return lighted(states, self.current)
+
+    def cells(self, profile: list[Control], states: list[State]) -> list[list[str]]:
+        """The state table with the marks of the page shown: controls whose first binding differs from the preset,
+        and recall warnings. Sets `differs`."""
+        changed = changedTargets(self._reads(), self._values, self._map.params) if self.current else set()
+        self.differs = bool(self.current) and (self._mapDiffers or bool(changed))
+        controls = {state.control for state in states if state.target in changed}
+        return stateCells(profile, states, controls, self._warnings())
+
+    def _reads(self) -> dict[str, float]:
+        """The values of the preset's targets that the map binds."""
+        targets = self._map.targets
+        return {target: read(par) for target in self._values if (par := targets.get(target)) is not None and par.valid}
+
+    def _warnings(self) -> dict[str, str]:
+        """The warning of each control of the page shown. A warning clears once its target can be written or the rows
+        that name it change."""
+        self._misses = kept(self._misses, self._map.rows, self._usable)
+        if not self._misses:
+            return {}
+        live = layered(self._map.rows, self._map.auto.groups(), self._map.page())
+        return warned(self._misses, [row for row, _ in live])
+
+    def _usable(self, target: str) -> bool:
+        par = self._map.targets.get(target)
+        return par is not None and par.valid and writable(par)

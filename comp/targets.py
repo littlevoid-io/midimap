@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
-from littlelib.midi.surface.comp.pars import controlPar
+from littlelib.midi.surface.comp.controls import controlPar
 from littlelib.midi.surface.core.params import ACTION, Binding, Param
 from littlelib.midi.surface.core.rows import PARAMETER
 from littlelib.utils.params.params import requirePar, setIfChanged
@@ -71,10 +71,16 @@ def read(par: Par) -> float:
     return float(par.menuIndex if par.isMenu else par.eval())
 
 
-def write(par: Par, value: float) -> None:
-    """Sets a target. Pars driven by an expression or an export are left alone."""
-    if par.mode not in (td.ParMode.CONSTANT, td.ParMode.BIND):
-        return
+def writable(par: Par) -> bool:
+    """False for a par driven by an expression or an export."""
+    return par.mode in (td.ParMode.CONSTANT, td.ParMode.BIND)
+
+
+def write(par: Par, value: float) -> bool:
+    """Sets a target in par units (a menu index, a toggle 0/1; a pulse fires above 0). Pars driven by an expression or
+    an export are left alone: False."""
+    if not writable(par):
+        return False
     if par.isPulse:
         if value > 0:
             par.pulse()
@@ -82,6 +88,7 @@ def write(par: Par, value: float) -> None:
         par.menuIndex = int(value)
     else:
         par.val = bool(value) if par.isToggle or par.isMomentary else int(value) if par.isInt else value
+    return True
 
 
 def bindControls(comp: COMP, controls: list[Control], bindings: list[Binding], targets: dict[str, Par]) -> None:

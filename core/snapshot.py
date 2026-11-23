@@ -2,6 +2,8 @@
 state of every control on the page shown, and the bindings of every page."""
 from __future__ import annotations
 
+from collections.abc import Collection, Mapping
+
 from littlelib.midi.surface.core.events import State
 from littlelib.midi.surface.core.lights import Light
 from littlelib.midi.surface.core.params import Binding, tint
@@ -10,31 +12,39 @@ from littlelib.midi.surface.core.protocol import (
     Bindings,
     Bound,
     ControlState,
+    Mode,
     Snapshot,
     Target,
 )
 
 STATE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "column", "width", "height", "join", "legend", "icon",
                                    "size", "target", "label", "text", "position", "color", "group", "auto", "pinned", "curve", "type",
-                                   "steps", "index", "origin", "physical", "pickup")
+                                   "steps", "index", "origin", "physical", "pickup", "changed", "warning")
 BINDING_COLUMNS: tuple[str, ...] = ("page", "control", "target", "label", "color", "group", "auto")
 NUMBERS = ("row", "column")
 
 
-def stateCells(profile: list[Control], states: list[State]) -> list[list[str]]:
+def stateCells(profile: list[Control], states: list[State], changed: Collection[str] = (),
+               warnings: Mapping[str, str] | None = None) -> list[list[str]]:
     """The state table: one row per row of the profile (fixed kinds too), in profile order. Empty cell: no position,
-    color, curve, step, origin or physical position."""
+    color, curve, step, origin or physical position. Preset marks: the `changed` controls, the recall `warnings` by
+    control."""
     byControl = {state.control: state for state in states}
-    return [list(STATE_COLUMNS)] + [_cells(control, byControl.get(control.name)) for control in profile]
+    marks = [(control.name in changed, (warnings or {}).get(control.name, "")) for control in profile]
+    return [list(STATE_COLUMNS)] + [[*_cells(control, byControl.get(control.name)), "1" if mark else "", warning]
+                                    for control, (mark, warning) in zip(profile, marks, strict=True)]
 
 
-def snapshot(cells: list[list[str]], page: int, pages: int, selected: list[str], status: str, device: str) -> Snapshot:
-    """The `state` message: the controls of a state table, the page shown, the selected controls, the status and the
-    name of the device."""
+def snapshot(cells: list[list[str]], page: int, pages: int, selected: list[str], status: str, device: str,
+             mode: Mode, editDrive: bool = False, preset: str = "", differs: bool = False,
+             note: str = "") -> Snapshot:
+    """The `state` message: the controls of a state table, the page shown, the selected controls, the status of the
+    device, its name, the mode, whether hit areas drive in `edit`, the current preset (empty: none), whether the
+    surface differs from it and the preset note."""
     header, *rows = cells or [[]]
     controls = [_control(dict(zip(header, row, strict=False))) for row in rows]
     return {"type": "state", "controls": controls, "page": page, "pages": pages, "selected": selected, "status": status,
-            "device": device}
+            "device": device, "mode": mode, "editDrive": editDrive, "preset": preset, "differs": differs, "note": note}
 
 
 def bindingCells(pages: list[list[Binding]]) -> list[list[str]]:
@@ -49,12 +59,13 @@ def bindingCells(pages: list[list[Binding]]) -> list[list[str]]:
     return rows
 
 
-def bound(cells: list[list[str]], unsorted: list[Target], restorable: list[str]) -> Bindings:
-    """The `bindings` message: the rows of a bindings table, the groups a sort would change and the controls a
-    restore would change."""
+def bound(cells: list[list[str]], unsorted: list[Target], restorable: list[str], presets: list[str] | None = None,
+          folder: bool = False) -> Bindings:
+    """The `bindings` message: the rows of a bindings table, the groups a sort would change, the controls a restore
+    would change, the names of the presets and whether a preset folder is set."""
     header, *rows = cells or [[]]
     return {"type": "bindings", "bindings": [_bound(dict(zip(header, row, strict=False))) for row in rows],
-            "unsorted": unsorted, "restorable": restorable}
+            "unsorted": unsorted, "restorable": restorable, "presets": presets or [], "folder": folder}
 
 
 def _cells(control: Control, state: State | None) -> list[str]:
@@ -91,7 +102,8 @@ def _control(cells: dict[str, str]) -> ControlState:
                         group=cells["group"], auto=cells["auto"] == "1", pinned=cells["pinned"] == "1",
                         curve=cells["curve"], type=cells["type"], steps=int(cells["steps"] or 0),
                         index=int(cells["index"]) if cells["index"] else None, origin=_optional(cells["origin"]),
-                        physical=_optional(cells["physical"]), pickup=cells["pickup"] == "1")
+                        physical=_optional(cells["physical"]), pickup=cells["pickup"] == "1",
+                        changed=cells["changed"] == "1", warning=cells["warning"])
 
 
 def _bound(cells: dict[str, str]) -> Bound:
