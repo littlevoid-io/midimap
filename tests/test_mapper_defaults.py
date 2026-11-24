@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
+from littlelib.midi.mapper.core.actions import SHIFTED
 from littlelib.midi.mapper.core.automap import Group, cleared
 from littlelib.midi.mapper.core.defaults import defaults, restored
 from littlelib.midi.mapper.core.profile import PROFILE_COLUMNS, parseProfile
@@ -12,12 +13,16 @@ CONTROLS = lcxl3()
 PAGEUP, PAGEDOWN = Row("pageup", "page.previous"), Row("pagedown", "page.next")
 
 
-def test_the_xl3_profile_declares_page_buttons_per_layer_and_shift_holds_layer_2() -> None:
+def test_the_xl3_profile_declares_shift_layer_and_shift_bindings_of_the_page_and_track_buttons() -> None:
     assert {control.name: control.defaults for control in CONTROLS if control.defaults} == {
-        "pageup": ((1, "page.previous"), (2, "page.first")), "pagedown": ((1, "page.next"), (2, "page.last")),
-        "shift": ((1, "layer.2"),)}
-    assert defaults(CONTROLS) == [PAGEUP, Row("pageup", "page.first", layer=2), PAGEDOWN,
-                                  Row("pagedown", "page.last", layer=2), Row("shift", "layer.2")]
+        "pageup": ((1, "page.previous"), (SHIFTED, "page.first")),
+        "pagedown": ((1, "page.next"), (SHIFTED, "page.last")),
+        "trackleft": ((SHIFTED, "layer.previous"),), "trackright": ((SHIFTED, "layer.next"),),
+        "shift": ((1, "layer.shift"),)}
+    assert defaults(CONTROLS) == [PAGEUP, Row("pageup", "page.first", layer=SHIFTED), PAGEDOWN,
+                                  Row("pagedown", "page.last", layer=SHIFTED),
+                                  Row("trackleft", "layer.previous", layer=SHIFTED),
+                                  Row("trackright", "layer.next", layer=SHIFTED), Row("shift", "layer.shift")]
 
 
 def test_a_profile_without_the_column_has_no_defaults() -> None:
@@ -34,10 +39,11 @@ def test_a_default_can_be_a_parameter() -> None:
     (["k1", "encoder", "1", "3", "ch1ctrl1", "1", *["-"] * 6, "page.jump"], "default 'page.jump'"),
     (["mode", "fixed", "7", "1", "-", "-", *["-"] * 6, "page.next"], "default 'page.next'"),
     (["b1", "button", "1", "3", "ch1ctrl1", "1", *["-"] * 6, "page.next 2=page.jump"], "default 'page.jump'"),
-    (["b1", "button", "1", "3", "ch1ctrl1", "1", *["-"] * 6, "shift=page.first"], "default 'page.first'"),
+    (["b1", "button", "1", "3", "ch1ctrl1", "1", *["-"] * 6, "up=page.first"], "default 'page.first'"),
     (["b1", "button", "1", "3", "ch1ctrl1", "1", *["-"] * 6, "0=page.first"], "default 'page.first'"),
     (["b1", "button", "1", "3", "ch1ctrl1", "1", *["-"] * 6, "layer.0"], "default 'layer.0'"),
     (["b1", "button", "1", "3", "ch1ctrl1", "1", *["-"] * 6, "page.next 1=page.last"], "names a layer twice"),
+    (["b1", "button", "1", "3", "ch1ctrl1", "1", *["-"] * 6, "shift=page.next shift=page.last"], "names a layer twice"),
 ])
 def test_bad_defaults_raise(line: list[str], message: str) -> None:
     with pytest.raises(ValueError, match=message):
@@ -51,8 +57,9 @@ def test_a_restore_replaces_the_rows_of_the_control_on_every_page() -> None:
 
 def test_a_restore_on_a_layer_binds_the_defaults_of_that_layer() -> None:
     rows = [Row("pageup", "a:X")]
-    assert restored(rows, CONTROLS, ["pageup", "pagedown", "k1"], 2) == [Row("pageup", "page.first"),
-                                                                     Row("pagedown", "page.last")]
+    assert restored(rows, CONTROLS, ["pageup", "pagedown", "k1"], SHIFTED) == [Row("pageup", "page.first"),
+                                                                           Row("pagedown", "page.last")]
+    assert restored(rows, CONTROLS, ["pageup", "trackleft"], 2) == rows
     assert restored([], CONTROLS, ["shift"], 2) == []
 
 

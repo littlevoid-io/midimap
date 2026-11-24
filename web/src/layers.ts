@@ -1,5 +1,5 @@
 // Layers of the map (`docs/layers.md`), numbered from 1 like pages: the layer shown, the layers to show and their
-// look, and the cells whose binding falls through from layer 1, the base.
+// look, and the cells whose binding falls through from layer 1, the base, or from the Shift bindings.
 import type { ControlState, Snapshot } from './protocol'
 
 type Layered = Pick<Snapshot, 'layer' | 'layers'>
@@ -24,8 +24,8 @@ export function lookOf(layer: number, snapshot: Layered | null): Look {
   return layer > (snapshot?.layers ?? 1) ? 'draft' : 'shown'
 }
 
-// True when `control` shows a binding of layer 1 while another layer is shown: a drop there makes a row of the layer
-// shown, and edits of the cell change nothing.
+// True when `control` shows a binding of layer 1, or a Shift binding (layer 0), while another layer is shown: a drop
+// there makes a row of the layer shown, and edits of the cell change nothing.
 export function fallsThrough(control: Pick<ControlState, 'target' | 'layer'>, shown: number): boolean {
   return shown > 1 && Boolean(control.target) && control.layer !== shown
 }

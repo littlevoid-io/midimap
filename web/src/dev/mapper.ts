@@ -1,7 +1,8 @@
-// The mapper of the fixture host: mode, page, selection, the layer shown; values and presets: `presets.ts`. `answer`
-// applies a message of the page; the rules are rough stand-ins for those of the host.
+// The mapper of the fixture host: mode, page, selection; layers: `layers.ts`; values and presets: `presets.ts`.
+// `answer` applies a message of the page; the rules are rough stand-ins for those of the host.
 import type { Act, Bindings, ControlState, Snapshot, ToHost } from '../protocol'
-import { BINDINGS, HOLD, LAYOUT, type Binding } from './layout'
+import { holdLayer, layerCount, pickLayer, shifted, shownLayer, stepLayer } from './layers'
+import { BINDINGS, HOLD, LAYOUT, SHIFTS, type Binding } from './layout'
 import { byName } from './names'
 import { boundOf, pageAct, pages, turn } from './pages'
 import { presetAct, rename, reset, store } from './presets'
@@ -12,9 +13,11 @@ const mapper = {
   selected: [] as string[],
   editDrive: new URLSearchParams(location.search).get('editdrive') !== '0',
   positions: new URLSearchParams(location.search).get('positions') !== '0',
-  // The layer shown, set by its last event: a pick, or a press or release of the hold (`HOLD`). The fixture has rows
-  // on layer 1 only: on another layer every binding falls through.
-  layer: 1,
+}
+
+// The binding of `name`: its Shift binding while shifted, else its binding.
+function bindingOf(name: string): Binding | undefined {
+  return (shifted() && SHIFTS[name]) || BINDINGS[name]
 }
 
 function indexOf(binding: Binding, position: number): number | null {
@@ -30,7 +33,7 @@ function textOf(binding: Binding, position: number): string {
 }
 
 function stateOf(control: ControlState): ControlState {
-  const binding = BINDINGS[control.control]
+  const binding = bindingOf(control.control)
   if (!binding) return control
   const position = store.values.get(control.control) ?? 0
   const saved = store.presets.get(store.preset)?.get(control.control)
@@ -60,8 +63,8 @@ export function snapshotOf(): Snapshot {
     preset: store.preset,
     differs,
     note: '',
-    layer: mapper.layer,
-    layers: 2,
+    layer: shownLayer(),
+    layers: layerCount(),
   }
 }
 
@@ -69,11 +72,13 @@ export function bindingsOf(): Bindings {
   return { type: 'bindings', bindings: boundOf(), unsorted: [], restorable: [], unpinnable: [] }
 }
 
-// A toggle flips on a press; a value with steps takes the nearest step. The hold shows layer 2 while pressed.
+// A toggle flips on a press; a value with steps takes the nearest step. Shift Layer holds while pressed; a layer
+// step moves the current layer on a press.
 function drive(name: string, value: number): void {
-  const binding = BINDINGS[name]
+  const binding = bindingOf(name)
   const steps = binding?.steps ?? 0
-  if (binding?.target === HOLD) mapper.layer = value ? 2 : 1
+  if (binding?.target === HOLD) holdLayer(value > 0)
+  else if (binding?.type === 'action') return void (value && stepLayer(binding.target ?? ''))
   else if (binding?.type === 'toggle' && value) store.values.set(name, 1 - (store.values.get(name) ?? 0))
   else if (binding && binding.type !== 'toggle')
     store.values.set(name, steps ? Math.round(value * (steps - 1)) / (steps - 1) : value)
@@ -94,7 +99,7 @@ export function answer(message: ToHost): void {
     drive(message.control, message.value)
   else if (message.type === 'select') mapper.selected = message.controls
   else if (message.type === 'page') turn(message.step)
-  else if (message.type === 'layer') mapper.layer = message.layer
+  else if (message.type === 'layer') pickLayer(message.layer)
   else if (message.type === 'act') act(message)
   else if (message.type === 'update' && message.properties.name) rename(message.properties.name)
 }

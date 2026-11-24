@@ -17,6 +17,7 @@ from littlelib.utils.params.params import setIfChanged
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from littlelib.midi.mapper.core.holds import Holds
     from littlelib.midi.mapper.core.params import Binding, Param
     from littlelib.midi.mapper.core.rows import Row
 
@@ -25,8 +26,8 @@ class Mapping(Rows):
     """Binds the rows and the auto group: `paged` finds the target pars and returns the bindings of every page. Edits:
     `comp/edits.py`."""
 
-    def __init__(self, ownerComp: COMP, changed: Callable[[], None]):
-        super().__init__(ownerComp, changed)
+    def __init__(self, ownerComp: COMP, changed: Callable[[], None], holds: Callable[[], Holds]):
+        super().__init__(ownerComp, changed, holds)
         # Par of every parameter target that is found: of the rows (below `Root`), and of the auto-mapped operator.
         self.targets: dict[str, Par] = {}
         self.params: dict[str, Param] = {}
@@ -74,8 +75,8 @@ class Mapping(Rows):
         setIfChanged(self._comp.par.Pages, "val", pages)
         setIfChanged(self._comp.par.Page, "val", page)
         self._report(params)
-        layer, groups = self.layer(), self.followed.groups()
-        return [bindings(self.all, groups, i, params, self.controls, layer) for i in range(1, pages + 1)]
+        layer, shifted, groups = self.layer(), self.shifted(), self.followed.groups()
+        return [bindings(self.all, groups, i, params, self.controls, layer, shifted) for i in range(1, pages + 1)]
 
     def _report(self, params: dict[str, Param]) -> None:
         """Watches the owners of the targets (`opexec_targets`); fills `Unbound` and `Followedoperator`."""
@@ -87,7 +88,7 @@ class Mapping(Rows):
 
     def onLayer(self, page: int) -> list[Row]:
         """The live rows of `page` on the layer shown, base rows that fall through included (`composed`)."""
-        return [row for row, _ in composed(self.all, self.followed.groups(), page, self.layer())]
+        return [row for row, _ in composed(self.all, self.followed.groups(), page, self.layer(), self.shifted())]
 
     def collapse(self) -> None:
         """Stores a constant `Mapfile` that is an absolute path inside the project folder relative to it; TouchDesigner

@@ -24,12 +24,12 @@ display	display	1	1	-	-	2	1
 | `legend` | Printed label; shown unbound, and on an icon button bound to an action |
 | `icon` | Printed symbol: a name in `web/src/icons.ts`; another name draws nothing |
 | `size` | Width in px where narrower than its tracks (XL3 Novation button: 40) |
-| `default` | Default bindings: `<target>` on layer 1, `<n>=<target>` on layer `n`; `-` for a fixed kind |
+| `default` | Default bindings: `<target>` on layer 1, `<n>=<target>` on layer `n`, `shift=<target>` a Shift binding; `-` for a fixed kind |
 
 - `display`: the page number. `fixed`: a printed control that sends nothing (`Mode`).
 - `space`: an empty place; with a `size`, the control joined before it reaches it.
 - A `size` control sits at the end of its tracks.
-- `default`: entries separated by spaces, one per layer at most (`page.previous 2=page.first`).
+- `default`: entries separated by spaces, one per layer at most (`page.previous shift=page.first`).
 - `default`: a new map gets one every-page row per entry; `Restore default` binds those of the layer shown.
 - XL3 defaults: [layers.md](layers.md#defaults).
 - The columns after `index` are optional.
@@ -45,12 +45,12 @@ control	target	page	mode	min	max	curve	label	color	group	pin	layer
 k1	noise1:Amp
 k2	geo1:Size	2	-	0.1	0.6	Quadratic.In	Size	ff8000
 pagedown	page.next	-	-	-	-	-	-	-	-	1
-pagedown	page.last	-	-	-	-	-	-	-	-	-	2
+pagedown	page.last	-	-	-	-	-	-	-	-	-	shift
 ```
 
 | Column | Default | Content |
 |---|---|---|
-| `target` | | `<owner>:<parameter>`, `page.<next, previous, first, last>`, `preset.<next, previous, new, save, reset, name>`, `layer.<n>` |
+| `target` | | `<owner>:<parameter>`, `page.<next, previous, first, last>`, `preset.<next, previous, new, save, reset, name>`, `layer.<next, previous, shift, n>` |
 | `page` | every page | Page from 1; replaces the every-page rows of its control there, except pinned |
 | `mode` | by parameter | `range`, `toggle` (press flips `min` / `max`), `pulse` (`max` while pressed) |
 | `min`, `max` | parameter range | Output range; `min` above `max` inverts |
@@ -59,7 +59,7 @@ pagedown	page.last	-	-	-	-	-	-	-	-	-	2
 | `color` | white; auto rows blue | `rrggbb` |
 | `group` | none | Name of the group of the row |
 | `pin` | not pinned | `1`: on every page, no `page`; every layout skips its control |
-| `layer` | 1 (base) | Layer of the row, from 1 ([layers.md](layers.md)) |
+| `layer` | 1 (base) | Layer of the row, from 1; `shift`: a Shift binding ([layers.md](layers.md)) |
 
 - No action adds or removes a page: the panel does. `page.add`, `page.remove`: parse errors.
 - An action binds on a button only; a press runs it.
@@ -72,6 +72,8 @@ pagedown	page.last	-	-	-	-	-	-	-	-	-	2
 - `preset.new`: a new preset from the mapper. `preset.save`, `preset.reset`: of the current preset.
 - `preset.<next, previous, new, save, reset>` are actions: a preset with such a name cannot be bound.
 - `layer.<n>`: holds layer `n` (from 1) while pressed; default label `Hold layer <n>`.
+- `layer.shift`: Shift Layer, holds the layer above the current one while pressed.
+- `layer.previous`, `layer.next`: step the current layer (`Previous layer`, `Next layer`).
 
 ## Values
 

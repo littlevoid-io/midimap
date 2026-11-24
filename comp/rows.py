@@ -1,5 +1,5 @@
-"""The state of the map of the `mapper` COMP: the rows of `table_map` and the auto group, and the page and the layer
-shown. Binding them: `mapping.py`."""
+"""The state of the map of the `mapper` COMP: the rows of `table_map` and the auto group, the page shown, and the
+current and the shown layer. Binding them: `mapping.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -9,12 +9,13 @@ import littlelib.td as td
 from littlelib.midi.mapper.comp.followed import Followed, Saved
 from littlelib.midi.mapper.comp.targets import cells, fill
 from littlelib.midi.mapper.core.defaults import defaults
-from littlelib.midi.mapper.core.layers import joined, layerCount, within
+from littlelib.midi.mapper.core.layers import joined, layerCount, stepped, within
 from littlelib.midi.mapper.core.pages import pageCount
 from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
 from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.holds import Holds
     from littlelib.midi.mapper.core.profile import Control
 
 # The rows of the map and the auto group: what an edit changes and an undo brings back.
@@ -26,9 +27,11 @@ class Rows:
     (`changed`), and `datexec_tables` then finds the table `unchanged`. An edit sees `rows` and `auto`: those of the
     layer shown (`docs/layers.md`)."""
 
-    def __init__(self, ownerComp: COMP, changed: Callable[[], None]):
+    def __init__(self, ownerComp: COMP, changed: Callable[[], None], holds: Callable[[], Holds]):
+        """`holds`: the layer holds of the device session (`Session.holds`)."""
         self._comp = ownerComp
         self._changed = changed
+        self._holds = holds
         # Every row of the map, of every layer.
         self.all: list[Row] = []
         # The auto group, on the base layer.
@@ -52,13 +55,27 @@ class Rows:
         return joined(self.all, rows, self.layer())
 
     def layer(self) -> int:
-        """The layer shown, on the device too: `Layer`, from 1. Its last event sets it: a pick on the panel, a hold or
-        its release (`show`). A layer past the last one has no rows yet."""
+        """The layer shown, on the device too (`docs/layers.md#shown-layer`): that of the active hold (`Holds.shown`),
+        else `current`. A layer past the last one has no rows yet."""
+        return self._holds().shown(self.current(), self.layers() + 1)
+
+    def shifted(self) -> bool:
+        """True while Shift Layer is the active hold: the Shift bindings are live."""
+        return self._holds().shifted
+
+    def current(self) -> int:
+        """`Layer`, from 1: a pick on the panel and a layer step set it."""
         return max(int(self._comp.par.Layer.eval()), 1)
 
-    def show(self, layer: int) -> None:
-        """Shows `layer`: a layer control event of the device (`Shown`)."""
+    def pick(self, layer: int) -> None:
+        """A pick on the panel: `layer` is current and shown at once, also while a hold is held (`Holds.pick`)."""
+        self._holds().pick()
         setIfChanged(self._comp.par.Layer, "val", layer)
+
+    def step(self, step: int) -> None:
+        """A layer step (`layer.next`, `layer.previous`): the current layer moves, from 1 to the new layer after the
+        last one."""
+        setIfChanged(self._comp.par.Layer, "val", stepped(self.current(), step, self.layers()))
 
     def layers(self) -> int:
         return layerCount(self.all)

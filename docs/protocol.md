@@ -40,8 +40,8 @@ Messages of page and host, the panel server and panel input.
 - `editDrive`: par `Paneldriveinedit` of `mapper`; the page shows its `Edit` hit areas only while on.
 - `positions`: par `Panelhardwarepositions` of `mapper`; encoders and faders show device position and pickup travel.
 - `draft`: the page shown is past the last page with rows; pinned rows do not count.
-- `layer`: par `Layer`, the layer shown, from 1; `layers`: the layer count.
-- `layer` of a control: the layer of its binding; a layer 1 binding on another layer falls through.
+- `layer`: the layer shown, from 1: the active hold's, else `Layer` (the current layer); `layers`: the layer count.
+- `layer` of a control: the layer of its binding, 0 a Shift binding; a layer 1 or Shift binding on another layer falls through.
 
 ## From the page
 
@@ -56,7 +56,7 @@ Messages of page and host, the panel server and panel input.
 | `update` | Properties of the rows of a target; the name of a preset |
 | `drive` | A control input: `value` a position 0..1; a button 1 pressed, 0 released |
 | `switch` | Sets the mode of the mapper: `edit` or `perform` |
-| `layer` | Sets `Layer` of the mapper: from 1 to one past `layers` |
+| `layer` | A pick: sets `Layer` of the mapper (from 1 to one past `layers`), pauses holds until the next hold event |
 
 - `act` actions: `move`, `remove`, `sort`, `keep`, `group`, `ungroup`, `add`, `restore`, `recall`, `reset`, `save`, `copy`, `paste`.
 - `copy` of a control or the selection: the host keeps rows and values; no edit, never previewed.

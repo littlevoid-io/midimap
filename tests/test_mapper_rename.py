@@ -9,6 +9,8 @@ from typing import cast
 import pytest  # type: ignore[import-not-found]
 from littlelib.midi.mapper.comp.controls import bindExpression
 from littlelib.midi.mapper.comp.mapping import Mapping
+from littlelib.midi.mapper.core.actions import SHIFTED
+from littlelib.midi.mapper.core.holds import Holds
 from littlelib.midi.mapper.core.layers import within
 from littlelib.midi.mapper.core.rows import MAP_COLUMNS, Row, parseMap, toCells
 from mapper_helpers import lcxl3
@@ -100,7 +102,7 @@ def world(monkeypatch: pytest.MonkeyPatch) -> tuple[Mapping, Operator, Table]:
     geo, noise = Operator("/project/geo1", ("Tx", "Ty")), Operator("/project/noise1", ("Amp",))
     rows = [Row("k1", "geo1:Tx", group="geo1"), Row("k2", "geo1:Ty", group="geo1"), Row("k3", "noise1:Amp")]
     table = Table(toCells(rows))
-    mapping = Mapping(cast("COMP", Mapper(Root("/project", [geo, noise]), table)), lambda: None)
+    mapping = Mapping(cast("COMP", Mapper(Root("/project", [geo, noise]), table)), lambda: None, Holds)
     mapping.load([])
     mapping.resolve()
     return mapping, geo, table
@@ -161,9 +163,9 @@ def test_a_new_map_gets_the_default_rows_of_the_profile(world: tuple[Mapping, Op
     mapping, _, table = world
     table.lines = []
     mapping.load(lcxl3())
-    assert mapping.rows == [Row("pageup", "page.previous"), Row("pagedown", "page.next"), Row("shift", "layer.2")]
-    assert within(mapping.all, 2) == [Row("pageup", "page.first"), Row("pagedown", "page.last")]
-    assert len(mapping.all) == 5
+    assert mapping.rows == [Row("pageup", "page.previous"), Row("pagedown", "page.next"), Row("shift", "layer.shift")]
+    assert [row.target for row in within(mapping.all, SHIFTED)] == ["page.first", "page.last", "layer.previous", "layer.next"]
+    assert len(mapping.all) == 7
     table.lines = [[Cell(name) for name in MAP_COLUMNS]]
     mapping.load(lcxl3())
     assert mapping.all == []

@@ -7,9 +7,12 @@ from typing import NamedTuple
 
 from littlelib.midi.mapper.core.actions import (
     ACTIONS,
+    HOLDS,
     LAYER,
     PARAMETER,
     PRESET,
+    SHIFT,
+    SHIFTED,
     actionLabel,
     isAction,
 )
@@ -44,7 +47,7 @@ class Row(NamedTuple):
     group: str | None = None
     # Pinned: on every page (no page), and no other row is live on its control; every layout skips the control.
     pin: bool = False
-    # Layer of the row, from 1 (`docs/layers.md`); 1: the base layer.
+    # Layer of the row, from 1 (`docs/layers.md`); 1: the base layer. `SHIFTED` (`shift`): a Shift binding.
     layer: int = 1
 
 
@@ -97,7 +100,7 @@ def _cells(row: Row) -> list[str]:
     texts = [value or DEFAULT for value in (row.mode, row.curve, row.label, row.color, row.group)]
     pin = PINNED if row.pin else DEFAULT
     return [row.control, row.target, numbers[0], texts[0], numbers[1], numbers[2], *texts[1:], pin,
-            str(row.layer) if row.layer > 1 else DEFAULT]
+            SHIFT if row.layer == SHIFTED else str(row.layer) if row.layer > 1 else DEFAULT]
 
 
 def _row(lineNumber: int, line: list[str]) -> Row:
@@ -106,7 +109,7 @@ def _row(lineNumber: int, line: list[str]) -> Row:
     if not control or not target:
         raise ValueError(f"map line {lineNumber}: needs a control and a target")
     if isAction(target) and not actionLabel(target):
-        actions = (*ACTIONS, f"{PRESET}<name>", f"{LAYER}<n>")
+        actions = (*ACTIONS, *HOLDS, f"{PRESET}<name>", f"{LAYER}<n>")
         raise ValueError(f"map line {lineNumber}: target {target!r} is neither a parameter (owner:name) nor one of {actions}")
     if mode and mode not in MODES:
         raise ValueError(f"map line {lineNumber}: mode {mode!r} is not one of {MODES}")
@@ -117,11 +120,11 @@ def _row(lineNumber: int, line: list[str]) -> Row:
     if pin not in (None, PINNED) or (pin and page):
         raise ValueError(f"map line {lineNumber}: pin {pin!r} is not {PINNED!r} on a row without a page")
     return Row(control, target, _ordinal(lineNumber, "page", page), mode, *_range(lineNumber, low, high), curve, label,
-               color, group, pin == PINNED, _ordinal(lineNumber, "layer", layer) or 1)
+               color, group, pin == PINNED, SHIFTED if layer == SHIFT else _ordinal(lineNumber, "layer", layer) or 1)
 
 
 def _ordinal(lineNumber: int, column: str, cell: str | None) -> int | None:
-    """A page or layer cell: a number from 1; None for `-`."""
+    """A page or layer cell: a number from 1 (a layer: or `shift`); None for `-`."""
     if cell is None:
         return None
     if not cell.isdigit() or int(cell) < 1:

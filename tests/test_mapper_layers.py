@@ -1,29 +1,29 @@
 """Mapper layers (`docs/layers.md`): the rows of one layer, merged back, the number of layers, the live rows of a
-layer, and the layer shown by the last layer event."""
+layer, and the layer shown: the current layer, holds, layer steps and picks on the panel."""
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
-from littlelib.midi.mapper.core.actions import actionLabel, layerNumber
+from littlelib.midi.mapper.core.actions import actionLabel, heldLayer
 from littlelib.midi.mapper.core.automap import Group
-from littlelib.midi.mapper.core.events import Shown
 from littlelib.midi.mapper.core.layers import joined, layerCount, within
 from littlelib.midi.mapper.core.pages import composed, pageNote
 from littlelib.midi.mapper.core.params import ACTION
 from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
 from mapper_helpers import Host, binding
-from preset_world import built
 
 ROWS = [Row("k1", "a:X"), Row("b1", "layer.2"), Row("k1", "a:Y", layer=2), Row("k2", "a:Z", 2, layer=3)]
-HOLDS = [binding("shift", "layer.2", ACTION), binding("solo", "layer.3", ACTION)]
+# Shift Layer, an absolute hold and the layer steps, on a map of 3 layers.
+LAYERED = [binding(control, target, ACTION) for control, target in (
+    ("shift", "layer.shift"), ("solo", "layer.3"), ("trackleft", "layer.previous"), ("trackright", "layer.next"))]
 # A layer event: (control, value) at the device, or a layer picked on the panel.
 Event = tuple[str, float] | int
 
 
-def test_a_layer_action_holds_the_layer_it_numbers() -> None:
-    assert (layerNumber("layer.2"), actionLabel("layer.2")) == (2, "Hold layer 2")
-    assert [layerNumber(target) for target in ("layer.0", "layer.02", "layer.x", "page.next")] == [0, 0, 0, 0]
+def test_a_hold_holds_the_layer_it_numbers_and_shift_layer_the_one_above() -> None:
+    assert (heldLayer("layer.2"), actionLabel("layer.2")) == (2, "Hold layer 2")
+    assert (heldLayer("layer.shift"), actionLabel("layer.shift")) == (0, "Shift Layer")
+    assert [heldLayer(target) for target in ("layer.0", "layer.02", "layer.x", "layer.next", "page.next")] == [None] * 5
+    assert (actionLabel("layer.previous"), actionLabel("layer.next")) == ("Previous layer", "Next layer")
 
 
 def test_the_layer_cell_is_a_number_from_1_and_1_is_written_as_the_default() -> None:
@@ -73,45 +73,47 @@ def test_a_layer_counts_as_empty_without_a_parameter_binding() -> None:
     assert pageNote(rows, [], 2, 2) == ""
 
 
-def shown(events: list[Event]) -> list[int]:
-    """The layer shown after each event."""
-    host = Host(HOLDS)
+def shown(events: list[Event], current: int = 1) -> list[int]:
+    """The layer shown after each event, from `current` on a map of 3 layers."""
+    host = Host(LAYERED)
+    host.layer, host.layers = current, 3
     layers = []
     for event in events:
         if isinstance(event, int):
-            host.layer = event
+            host.pick(event)
         else:
             host.send(*event)
-        layers.append(host.layer)
+        layers.append(host.shown())
     return layers
 
 
-@pytest.mark.parametrize(("events", "layers"), [
-    ([("shift", 1), 1], [2, 1]),
-    ([("shift", 1), 3], [2, 3]),
-    ([("shift", 1), 3, ("shift", 0)], [2, 3, 1]),
-    ([3, ("shift", 1)], [3, 2]),
-    ([("shift", 1), 1, ("solo", 1), ("solo", 0), ("shift", 0)], [2, 1, 3, 2, 1]),
-    ([("shift", 1), ("solo", 1), 1, ("shift", 0), ("solo", 0)], [2, 3, 1, 3, 1]),
-], ids=["pick during a hold", "new layer during a hold", "release after a pick", "press after a pick",
-        "two holds with a pick between", "pick between two presses"])
-def test_the_last_layer_event_sets_the_layer_shown(events: list[Event], layers: list[int]) -> None:
-    assert shown(events) == layers
+SHIFT, RELEASE = ("shift", 1), ("shift", 0)
+UP, DOWN = ("trackright", 1), ("trackleft", 1)
+SOLO, SOLOED = ("solo", 1), ("solo", 0)
 
 
-def test_a_release_shows_a_layer_whatever_the_button_is_bound_to_now() -> None:
-    host = Host(HOLDS[:1])
-    host.send("shift", 1.0)
-    host.session.bind([binding("shift", "page.first", ACTION)])
-    assert host.send("shift", 0.0) == [Shown(1)]
-
-
-def test_a_layer_shown_sets_layer_without_an_undo_step(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    world = built(tmp_path, monkeypatch, ROWS)
-    assert world.apply([Shown(5)]) == []
-    assert (world.map.layer(), world.mapper.par.Layer.val, world.steps.callbacks) == (5, 5, [])
-    world.mapper.par.Layer.val = 0
-    assert world.map.layer() == 1
+@pytest.mark.parametrize(("current", "events", "layers"), [
+    (1, [SHIFT, RELEASE], [2, 1]),
+    (2, [SHIFT, RELEASE], [3, 2]),
+    (3, [SHIFT, RELEASE], [4, 3]),
+    (4, [SHIFT], [4]),
+    (3, [UP, UP, DOWN], [4, 4, 3]),
+    (2, [DOWN, DOWN], [1, 1]),
+    (1, [SHIFT, UP, RELEASE], [2, 3, 2]),
+    (1, [SHIFT, DOWN, RELEASE], [2, 2, 1]),
+    (3, [SHIFT, UP, RELEASE], [4, 4, 4]),
+    (1, [SHIFT, SOLO, SOLOED, RELEASE], [2, 3, 2, 1]),
+    (1, [SOLO, SHIFT, RELEASE, SOLOED], [3, 2, 3, 1]),
+    (1, [SHIFT, 3, RELEASE], [2, 3, 3]),
+    (1, [SHIFT, 1, SOLO, SOLOED], [2, 1, 3, 2]),
+    (1, [SHIFT, 4, UP, RELEASE], [2, 4, 4, 4]),
+    (1, [3, SHIFT], [3, 4]),
+], ids=["shift from 1", "shift from 2", "shift from the last", "shift from the new layer", "step up to the end",
+        "step down to 1", "step up while shifted, release", "step down while shifted at 1", "step up while shifted at the end",
+        "hold within shift", "shift within hold", "pick during shift, release", "pick during shift, hold",
+        "pick during shift, step", "shift after a pick"])
+def test_the_layer_shown_follows_holds_steps_and_picks(current: int, events: list[Event], layers: list[int]) -> None:
+    assert shown(events, current) == layers
 
 
 def test_a_state_numbers_the_layer_of_its_binding() -> None:
