@@ -57,22 +57,28 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 
 - `panel` shows `null_view`: `switch_view` picks the live `webrender` or the held frame.
 - Held frame: `cache_hold` (one image), blurred by `blur_hold`, stretched to the panel.
-- A new size: `cache_hold` takes the frame (`activepulse`) and `Held` turns on in that frame.
+- A new size: `Held` turns on; `cache_hold` takes the live frame (`activepulse`) in that frame.
+- Only a frame of the page is taken: `webrender` without a frame (alpha 0) keeps the frame held before.
 - The size reaches `webrender` one frame later, when its texture turns black for about 4 frames.
 - More sizes while held: straight to `webrender`; the held frame stays.
-- The live page shows again when the page reports the last size applied (`link.size`).
+- Release: the page reported the last size (`link.size`) and `webrender` holds a frame (alpha above 0).
+- Frame check: `webrender.sample` at the centre and near the top left (`POINTS`).
+- While a release is pending a look runs once per frame (`View.look`); none otherwise.
+- During a drag held and live alternate: a live frame shows whenever it arrives before the next size.
 - Live: `switch_view` pulls only `webrender`; `cache_hold` and `blur_hold` do not cook.
 
 ### Stall workaround
 
-- TouchDesigner 2025.33230 (CEF): after a user drag of the window edge the browser can stall at an older size.
-- Stalled: the page keeps its old `innerWidth`, `webrender` stays black and stops cooking.
-- Cooking `webrender` or setting its resolution again does not help; pointer moves over it do.
-- `Wake` (`panel/stall.py`): 150 ms after a size is applied, it looks for the page's report of it.
-- Missing: the page pointer moves 1 px aside or back, one move per look, every 50 ms, at most 40 looks.
-- The move is beside the pointer the page last got: the rest pixel (top left) or the real point.
-- No move while the left button is held. The last move puts the pointer back.
-- After 40 looks: one warning in the log; the held frame stays until the page reports the size.
+- TouchDesigner 2025.33230 (CEF), after a user drag of the window edge; two stalls measured.
+- One: the page keeps an older `innerWidth`; `webrender` stays black and stops cooking.
+- Two: the page reported the new size; `webrender` stays without a frame for seconds.
+- Cooking `webrender` or setting its resolution again ends neither; damage to the page (a repaint) does.
+- The page repaints itself after every `resize`, before its `link.size` (`utils/weblink/repaint.ts`).
+- Host (`Release`, `panel/stall.py`): no release yet 100 ms (`WAIT`) after the size: `link.repaint`.
+- Then a repaint request at most every 100 ms (`INTERVAL`).
+- Each new size starts those bounds again.
+- 3 s (`LIMIT`) without a release: one warning; looks end, the held frame stays.
+- A later `link.size` of that size starts the looks again.
 
 ### Window
 

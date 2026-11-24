@@ -60,17 +60,18 @@ class Resize:
     def changed(self) -> None:
         """The panel may have a new size: it is applied when `Pace` allows, at the end of a frame (the layout of the
         panel is done by then)."""
-        wait = self._pace.wait(_now())
+        wait = self._pace.wait(milliseconds())
         if wait is not None:
             td.run("args[0].settle()", self, endFrame=True, delayMilliSeconds=math.ceil(wait), wallTime=True)
 
     def settle(self) -> None:
-        self._pace.applied(_now())
+        self._pace.applied(milliseconds())
         size = self.measure()
         if size != self.size:
             self.size = size
             self._apply(size)
 
 
-def _now() -> float:
+def milliseconds() -> float:
+    """A clock in ms, for `Pace` and `Release`."""
     return time.monotonic() * 1000
