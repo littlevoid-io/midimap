@@ -1,13 +1,11 @@
 # Presets
 
-Status: built (2026-11-22); live state built and checked in TouchDesigner 2026-11-22. Decisions, findings, open items: [PLAN](history.md#live-state-2026-11-22).
-
 A preset holds the manual map and its values, recalled on demand. The live state is free editing without a preset.
 
 ## Model
 
 - A preset is two tsv files in the folder of `Presetfolder`: `<name>.map.tsv`, `<name>.values.tsv`.
-- A stem lists as a preset only while both files exist (decided 2026-11-23).
+- A stem lists as a preset only while both files exist.
 - A stem with one file is no preset; its name still counts as taken.
 - Captured: the manual map rows and the values of their float, int, menu and toggle targets.
 - Left out: pulse and momentary pars, pars driven by an expression or export.
@@ -58,7 +56,7 @@ flowchart TD
 - Action names (case ignored): `next`, `previous`, `new`, `save`, `reset`.
 - A file with an action name still lists, recalls and steps; only `preset.<name>` cannot reach it.
 - A recall replaces `table_map`; a file gone since the listing is skipped.
-- A target only the map before binds keeps its value on a recall (decided 2026-11-23).
+- A target only the map before binds keeps its value on a recall.
 - Device actions: `preset.<name>` (lit while current); `preset.next`, `preset.previous` cycle the named presets.
 - From the live state `preset.next` recalls the first preset by name, `preset.previous` the last.
 - `preset.new`: New. `preset.save`: Save. `preset.reset`: Reset. Save and Reset do nothing in Live.
@@ -77,7 +75,7 @@ flowchart TD
 - Lower free numbers are not reused: a duplicate always counts up from its source.
 - A name of digits only is all suffix: `07` gives `08`.
 - Numbers of any length count exactly (Python `int`, `BigInt` in the web fixture).
-- Older names such as `preset1` stay as they are and only count as taken.
+- Unpadded names such as `preset1` stay as they are and only count as taken.
 - Order of the list, the `Preset` menu and `preset.next`: plain characters, case ignored.
 - No natural sort: zero padding keeps numbered names in numeric order.
 - Rules: `core/names.py` (`numberedName`, `freeName`, `copyName`); cases in `spec/vectors.json` (`presetNames`).

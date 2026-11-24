@@ -53,7 +53,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - A shortcut shows after the text: `?` for names, `Delete` for clear.
 - None opens during a drag, the lasso or a drop from TouchDesigner.
 - Focus opens one from the keyboard only; touch opens none.
-- Checked in the Web Render TOP (2026-11-22): a hover through `interactMouse` opens one; leaving closes it.
+- In the Web Render TOP a hover through `interactMouse` opens one; leaving closes it.
 - A changed value: an accent dot at the top right of its cell (`changed`).
 - A recall warning (`warning`, e.g. `missing`) replaces the value line, in the alert tone (`--color-alert`); below a printed icon.
 

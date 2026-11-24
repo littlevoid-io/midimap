@@ -1,6 +1,6 @@
 # Architecture
 
-Layers, flows and data of the mapper. Setup: [README](../README.md). Phases: [PLAN](../PLAN.md). Code map: [code.md](code.md).
+Layers, flows and data of the mapper. Setup: [README](../README.md). Terms: [terms.md](terms.md). Code map: [code.md](code.md).
 
 ## Layers
 
@@ -21,7 +21,7 @@ flowchart TD
 | Panel | `panel/` | Page server, selection, key check |
 | Page | `web/` | Layout, geometry, gestures; receives state, sends intents |
 
-- The planned web host mirrors Core in TypeScript, checked against `spec/vectors.json`.
+- `spec/vectors.json` holds the cases a TypeScript port of Core must pass (not built).
 - Only `web/src/state/host.ts` talks to the host; a browser host replaces it.
 - Messages between page and host: [protocol.md](protocol.md).
 

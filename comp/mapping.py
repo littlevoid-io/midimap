@@ -44,7 +44,7 @@ class Mapping(Rows):
 
     def moved(self) -> bool:
         """True when a target par is gone or its owner was renamed or moved: a bind is due. `opexec_targets` can miss a
-        rename (seen after a rename of the parent and back); the control par that lost its target still flushes."""
+        rename (e.g. a rename of the parent and back); the control par that lost its target still flushes."""
         root = self.root()
         return any(not par.valid or address(root, par) != name for name, par in self.targets.items())
 

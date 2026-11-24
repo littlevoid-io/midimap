@@ -62,7 +62,7 @@ Page `Device`:
 - The web panel offers the rest of the map and preset work: those pars sit on `Map`, not `Mapper`.
 - `Build` moves a par to another page by destroying and recreating it: it comes back at its default.
 - Port menus: `menuSource` `tdu.ParMenu(sysinfo.MIDIInputs)` / `MIDIOutputs`, read each time a menu opens.
-- A device plugged in or unplugged while TouchDesigner runs updates the menu; the par value stays (checked 2026-11-23).
+- A device plugged in or unplugged while TouchDesigner runs updates the menu; the par value stays.
 - A name not in the menu is kept as typed: the MIDI operators open it as before.
 - Page `Controls`: one par per control, bound to its target on the current page.
 - An unbound control par is constant 0 with an empty `bindExpr`.
@@ -100,7 +100,7 @@ actions start a section.
 - Names, labels, order: `ACTION_PARS` from `ACTIONS` (`core/rows.py`); `Build` adds the page.
 - `Build` destroys no undeclared par: a par of a removed action stays until destroyed by hand.
 - The help of `Actionshead`: drag a pulse by its label onto a panel button; encoders and faders refuse it.
-- Removed 2026-11-23: `Pageadd`, `Pageremove`; pages are added and removed on the panel.
+- No pulse adds or removes a page: pages are added and removed on the panel.
 - A pulse runs the action through `MapperExt.Apply`, as a device button: same undo steps.
 - After a pulse `parexec_mapper` sends the state to the panel.
 - A pulse from a script runs its action after that script, not inside it.

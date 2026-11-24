@@ -1,6 +1,6 @@
 # Launch Control XL 3
 
-Source: Novation programmer's reference v1.0, and a probe of the device on 2026-11-20 (marked "probed").
+Source: Novation programmer's reference v1.0, and a probe of the device (marked "probed").
 
 ## Ports (Windows)
 
@@ -48,7 +48,8 @@ Grid of `lcxl3.tsv` (`row`, `col`), from the product photo. Columns 1-2: the lef
 | 9 | Mute/Select | Buttons 9-16 |
 
 - `novation` (CC 104) is placed on the small square next to Solo/Arm: an assumption.
-- Display and Mode are no controls and have no line. Spans and sizes belong to the layout and styling phase.
+- Display and Mode are no controls and have no line.
+- Spans and sizes: `width`, `height`, `size` of `lcxl3.tsv` ([formats](../docs/formats.md#profile)).
 
 ## Encoders
 

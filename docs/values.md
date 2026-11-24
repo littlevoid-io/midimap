@@ -1,7 +1,5 @@
 # Values
 
-Status: built (2026-11-22); checked in TouchDesigner. Decisions: [history](history.md#values-state-presets).
-
 Adjust parameters from the panel: a cell acts like its control on the device.
 
 ## Modes
@@ -17,7 +15,7 @@ Adjust parameters from the panel: a cell acts like its control on the device.
 
 ## Drive in Edit
 
-- Par `Paneldriveinedit` (`Drive in Edit`, default on); `state` carries it as `editDrive`. Confirmed by the owner 2026-11-23. Decisions: [history](history.md#drive-in-edit-experiment-2026-11-22).
+- Par `Paneldriveinedit` (`Drive in Edit`, default on); `state` carries it as `editDrive`.
 - In `Edit` three hit areas drive: button LED (or printed icon), fader track, encoder arc.
 - Hit area: the shape grown by `PAD` px (4), a constant of each drive component.
 - A press there drives as in `Perform`: no selection, cell drag or rectangle.
@@ -64,7 +62,6 @@ flowchart TD
 ## Rate
 
 - The page sends one message per frame per pointer; the host applies each, no coalescing.
-- Keeping the last `drive` per control per frame needs a deferred call: not built, not needed.
 - Core cost per drive with snapshot: 0.67 ms (CPython, XL3, every control bound).
 - In TouchDesigner: 0.7 ms per `drive`; per frame also one `Flush` (0.56 ms), one `Send` (1.2 ms).
 
@@ -72,7 +69,7 @@ flowchart TD
 
 - Live value writes (device, page) are no undo steps.
 - Preset recall, reset and delete are one undo step each; other preset actions are none.
-- `Plan` gains `values` (before, after) and the current preset: shared by recall and reset.
+- `Plan` carries `values` (before, after) and the current preset: shared by recall and reset.
 
 ## Fine adjustment
 
@@ -82,7 +79,6 @@ flowchart TD
 
 ## Interaction rules
 
-- Built from the candidates of the design; confirmed by the owner 2026-11-23.
 - One component per control kind holds its gesture and constants: `web/src/components/perform`.
 - Fader and encoder share `Gesture` (`perform/gesture.ts`); maths in `web/src/gestures.ts`.
 - `web/src/state/drive.ts` only sends `drive`.
@@ -96,7 +92,7 @@ flowchart TD
 - A drag goes on outside the panel while the left button is held ([protocol](protocol.md#panel-input)).
 - Button: 1 on pointerdown, 0 on release; `Session` handles toggle, menu, action.
 - Touch: `touch-action: none`; two fingers drive two cells.
-- Pointer capture: moves outside the cell keep driving it (checked in the Web Render TOP).
+- Pointer capture: moves outside the cell keep driving it, also in the Web Render TOP.
 
 ## Device
 

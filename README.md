@@ -4,7 +4,7 @@ Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curv
 
 - Built: `mapper.tox` with map file, default bindings, pages, groups, Follow, pins, curves, panel, reconnect, generic driver.
 - Built: values from the panel (`Perform`, drive in `Edit`), presets and the live state, the `Actions` page.
-- Not built: the web host, copy and paste across presets.
+- Not built: a browser host without TouchDesigner.
 
 ## Setup
 
@@ -24,7 +24,8 @@ Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curv
 
 - Python checks: root [README](../../../../README.md#key-commands).
 - Python tests: `modules/littlelib/tests/test_mapper_*.py`.
-- Reload after a Python change and save the toxes: [PLAN](PLAN.md#saving-the-toxes).
+- Reload after a Python change: [saving](docs/saving.md#reload-after-a-python-change).
+- Save the toxes: [saving](docs/saving.md#saving-the-toxes).
 
 Page, in `web/`:
 
@@ -44,13 +45,15 @@ Page, in `web/`:
 - vitest fails with "failed to find the current suite": run it from `C:\`, not `c:\`.
 - `prettier --check` lists every file on Windows: CRLF in the checkout, Prettier writes LF.
 - `Status` `device not connected`: the MIDI operators could not open `Inport` / `Outport`.
-- No extension after editing several `.py` files: reload the modules ([PLAN](PLAN.md#saving-the-toxes)).
+- No extension after editing several `.py` files: reload the modules ([saving](docs/saving.md#reload-after-a-python-change)).
 - Ctrl+Z does nothing: steps from before an extension reload do nothing.
 - An edit shows only after play: no device and a paused timeline.
 - Wrong `Panelurl`: with several network adapters it takes the last address.
 - An icon draws nothing: its name is not in `web/src/icons.ts`.
 - No mouse wheel on the panel: `Mouse Wheel` of the `panel` COMP is off.
-- Known issues: [PLAN](PLAN.md#fixes).
+- `Panelurl` stale after `Panelnetworkaccess` off: force-cook `mapper` or change `Panelkey`.
+- Stored `Inport` / `Outport` matches no port: Windows MIDI Services can rename ports; pick it again.
+- Other known issues: [behaviour](docs/behaviour.md#known-issues).
 
 ## Docs
 
@@ -66,6 +69,6 @@ Page, in `web/`:
 - [Values](docs/values.md): modes, page input, gestures.
 - [Presets](docs/presets.md): live state, files, actions, marks.
 - [Renames](docs/renames.md): target renames in preset files.
-- [Saving](docs/saving.md): project save, tox changes.
-- [PLAN](PLAN.md): terms, decisions, open phases, open questions.
-- [History](docs/history.md): dated decisions, findings, check records.
+- [Saving](docs/saving.md): stored data, project save, tox saves, reload.
+- [Terms](docs/terms.md): terms, scope, code and naming rules.
+- [Behaviour](docs/behaviour.md): known behaviour, known issues.

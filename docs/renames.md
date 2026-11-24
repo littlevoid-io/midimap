@@ -1,7 +1,5 @@
 # Preset renames
 
-Status: built (2026-11-22); checked in TouchDesigner (owner rename, its undo). Decisions and open items: [history](history.md#values-state-presets).
-
 Rename pairs the live map detects are applied to every preset file in `Presetfolder`.
 
 ## Summary
@@ -44,7 +42,7 @@ flowchart TD
 | Owner, parent COMP or auto-group operator renamed | Yes, at once | `onNameChange`, `onPathChange` of `opexec_targets`; else the next `Flush` |
 | Par renamed | Yes, late | At the next bind: page change, table change, `Reload` |
 | Target only in preset files, or renamed while closed | No | No held par, no event; recall warning |
-| Other pars of a renamed owner, absent live | No | Exact match only; see decisions |
+| Other pars of a renamed owner, absent live | No | Exact match only ([rules](#rules)) |
 | Operator moved by cut and paste or collapse | No | A new operator; the held par is invalid |
 | Undo of the rename | Yes, late | No OP Execute callback on undo: the reverse pair applies at the next bind |
 | Two mappers, one folder | Same `Root` only | Second pass is idempotent; other `Root`: same text, other pars |
@@ -52,14 +50,13 @@ flowchart TD
 | Many presets | Yes | Only on a rename: two reads per preset, writes of changed files |
 | Version control | Yes | Shown as modified; the user commits or reverts |
 
-## Decisions
+## Rules
 
-| Question | Options | Recommendation |
-|---|---|---|
-| When files are rewritten | At once on detection; at the next project save | At once: no pending pairs to compose or lose; same moment as `Mapfile` today |
-| Collision | Skip the preset; rewrite anyway | Skip: a rewrite merges two targets into one name |
-| Pars of a renamed owner absent live | Exact targets only; also `<old owner>:<any par>` | Exact only, as asked; revisit if `missing` marks pile up |
-| `Root` change, opt-out | Rewrite or leave; always on or a par | Leave: every address moves, not a rename. Always on: presets cannot be turned off |
+- Files are rewritten at once on detection, as `Mapfile`: no pending pairs to compose or lose.
+- A collision skips the preset: a rewrite would merge two targets into one name.
+- Only exact targets are renamed, not `<old owner>:<any par>`.
+- A `Root` change rewrites nothing: every address moves, which is no rename.
+- Always on: no par turns it off, as presets cannot be turned off.
 
 ## Use case
 
