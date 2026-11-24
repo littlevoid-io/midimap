@@ -39,13 +39,13 @@ class Clipboard:
         Refused, with a note, before any copy or when copied pins do not fit."""
         if self._clip is None:
             return refused(self._map, EMPTY)
-        before, page = self._map.state(), self._map.page()
-        arrived = landed(self._clip.rows, self._map.controls, start, pinned(self._map.rows))
-        rows = pasted(self._map.rows, arrived, self._map.controls, page)
+        before, page, shown = self._map.state(), self._map.page(), self._map.rows
+        arrived = landed(self._clip.rows, self._map.controls, start, pinned(shown))
+        rows = pasted(shown, arrived, self._map.controls, page)
         if isinstance(rows, str):
             return refused(self._map, rows)
         for row in rows:
-            if row.page is not None and row not in before[0]:
+            if row.page is not None and row not in shown:
                 self._map.auto.clear(row.control, row.page)
         values = {row.target: self._clip.values[row.target] for row in arrived if row.target in self._clip.values}
         old = capture(self._map, values, {})
