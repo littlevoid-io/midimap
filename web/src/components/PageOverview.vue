@@ -56,7 +56,7 @@ function pressed(page: number, event: PointerEvent): void {
       class="group relative"
       :class="{ 'opacity-40': place > 0 && index + 1 === held }"
     >
-      <i v-if="bars[index]" :class="[BAR, bars[index] === 'before' ? '-left-[3px]' : '-right-[3px]']" />
+      <i v-if="bars[index]" :class="[BAR, bars[index] === 'before' ? '-left-0.75' : '-right-0.75']" />
       <PanelTooltip
         :text="index + 1 === draft ? `Page ${index + 1}: draft, gone once left without a binding` : `Page ${index + 1}`"
       >

@@ -23,7 +23,7 @@ function closeFocus(event: Event): void {
 <template>
   <PopoverRoot v-model:open="open">
     <PopoverAnchor :reference="anchor ?? undefined" as-child>
-      <span class="absolute top-0.25 right-0.75 left-0.5 flex items-center gap-1">
+      <span class="absolute top-px right-0.75 left-0.5 flex items-center gap-1">
         <span class="flex min-w-0 grow items-center">
           <PresetName />
           <PopoverTrigger as-child>
