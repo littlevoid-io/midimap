@@ -53,7 +53,7 @@ class PanelExt(LittleExt):
         self.Share = Share(ownerComp, lambda: parent.Mapper.par.Panelurl.eval())
         self._messages = Messages(ownerComp, self.Link.send, self.Send, self.Drags)
         self.View = View(ownerComp.asType(td.containerCOMP), lambda name, value: setattr(self, name, value),
-                         lambda: self.Mouse.last, lambda: parent.Mapper, self._logger)
+                         self.Link.repaint, lambda: parent.Mapper, self._logger)
         # Read by expressions: the size of `webrender`; the held frame shown (`switch_view`).
         tdf.createProperty(self, "Resolution", self.View.size, dependable=True)
         tdf.createProperty(self, "Held", False, dependable=True)
