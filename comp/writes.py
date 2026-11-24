@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.comp.targets import write
 from littlelib.midi.mapper.core.actions import PRESET
-from littlelib.midi.mapper.core.events import Action, Write
+from littlelib.midi.mapper.core.events import Action, Result, Shown
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.comp.pages import Pages
@@ -15,13 +15,18 @@ if TYPE_CHECKING:
     from littlelib.midi.mapper.comp.presets import Presets
 
 
-def applied(results: list[Write | Action], targets: dict[str, Par], act: Callable[[str], None]) -> list[str]:
-    """Writes each value to its par of `targets` and passes each action name to `act`, in order. Returns the targets
-    skipped, in order: not in `targets`, no longer valid, or driven by an expression or an export."""
+def applied(results: list[Result], targets: dict[str, Par], act: Callable[[str], None],
+            show: Callable[[int], None]) -> list[str]:
+    """Writes each value to its par of `targets`, passes each action name to `act` and each layer shown to `show`, in
+    order. Returns the targets skipped, in order: not in `targets`, no longer valid, or driven by an expression or an
+    export."""
     skipped = []
     for result in results:
         if isinstance(result, Action):
             act(result.name)
+            continue
+        if isinstance(result, Shown):
+            show(result.layer)
             continue
         par = targets.get(result.target)
         if par is None or not par.valid or not write(par, result.value):

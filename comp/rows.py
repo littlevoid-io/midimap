@@ -12,6 +12,7 @@ from littlelib.midi.mapper.core.defaults import defaults
 from littlelib.midi.mapper.core.layers import joined, layerCount, within
 from littlelib.midi.mapper.core.pages import pageCount
 from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
+from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.profile import Control
@@ -25,11 +26,9 @@ class Rows:
     (`changed`), and `datexec_tables` then finds the table `unchanged`. An edit sees `rows` and `auto`: those of the
     layer shown (`docs/layers.md`)."""
 
-    def __init__(self, ownerComp: COMP, changed: Callable[[], None], held: Callable[[], int]):
-        """`held`: the layer held at the device (0: none)."""
+    def __init__(self, ownerComp: COMP, changed: Callable[[], None]):
         self._comp = ownerComp
         self._changed = changed
-        self.held = held
         # Every row of the map, of every layer.
         self.all: list[Row] = []
         # The auto group, on the base layer.
@@ -53,12 +52,13 @@ class Rows:
         return joined(self.all, rows, self.layer())
 
     def layer(self) -> int:
-        """The layer shown, on the device too: the layer held at the device, else `picked`."""
-        return self.held() or self.picked()
+        """The layer shown, on the device too: `Layer`, from 1. Its last event sets it: a pick on the panel, a hold or
+        its release (`show`). A layer past the last one has no rows yet."""
+        return max(int(self._comp.par.Layer.eval()), 1)
 
-    def picked(self) -> int:
-        """`Layer`, from 1 to the new layer after the last one; like `page`."""
-        return min(max(int(self._comp.par.Layer.eval()), 1), self.layers() + 1)
+    def show(self, layer: int) -> None:
+        """Shows `layer`: a layer control event of the device (`Shown`)."""
+        setIfChanged(self._comp.par.Layer, "val", layer)
 
     def layers(self) -> int:
         return layerCount(self.all)

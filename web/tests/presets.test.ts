@@ -26,7 +26,6 @@ const STATE: Snapshot = {
   differs: true,
   note: '',
   layer: 1,
-  held: 0,
   layers: 1,
 }
 const INTRO = { kind: 'preset', name: 'intro' }

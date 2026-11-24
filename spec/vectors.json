@@ -149,7 +149,7 @@
       ]
     },
     {
-      "name": "action runs on a press; a layer action holds its layer while pressed, the last press wins",
+      "name": "action runs on a press; a layer action shows its layer on a press and on its release the layer still held, else 1",
       "bindings": [
         {"control": "pagedown", "target": "page.next", "mode": "action", "stepped": true, "style": "action"},
         {"control": "shift", "target": "layer.2", "mode": "action", "stepped": true, "style": "action"},
@@ -157,12 +157,12 @@
       ],
       "values": {},
       "steps": [
-        {"input": ["pagedown", 1, false], "results": [["page.next"]], "held": 0},
+        {"input": ["pagedown", 1, false], "results": [["page.next"]]},
         {"input": ["pagedown", 0, false], "results": []},
-        {"input": ["shift", 1, false], "results": [], "held": 2},
-        {"input": ["solo", 1, false], "results": [], "held": 3},
-        {"input": ["solo", 0, false], "results": [], "held": 2},
-        {"input": ["shift", 0, false], "results": [], "held": 0}
+        {"input": ["shift", 1, false], "results": [{"layer": 2}]},
+        {"input": ["solo", 1, false], "results": [{"layer": 3}]},
+        {"input": ["solo", 0, false], "results": [{"layer": 2}]},
+        {"input": ["shift", 0, false], "results": [{"layer": 1}]}
       ]
     },
     {
@@ -214,7 +214,7 @@
       ]
     },
     {
-      "name": "drive: an action runs on a press; a page press of a layer action holds the layer until its release",
+      "name": "drive: an action runs on a press; a page press of a layer action shows its layer, its release layer 1",
       "bindings": [
         {"control": "pagedown", "target": "page.last", "mode": "action", "stepped": true, "style": "action"},
         {"control": "shift", "target": "layer.2", "mode": "action", "stepped": true, "style": "action"}
@@ -223,8 +223,8 @@
       "steps": [
         {"drive": ["pagedown", 1], "results": [["page.last"]]},
         {"drive": ["pagedown", 0], "results": []},
-        {"drive": ["shift", 1], "results": [], "held": 2},
-        {"drive": ["shift", 0], "results": [], "held": 0}
+        {"drive": ["shift", 1], "results": [{"layer": 2}]},
+        {"drive": ["shift", 0], "results": [{"layer": 1}]}
       ]
     }
   ],
@@ -419,7 +419,7 @@
       ],
       "info": {"page": 1, "pages": 2, "selected": ["k1"], "status": "ready", "device": "Launch Control XL 3", "mode": "edit",
                "editDrive": true, "positions": true, "draft": false, "presets": ["intro", "outro"], "preset": "intro",
-               "differs": true, "note": "Preset intro: skipped a:Y", "layer": 1, "held": 2, "layers": 3},
+               "differs": true, "note": "Preset intro: skipped a:Y", "layer": 2, "layers": 3},
       "message": {
         "type": "state",
         "controls": [
@@ -432,7 +432,7 @@
         "page": 1, "pages": 2, "selected": ["k1"], "status": "ready", "device": "Launch Control XL 3",
         "mode": "edit", "editDrive": true, "positions": true, "draft": false, "presets": ["intro", "outro"], "preset": "intro",
         "differs": true,
-        "note": "Preset intro: skipped a:Y", "layer": 1, "held": 2, "layers": 3
+        "note": "Preset intro: skipped a:Y", "layer": 2, "layers": 3
       }
     }
   ],
@@ -598,8 +598,8 @@
     }
   ],
   "messages": [
-    {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "edit", "editDrive": true, "positions": true, "draft": false, "presets": [], "preset": "", "differs": false, "note": "", "layer": 1, "held": 0, "layers": 1}},
-    {"to": "page", "message": {"type": "state", "controls": [{"control": "k1", "kind": "encoder", "row": 1, "column": 3, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "", "auto": false, "pinned": false, "curve": "Linear.None", "layer": 1, "type": "float", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": true, "warning": "missing"}], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "perform", "editDrive": false, "positions": false, "draft": false, "presets": ["intro", "preset1"], "preset": "intro", "differs": true, "note": "Preset intro: skipped a:Y", "layer": 2, "held": 0, "layers": 2}},
+    {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "edit", "editDrive": true, "positions": true, "draft": false, "presets": [], "preset": "", "differs": false, "note": "", "layer": 1, "layers": 1}},
+    {"to": "page", "message": {"type": "state", "controls": [{"control": "k1", "kind": "encoder", "row": 1, "column": 3, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "", "auto": false, "pinned": false, "curve": "Linear.None", "layer": 1, "type": "float", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": true, "warning": "missing"}], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "perform", "editDrive": false, "positions": false, "draft": false, "presets": ["intro", "preset1"], "preset": "intro", "differs": true, "note": "Preset intro: skipped a:Y", "layer": 2, "layers": 2}},
     {"to": "page", "message": {"type": "bindings", "bindings": [], "unsorted": [{"kind": "auto", "name": "geo1/noise1"}], "restorable": [], "unpinnable": []}},
     {"to": "page", "message": {"type": "hover", "u": 0.25, "v": 0.5, "insert": true}},
     {"to": "page", "message": {"type": "leave"}},

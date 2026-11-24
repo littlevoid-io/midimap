@@ -35,6 +35,8 @@ export const LAYOUT: ControlState[] = [
 const NOISE = { group: 'noise', color: 'ff8000', type: 'float' }
 // A group at the right edge: a control tab there goes left of the group tab.
 const GRAIN = { group: 'grain', color: '8000ff', type: 'float' }
+// The layer action of the fixture: Shift holds layer 2, as the default of the profile.
+export const HOLD = 'layer.2'
 // The bindings of the fixture by control; `k11` lost its target at the last recall. `k2` and `s1` wait for pickup at
 // their device position (`physical`), `s2` is picked up. Curves: linear unless given (`mapper.ts`).
 export const BINDINGS: Record<string, Binding> = {
@@ -51,4 +53,5 @@ export const BINDINGS: Record<string, Binding> = {
   b1: { label: 'Bypass', type: 'toggle', color: 'ff4060' },
   b2: { label: 'Flash', type: 'momentary', color: 'ff4060' },
   b3: { label: 'Reset', type: 'pulse', color: 'ff4060' },
+  shift: { label: 'Hold layer 2', type: 'action', target: HOLD },
 }
