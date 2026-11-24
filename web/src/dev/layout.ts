@@ -33,6 +33,8 @@ export const LAYOUT: ControlState[] = [
 ]
 
 const NOISE = { group: 'noise', color: 'ff8000', type: 'float' }
+// A group at the right edge: a control tab there goes left of the group tab.
+const GRAIN = { group: 'grain', color: '8000ff', type: 'float' }
 // The bindings of the fixture by control; `k11` lost its target at the last recall. `k2` and `s1` wait for pickup at
 // their device position (`physical`), `s2` is picked up. Curves: linear unless given (`mapper.ts`).
 export const BINDINGS: Record<string, Binding> = {
@@ -40,6 +42,8 @@ export const BINDINGS: Record<string, Binding> = {
   k2: { label: 'Period', ...NOISE, physical: 0.85, pickup: true },
   k3: { label: 'Harmonics', ...NOISE, type: 'int', steps: 5 },
   k4: { label: 'Type', ...NOISE, type: 'menu', steps: 4 },
+  k7: { label: 'Grain', ...GRAIN },
+  k8: { label: 'Spread', ...GRAIN, curve: 'Cubic.InOut' },
   k11: { label: 'Gain', type: 'float', color: '00a0ff', warning: 'missing', curve: 'Sinusoidal.InOut' },
   s1: { label: 'Opacity', type: 'float', color: '40d070', physical: 0.2, pickup: true, curve: 'Exponential.In' },
   s2: { label: 'Offset', type: 'float', color: '40d070', origin: 0.5, physical: 0.5 },

@@ -209,9 +209,12 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 ## Control tab
 
 - One selected bound control has a control tab (`ControlPart`): its actions only.
-- In a group: its own tab beside the group tab (`ControlTab`), in the default color (glass).
-- It stands over the control's cell, right of the group tab where that covers the cell.
-- Left of the group tab where it would pass the right edge.
+- In a group: its buttons sit right of the group tab (`ControlTab`); left where they would pass the right edge.
+- Outline (`ControlOutline`): the ring of the selected cell, drawn on up into a row with the buttons.
+- The row spans group tab, buttons and cell; neutral glass; tab radius on top (`controlTab`, `plate.ts`).
+- It lies under the group tab: the group tab covers part of it, the rest shows beside it.
+- A cell in a lower row of the group: the row only, not joined to the cell.
+- Outline and glass take no pointer; only the buttons do.
 - Outside a group: the tab of the plate is the control tab; no second tab.
 - Title: the control name (`k2`), not the parameter label. It drags the binding.
 - Outside a group: color, pin. In a group the group holds them.

@@ -111,7 +111,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 - Geometry: `zones.ts`, `tracks.ts`, `geometry.ts`, `plate.ts`, `outline.ts`; edits of a drag: `edits.ts`.
 - Lights: `lights.ts`, `arcs.ts`, `tones.ts`, `flare.ts`, `lights.css`, `cells.ts`, `overview.ts`.
 - Curves: `easing.ts`, `curves.ts`. Tests: `web/tests/`.
-- Curve indicator: `CurveIndicator` in `CellCurve` or on the control tab (`ControlTab`, `ControlPart`); threshold `curveInCell`.
+- Curve indicator: `CurveIndicator` in `CellCurve` or on the control tab (`ControlTab`, `ControlOutline`, `ControlPart`); threshold `curveInCell`.
 - `components/`: `PanelHeader`, `PageOverview` (page maps: `PageDots`), `PanelGrid`, `ControlCell` and faces, `TabBar` and parts, `PanelFooter`.
 - `ModeToggle`: Reka `ToggleGroup` of the modes, items are `IconButton`s.
 - `PanelTooltip`: the one tooltip of the page; `IconButton` wraps a button in it.

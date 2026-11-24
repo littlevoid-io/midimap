@@ -9,6 +9,8 @@ export const OUTSET = 4
 export const TAB = { height: 30, radius: 9 }
 const CONCAVE = 8
 const NEAR = 0.5
+// The space between the group tab and the buttons of a control tab beside it.
+const SIDE = 2
 
 export type Enclosure = { tab: Rect; foot: number; loops: Point[][]; radii: number[][] }
 
@@ -69,8 +71,28 @@ export function enclose(cells: Cornered[], width: number, limit: number): Enclos
   return { tab, foot, loops: found, radii: found.map((loop) => radiiOf(loop, plates, foot)) }
 }
 
-// The path of an enclosure, moved down by `down` pixels.
-export function platePath(enclosure: Enclosure, down = 0): string {
+// The tab of one control of a group: its `buttons`, `width` wide, beside the group tab `group` (right of it, left
+// where they would pass `limit`), and the outline that joins them to the control's `cell`: a row as tall as the group
+// tab from the group tab over the buttons and the cell, and the cell reached up to the foot of the row. The group
+// tab lies over the row. A cell that does not touch the plate edge below the row (a lower row of the group) is left
+// out: its own ring marks it.
+export type ControlTab = { buttons: Rect; foot: number; loops: Point[][]; radii: number[][] }
+
+export function controlTab(group: Rect, cell: Cornered, width: number, limit: number): ControlTab {
+  const beside = group.x + group.width + SIDE
+  const x = beside + width > limit ? group.x - width - SIDE : beside
+  const foot = group.y + group.height
+  const left = Math.min(x, cell.x, group.x + OUTSET)
+  const right = Math.max(x + width, cell.x + cell.width, group.x + group.width - OUTSET)
+  const row = { x: left, y: group.y, width: right - left, height: group.height }
+  const neck = { x: cell.x, y: foot, width: cell.width, height: cell.y + cell.height - foot }
+  const found = union(Math.abs(cell.y - OUTSET - foot) < NEAR ? [row, neck] : [row])
+  const radii = found.map((loop) => radiiOf(loop, [cell], foot))
+  return { buttons: { x, y: group.y, width, height: group.height }, foot, loops: found, radii }
+}
+
+// The path of an enclosure or a control tab, moved down by `down` pixels.
+export function platePath(enclosure: Pick<Enclosure, 'loops' | 'radii'>, down = 0): string {
   return enclosure.loops
     .map((loop, index) =>
       roundedPath(
