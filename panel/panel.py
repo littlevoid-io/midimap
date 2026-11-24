@@ -80,10 +80,11 @@ class PanelExt(LittleExt):
         extension = requireExtension(parent.Mapper, MapperExt)
         device = extension.DeviceName()
         draft = extension.Map.page() > extension.Map.pages()
-        self._clients.send(stated(extension, snapshot(state, int(mapper.Page.eval()), int(mapper.Pages.eval()),
-                                  selected(self.ownerComp), mapper.Status.eval(), device, mapper.Panelmode.eval(),
-                                  bool(mapper.Panelhardwarepositions.eval()), bool(mapper.Paneldriveinedit.eval()),
-                                  draft)))
+        found = snapshot(state, int(mapper.Page.eval()), int(mapper.Pages.eval()), selected(self.ownerComp),
+                         mapper.Status.eval(), device, mapper.Panelmode.eval(), bool(mapper.Panelhardwarepositions.eval()),
+                         bool(mapper.Paneldriveinedit.eval()), draft, layer=mapper.Layer.eval(),
+                         held=extension.Map.held(), layers=extension.Map.layers())
+        self._clients.send(stated(extension, found))
 
     def Publish(self) -> None:
         """Sends the bindings of every page, the groups a sort would change, the controls a restore would change and

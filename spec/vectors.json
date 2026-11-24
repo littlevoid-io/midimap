@@ -149,20 +149,20 @@
       ]
     },
     {
-      "name": "action runs on a press; with shift held a page action jumps to the last or first page",
+      "name": "action runs on a press; a layer action holds its layer while pressed, the last press wins",
       "bindings": [
         {"control": "pagedown", "target": "page.next", "mode": "action", "stepped": true, "style": "action"},
-        {"control": "pageup", "target": "page.previous", "mode": "action", "stepped": true, "style": "action"}
+        {"control": "shift", "target": "layer.shift", "mode": "action", "stepped": true, "style": "action"},
+        {"control": "solo", "target": "layer.solo", "mode": "action", "stepped": true, "style": "action"}
       ],
       "values": {},
       "steps": [
-        {"input": ["pagedown", 1, false], "results": [["page.next"]]},
+        {"input": ["pagedown", 1, false], "results": [["page.next"]], "held": ""},
         {"input": ["pagedown", 0, false], "results": []},
-        {"input": ["shift", 1, false], "results": []},
-        {"input": ["pagedown", 1, false], "results": [["page.last"]]},
-        {"input": ["pageup", 1, false], "results": [["page.first"]]},
-        {"input": ["shift", 0, false], "results": []},
-        {"input": ["pageup", 1, false], "results": [["page.previous"]]}
+        {"input": ["shift", 1, false], "results": [], "held": "shift"},
+        {"input": ["solo", 1, false], "results": [], "held": "solo"},
+        {"input": ["solo", 0, false], "results": [], "held": "shift"},
+        {"input": ["shift", 0, false], "results": [], "held": ""}
       ]
     },
     {
@@ -214,14 +214,17 @@
       ]
     },
     {
-      "name": "drive: an action runs on a press; shift held at the device makes a page action jump to the last page",
-      "bindings": [{"control": "pagedown", "target": "page.next", "mode": "action", "stepped": true, "style": "action"}],
+      "name": "drive: an action runs on a press; a page press of a layer action holds the layer until its release",
+      "bindings": [
+        {"control": "pagedown", "target": "page.last", "mode": "action", "stepped": true, "style": "action"},
+        {"control": "shift", "target": "layer.shift", "mode": "action", "stepped": true, "style": "action"}
+      ],
       "values": {},
       "steps": [
-        {"drive": ["pagedown", 1], "results": [["page.next"]]},
+        {"drive": ["pagedown", 1], "results": [["page.last"]]},
         {"drive": ["pagedown", 0], "results": []},
-        {"input": ["shift", 1, false], "results": []},
-        {"drive": ["pagedown", 1], "results": [["page.last"]]}
+        {"drive": ["shift", 1], "results": [], "held": "shift"},
+        {"drive": ["shift", 0], "results": [], "held": ""}
       ]
     }
   ],
@@ -305,7 +308,9 @@
     {"preset": "intro", "manual": [["pagedown", "page.next"], ["k1", "a:X", 1], ["k1", "a:Y", 3]], "page": 4,
      "lines": ["intro", "Page 4 / 4", "Draft"]},
     {"preset": "", "manual": [], "page": 1, "lines": ["Live", "Page 1 / 1", "Empty"]},
-    {"preset": "outro", "manual": [["k1", "a:X"]], "page": 1, "lines": ["outro", "Page 1 / 1", ""]}
+    {"preset": "outro", "manual": [["k1", "a:X"]], "page": 1, "lines": ["outro", "Page 1 / 1", ""]},
+    {"preset": "", "manual": [["k1", "a:X", 1]], "page": 1, "layer": "shift", "lines": ["Live", "Page 1 / 1", "shift"]},
+    {"preset": "", "manual": [["k1", "a:X", 1]], "page": 2, "layer": "shift", "lines": ["Live", "Page 2 / 2", "shift Draft"]}
   ],
   "automap": [
     {
@@ -405,29 +410,29 @@
   "snapshot": [
     {
       "cells": [
-        ["control", "kind", "row", "column", "width", "height", "join", "legend", "icon", "size", "target", "label", "text", "position", "color", "group", "auto", "pinned", "curve", "type", "steps", "index", "origin", "physical", "pickup", "changed", "warning"],
-        ["k1", "encoder", "1", "3", "1", "1", "", "", "", "0", "a:X", "Size", "0.25", "0.5000", "ff8000", "a", "", "1", "Cubic.Out", "float", "", "", "0.5000", "0.5000", "", "1", ""],
-        ["b1", "button", "8", "3", "1", "1", "row8", "", "", "0", "b:On", "Enable", "On", "1.0000", "0050ff", "b", "1", "", "Linear.None", "toggle", "", "", "", "", "", "", ""],
-        ["k2", "encoder", "1", "4", "1", "1", "", "", "", "0", "c:Shape", "Shape", "Saw", "0.5000", "ffffff", "", "", "", "Linear.None", "menu", "3", "1", "", "", "", "", "missing"],
-        ["pageup", "button", "2", "1", "1", "1", "page", "Page", "chevron-up", "0", "", "", "", "", "", "", "", "", "", "", "", "", "", "1.0000", "", "", ""],
-        ["display", "display", "1", "1", "2", "1", "", "", "", "0", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
+        ["control", "kind", "row", "column", "width", "height", "join", "legend", "icon", "size", "target", "label", "text", "position", "color", "group", "auto", "pinned", "curve", "layer", "type", "steps", "index", "origin", "physical", "pickup", "changed", "warning"],
+        ["k1", "encoder", "1", "3", "1", "1", "", "", "", "0", "a:X", "Size", "0.25", "0.5000", "ff8000", "a", "", "1", "Cubic.Out", "", "float", "", "", "0.5000", "0.5000", "", "1", ""],
+        ["b1", "button", "8", "3", "1", "1", "row8", "", "", "0", "b:On", "Enable", "On", "1.0000", "0050ff", "b", "1", "", "Linear.None", "", "toggle", "", "", "", "", "", "", ""],
+        ["k2", "encoder", "1", "4", "1", "1", "", "", "", "0", "c:Shape", "Shape", "Saw", "0.5000", "ffffff", "", "", "", "Linear.None", "shift", "menu", "3", "1", "", "", "", "", "missing"],
+        ["pageup", "button", "2", "1", "1", "1", "page", "Page", "chevron-up", "0", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "1.0000", "", "", ""],
+        ["display", "display", "1", "1", "2", "1", "", "", "", "0", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
       ],
       "info": {"page": 1, "pages": 2, "selected": ["k1"], "status": "ready", "device": "Launch Control XL 3", "mode": "edit",
                "editDrive": true, "positions": true, "draft": false, "presets": ["intro", "outro"], "preset": "intro",
-               "differs": true, "note": "Preset intro: skipped a:Y"},
+               "differs": true, "note": "Preset intro: skipped a:Y", "layer": "", "held": "shift", "layers": ["shift", "solo"]},
       "message": {
         "type": "state",
         "controls": [
-          {"control": "k1", "kind": "encoder", "row": 1, "column": 3, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "a", "auto": false, "pinned": true, "curve": "Cubic.Out", "type": "float", "steps": 0, "index": null, "origin": 0.5, "physical": 0.5, "pickup": false, "changed": true, "warning": ""},
-          {"control": "b1", "kind": "button", "row": 8, "column": 3, "width": 1, "height": 1, "join": "row8", "legend": "", "icon": "", "size": 0, "target": "b:On", "label": "Enable", "text": "On", "position": 1, "color": "0050ff", "group": "b", "auto": true, "pinned": false, "curve": "Linear.None", "type": "toggle", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": false, "warning": ""},
-          {"control": "k2", "kind": "encoder", "row": 1, "column": 4, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "c:Shape", "label": "Shape", "text": "Saw", "position": 0.5, "color": "ffffff", "group": "", "auto": false, "pinned": false, "curve": "Linear.None", "type": "menu", "steps": 3, "index": 1, "origin": null, "physical": null, "pickup": false, "changed": false, "warning": "missing"},
-          {"control": "pageup", "kind": "button", "row": 2, "column": 1, "width": 1, "height": 1, "join": "page", "legend": "Page", "icon": "chevron-up", "size": 0, "target": "", "label": "", "text": "", "position": null, "color": null, "group": "", "auto": false, "pinned": false, "curve": "", "type": "", "steps": 0, "index": null, "origin": null, "physical": 1, "pickup": false, "changed": false, "warning": ""},
-          {"control": "display", "kind": "display", "row": 1, "column": 1, "width": 2, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "", "label": "", "text": "", "position": null, "color": null, "group": "", "auto": false, "pinned": false, "curve": "", "type": "", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": false, "warning": ""}
+          {"control": "k1", "kind": "encoder", "row": 1, "column": 3, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "a", "auto": false, "pinned": true, "curve": "Cubic.Out", "layer": "", "type": "float", "steps": 0, "index": null, "origin": 0.5, "physical": 0.5, "pickup": false, "changed": true, "warning": ""},
+          {"control": "b1", "kind": "button", "row": 8, "column": 3, "width": 1, "height": 1, "join": "row8", "legend": "", "icon": "", "size": 0, "target": "b:On", "label": "Enable", "text": "On", "position": 1, "color": "0050ff", "group": "b", "auto": true, "pinned": false, "curve": "Linear.None", "layer": "", "type": "toggle", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": false, "warning": ""},
+          {"control": "k2", "kind": "encoder", "row": 1, "column": 4, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "c:Shape", "label": "Shape", "text": "Saw", "position": 0.5, "color": "ffffff", "group": "", "auto": false, "pinned": false, "curve": "Linear.None", "layer": "shift", "type": "menu", "steps": 3, "index": 1, "origin": null, "physical": null, "pickup": false, "changed": false, "warning": "missing"},
+          {"control": "pageup", "kind": "button", "row": 2, "column": 1, "width": 1, "height": 1, "join": "page", "legend": "Page", "icon": "chevron-up", "size": 0, "target": "", "label": "", "text": "", "position": null, "color": null, "group": "", "auto": false, "pinned": false, "curve": "", "layer": "", "type": "", "steps": 0, "index": null, "origin": null, "physical": 1, "pickup": false, "changed": false, "warning": ""},
+          {"control": "display", "kind": "display", "row": 1, "column": 1, "width": 2, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "", "label": "", "text": "", "position": null, "color": null, "group": "", "auto": false, "pinned": false, "curve": "", "layer": "", "type": "", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": false, "warning": ""}
         ],
         "page": 1, "pages": 2, "selected": ["k1"], "status": "ready", "device": "Launch Control XL 3",
         "mode": "edit", "editDrive": true, "positions": true, "draft": false, "presets": ["intro", "outro"], "preset": "intro",
         "differs": true,
-        "note": "Preset intro: skipped a:Y"
+        "note": "Preset intro: skipped a:Y", "layer": "", "held": "shift", "layers": ["shift", "solo"]
       }
     }
   ],
@@ -530,13 +535,13 @@
   ],
   "presetRenames": [
     {"name": "prefix and substring not matched", "pairs": {"geo1:Tx": "geo2:Tx"},
-     "map": "control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\nk1\tgeo1:Tx\t-\t-\t-\t-\t-\t-\t-\tgeo1\nk2\tgeo1:Txy\nk3\tbgeo1:Tx\n",
+     "map": "control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\tlayer\nk1\tgeo1:Tx\t-\t-\t-\t-\t-\t-\t-\tgeo1\nk2\tgeo1:Txy\nk3\tbgeo1:Tx\n",
      "values": "target\tvalue\ngeo1:Tx\t0.50\ngeo1:Txy\t2\nbgeo1:Tx\t1\n",
-     "result": ["control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\nk1\tgeo2:Tx\t-\t-\t-\t-\t-\t-\t-\tgeo2\nk2\tgeo1:Txy\nk3\tbgeo1:Tx\n",
+     "result": ["control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\tlayer\nk1\tgeo2:Tx\t-\t-\t-\t-\t-\t-\t-\tgeo2\nk2\tgeo1:Txy\nk3\tbgeo1:Tx\n",
                 "target\tvalue\ngeo2:Tx\t0.50\ngeo1:Txy\t2\nbgeo1:Tx\t1\n"]},
     {"name": "swap", "pairs": {"a:X": "a:Y", "a:Y": "a:X"},
      "map": "control\ttarget\nk1\ta:X\nk2\ta:Y\n", "values": "target\tvalue\na:X\t1\na:Y\t2\n",
-     "result": ["control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\nk1\ta:Y\nk2\ta:X\n",
+     "result": ["control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\tlayer\nk1\ta:Y\nk2\ta:X\n",
                 "target\tvalue\na:Y\t1\na:X\t2\n"]},
     {"name": "no match keeps both texts", "pairs": {"a:X": "a:Y"},
      "map": "control\ttarget\nk1\tb:Z\n", "values": "target\tvalue\nb:Z\t0.10\n",
@@ -593,8 +598,8 @@
     }
   ],
   "messages": [
-    {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "edit", "editDrive": true, "positions": true, "draft": false, "presets": [], "preset": "", "differs": false, "note": ""}},
-    {"to": "page", "message": {"type": "state", "controls": [{"control": "k1", "kind": "encoder", "row": 1, "column": 3, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "", "auto": false, "pinned": false, "curve": "Linear.None", "type": "float", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": true, "warning": "missing"}], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "perform", "editDrive": false, "positions": false, "draft": false, "presets": ["intro", "preset1"], "preset": "intro", "differs": true, "note": "Preset intro: skipped a:Y"}},
+    {"to": "page", "message": {"type": "state", "controls": [], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "edit", "editDrive": true, "positions": true, "draft": false, "presets": [], "preset": "", "differs": false, "note": "", "layer": "", "held": "", "layers": []}},
+    {"to": "page", "message": {"type": "state", "controls": [{"control": "k1", "kind": "encoder", "row": 1, "column": 3, "width": 1, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "a:X", "label": "Size", "text": "0.25", "position": 0.5, "color": "ff8000", "group": "", "auto": false, "pinned": false, "curve": "Linear.None", "layer": "", "type": "float", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": true, "warning": "missing"}], "page": 1, "pages": 1, "selected": [], "status": "ready", "device": "Launch Control XL 3", "mode": "perform", "editDrive": false, "positions": false, "draft": false, "presets": ["intro", "preset1"], "preset": "intro", "differs": true, "note": "Preset intro: skipped a:Y", "layer": "shift", "held": "", "layers": ["shift"]}},
     {"to": "page", "message": {"type": "bindings", "bindings": [], "unsorted": [{"kind": "auto", "name": "geo1/noise1"}], "restorable": [], "unpinnable": []}},
     {"to": "page", "message": {"type": "hover", "u": 0.25, "v": 0.5, "insert": true}},
     {"to": "page", "message": {"type": "leave"}},
@@ -618,6 +623,7 @@
     {"to": "host", "message": {"type": "act", "action": "restore", "target": {"kind": "selection", "name": ""}, "control": "", "insert": false, "page": 0}},
     {"to": "host", "message": {"type": "drive", "control": "s1", "value": 0.7}},
     {"to": "host", "message": {"type": "switch", "mode": "perform"}},
+    {"to": "host", "message": {"type": "layer", "name": "shift"}},
     {"to": "host", "message": {"type": "act", "action": "recall", "target": {"kind": "preset", "name": "intro"}, "control": "", "insert": false, "page": 0}},
     {"to": "host", "message": {"type": "act", "action": "reset", "target": {"kind": "preset", "name": "intro"}, "control": "", "insert": false, "page": 0}},
     {"to": "host", "message": {"type": "act", "action": "reset", "target": {"kind": "group", "name": "geo1/noise1"}, "control": "", "insert": false, "page": 0}},

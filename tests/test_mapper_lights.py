@@ -48,10 +48,10 @@ def test_state_cells_list_every_control_in_profile_order() -> None:
               State("b1", "Go", "", None, "0050ff", "g", "a:Go", True, light=Light("pulse"))]
     cells = stateCells(PROFILE, states)
     assert [row[0] for row in cells[1:]] == [control.name for control in PROFILE]
-    assert cells[1] == ["k1", "encoder", "1", "3", "1", "1", "", "", "", "0", *[""] * 17]
-    assert cells[2][10:] == ["a:X", "Size", "0.25", "0.5000", "ff8000", "", "", "", "Cubic.In", "int", "11", "2",
+    assert cells[1] == ["k1", "encoder", "1", "3", "1", "1", "", "", "", "0", *[""] * 18]
+    assert cells[2][10:] == ["a:X", "Size", "0.25", "0.5000", "ff8000", "", "", "", "Cubic.In", "", "int", "11", "2",
                               "", "", "", "", ""]
-    assert next(row for row in cells if row[0] == "b1")[10:] == ["a:Go", "Go", "", "", "0050ff", "g", "1", "", "", "pulse",
+    assert next(row for row in cells if row[0] == "b1")[10:] == ["a:Go", "Go", "", "", "0050ff", "g", "1", "", "", "", "pulse",
                                                                 "", "", "", "", "", "", ""]
     assert next(row for row in cells if row[0] == "pageup")[4:10] == ["1", "1", "page", "Page", "chevron-up", "0"]
     assert next(row for row in cells if row[0] == "novation")[9] == "40"

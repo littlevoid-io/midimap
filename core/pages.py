@@ -40,12 +40,23 @@ def layered(manual: list[Row], groups: list[Group], page: int) -> list[tuple[Row
     return live
 
 
-def pageNote(manual: list[Row], groups: list[Group], page: int) -> str:
+def composed(rows: list[Row], groups: list[Group], page: int, layer: str = "") -> list[tuple[Row, bool]]:
+    """Live rows of `page` on `layer` as (row, auto): per control the live rows `layer` has on `page`, else the live
+    base rows (`layered`, the auto group is on the base layer). Each row keeps its layer cell."""
+    base = layered([row for row in rows if not row.layer], groups, page)
+    if not layer:
+        return base
+    over = [(row, False) for row in onPage([row for row in rows if row.layer == layer], page)]
+    covered = {row.control for row, _ in over}
+    return [item for item in base if item[0].control not in covered] + over
+
+
+def pageNote(rows: list[Row], groups: list[Group], page: int, layer: str = "") -> str:
     """What a device shows about `page` next to its number: `Draft` on the page after the last one (it is gone once
-    it is left without a binding), `Empty` on a page without a parameter binding, else nothing."""
-    if page > pageCount(manual + [row for group in groups for row in group.rows]):
+    it is left without a binding), `Empty` on a page without a parameter binding on `layer`, else nothing."""
+    if page > pageCount(rows + [row for group in groups for row in group.rows]):
         return "Draft"
-    return "" if any(not isAction(row.target) for row, _ in layered(manual, groups, page)) else "Empty"
+    return "" if any(not isAction(row.target) for row, _ in composed(rows, groups, page, layer)) else "Empty"
 
 
 def shown(manual: list[Row], group: Group) -> list[Row]:
@@ -54,10 +65,10 @@ def shown(manual: list[Row], group: Group) -> list[Row]:
     return [row for page in pages for row, auto in layered(manual, [group], page) if auto]
 
 
-def bindings(manual: list[Row], groups: list[Group], page: int, params: dict[str, Param],
-             controls: list[Control]) -> list[Binding]:
-    """Bindings of `page`. Rows that bind nothing (`binds`) are left out (see `missing`)."""
-    live, moving = layered(manual, groups, page), _moving(controls)
+def bindings(rows: list[Row], groups: list[Group], page: int, params: dict[str, Param], controls: list[Control],
+             layer: str = "") -> list[Binding]:
+    """Bindings of `page` on `layer` (`composed`). Rows that bind nothing (`binds`) are left out (see `missing`)."""
+    live, moving = composed(rows, groups, page, layer), _moving(controls)
     return [_binding(row, auto, params) for row, auto in live if binds(row, params, moving)]
 
 

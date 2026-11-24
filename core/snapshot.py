@@ -18,7 +18,7 @@ from littlelib.midi.mapper.core.protocol import (
 )
 
 STATE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "column", "width", "height", "join", "legend", "icon",
-                                   "size", "target", "label", "text", "position", "color", "group", "auto", "pinned", "curve", "type",
+                                   "size", "target", "label", "text", "position", "color", "group", "auto", "pinned", "curve", "layer", "type",
                                    "steps", "index", "origin", "physical", "pickup", "changed", "warning")
 BINDING_COLUMNS: tuple[str, ...] = ("page", "control", "target", "label", "color", "group", "auto")
 NUMBERS = ("row", "column")
@@ -37,16 +37,19 @@ def stateCells(profile: list[Control], states: list[State], changed: Collection[
 
 def snapshot(cells: list[list[str]], page: int, pages: int, selected: list[str], status: str, device: str, mode: Mode,
              positions: bool, editDrive: bool = False, draft: bool = False, presets: list[str] | None = None,
-             preset: str = "", differs: bool = False, note: str = "") -> Snapshot:
+             preset: str = "", differs: bool = False, note: str = "", layer: str = "", held: str = "",
+             layers: list[str] | None = None) -> Snapshot:
     """The `state` message: the controls of a state table, the page shown, the selected controls, the status of the
     device, its name, the mode, whether bound encoders and faders show their device positions, whether hit areas
     drive in `edit`, whether the page shown is the draft, the named presets, the current preset (empty: the live
-    state), whether the mapper differs from it and the preset note."""
+    state), whether the mapper differs from it, the preset note, the layer picked (`Layer`), the layer held at the device
+    and the named layers."""
     header, *rows = cells or [[]]
     controls = [_control(dict(zip(header, row, strict=False))) for row in rows]
     return {"type": "state", "controls": controls, "page": page, "pages": pages, "selected": selected, "status": status,
             "device": device, "mode": mode, "editDrive": editDrive, "positions": positions, "draft": draft,
-            "presets": presets or [], "preset": preset, "differs": differs, "note": note}
+            "presets": presets or [], "preset": preset, "differs": differs, "note": note, "layer": layer, "held": held,
+            "layers": layers or []}
 
 
 def bindingCells(pages: list[list[Binding]]) -> list[list[str]]:
@@ -74,10 +77,10 @@ def _cells(control: Control, state: State | None) -> list[str]:
     layout = [control.name, control.kind, str(control.row), str(control.column), str(control.width),
               str(control.height), control.join, control.legend, control.icon, str(control.size)]
     if state is None:
-        return [*layout, *[""] * 15]
+        return [*layout, *[""] * 16]
     flags = ["1" if flag else "" for flag in (state.auto, state.pinned)]
     binding = [state.target, state.label, state.text, _number(state.position), state.color or "", state.group, *flags,
-               state.curve]
+               state.curve, state.layer]
     return [*layout, *binding, *_light(state.light), _number(state.physical), "1" if state.pickup else ""]
 
 
@@ -102,7 +105,7 @@ def _control(cells: dict[str, str]) -> ControlState:
                         legend=cells["legend"], icon=cells["icon"], size=int(cells["size"]), target=cells["target"], label=cells["label"],
                         text=cells["text"], position=_optional(cells["position"]), color=cells["color"] or None,
                         group=cells["group"], auto=cells["auto"] == "1", pinned=cells["pinned"] == "1",
-                        curve=cells["curve"], type=cells["type"], steps=int(cells["steps"] or 0),
+                        curve=cells["curve"], layer=cells["layer"], type=cells["type"], steps=int(cells["steps"] or 0),
                         index=int(cells["index"]) if cells["index"] else None, origin=_optional(cells["origin"]),
                         physical=_optional(cells["physical"]), pickup=cells["pickup"] == "1",
                         changed=cells["changed"] == "1", warning=cells["warning"])

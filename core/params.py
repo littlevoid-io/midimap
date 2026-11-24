@@ -54,6 +54,8 @@ class Binding(NamedTuple):
     pinned: bool = False
     # The style of the parameter (`STYLES`); `action` for an action.
     style: str = "float"
+    # The layer of the row; empty: the base layer.
+    layer: str = ""
 
 
 def tint(color: str | None, auto: bool) -> str:
@@ -68,12 +70,12 @@ def resolve(row: Row, param: Param, auto: bool = False) -> Binding:
     high = param.high if row.high is None else row.high
     stepped = param.style in STEPPED
     return Binding(row.control, row.target, mode, low, high, row.curve or LINEAR, row.label or param.label, row.color,
-                   stepped, param.options, row.group or "", auto, row.pin, param.style)
+                   stepped, param.options, row.group or "", auto, row.pin, param.style, row.layer)
 
 
 def action(row: Row) -> Binding:
     """The binding of an action row: a press runs the action named by the target."""
     label = row.label or actionLabel(row.target)
     return Binding(row.control, row.target, ACTION, 0.0, 1.0, LINEAR, label, row.color, True, (), row.group or "", False,
-                   row.pin, ACTION)
+                   row.pin, ACTION, row.layer)
 

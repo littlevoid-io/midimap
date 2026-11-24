@@ -52,7 +52,7 @@ def answered(mapper: MapperExt, preview: Preview, items: Dropped | None, selecte
     found = planned(mapper, edit, items, selected)
     note = found.note if found and found.note else noted(mapper, items) if edit["type"] == "drop" else ""
     refused = bool(found and found.note and not found.changes())
-    return {"type": "changes", "id": preview["id"], "changes": changed(found, mapper.Map.page()), "note": note,
+    return {"type": "changes", "id": preview["id"], "changes": changed(found, mapper.Map.page(), mapper.Map.layer()), "note": note,
             "refused": refused}
 
 

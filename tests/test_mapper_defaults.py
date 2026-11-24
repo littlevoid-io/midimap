@@ -12,10 +12,14 @@ CONTROLS = lcxl3()
 PAGEUP, PAGEDOWN = Row("pageup", "page.previous"), Row("pagedown", "page.next")
 
 
-def test_the_xl3_profile_declares_the_page_buttons() -> None:
-    assert {control.name: control.default for control in CONTROLS if control.default} == {
-        "pageup": "page.previous", "pagedown": "page.next"}
-    assert defaults(CONTROLS) == [PAGEUP, PAGEDOWN]
+def test_the_xl3_profile_declares_page_buttons_and_layer_holds_per_layer() -> None:
+    assert {control.name: control.defaults for control in CONTROLS if control.defaults} == {
+        "solo": (("", "layer.solo"),), "mute": (("", "layer.mute"),),
+        "pageup": (("", "page.previous"), ("shift", "page.first")),
+        "pagedown": (("", "page.next"), ("shift", "page.last")), "shift": (("", "layer.shift"),)}
+    assert defaults(CONTROLS) == [Row("solo", "layer.solo"), Row("mute", "layer.mute"), PAGEUP,
+                                  Row("pageup", "page.first", layer="shift"), PAGEDOWN,
+                                  Row("pagedown", "page.last", layer="shift"), Row("shift", "layer.shift")]
 
 
 def test_a_profile_without_the_column_has_no_defaults() -> None:
@@ -31,6 +35,8 @@ def test_a_default_can_be_a_parameter() -> None:
 @pytest.mark.parametrize("line, message", [
     (["k1", "encoder", "1", "3", "ch1ctrl1", "1", *["-"] * 6, "page.jump"], "default 'page.jump'"),
     (["mode", "fixed", "7", "1", "-", "-", *["-"] * 6, "page.next"], "default 'page.next'"),
+    (["b1", "button", "1", "3", "ch1ctrl1", "1", *["-"] * 6, "page.next shift=page.jump"], "default 'page.jump'"),
+    (["b1", "button", "1", "3", "ch1ctrl1", "1", *["-"] * 6, "a=page.next a=page.last"], "names a layer twice"),
 ])
 def test_bad_defaults_raise(line: list[str], message: str) -> None:
     with pytest.raises(ValueError, match=message):
@@ -40,6 +46,13 @@ def test_bad_defaults_raise(line: list[str], message: str) -> None:
 def test_a_restore_replaces_the_rows_of_the_control_on_every_page() -> None:
     rows = [Row("pageup", "a:X"), Row("pageup", "a:Y", 2), Row("k1", "a:Z"), PAGEDOWN]
     assert restored(rows, CONTROLS, ["pageup"]) == [Row("k1", "a:Z"), PAGEDOWN, PAGEUP]
+
+
+def test_a_restore_on_a_layer_binds_the_defaults_of_that_layer() -> None:
+    rows = [Row("pageup", "a:X")]
+    assert restored(rows, CONTROLS, ["pageup", "pagedown", "k1"], "shift") == [Row("pageup", "page.first"),
+                                                                           Row("pagedown", "page.last")]
+    assert restored([], CONTROLS, ["shift"], "shift") == []
 
 
 def test_a_restore_binds_a_cleared_control_and_leaves_controls_without_a_default() -> None:

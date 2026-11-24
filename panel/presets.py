@@ -5,8 +5,6 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.pages import layered
-
 if TYPE_CHECKING:
     from littlelib.midi.mapper.comp.plans import Plan
     from littlelib.midi.mapper.core.protocol import Act, Snapshot, ToHost
@@ -27,15 +25,14 @@ def recalled(mapper: MapperExt, edit: Act, selected: list[str]) -> Plan | None:
 
 def targeted(mapper: MapperExt, kind: str, name: str, selected: list[str]) -> list[str]:
     """The targets of a group of the map, of the auto group, or of the live rows of a control or the selected controls
-    on the page shown."""
+    on the page and the layer shown."""
     mapping = mapper.Map
     if kind == "group":
         return [row.target for row in mapping.rows if row.group == name]
     if kind == "auto":
         return [row.target for row in mapping.auto.group.rows] if mapping.auto.group else []
     controls = set(selected if kind == "selection" else [name])
-    live = layered(mapping.rows, mapping.auto.groups(), mapping.page())
-    return [row.target for row, _ in live if row.control in controls]
+    return [row.target for row in mapping.onLayer(mapping.page()) if row.control in controls]
 
 
 def performed(mapper: MapperExt, message: ToHost, send: Callable[[], None]) -> bool:

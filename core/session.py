@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from littlelib.midi.mapper.core.actions import layerName
 from littlelib.midi.mapper.core.drive import (
-    SHIFT,
     Read,
     acted,
     moved,
@@ -40,11 +40,18 @@ class Session:
         # Position per (control, target), and the last position each control had at the device.
         self._positions: dict[tuple[str, str], float] = {}
         self._physical = {name: at for name, at in (physical or {}).items() if self._kinds.get(name) in KEPT}
+        # The layer each pressed control holds (`layer.<name>`), in the order they were pressed.
+        self._holds: dict[str, str] = {}
 
     @property
     def physical(self) -> dict[str, float]:
         """The last position each control had at the device."""
         return dict(self._physical)
+
+    @property
+    def held(self) -> str:
+        """The layer held at the device: of the control pressed last that holds one; empty: none."""
+        return next(reversed(self._holds.values()), "")
 
     def bind(self, bindings: list[Binding]) -> None:
         """Sets the live bindings (one page). Bindings of unknown controls are dropped."""
@@ -81,13 +88,16 @@ class Session:
         return moves
 
     def _results(self, event: Input, read: Read, takeover: bool) -> list[Write | Action]:
-        """What every binding of the control does with `event`; `takeover`: a fader away from its value waits."""
+        """What every binding of the control does with `event`; `takeover`: a fader away from its value waits. A
+        release ends the hold of the control, whatever it is bound to now."""
+        if event.value <= 0 and not event.relative:
+            self._holds.pop(event.control, None)
         results = [self._apply(event, binding, read, takeover) for binding in self._bindings.get(event.control, [])]
         return [result for result in results if result is not None]
 
     def _apply(self, event: Input, binding: Binding, read: Read, takeover: bool) -> Write | Action | None:
         if binding.mode == ACTION:
-            return acted(event, binding, self._physical.get(SHIFT, 0.0) > 0)
+            return self._acted(event, binding)
         if self._kinds[event.control] == "button":
             return pressed(event, binding, read)
         key = (event.control, binding.target)
@@ -96,6 +106,16 @@ class Session:
             return None
         self._positions[key] = moved(event, base, self._step)
         return written(self._positions[key], binding)
+
+    def _acted(self, event: Input, binding: Binding) -> Action | None:
+        """The action of a press; a layer action (`layer.<name>`) holds its layer while the control is pressed, and
+        runs no action."""
+        layer = layerName(binding.target)
+        if not layer:
+            return acted(event, binding)
+        if event.value > 0 and not event.relative:
+            self._holds[event.control] = layer
+        return None
 
     def _waiting(self, event: Input, base: float) -> bool:
         """True when an absolute move of a takeover control does not hold the parameter at `base` yet."""
@@ -115,11 +135,11 @@ class Session:
         color = tint(binding.color, binding.auto)
         if binding.mode == ACTION:
             return State(control, binding.label, "", None, color, binding.group, binding.target, False, binding.pinned,
-                         light(binding, 0.0), physical=physical)
+                         light(binding, 0.0), physical=physical, layer=binding.layer)
         value = read(binding.target)
         base = held(self._positions.get((control, binding.target)), value, binding)
         position = base if binding.mode == "range" else 1.0 if isOn(value, binding) else 0.0
         text = valueText(value, binding)
         pickup = self._takes(control) and waits(physical, base)
         return State(control, binding.label, text, position, color, binding.group, binding.target, binding.auto,
-                     binding.pinned, light(binding, value), binding.curve, physical, pickup)
+                     binding.pinned, light(binding, value), binding.curve, physical, pickup, binding.layer)

@@ -7,6 +7,7 @@ from typing import NamedTuple
 
 from littlelib.midi.mapper.core.actions import (
     ACTIONS,
+    LAYER,
     PARAMETER,
     PRESET,
     actionLabel,
@@ -16,7 +17,7 @@ from littlelib.midi.mapper.core.tables import DEFAULT, body, number, trimmed
 from littlelib.utils.easing.easing import EASINGS
 
 MAP_COLUMNS: tuple[str, ...] = ("control", "target", "page", "mode", "min", "max", "curve", "label", "color",
-                                 "group", "pin")
+                                 "group", "pin", "layer")
 # A map may lack the columns after these (a file written before a column was added).
 REQUIRED = 2
 # `range`: the control's position, shaped by the curve, over `min`..`max`. `toggle`: a press flips between `min` and
@@ -43,6 +44,8 @@ class Row(NamedTuple):
     group: str | None = None
     # Pinned: on every page (no page), and no other row is live on its control; every layout skips the control.
     pin: bool = False
+    # Name of the layer the row is on (`docs/layers.md`); empty: the base layer.
+    layer: str = ""
 
 
 def parseMap(cells: list[list[str]]) -> list[Row]:
@@ -93,16 +96,16 @@ def _cells(row: Row) -> list[str]:
     numbers = [DEFAULT if value is None else number(value) for value in (row.page, row.low, row.high)]
     texts = [value or DEFAULT for value in (row.mode, row.curve, row.label, row.color, row.group)]
     pin = PINNED if row.pin else DEFAULT
-    return [row.control, row.target, numbers[0], texts[0], numbers[1], numbers[2], *texts[1:], pin]
+    return [row.control, row.target, numbers[0], texts[0], numbers[1], numbers[2], *texts[1:], pin, row.layer or DEFAULT]
 
 
 def _row(lineNumber: int, line: list[str]) -> Row:
     cells = (None if cell == DEFAULT else cell for cell in line)
-    control, target, page, mode, low, high, curve, label, color, group, pin = cells
+    control, target, page, mode, low, high, curve, label, color, group, pin, layer = cells
     if not control or not target:
         raise ValueError(f"map line {lineNumber}: needs a control and a target")
     if isAction(target) and not actionLabel(target):
-        actions = (*ACTIONS, f"{PRESET}<name>")
+        actions = (*ACTIONS, f"{PRESET}<name>", f"{LAYER}<name>")
         raise ValueError(f"map line {lineNumber}: target {target!r} is neither a parameter (owner:name) nor one of {actions}")
     if mode and mode not in MODES:
         raise ValueError(f"map line {lineNumber}: mode {mode!r} is not one of {MODES}")
@@ -113,7 +116,7 @@ def _row(lineNumber: int, line: list[str]) -> Row:
     if pin not in (None, PINNED) or (pin and page):
         raise ValueError(f"map line {lineNumber}: pin {pin!r} is not {PINNED!r} on a row without a page")
     return Row(control, target, _page(lineNumber, page), mode, *_range(lineNumber, low, high), curve, label, color,
-               group, pin == PINNED)
+               group, pin == PINNED, layer or "")
 
 
 def _page(lineNumber: int, page: str | None) -> int | None:

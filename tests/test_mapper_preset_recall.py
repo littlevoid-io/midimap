@@ -73,7 +73,7 @@ def test_a_recall_warns_of_the_values_it_could_not_apply_until_they_can_be(world
     assert [marks(world)[name] for name in ("k1", "k2", "k4")] == [["", ""], ["", "driven"], ["", "missing"]]
     world.noise.par.Seed.mode = ParMode.CONSTANT
     assert [marks(world)[name] for name in ("k2", "k4")] == [["", ""], ["", "missing"]]
-    world.map.rows = [*ROWS, Row("k5", "gone1:X")]
+    world.map.all = [*ROWS, Row("k5", "gone1:X")]
     assert marks(world)["k5"] == ["", ""]
 
 
@@ -84,10 +84,10 @@ def test_a_value_or_the_map_that_differs_is_marked(world: World) -> None:
     world.noise.par.Amp.val = 0.9
     assert (marks(world, first)["k1"], world.presets.marks.differs) == (["1", ""], True)
     world.noise.par.Amp.val = 0.2
-    world.map.rows = [INTRO[1], INTRO[0]]
+    world.map.all = [INTRO[1], INTRO[0]]
     world.bind()
     assert (marks(world, first)["k1"], world.presets.marks.differs) == (["", ""], False)
-    world.map.rows = INTRO[:1]
+    world.map.all = INTRO[:1]
     world.bind()
     assert (marks(world, first)["k1"], world.presets.marks.differs) == (["", ""], True)
 

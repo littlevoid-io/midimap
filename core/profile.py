@@ -1,6 +1,5 @@
 """Device profile: the controls of one controller with their kind, grid position, MIDI source and feedback index, the
-layout of the panel (spans, joined shapes, printed legends and icons, natural widths) and default bindings. Rows
-of a fixed kind are drawn, never bound."""
+panel layout (spans, joined shapes, legends, icons, widths) and defaults per layer. Fixed kinds are drawn, not bound."""
 from __future__ import annotations
 
 import re
@@ -22,6 +21,8 @@ RANGE = re.compile(r"\[(\d+)-(\d+)\]")
 # MIDI In channel names: `ch16ctrl13` (controller), `ch10n37` (note).
 SOURCE = re.compile(r"ch(\d+)(ctrl|n)(\d+)$")
 CONTROLLER, NOTE_ON, NOTE_OFF = 0xB0, 0x90, 0x80
+# Between the layer and the target of a default on a layer: `shift=page.first`.
+LAYERED = "="
 
 
 @dataclass(frozen=True)
@@ -44,8 +45,9 @@ class Control:
     icon: str = ""
     # Width on the map in px when it is narrower than its grid cells (a square button); 0: its cells.
     size: int = 0
-    # Target of its default binding (`core/defaults.py`): a new map binds it on every page; empty: none.
-    default: str = ""
+    # Default bindings (`core/defaults.py`) as (layer, target); layer empty: the base layer. A new map binds each on
+    # every page of its layer.
+    defaults: tuple[tuple[str, str], ...] = ()
 
 
 def parseProfile(cells: list[list[str]]) -> list[Control]:
@@ -109,13 +111,26 @@ def _control(lineNumber: int, values: list[str]) -> Control:
     if fixed != (source == DEFAULT) or not (fixed or _isSource(source)):
         rule = "is `-` for a fixed kind, else a MIDI In channel name (channel 1-16, number 0-127)"
         raise ValueError(f"profile line {lineNumber}: source {source!r}: a source {rule}")
-    if default != DEFAULT and (fixed or (isAction(default) and not actionLabel(default))):
-        rule = "is `-` for a fixed kind, else a parameter (owner:name) or one of"
-        raise ValueError(f"profile line {lineNumber}: default {default!r}: a default {rule} {tuple(ACTIONS)}")
+    if fixed and default != DEFAULT:
+        raise ValueError(f"profile line {lineNumber}: default {default!r}: a fixed kind has none (`-`)")
     row, column, index, width, height, size = _numbers(lineNumber, values)
-    join, legend, icon, default = (value if value != DEFAULT else "" for value in (join, legend, icon, default))
+    join, legend, icon = (value if value != DEFAULT else "" for value in (join, legend, icon))
     return Control(name, kind, row, column, "" if fixed else source, index, width, height, join, legend, icon, size,
-                   default)
+                   _defaults(lineNumber, default))
+
+
+def _defaults(lineNumber: int, cell: str) -> tuple[tuple[str, str], ...]:
+    """The defaults of a `default` cell: entries separated by spaces, `<target>` on the base layer, `<layer>=<target>`
+    on a layer. Raises on a target that is neither a parameter nor an action, or a layer named twice."""
+    entries = [] if cell == DEFAULT else [entry.rpartition(LAYERED) for entry in cell.split()]
+    pairs = tuple((layer, target) for layer, _, target in entries)
+    wrong = [target for _, target in pairs if isAction(target) and not actionLabel(target)]
+    if wrong:
+        rule = "a parameter (owner:name) or one of"
+        raise ValueError(f"profile line {lineNumber}: default {wrong[0]!r} is not {rule} {tuple(ACTIONS)}")
+    if len({layer for layer, _ in pairs}) < len(pairs):
+        raise ValueError(f"profile line {lineNumber}: default {cell!r} names a layer twice")
+    return pairs
 
 
 def _isSource(source: str) -> bool:

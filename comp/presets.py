@@ -103,4 +103,4 @@ class Presets(Recalls):
 
     def _last(self, rows: list[Row]) -> int:
         """The page shown, limited to the last page of `rows` and the auto group."""
-        return min(self._map.page(), pageCount(rows + [row for group in self._map.auto.groups() for row in group.rows]))
+        return min(self._map.page(), pageCount(rows + [row for group in self._map.followed.groups() for row in group.rows]))

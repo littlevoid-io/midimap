@@ -105,7 +105,7 @@ def test_states_describe_every_control() -> None:
                  binding("pagedown", "page.next", ACTION), binding("ghost", "a:X")], X=2.5, On=1.0)
     assert len(host.session.states(host.read)) == len(lcxl3())
     assert host.state("k1") == ("k1", "a:X", "2.5", pytest.approx(0.25), "ff8000", "a", "a:X", False, False,
-                                Light("float"), LINEAR, None, False)
+                                Light("float"), LINEAR, None, False, "")
     assert host.state("b1") == State("b1", "a:On", "On", 1.0, AUTO_COLOR, "g", "a:On", True, light=Light("toggle"),
                                        curve=LINEAR)
     assert host.state("pagedown") == State("pagedown", "page.next", "", None, MANUAL_COLOR, "", "page.next",
@@ -136,5 +136,7 @@ def test_session_input_vectors(case: dict[str, Any]) -> None:
     for step in case["steps"]:
         host.values.update(step.get("set", {}))
         assert stepped(host, step) == [expected(result) for result in step["results"]]
+        if "held" in step:
+            assert host.session.held == step["held"]
         if "pickup" in step:
             assert [state.control for state in host.session.states(host.read) if state.pickup] == step["pickup"]

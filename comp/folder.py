@@ -61,7 +61,7 @@ class Folder:
         """Writes the map rows and the values of their targets as the files of `name` whose text changed; False on an
         `OSError`. A `stored` text that reads as the current value is kept."""
         values = capture(self._map, self._parameters(), stored)
-        texts = (cellsText(toCells(self._map.rows)), cellsText(valueCells(values)))
+        texts = (cellsText(toCells(self._map.all)), cellsText(valueCells(values)))
         title = "Live state" if name == LIVE else f"Preset {name}"
         return self._attempt(f"{title} not saved", writePreset, self.path(), name, texts)
 
@@ -76,7 +76,7 @@ class Folder:
 
     def _parameters(self) -> list[str]:
         """The parameter targets of the map rows."""
-        return [row.target for row in self._map.rows if not isAction(row.target)]
+        return [row.target for row in self._map.all if not isAction(row.target)]
 
     def _attempt(self, failure: str, action: Callable[..., object], *args: object) -> bool:
         """Runs a file action; an `OSError` goes to `note` after `failure`: False."""

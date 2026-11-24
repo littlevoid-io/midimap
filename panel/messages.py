@@ -45,6 +45,8 @@ class Messages:
             self._state()
         elif message["type"] == "page":
             mapper.Undo.commit(mapper.Pages.turn(message["step"], extend=True))
+        elif message["type"] == "layer":
+            setIfChanged(mapper.ownerComp.par.Layer, "val", message["name"])
         elif message["type"] == "open":
             openParameters(mapper, message["target"], selected(self._comp))
         elif message["type"] == "preview":

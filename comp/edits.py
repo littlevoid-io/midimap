@@ -124,9 +124,9 @@ class Edits:
 
     def restore(self, controls: list[str]) -> Plan:
         """Binds each of `controls` that has a default binding (profile) to it on every page, in place of its rows and
-        auto rows (`defaults.restored`). Pinned controls and controls at their default stay."""
+        auto rows (`defaults.restored`), on the layer shown. Pinned controls and controls at their default stay."""
         before, rows = self._map.state(), self._map.rows
-        after = restored(rows, self._map.controls, controls)
+        after = restored(rows, self._map.controls, controls, self._map.layer())
         for control in {row.control for row in after if row not in rows}:
             self._map.auto.clear(control, None)
         return plan(self._map, "Restore default", before, after)

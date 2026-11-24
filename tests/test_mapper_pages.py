@@ -1,4 +1,4 @@
-"""Mapper pages: pages moved and removed, the auto group on them, the device title, Shift with the page buttons."""
+"""Mapper pages: pages moved and removed, the auto group on them, the device title, the first and last page."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -12,9 +12,7 @@ from littlelib.midi.mapper.core.automap import (
     groupWithPageMoved,
 )
 from littlelib.midi.mapper.core.display import titleLines
-from littlelib.midi.mapper.core.events import Action, Input, Write
 from littlelib.midi.mapper.core.pages import pageNote, shownAfterRemoval
-from littlelib.midi.mapper.core.params import ACTION
 from littlelib.midi.mapper.core.rows import (
     Row,
     parseMap,
@@ -22,9 +20,8 @@ from littlelib.midi.mapper.core.rows import (
     withoutPage,
     withPageMoved,
 )
-from littlelib.midi.mapper.core.session import Session
 from littlelib.midi.mapper.panel.edits import acted
-from mapper_helpers import binding, lcxl3, vectors
+from mapper_helpers import vectors
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.comp.mapping import Mapping
@@ -32,10 +29,6 @@ if TYPE_CHECKING:
     from littlelib.midi.mapper.mapper import MapperExt
 
 ROWS = [Row("pagedown", "page.next"), Row("k1", "a:X", 1), Row("k1", "a:Y", 2), Row("k2", "a:Z", 3)]
-
-
-def press(session: Session, control: str) -> list[Write | Action]:
-    return session.input(Input(control, 1.0), lambda target: 0.0) + session.input(Input(control, 0.0), lambda target: 0.0)
 
 
 @pytest.mark.parametrize(("moved", "to", "after"), [(1, 3, [3, 1, 2, 4]), (3, 1, [2, 3, 1, 4]), (2, 2, [1, 2, 3, 4]),
@@ -62,7 +55,7 @@ def test_a_removal_keeps_the_page_shown_or_shows_the_one_before(shown: int, remo
 
 def test_any_page_can_be_removed_and_the_page_shown_stays() -> None:
     auto = SimpleNamespace(removePage=lambda page: None, save=lambda: None, restore=lambda saved: None)
-    mapping = SimpleNamespace(state=lambda: (ROWS, None), page=lambda: 3, rows=ROWS, auto=auto)
+    mapping = SimpleNamespace(state=lambda: (ROWS, None), page=lambda: 3, all=ROWS, followed=auto)
     removal = Pages(cast("Mapping", mapping)).remove(1)
     assert (removal.after, removal.page) == (([ROWS[0], Row("k1", "a:Y", 1), Row("k2", "a:Z", 2)], None), 2)
 
@@ -83,7 +76,7 @@ def test_a_device_shows_a_note_on_a_draft_and_on_an_empty_page() -> None:
 @pytest.mark.parametrize("case", vectors("titles"))
 def test_the_device_title_shows_the_preset_or_free_and_the_page(case: dict[str, Any]) -> None:
     manual = [Row(*cells) for cells in case["manual"]]
-    assert titleLines(case["preset"], manual, [], case["page"]) == tuple(case["lines"])
+    assert titleLines(case["preset"], manual, [], case["page"], case.get("layer", "")) == tuple(case["lines"])
 
 
 def test_the_device_title_counts_the_pages_of_the_auto_group() -> None:
@@ -91,29 +84,19 @@ def test_the_device_title_counts_the_pages_of_the_auto_group() -> None:
     assert titleLines("intro", [Row("k1", "b:X", 1)], [group], 2) == ("intro", "Page 2 / 2", "")
 
 
-def test_shift_turns_the_page_buttons_into_jumps_to_the_last_and_first_page() -> None:
-    session = Session(lcxl3())
-    session.bind([binding("pagedown", "page.next", ACTION), binding("pageup", "page.previous", ACTION)])
-    assert press(session, "pagedown") == [Action("page.next")]
-    session.input(Input("shift", 1.0), lambda target: 0.0)
-    assert [press(session, "pagedown"), press(session, "pageup")] == [[Action("page.last")], [Action("page.first")]]
-    session.input(Input("shift", 0.0), lambda target: 0.0)
-    assert press(session, "pageup") == [Action("page.previous")]
-
-
 @pytest.mark.parametrize(("page", "pages", "first", "last"), [(3, 4, 1, 4), (5, 4, 1, 4), (1, 1, 1, 1), (2, 1, 1, 1)])
 def test_first_and_last_show_a_page_without_an_edit(page: int, pages: int, first: int, last: int) -> None:
     mapping = SimpleNamespace(state=lambda: ([], None), page=lambda: page, pages=lambda: pages)
     shown = Pages(cast("Mapping", mapping))
     jumps = [shown.act("page.first"), shown.act("page.last")]
-    assert [(plan.page, plan.changes()) for plan in jumps] == [(first, False), (last, False)]
+    assert [(plan.page, plan.changes()) for plan in jumps if plan] == [(first, False), (last, False)]
 
 
 def moving(shown: int, moves: list[tuple[int, int]]) -> Pages:
     """`Pages` of `ROWS` (3 pages) with the page `shown` and an auto group that adds its page moves to `moves`."""
     auto = SimpleNamespace(movePage=lambda page, to: moves.append((page, to)), save=lambda: None,
                            restore=lambda saved: None)
-    mapping = SimpleNamespace(state=lambda: (ROWS, None), page=lambda: shown, pages=lambda: 3, rows=ROWS, auto=auto)
+    mapping = SimpleNamespace(state=lambda: (ROWS, None), page=lambda: shown, pages=lambda: 3, all=ROWS, followed=auto)
     return Pages(cast("Mapping", mapping))
 
 

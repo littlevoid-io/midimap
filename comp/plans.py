@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import TYPE_CHECKING, NamedTuple
 
-from littlelib.midi.mapper.core.pages import layered
+from littlelib.midi.mapper.core.pages import composed
 from littlelib.midi.mapper.core.preview import Live, changes
 
 if TYPE_CHECKING:
@@ -37,11 +37,17 @@ class Plan(NamedTuple):
 
 
 def plan(mapping: Mapping, name: str, before: State, rows: list[Row], page: int | None = None) -> Plan:
-    """The plan from `before` to `rows` with the auto group as the edit left it. The auto group is put back. Rows
-    that are only in another order are no change."""
+    """The plan from `before` to `rows`, the rows of the layer shown (`Rows.rows`), with the auto group as the edit
+    left it (`whole`)."""
+    return whole(mapping, name, before, mapping.merged(rows), page)
+
+
+def whole(mapping: Mapping, name: str, before: State, rows: list[Row], page: int | None = None) -> Plan:
+    """The plan from `before` to `rows` of every layer with the auto group as the edit left it. The auto group is put
+    back. Rows that are only in another order are no change."""
     same = Counter(rows) == Counter(before[0])
-    after = (before[0] if same else rows, mapping.auto.save())
-    mapping.auto.restore(before[1])
+    after = (before[0] if same else rows, mapping.followed.save())
+    mapping.followed.restore(before[1])
     return Plan(name, before, after, page)
 
 
@@ -51,12 +57,14 @@ def refused(mapping: Mapping, note: str) -> Plan:
     return Plan("", before, before, note=note)
 
 
-def changed(planned: Plan | None, page: int) -> list[Change]:
-    """What `planned` would change on `page`, per control (None: nothing)."""
-    return [] if planned is None else changes(_live(planned.before, page), _live(planned.after, page))
+def changed(planned: Plan | None, page: int, layer: str = "") -> list[Change]:
+    """What `planned` would change on `page` of `layer`, per control (None: nothing)."""
+    if planned is None:
+        return []
+    return changes(_live(planned.before, page, layer), _live(planned.after, page, layer))
 
 
-def _live(state: State, page: int) -> Live:
-    """The live rows of `page` in `state`."""
+def _live(state: State, page: int, layer: str) -> Live:
+    """The live rows of `page` on `layer` in `state`."""
     rows, (group, _) = state
-    return layered(rows, [] if group is None else [group], page)
+    return composed(rows, [] if group is None else [group], page, layer)

@@ -14,13 +14,15 @@ MAP_PAGE = "Map"
 DEVICE_PAGE = "Device"
 # The par of the LED brightness at position 0 of each kind with an LED on any driver (`Ledminencoder`).
 LED_PARS = {kind: f"Ledmin{kind}" for kind in FLOORS}
-MAP_PARS = ("Root", "Page", "Pages", "Unbound", "Preset", "Changemarks", "Builtinpars", "Pollalways",
+MAP_PARS = ("Root", "Page", "Pages", "Layer", "Unbound", "Preset", "Changemarks", "Builtinpars", "Pollalways",
             "Followclosegaps")
 DEVICE_PARS = ("Profile", "Relativeencoders", *LED_PARS.values())
 # The profile of the default driver.
 PROFILE = f"op.LITTLELIB.fileFolder + '/midi/mapper/profiles/{DEFAULT.profile}'"
 # The items of the menu `Preset`: the live state and the presets in the folder (`Presets.menu`).
 PRESETS = "me.ext.MapperExt.Presets.menu"
+# The items of the menu `Layer`: the named layers (`Mapping.layerMenu`).
+LAYERS = "me.ext.MapperExt.Map.layerMenu"
 
 
 def buildMap(params: ParamManager) -> None:
@@ -30,6 +32,7 @@ def buildMap(params: ParamManager) -> None:
     ensure(page, "Root", "COMP", defaultExpr="parent()", help=HELP["Root"])
     ensure(page, "Page", "Int", 1, min=1, clampMin=True, normMin=1, normMax=8, help=HELP["Page"])
     ensure(page, "Pages", "Int", 1, readOnly=True, help=HELP["Pages"])
+    ensure(page, "Layer", "String[]", "", menuSource=LAYERS, help=HELP["Layer"])
     ensure(page, "Unbound", "String", "", readOnly=True, help=HELP["Unbound"])
     ensure(page, "Preset", "String[]", "", menuSource=PRESETS, startSection=True, help=HELP["Preset"])
     ensure(page, "Changemarks", "Toggle", True, label="Change Marks", help=HELP["Changemarks"])

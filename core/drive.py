@@ -11,16 +11,11 @@ from littlelib.midi.mapper.core.values import clamp, isOn, nextStep, toValue
 Read = Callable[[str], float]
 # Soft takeover: a fader within this distance of the parameter's position picks it up.
 PICKUP = 0.03
-# The control of the profile that, while held, turns the page actions into jumps to the last and the first page.
-SHIFT = "shift"
-SHIFTED = {"page.next": "page.last", "page.previous": "page.first"}
 
 
-def acted(event: Input, binding: Binding, shifted: bool) -> Action | None:
-    """The action of a press; with `shifted` (`SHIFT` held) a page action jumps to the last or first page."""
-    if event.value <= 0 or event.relative:
-        return None
-    return Action(SHIFTED.get(binding.target, binding.target) if shifted else binding.target)
+def acted(event: Input, binding: Binding) -> Action | None:
+    """The action of a press."""
+    return None if event.value <= 0 or event.relative else Action(binding.target)
 
 
 def pressed(event: Input, binding: Binding, read: Read) -> Write | None:

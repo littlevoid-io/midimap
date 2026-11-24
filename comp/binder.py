@@ -29,7 +29,9 @@ class Binder(LittleExt):
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
         self._hardware = Hardware(ownerComp, self._params)
-        self.Map = Mapping(ownerComp, self.Bind)
+        self.Map = Mapping(ownerComp, self.Bind, lambda: self._hardware.session.held)
+        # The layer shown at the last bind.
+        self._layer = ""
         self.Edits = Edits(ownerComp, self.Map)
         self.Groups = Groups(ownerComp, self.Map)
         self.Pages = Pages(self.Map)
@@ -39,8 +41,10 @@ class Binder(LittleExt):
         self._joins = Joins(ownerComp, self.Map)
 
     def Bind(self) -> None:
-        """Makes the page of `Page` live: session bindings, control pars, then a flush. Fills `table_bindings`."""
+        """Makes the page of `Page` live on the layer shown: session bindings, control pars, then a flush. Fills
+        `table_bindings`."""
         paged, page = self.Map.paged(), self.Map.page()
+        self._layer = self.Map.layer()
         self.Presets.bound()
         fill(self.ownerComp.opex("table_bindings").asType(td.tableDAT), bindingCells(paged))
         self._hardware.session.bind(paged[page - 1])
@@ -77,10 +81,14 @@ class Binder(LittleExt):
             self.Flush()
 
     def Flush(self) -> None:
-        """Sends what changed since the last flush, the device title too: the current preset and the page. A removed,
-        renamed or moved target binds the page again instead."""
-        if self.Map.moved():
+        """Sends what changed since the last flush, the device title too: the current preset, the layer and the page.
+        A removed, renamed or moved target binds the page again instead; another layer shown (a hold) too, and then
+        the panel gets the state."""
+        layered = self.Map.layer() != self._layer
+        if self.Map.moved() or layered:
             self.Bind()
+            if layered:
+                self._panel()
             return
         self._show()
 
@@ -88,14 +96,19 @@ class Binder(LittleExt):
         states = self.Presets.marks.lit(self._hardware.session.states(self._read))
         cells = self.Presets.marks.cells(self._hardware.profile, states)
         fill(self.ownerComp.opex("table_state").asType(td.tableDAT), cells)
-        self._hardware.show(states, titleLines(self.Presets.current, self.Map.rows, self.Map.auto.groups(), self.Map.page()))
+        groups = self.Map.followed.groups()
+        self._hardware.show(states, titleLines(self.Presets.current, self.Map.all, groups, self.Map.page(), self._layer))
 
     def _send(self) -> None:
         """Sends the state to the panel while its preset fields are unsent (`Library.unsent`): an undo of a delete of
         a preset that is not current changes the folder only."""
         if self.Presets.unsent():
-            # `panel/panel.py` imports `MapperExt`: an import of `PanelExt` here would be circular.
-            getattr(self.ownerComp.opex("panel").ext, "PanelExt").Send()
+            self._panel()
+
+    def _panel(self) -> None:
+        """Sends the state to the panel."""
+        # `panel/panel.py` imports `MapperExt`: an import of `PanelExt` here would be circular.
+        getattr(self.ownerComp.opex("panel").ext, "PanelExt").Send()
 
     def _read(self, target: str) -> float:
         return read(self.Map.targets[target])

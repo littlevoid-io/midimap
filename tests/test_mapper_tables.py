@@ -69,8 +69,9 @@ def test_the_profile_lays_out_the_map() -> None:
     named = {control.name: control for control in profile}
     assert named["s1"] == Control("s1", "fader", 4, 3, "ch16ctrl5", 5, 1, 4)
     assert named["pageup"] == Control("pageup", "button", 2, 1, "ch1ctrl106", 106, 1, 1, "page", "Page", "chevron-up",
-                                       default="page.previous")
-    assert named["mute"] == Control("mute", "button", 9, 1, "ch1ctrl66", 66, 1, 1, "row9", "Mute / Select")
+                                       defaults=(("", "page.previous"), ("shift", "page.first")))
+    assert named["mute"] == Control("mute", "button", 9, 1, "ch1ctrl66", 66, 1, 1, "row9", "Mute / Select",
+                                    defaults=(("", "layer.mute"),))
     assert named["gap"] == Control("gap", "space", 9, 2, "", None, 1, 1, "row9", size=40)
     assert named["mode"] == Control("mode", "fixed", 7, 1, "", None, 2, 1, "shift", "Mode")
     assert named["novation"].size == 40

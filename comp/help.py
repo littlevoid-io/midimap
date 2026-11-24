@@ -21,8 +21,9 @@ HELP = {
     "Status": "What the device is doing, or the last table error.",
     "Mapfile": "The map as a tsv file, kept in step with `table_map`. Empty: the map lives only in `table_map`.",
     "Root": "Map targets are paths relative to this COMP.",
-    "Page": "The map page in use. One past the last is an empty page to fill. On the device, Shift + Next Page jumps "
-            "to the last page, Shift + Previous Page to the first.",
+    "Page": "The map page in use. One past the last is an empty page to fill.",
+    "Layer": "The layer shown and edited, on the device too. Empty: the base layer. A layer held at the device is "
+             "shown while held. A new name starts a new layer.",
     "Pages": "Number of pages, the empty page included while it is shown.",
     "Unbound": "Map targets that bind nothing: not found below `Root`, or an action on an encoder or a fader.",
     "Builtinpars": "On: followed and dropped operators also map built-in pars, except the pages every operator of the "
@@ -70,6 +71,8 @@ DROP = " Drop it on a button of the panel to bind the action there."
 HELP |= {name: text + DROP for name, text in {
     "Pagenext": "Show the next page, up to the empty page after the last one.",
     "Pageprevious": "Show the page before.",
+    "Pagefirst": "Show the first page.",
+    "Pagelast": "Show the last page with bindings.",
     "Presetnext": "Recall the next preset by name; from the live state the first.",
     "Presetprevious": "Recall the previous preset by name; from the live state the last.",
     "Presetnew": "Save the mapper as a new preset (`preset01`, `preset02`, ...), which becomes current.",
