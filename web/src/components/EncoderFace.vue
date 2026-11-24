@@ -38,6 +38,10 @@ defineProps<{ control: ControlState; line: Line; light: Light }>()
 .value {
   right: 36px;
 }
+/* A cell that shows its curve (`curved`, `CellCurve`: 22 px) ends the value line before it. */
+.curved .value {
+  right: 58px;
+}
 .dial {
   --dial: 26px;
   bottom: 5px;
@@ -47,6 +51,9 @@ defineProps<{ control: ControlState; line: Line; light: Light }>()
 @container face (min-width: 38px) and (min-height: 78px) {
   .value {
     right: 9px;
+  }
+  .curved .value {
+    right: 28px;
   }
   .dial {
     --dial: min(100cqw - 12px, 100cqh - 52px);

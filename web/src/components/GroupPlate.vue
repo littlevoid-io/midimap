@@ -4,10 +4,12 @@ import { platePath } from '../plate'
 import { enclosed, enclosure } from '../state/geometry'
 import { snapshot } from '../state/panel'
 import { toneStyle } from '../tones'
+import ControlTab from './ControlTab.vue'
 import TabBar from './TabBar.vue'
 
 // The plate of what is selected, tinted with its color. `below` the cells: the plate. Above them: the frosted part
-// of the tab that lies over the row above, the outline (dashed for the auto group) and the tab with its actions.
+// of the tab that lies over the row above, the outline (dashed for the auto group), the tab with its actions and, for
+// one control of a group, the tab of that control.
 defineProps<{ layer: 'below' | 'above' }>()
 const tones = computed(() => toneStyle(enclosed.value[0]?.color))
 const auto = computed(() => enclosed.value[0]?.auto)
@@ -32,6 +34,7 @@ const glass = computed(() => {
       </svg>
       <!-- A new tab for each selection: an open popover closes. -->
       <TabBar :key="snapshot?.selected.join(' ')" />
+      <ControlTab :key="snapshot?.selected.join(' ')" />
     </template>
   </div>
 </template>

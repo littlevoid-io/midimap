@@ -108,11 +108,11 @@ test('no parameters without a binding that drives one', () => {
   expect(parametersOf(classify([page, CONTROLS[3]], [page, CONTROLS[3]]))).toEqual(SELECTION)
 })
 
-test('the handle drags the one binding, or the selected bindings', () => {
+test('the handle drags the one binding, named by its control, or the selected bindings', () => {
   const labelled = control('k1', { target: 'a:k1', label: 'Level' })
   expect(handleOf(classify([labelled], [labelled]))).toEqual({
     target: { kind: 'control', name: 'k1' },
-    text: 'Level',
+    text: 'k1',
     tip: 'Drag binding',
     fixed: false,
   })

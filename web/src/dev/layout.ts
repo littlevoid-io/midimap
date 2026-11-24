@@ -34,14 +34,14 @@ export const LAYOUT: ControlState[] = [
 
 const NOISE = { group: 'noise', color: 'ff8000', type: 'float' }
 // The bindings of the fixture by control; `k11` lost its target at the last recall. `k2` and `s1` wait for pickup at
-// their device position (`physical`), `s2` is picked up.
+// their device position (`physical`), `s2` is picked up. Curves: linear unless given (`mapper.ts`).
 export const BINDINGS: Record<string, Binding> = {
-  k1: { label: 'Amplitude', ...NOISE },
+  k1: { label: 'Amplitude', ...NOISE, curve: 'Quadratic.Out' },
   k2: { label: 'Period', ...NOISE, physical: 0.85, pickup: true },
   k3: { label: 'Harmonics', ...NOISE, type: 'int', steps: 5 },
   k4: { label: 'Type', ...NOISE, type: 'menu', steps: 4 },
-  k11: { label: 'Gain', type: 'float', color: '00a0ff', warning: 'missing' },
-  s1: { label: 'Opacity', type: 'float', color: '40d070', physical: 0.2, pickup: true },
+  k11: { label: 'Gain', type: 'float', color: '00a0ff', warning: 'missing', curve: 'Sinusoidal.InOut' },
+  s1: { label: 'Opacity', type: 'float', color: '40d070', physical: 0.2, pickup: true, curve: 'Exponential.In' },
   s2: { label: 'Offset', type: 'float', color: '40d070', origin: 0.5, physical: 0.5 },
   s3: { label: 'Steps', type: 'int', steps: 12, color: '40d070' },
   b1: { label: 'Bypass', type: 'toggle', color: 'ff4060' },

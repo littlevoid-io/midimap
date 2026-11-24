@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 import { computed, useTemplateRef, watchEffect } from 'vue'
+import { curveInCell } from '../curves'
 import { FIXED, SPACE } from '../kinds'
 import { insert } from '../state/drag'
 import { bounds, laid } from '../state/geometry'
 import { picked } from '../state/panel'
 import { performing } from '../state/mode'
 import { changes } from '../state/preview'
+import CellCurve from './CellCurve.vue'
 import ControlCell from './ControlCell.vue'
 import FixedCell from './FixedCell.vue'
 import GroupPlate from './GroupPlate.vue'
@@ -38,6 +40,7 @@ const drawn = computed(() => laid.value.filter(({ control }) => control.kind !==
           :insert="control.control === insert"
           :change="changes.get(control.control)"
         />
+        <CellCurve v-if="curveInCell(control, place.width)" :control :place />
       </template>
       <GroupPlate v-if="!performing" layer="above" />
       <SelectBox />

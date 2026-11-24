@@ -5,10 +5,11 @@ import { common, shaped } from '../curves'
 import { OUTSET, TAB } from '../plate'
 import { parametersOf, SELECTION } from '../selection'
 import { enclosed, enclosure, placed, tabWidth } from '../state/geometry'
-import { act, binding, openParameters, recolor, recurve, selected, selection } from '../state/panel'
+import { act, binding, openParameters, recolor, recurve, selection } from '../state/panel'
 import { selectedRestorable } from '../state/pages'
 import BindingName from './BindingName.vue'
 import ColorMenu from './ColorMenu.vue'
+import ControlPart from './ControlPart.vue'
 import CurveMenu from './CurveMenu.vue'
 import GroupPart from './GroupPart.vue'
 import IconButton from './IconButton.vue'
@@ -18,17 +19,17 @@ import RestoreButton from './RestoreButton.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
 // The tab of the plate: the actions of what is selected (`selection`). The group every selected binding is in (by its
-// name); a whole group shows nothing else. Then the bindings of several selected controls, or the binding of one
-// outside a group, each by a name that drags them (`BindingName`). Inside a group one selected control has its curve after a divider: a
-// curve belongs to a binding. Reset shows while a control of the target differs from the preset. Restore shows while a selected control is not at its default binding; without a
-// selected binding it is all the bar holds. Last, after a divider, the parameters of what is selected. Its width
-// shapes the plate, which places it.
+// name). The bindings of several selected controls, by a name that drags them (`BindingName`). One selected binding
+// outside a group: this tab is the tab of its control (`ControlPart`); inside a group the control has a tab of its
+// own beside this one (`ControlTab`). Reset shows while a control of the target differs from the preset. Restore
+// shows while a selected control is not at its default binding; without a selected binding it is all the bar holds.
+// Last, after a divider, the parameters of a group or of several bindings. Its width shapes the plate, which places it.
 // The selected bindings of the map: an auto row is in no group of the map and has no color.
 const manual = computed(() => selection.value.bound.filter((control) => !control.auto))
 // The selected bindings of the map whose value a curve shapes.
 const curving = computed(() => manual.value.filter(shaped))
-// What the parameters button opens; null: no button.
-const parameters = computed(() => parametersOf(selection.value))
+// What the parameters button opens; null: no button. One binding has it on the tab of its control.
+const parameters = computed(() => (binding.value ? null : parametersOf(selection.value)))
 const bar = useTemplateRef<HTMLElement>('bar')
 const { width } = useElementSize(bar, undefined, { box: 'border-box' })
 // A bar that is not laid out yet measures 0: the plate keeps the width before.
@@ -78,6 +79,7 @@ const place = computed(() => {
         <CurveMenu
           v-if="curving.length"
           label="Curve of the bindings"
+          class="h-6 w-6.5"
           :curve="common(curving)"
           @pick="recurve(SELECTION, $event)"
         />
@@ -89,40 +91,7 @@ const place = computed(() => {
         ><SymbolIcon name="delete"
       /></IconButton>
     </template>
-    <template v-else-if="binding && selected && selection.group">
-      <template v-if="(!selected.auto && shaped(selected)) || selected.changed || selectedRestorable.length">
-        <span class="mx-1 h-4 w-px bg-white/16" />
-        <CurveMenu
-          v-if="!selected.auto && shaped(selected)"
-          :label="`Curve of ${selected.label}`"
-          :curve="selected.curve"
-          @pick="recurve(binding, $event)"
-        />
-        <ResetButton :target="binding" :controls="[selected]" />
-        <RestoreButton />
-      </template>
-    </template>
-    <template v-else-if="binding && selected">
-      <BindingName />
-      <ColorMenu
-        v-if="!selected.auto"
-        label="Color of the binding"
-        :color="selected.color"
-        @pick="recolor(binding, $event)"
-      />
-      <CurveMenu
-        v-if="!selected.auto && shaped(selected)"
-        label="Curve of the binding"
-        :curve="selected.curve"
-        @pick="recurve(binding, $event)"
-      />
-      <PinButton v-if="!selected.auto" :target="binding" :pinned="selected.pinned" noun="binding" />
-      <ResetButton :target="binding" :controls="[selected]" />
-      <RestoreButton />
-      <IconButton label="Clear binding" shortcut="Delete" class="h-6 w-6.5" @click="act('remove', binding)"
-        ><SymbolIcon name="delete"
-      /></IconButton>
-    </template>
+    <ControlPart v-else-if="binding && !selection.group" />
     <template v-else-if="selection.kind === 'group' && selectedRestorable.length">
       <span class="mx-1 h-4 w-px bg-white/16" />
       <RestoreButton />

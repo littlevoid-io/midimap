@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import { ref } from 'vue'
-import { CHOICES, curveName, LINEAR, ROWS } from '../curves'
+import { CHOICES, curveName, curveTone, LINEAR, ROWS } from '../curves'
 import CurveIcon from './CurveIcon.vue'
 import IconButton from './IconButton.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
-// The curve button of the tab bar: it shows the curve, accented when it is not linear, and a neutral icon for
-// curves that differ (`curve` null). Its popover has the families across, their variants down and linear apart,
-// and names the curve under the pointer, else the current one.
-defineProps<{ label: string; curve: string | null }>()
+// The curve button of the tab bar and of the curve indicators: it shows the curve, accented when it is not linear
+// (`muted`: a linear one dimmed), and a neutral icon for curves that differ (`curve` null). Its popover has the
+// families across, their variants down and linear apart, and names the curve under the pointer, else the current
+// one. Attributes (size, placement) go to the button.
+defineOptions({ inheritAttrs: false })
+defineProps<{ label: string; curve: string | null; muted?: boolean }>()
 const emit = defineEmits<{ pick: [curve: string] }>()
 const open = ref(false)
 const hovered = ref('')
@@ -23,8 +25,8 @@ function pick(curve: string): void {
 <template>
   <PopoverRoot v-model:open="open" @update:open="hovered = ''">
     <PopoverTrigger as-child>
-      <IconButton :label class="h-6 w-6.5">
-        <CurveIcon v-if="curve" :curve class="size-4" :class="curve !== LINEAR && 'text-accent'" />
+      <IconButton :label v-bind="$attrs">
+        <CurveIcon v-if="curve" :curve class="size-4" :class="curveTone(curve, muted)" />
         <SymbolIcon v-else name="curves" />
       </IconButton>
     </PopoverTrigger>

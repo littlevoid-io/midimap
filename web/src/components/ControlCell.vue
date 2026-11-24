@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
 import { lineOf } from '../cells'
+import { curveInCell } from '../curves'
 import { useFlare, useTouch } from '../flare'
 import { boxStyle, insertBar, type Placed } from '../geometry'
 import { lightOf } from '../lights'
@@ -94,6 +95,7 @@ function clicked(event: MouseEvent): void {
     :class="[
       control.kind,
       { bound: control.target, auto: control.auto, pinned: control.pinned, selected, lifted, narrow, tall, performing },
+      { curved: curveInCell(control, place.width) },
       change?.kind,
     ]"
     :style
