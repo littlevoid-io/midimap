@@ -18,7 +18,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - A press moves nothing until the pointer is 6 px away (`THRESHOLD`); a release before is a click.
 - Landing: a white bar in the gap where it lands; the dragged page map dims.
 - The draft does not move; nothing lands after it. `-` and `+` do not drag.
-- Cursor: `grab` over a movable page map, `grabbing` from the press on (browsers; not in the Web Render TOP).
+- Cursor: `grab` over a movable page map, `grabbing` from the press on; in the panel as Link Select ([cursor](#cursor)).
 - The page map captures the pointer: mouse, touch and pen drag alike. No keyboard reorder.
 - Remove: a `-` button at the top right of a page map, on hover or keyboard focus.
 - Any page can be removed; none shows while one page is left.
@@ -35,6 +35,14 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Layers: numbered toggles and `+` in the header (`LayerToggle`); [layers.md](layers.md#panel).
 - Icons: `dashboard_2_edit` for `Edit`, `instant_mix` for `Perform`.
 - A pick sends `switch`; the host holds the mode. A click on the current mode keeps it.
+
+## Cursor
+
+- The page in `webrender` reports its CSS cursor; `panel` shows it ([web link](../../../utils/weblink/README.md)).
+- Only that page sets it: it claims the role with a one-time code from `executeJavaScript`.
+- Shown: hand (`pointer`, `grab`, `grabbing`), text, cross (`crosshair`), busy; others the arrow.
+- Drive cursors (`move`, `ns-resize`) have no TouchDesigner cursor: the arrow.
+- Outside the panel and after the page's socket closes: the arrow.
 
 ## Encoder size
 

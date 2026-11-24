@@ -6,10 +6,10 @@ from littlelib.utils.extensions.extensions import requireExtension
 
 def onValueChange(par: Par, prev) -> None:
     """`Page`, `Pages`, `Status`, `Followedoperator`, `Panelmode`, `Paneldriveinedit`, `Panelhardwarepositions`, `Preset`, `Panelkey` or
-    `Panelkeyrequired` of the mapper changed."""
+    `Panelkeyrequired` of the mapper changed. A new key closes every socket: pages with the key connect again."""
     panel = requireExtension(parent.Panel, PanelExt)
     if par.name in ("Panelkey", "Panelkeyrequired"):
-        panel.Rekey()
+        panel.Link.closeAll()
     else:
         panel.Send()
 

@@ -19,7 +19,7 @@ Terms of the module and the design rules behind its behaviour. Layers: [architec
 | preset | Manual map rows and their values, two tsv files, recalled on demand |
 | live state | The mapper without a current preset (`Live`, files `_live.*`) |
 | plan | An edit as the map before and after; applied by `Undo.commit` as one undo step |
-| host | What the panel talks to: TouchDesigner over the socket |
+| host | What the panel talks to: TouchDesigner over the socket (the web link) |
 
 ## Scope
 

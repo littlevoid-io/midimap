@@ -30,7 +30,7 @@ Stack and build of the panel page in `web/`. Commands: [README](../README.md#key
 ## Fixture host
 
 - `npm run dev`, then `/fixture.html`: the page with a fake host, no TouchDesigner.
-- `src/dev/` feeds `state` and `bindings`, applies page messages and logs each with `console.debug`.
+- `src/dev/` welcomes the link's hello, feeds `state` and `bindings`, applies page messages and logs each with `console.debug`.
 - `k2` and `s1` wait for pickup, `s2` is picked up: the pickup indicator shows.
 - `?pages=<n>`: pages with rows (default 2); move and remove act on them (`src/dev/pages.ts`).
 - Curves: `k1`, `k8`, `k11`, `s1` not linear; a curve pick applies (`src/dev/curves.ts`).

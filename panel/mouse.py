@@ -1,6 +1,7 @@
 """The mouse over the panel COMP, for the page in `webrender` (`interactMouse`). The moves of a held left
 button also reach the page as `pointer` messages: the panel tracks them beyond its edges, the page gets no point
-outside it. In `perform` they reach it only so (`docs/protocol.md`)."""
+outside it. In `perform` they reach it only so (`docs/protocol.md`). `pointer` and `keys` go to that page only, not to
+the pages of other machines."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -15,11 +16,11 @@ Point = tuple[float, float]
 
 
 class Mouse:
-    """`send` hands a message to the pages; `performing` tells whether the mapper is in `perform`."""
+    """`send` hands a message to the page of `webrender`; `performing` tells whether the mapper is in `perform`."""
 
     def __init__(self, ownerComp: COMP, send: Callable[[ToPage], None], performing: Callable[[], bool]):
         self._comp, self._send, self._performing = ownerComp, send, performing
-        # Ctrl and Shift as the pages know them.
+        # Ctrl and Shift as the page knows them.
         self._keys = (False, False)
         # The last mouse the page got (`interactMouse`): its point and whether the left button was held.
         self._mouse: tuple[Point, bool] = ((0.0, 1.0), False)

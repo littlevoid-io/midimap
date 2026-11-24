@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-import json
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+import littlelib.td as td
 from littlelib.midi.mapper.comp.targets import cells
 from littlelib.midi.mapper.core.snapshot import bound, snapshot
 from littlelib.midi.mapper.mapper import MapperExt
-from littlelib.midi.mapper.panel.access import answer, respond
-from littlelib.midi.mapper.panel.clients import Clients
+from littlelib.midi.mapper.panel.access import answer, keyed, respond, socketKey
 from littlelib.midi.mapper.panel.drags import Drags
 from littlelib.midi.mapper.panel.messages import Messages, selected
 from littlelib.midi.mapper.panel.mouse import Mouse
@@ -19,6 +18,10 @@ from littlelib.midi.mapper.panel.share import Share
 from littlelib.midi.mapper.panel.sorts import unsorted
 from littlelib.utils.extensions.extensions import requireExtension
 from littlelib.utils.extensions.little_ext import LittleExt
+from littlelib.utils.weblink.link import WebLink
+
+if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.protocol import ToHost
 
 HELP = {
     "Selected": "Controls selected on the panel, separated by spaces.",
@@ -27,20 +30,24 @@ HELP = {
 
 class PanelExt(LittleExt):
     """The panel of the mapper: a page in `webrender`, served by `webserver`. The messages are those of
-    `core/protocol.py`. `Send` gives the page the state snapshot (`in_state`, the mapper pars), `Publish` the bindings
-    of every page (`in_bindings`) and the groups a sort would change; `Receive` applies its messages, answers its
-    previews and opens parameter dialogs (`messages.py`); `Drags` takes the items dragged over the panel and dropped
-    on it; `Mouse` hands it the mouse and the wheel of the panel. `Share` shows, opens and copies the address for another machine
-    (`share.py`)."""
+    `core/protocol.py`, over the web link (`Link`, `utils/weblink`): the page of `webrender` claims the role `panel`,
+    sets the cursor of this COMP and alone gets `pointer` and `keys`. `Send` gives the pages the state snapshot
+    (`in_state`, the mapper pars), `Publish` the bindings of every page (`in_bindings`) and the groups a sort would
+    change, also to each page the link welcomes; `_receive` applies their messages, answers their previews and opens
+    parameter dialogs (`messages.py`); `Drags` takes the items dragged over the panel and dropped on it; `Mouse` hands
+    the page of `webrender` the mouse and the wheel of the panel. `Share` shows, opens and copies the address for
+    another machine (`share.py`)."""
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
-        self._clients = Clients(ownerComp, self._key)
-        self._rebuild = Rebuild(ownerComp, self._logger, self._clients.send)
-        self.Drags = Drags(self._clients.send, lambda: requireExtension(parent.Mapper, MapperExt))
-        self.Mouse = Mouse(ownerComp, self._clients.send, lambda: parent.Mapper.par.Panelmode.eval() == "perform")
+        self.Link = WebLink(lambda: ownerComp.opex("webserver").asType(td.webserverDAT),
+                            lambda uri: keyed(socketKey(uri), self._key()), self._receive, lambda client: self.Publish(),
+                            lambda: ownerComp.opex("webrender").asType(td.webrenderTOP), lambda: ownerComp)
+        self._rebuild = Rebuild(ownerComp, self._logger, self.Link.send)
+        self.Drags = Drags(self.Link.send, lambda: requireExtension(parent.Mapper, MapperExt))
+        self.Mouse = Mouse(ownerComp, self.Link.sendPanel, lambda: parent.Mapper.par.Panelmode.eval() == "perform")
         self.Share = Share(ownerComp, lambda: parent.Mapper.par.Panelurl.eval())
-        self._messages = Messages(ownerComp, self._clients.send, self.Send, self.Drags)
+        self._messages = Messages(ownerComp, self.Link.send, self.Send, self.Drags)
 
     def onInitTD(self) -> None:
         self.Build()
@@ -55,21 +62,8 @@ class PanelExt(LittleExt):
         page = self.ownerComp.opex("text_page").asType(textDAT).text
         return respond(response, answer(request, self._key(), page))
 
-    def Open(self, client: str, uri: str) -> None:
-        """A page opened the socket: accepted with the key of the mapper, closed without."""
-        if self._clients.open(client, uri):
-            self.Send()
-            self.Publish()
-
-    def Close(self, client: str) -> None:
-        self._clients.close(client)
-
-    def Rekey(self) -> None:
-        """`Panelkey` or `Panelkeyrequired` of the mapper changed: every page connects again."""
-        self._clients.reset()
-
     def _key(self) -> str | None:
-        """The key a page needs (`Panelkey` of the mapper); None while `Panelkeyrequired` is off."""
+        """The key a socket needs (`Panelkey` of the mapper); None while `Panelkeyrequired` is off."""
         pars = parent.Mapper.par
         return pars.Panelkey.eval() if pars.Panelkeyrequired.eval() else None
 
@@ -84,20 +78,19 @@ class PanelExt(LittleExt):
                          mapper.Status.eval(), device, mapper.Panelmode.eval(), bool(mapper.Panelhardwarepositions.eval()),
                          bool(mapper.Paneldriveinedit.eval()), draft, layer=extension.Map.picked(),
                          held=extension.Map.held(), layers=extension.Map.layers())
-        self._clients.send(stated(extension, found))
+        self.Link.send(stated(extension, found))
 
     def Publish(self) -> None:
         """Sends the bindings of every page, the groups a sort would change, the controls a restore would change and
         the groups a pin would refuse to the pages, then the state."""
         mapper = requireExtension(parent.Mapper, MapperExt)
         table = cells(self.ownerComp.opex("in_bindings").asType(DAT))
-        self._clients.send(bound(table, unsorted(mapper), restorable(mapper), unpinnable(mapper)))
+        self.Link.send(bound(table, unsorted(mapper), restorable(mapper), unpinnable(mapper)))
         self.Send()
 
-    def Receive(self, client: str, data: str) -> None:
-        """One message of a page (`ToHost`, `messages.py`) from a client that was accepted."""
-        if client in self._clients:
-            self._messages.receive(requireExtension(parent.Mapper, MapperExt), json.loads(data))
+    def _receive(self, client: str, message: ToHost) -> None:
+        """One message of a welcomed page (`messages.py`)."""
+        self._messages.receive(requireExtension(parent.Mapper, MapperExt), message)
 
     def Key(self, key: str, character: str, ctrl: bool = False, shift: bool = False) -> None:
         """A key pressed while the panel has the focus, for the page: text typed into a field of it."""

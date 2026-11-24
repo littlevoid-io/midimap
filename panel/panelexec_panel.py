@@ -11,9 +11,11 @@ REST = (0.0, 1.0)
 def onValueChange(panelValue: PanelValue, prev: float) -> None:
     """The cursor of a drag over the panel moved, the wheel turned, or the cursor over the panel or its left button
     changed: the page gets the drag position, the wheel, and of the mouse every move over the panel (the button held
-    or not; held, also beyond the panel: `u`, `v`), the press and the release."""
+    or not; held, also beyond the panel: `u`, `v`), the press and the release. The link shows the page's cursor while
+    the pointer is inside."""
     values = panelValue.owner.asType(containerCOMP).panel
     panel = requireExtension(parent.Panel, PanelExt)
+    panel.Link.inside(bool(values.inside.val))
     held = bool(values.lselect.val)
     if panelValue.name.startswith("dragroll"):
         panel.Drags.point(values.dragrollu.val, values.dragrollv.val)
