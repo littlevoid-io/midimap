@@ -6,8 +6,7 @@ import { selected } from '../state/panel'
 import ControlPart from './ControlPart.vue'
 
 // The buttons of the tab of one selected bound control of a group (`ControlPart`), beside the group tab: right of it,
-// left where they would pass the right edge of the panel (`controlTab`). Its outline and glass are `ControlOutline`,
-// under the group tab. Outside a group the tab of the plate is the tab of the control.
+// left where they would pass the right edge of the panel (`controlTab`). Its outline and glass are `ControlOutline`. Outside a group the tab of the plate is the tab of the control.
 const tab = useTemplateRef<HTMLElement>('tab')
 const { width } = useElementSize(tab, undefined, { box: 'border-box' })
 watch(width, (now) => {
