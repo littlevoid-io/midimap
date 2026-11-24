@@ -24,6 +24,18 @@
     background-color 80ms,
     --hover var(--hover-in) ease-out;
 }
+/* A button without a binding held at the device (`held`): its touch light and glow at full until the release, then
+   they fade out (`--press-*`, `lights.css`). */
+.button:not(.bound) {
+  --flare: var(--touch);
+  transition:
+    background-color 80ms,
+    --touch var(--press-out) ease-out;
+}
+.button.held {
+  --touch: 1;
+  transition-duration: 80ms, var(--press-in);
+}
 .face {
   position: absolute;
   inset: 0;

@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { TAIL } from '../src/flare'
+import { RELEASE, TAIL } from '../src/flare'
 import { touch, touches } from '../src/state/touch'
-import { touchedIn, touchLight } from '../src/touch'
+import { isHeld, releasedIn, touchedIn, touchLight } from '../src/touch'
 import { control } from './controls'
 
 const before = [
@@ -43,4 +43,26 @@ test('a control stays touched until the tail of the glow after its last touch', 
   expect(touches.value.has('k1')).toBe(true)
   vi.advanceTimersByTime(100)
   expect(touches.value.has('k1')).toBe(false)
+})
+
+test('a button is held from its press to its release at the device, whatever its binding', () => {
+  expect(isHeld({ ...before[2], physical: 1 })).toBe(true)
+  expect(isHeld(before[2])).toBe(false)
+  expect(isHeld({ ...before[0], physical: 1 })).toBe(false)
+  expect(releasedIn([{ ...before[2], physical: 1 }], [{ ...before[2], target: 'a:X' }])).toEqual(['b1'])
+  expect(releasedIn([before[2]], [before[2]])).toEqual([])
+})
+
+test('a button stays touched while held and until the fade after its release, across a new binding', () => {
+  vi.useFakeTimers()
+  const button = (physical: number, target = '') => [{ ...before[2], physical, target }]
+  touch(button(0), button(1))
+  vi.advanceTimersByTime(TAIL * 2)
+  expect(touches.value.get('b1')).toBe(1)
+  touch(button(1), button(1, 'a:X'))
+  touch(button(1, 'a:X'), button(0, 'a:X'))
+  vi.advanceTimersByTime(RELEASE - 1)
+  expect(touches.value.has('b1')).toBe(true)
+  vi.advanceTimersByTime(1)
+  expect(touches.value.has('b1')).toBe(false)
 })

@@ -20,14 +20,20 @@
   --hover-out-curve: cubic-bezier(0.25, 1, 0.5, 1);
   --hover-linger: 180ms;
   --hover-glow: 0.5;
+  /* A held button without a binding lights over `--press-in` and goes off over `--press-out` (`RELEASE`, `flare.ts`). */
+  --press-in: 60ms;
+  --press-out: 240ms;
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
     --hover-in: 0ms;
     --hover-out: 0ms;
+    --press-in: 0ms;
+    --press-out: 0ms;
   }
 }
-/* `--touch`: the light of a touched control without a binding, from 1 down to 0 (`flare.ts`, `TOUCH_STYLE`). */
+/* `--touch`: the light of a touched control without a binding, from 1 down to 0 (`flare.ts`, `TOUCH_STYLE`); 1 while
+   a button without a binding is held. */
 @property --touch {
   syntax: '<number>';
   inherits: true;

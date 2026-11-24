@@ -15,7 +15,7 @@ import { click, controls, picked, selection } from '../state/panel'
 import { drivesInEdit, performing } from '../state/mode'
 import { touches } from '../state/touch'
 import { tonesOf, toneStyle, TOUCH_STYLE } from '../tones'
-import { touchLight } from '../touch'
+import { isHeld, touchLight } from '../touch'
 import ButtonFace from './ButtonFace.vue'
 import EncoderFace from './EncoderFace.vue'
 import FaderFace from './FaderFace.vue'
@@ -50,6 +50,8 @@ const style = computed(() => {
   return { ...boxStyle(props.place), ...tones, '--change': change }
 })
 const light = computed(() => (touched.value ? touchLight(props.control) : lightOf(props.control)))
+// A touched button is lit while it is held (`.held`), not by the glow of a touch.
+const held = computed(() => touched.value !== undefined && isHeld(props.control))
 // Too narrow for the name of its control.
 const narrow = computed(() => props.place.width < NAMED)
 const tall = computed(() => props.place.height >= TALL)
@@ -68,7 +70,7 @@ useFlare(
   () => props.control.target,
   () => `${props.control.position} ${props.control.index}`,
 )
-useTouch(cell, () => touched.value)
+useTouch(cell, () => (props.control.kind === 'button' ? undefined : touched.value))
 
 // The cell is part of what is dragged: its binding, the selected bindings, or its group.
 const lifted = computed(() => {
@@ -99,6 +101,7 @@ function clicked(event: MouseEvent): void {
     :class="[
       control.kind,
       { bound: control.target, auto: control.auto, pinned: control.pinned, selected, lifted, narrow, tall, performing },
+      { held },
       { under, curved: curveInCell(control, place.width) },
       change?.kind,
     ]"
