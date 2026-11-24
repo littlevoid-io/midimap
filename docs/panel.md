@@ -31,7 +31,8 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Footer, left: the selection (control, binding, group).
 - Footer, right: warning, note or help line, then the `?` button (`Control names`) at the end.
 - The `?` icon is `ink-3`, quieter than the header icons; `ink-1` while on or hovered.
-- The mode is one toggle group in the header (`ModeToggle`): `Edit mode`, `Perform mode`.
+- The mode is one lock switch in the header (`ModeToggle`): `edit` or `perform`.
+- Layers: one toggle per named layer in the header (`LayerToggle`); [layers.md](layers.md#panel).
 - Icons: `dashboard_2_edit` for `Edit`, `instant_mix` for `Perform`.
 - A pick sends `switch`; the host holds the mode. A click on the current mode keeps it.
 

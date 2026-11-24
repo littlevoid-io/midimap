@@ -9,10 +9,11 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `tables` | tsv rules |
 | `profile` | `Control`, `parseProfile` |
 | `rows` | `Row`, `parseMap`, `toCells`, `renamed`, `pinned`, `renumbered`, `withPageMoved`, `withoutPage` |
-| `actions` | `ACTIONS`, `ACTION_PARS`, `isAction`, `presetName`, `actionLabel` |
+| `actions` | `ACTIONS`, `ACTION_PARS`, `isAction`, `presetName`, `layerName`, `actionLabel` |
+| `layers` | `within` (rows of one layer), `joined` (merged back), `layerNames` |
 | `events` | `Input`, `Write`, `Action`, `State` |
 | `params`, `values` | `Param`, `Binding`; value math |
-| `pages` | `bindings`, `binds` (actions on buttons only), `missing`, `layered`, `shown`, `pageNote`, `shownAfterRemoval` |
+| `pages` | `bindings`, `binds` (actions on buttons only), `missing`, `layered`, `composed` (a layer over the base), `shown`, `pageNote`, `shownAfterRemoval` |
 | `display` | `titleLines`: resting text of the device display; `LIVE` |
 | `automap` | `Group`, `lay`, `settled`, `gathered`, `joined` |
 | `edit` | `assign`, `clear`, `colored`, `grouped`, `packed`, `shifted`, `remapped` |
@@ -21,7 +22,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `lights` | `Light`: type, steps, index, origin of a binding |
 | `pins` | `pin`, `unpinned`, `consolidated`, `displaced`, `pinnedGroups` |
 | `joins` | New pars of operators with a group |
-| `session` | `Session`: bindings, control positions, states, encoder sync; `input` (device), `drive` (page) |
+| `session` | `Session`: bindings, control positions, states, encoder sync, layer holds (`held`); `input` (device), `drive` (page) |
 | `drive` | What one binding does with an input: `acted`, `pressed`, `moved`, `written`, soft takeover |
 | `snapshot` | `stateCells`, `snapshot`, `bindingCells`, `bound` |
 | `preview` | `changes` |
@@ -49,13 +50,13 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `binder` | `Binder`, base of `MapperExt`: the parts; `Bind`, `Receive`, `Drive`, `Apply`, `Poll`, `Flush` |
 | `hardware` | `Hardware`: profile, page `Controls`, `Session`, `Device`; `read`, `take`, `decode`, `show` |
 | `help` | Help texts of the pars |
-| `rows` | `Rows`, base of `Mapping`: `table_map` rows read back after a write, auto group, `state`, `apply`, `unchanged`, `page` |
+| `rows` | `Rows`, base of `Mapping`: `table_map` rows (`all`) read back after a write, rows of the layer shown (`rows`, `merged`), auto group, `state`, `apply`, `unchanged`, `page`, `layer` |
 | `mapping` | `Mapping(Rows)`: target pars, `retarget`, `moved`, `resolve`, `paged`, `poll` |
 | `edits` | `Edits`: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen`, `restore` as plans |
 | `groups` | `Groups`: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; auto group `restart`, `resort`, `release` |
-| `plans` | `Plan`, `plan`, `changed`; a plan can show a page |
+| `plans` | `Plan`, `plan` (rows of the layer shown), `whole` (every row), `changed`; a plan can show a page |
 | `undo` | `Undo.commit`: a plan as an undo step; after an undo or redo the state goes to the panel while unsent |
-| `pages` | `Pages`: `turn`, `move`, `remove`, `act` (also Shift's `page.first`, `page.last`) as plans |
+| `pages` | `Pages`: `turn`, `move`, `remove`, `act` (`page.next`, `previous`, `first`, `last`) as plans |
 | `pins` | `Pins`: `bindings`, `group`; a refused pin is a plan with a `note` |
 | `joins` | `Joins`: new pars of operators with a group |
 | `followed` | `Followed`: the auto group, `offered` pars |
@@ -106,14 +107,15 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 ## web/src
 
-- `state/`: `host`, `panel`, `lasso`, `preview`, `drag`, `pages`, `reorder`, `messages`, `geometry`, `names`, `keys`, `pointer`, `drive`.
+- `state/`: `host`, `panel`, `lasso`, `preview`, `drag`, `pages`, `reorder`, `messages`, `geometry`, `names`, `keys`, `pointer`, `drive`, `layers`.
+- Layers: `layers.ts` (layer shown, fall-through cells; vitest), `LayerToggle` (Reka `ToggleGroup` in the header).
 - Page reorder: `reorder.ts` (landing place, bar side; vitest), `state/reorder.ts` (press, drag, release).
 - Indicators: `pickup.ts` (pickup, virtual knob), `touch.ts`, `state/positions`, `state/touch`.
 - Geometry: `zones.ts`, `tracks.ts`, `geometry.ts`, `plate.ts`, `outline.ts`; edits of a drag: `edits.ts`.
 - Lights: `lights.ts`, `arcs.ts`, `tones.ts`, `flare.ts`, `lights.css`, `cells.ts`, `overview.ts`.
 - Curves: `easing.ts`, `curves.ts`. Tests: `web/tests/`.
 - `components/`: `PanelHeader`, `PageOverview` (page maps: `PageDots`), `PanelGrid`, `ControlCell` and faces, `TabBar` and parts, `PanelFooter`.
-- `ModeToggle`: Reka `ToggleGroup` of the modes, items are `IconButton`s.
+- `ModeToggle`: Reka `Switch` with a lock thumb: `edit` or `perform`.
 - `PanelTooltip`: the one tooltip of the page; `IconButton` wraps a button in it.
 - Symbols of the page: `SYMBOLS` in `glyphs.ts`; printed icons: `ICONS` in `icons.ts`.
 

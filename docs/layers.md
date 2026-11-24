@@ -32,7 +32,7 @@ flowchart TD
 - Named layers: those of the profile defaults, then those the map names (`layer` cells, `layer.<name>` targets), then the picked one.
 - A new layer starts by typing its name into `Layer`, or by a map row that names it.
 - No limit on their number: a layer exists while something names it.
-- Layer names: any text without a tab; in a profile `default` cell no space and no `=`.
+- Layer names: any text without a tab or `:`; in a profile `default` cell no space and no `=`.
 - The auto group (Follow) is on the base layer only.
 
 ## Shown layer

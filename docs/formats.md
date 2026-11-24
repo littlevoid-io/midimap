@@ -9,7 +9,7 @@ Tab-separated tables with a header line. `-` or a missing trailing cell = defaul
 ```
 control	kind	row	col	source	index	width	height	join	legend	icon	size	default
 k[1-8]	encoder	1	[3-10]	ch16ctrl[13-20]	[13-20]
-pageup	button	2	1	ch1ctrl106	106	-	-	page	Page	chevron-up	-	page.previous
+pageup	button	2	1	ch1ctrl106	106	-	-	page	Page	chevron-up	-	page.previous shift=page.first
 display	display	1	1	-	-	2	1
 ```
 
@@ -24,13 +24,14 @@ display	display	1	1	-	-	2	1
 | `legend` | Printed label; shown unbound, and on an icon button bound to an action |
 | `icon` | Printed symbol: a name in `web/src/icons.ts`; another name draws nothing |
 | `size` | Width in px where narrower than its tracks (XL3 Novation button: 40) |
-| `default` | Target of the default binding; `-` for a fixed kind |
+| `default` | Default bindings: `<target>` on the base layer, `<layer>=<target>` on a layer; `-` for a fixed kind |
 
 - `display`: the page number. `fixed`: a printed control that sends nothing (`Mode`).
 - `space`: an empty place; with a `size`, the control joined before it reaches it.
 - A `size` control sits at the end of its tracks.
-- `default`: a new map gets one every-page row per default; `Restore default` binds it again.
-- XL3 defaults: `pageup` `page.previous`, `pagedown` `page.next`.
+- `default`: entries separated by spaces, one per layer at most (`page.previous shift=page.first`).
+- `default`: a new map gets one every-page row per entry; `Restore default` binds those of the layer shown.
+- XL3 defaults: [layers.md](layers.md#defaults).
 - The columns after `index` are optional.
 - `[a-b]` expands the line; every range of a line has the same length.
 - XL3 protocol notes: [profiles/lcxl3.md](../profiles/lcxl3.md).
@@ -40,15 +41,16 @@ display	display	1	1	-	-	2	1
 One row binds a control to a target.
 
 ```
-control	target	page	mode	min	max	curve	label	color	group	pin
+control	target	page	mode	min	max	curve	label	color	group	pin	layer
 k1	noise1:Amp
 k2	geo1:Size	2	-	0.1	0.6	Quadratic.In	Size	ff8000
 pagedown	page.next	-	-	-	-	-	-	-	-	1
+pagedown	page.last	-	-	-	-	-	-	-	-	-	shift
 ```
 
 | Column | Default | Content |
 |---|---|---|
-| `target` | | `<owner>:<parameter>`, `page.<next, previous>`, `preset.<next, previous, new, save, reset, name>` |
+| `target` | | `<owner>:<parameter>`, `page.<next, previous, first, last>`, `preset.<next, previous, new, save, reset, name>`, `layer.<name>` |
 | `page` | every page | Page from 1; replaces the every-page rows of its control there, except pinned |
 | `mode` | by parameter | `range`, `toggle` (press flips `min` / `max`), `pulse` (`max` while pressed) |
 | `min`, `max` | parameter range | Output range; `min` above `max` inverts |
@@ -57,6 +59,7 @@ pagedown	page.next	-	-	-	-	-	-	-	-	1
 | `color` | white; auto rows blue | `rrggbb` |
 | `group` | none | Name of the group of the row |
 | `pin` | not pinned | `1`: on every page, no `page`; every layout skips its control |
+| `layer` | base layer | Layer of the row ([layers.md](layers.md)) |
 
 - No action adds or removes a page: the panel does. `page.add`, `page.remove`: parse errors.
 - An action binds on a button only; a press runs it.
@@ -68,6 +71,7 @@ pagedown	page.next	-	-	-	-	-	-	-	-	1
 - `preset.<name>`: recalls that preset; default label `<name>`. `preset.next`, `preset.previous`: by name.
 - `preset.new`: a new preset from the mapper. `preset.save`, `preset.reset`: of the current preset.
 - `preset.<next, previous, new, save, reset>` are actions: a preset with such a name cannot be bound.
+- `layer.<name>`: holds layer `<name>` while pressed; default label `Hold <name>`.
 
 ## Values
 

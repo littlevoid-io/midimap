@@ -40,6 +40,7 @@ Page `Map`: the map, then the preset, then what Follow and drops offer, separate
 |---|---|
 | `Root` | COMP the target paths are relative to (default: the parent) |
 | `Page`, `Pages` | Current page and page count |
+| `Layer` | Layer shown and edited, a menu of the named layers; empty: the base layer |
 | `Unbound` | Targets that bind nothing: not found, or an action on an encoder or fader |
 | `Preset` | Current preset, a menu of `Live (no preset)` and the preset names; a pick recalls it. Empty: the live state |
 | `Changemarks` | Change Marks (default on): off hides `changed` and `differs`; warnings stay |
@@ -70,7 +71,7 @@ Page `Device`:
 - `Followclosegaps` off: auto rows keep their controls.
 - `Pollalways` off: the poll runs while `Followselection` is on or an operator is followed.
 - The poll also refreshes preset marks of targets on other pages ([presets.md](presets.md#changes-and-warnings)).
-- Device `page.next` / `page.previous`: change the page; with `shift` held: the last or the first page.
+- Device `page.next` / `page.previous` / `page.first` / `page.last`: change the page.
 - An encoder LED grows from `Ledminencoder` to the full binding color with its value.
 - Button LEDs look dimmer at low levels. XL3 faders have no LED.
 - `Panelmode`: the page sets it with `switch`; a change of `Panelmode` or `Preset` reaches the page through `parexec_mapper` of `panel`.
@@ -91,13 +92,16 @@ actions start a section.
 |---|---|---|
 | `Pagenext` | Next Page | `page.next` |
 | `Pageprevious` | Previous Page | `page.previous` |
+| `Pagefirst` | First Page | `page.first` |
+| `Pagelast` | Last Page | `page.last` |
 | `Presetnext` | Next Preset | `preset.next` |
 | `Presetprevious` | Previous Preset | `preset.previous` |
 | `Presetnew` | New Preset | `preset.new` |
 | `Presetsave` | Save Preset | `preset.save` |
 | `Presetreset` | Reset Preset | `preset.reset` |
 
-- Names, labels, order: `ACTION_PARS` from `ACTIONS` (`core/rows.py`); `Build` adds the page.
+- Names, labels, order: `ACTION_PARS` from `ACTIONS` (`core/actions.py`); `Build` adds the page.
+- `layer.<name>` has no par: type it as a map target, or set it as a profile default.
 - `Build` destroys no undeclared par: a par of a removed action stays until destroyed by hand.
 - The help of `Actionshead`: drag a pulse by its label onto a panel button; encoders and faders refuse it.
 - No pulse adds or removes a page: pages are added and removed on the panel.
