@@ -13,6 +13,7 @@ export function control(name: string, fields: Partial<ControlState> = {}): Contr
     auto: false,
     pinned: false,
     curve: '',
+    layer: '',
   }
   const light = { type: '', steps: 0, index: null, origin: null }
   const preset = { changed: false, warning: '' }

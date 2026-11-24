@@ -1,5 +1,5 @@
 /* A control on the panel. One channel per state, so states combine: fill (bound, hover, press), ring inside the cell
-   (selected, previewed change), dashed edge (auto), marks (pin, changed), dimmed content (lifted, removed).
+   (selected, previewed change), dashed edge (auto), marks (pin, changed), dimmed content (lifted, removed, under: a base binding on another layer).
    Two hovers: the cell hover (fill and rim: a press selects or drags the cell) and the value hover (`--hover`: a press
    drives the control, its drive is `aimed`); one at a time, but for the fade-out of the value hover. Timings:
    `--hover-*` in `lights.css`. */
@@ -69,7 +69,8 @@
   outline-offset: -4px;
 }
 .lifted .face,
-.removed .face {
+.removed .face,
+.under .face {
   opacity: 0.45;
 }
 /* A previewed edit brings a binding here: a ring in its color. */

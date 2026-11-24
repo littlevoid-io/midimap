@@ -16,6 +16,8 @@ const mapper = {
   live: new Map<string, number>(),
   editDrive: new URLSearchParams(location.search).get('editdrive') !== '0',
   positions: new URLSearchParams(location.search).get('positions') !== '0',
+  // The layer picked; the fixture has no row on it, so every binding falls through.
+  layer: '',
 }
 mapper.presets.set('intro', new Map(mapper.values))
 mapper.live = new Map(mapper.values)
@@ -64,6 +66,9 @@ export function snapshotOf(): Snapshot {
     preset,
     differs,
     note: '',
+    layer: mapper.layer,
+    held: '',
+    layers: ['shift', 'solo', 'mute'],
   }
 }
 
@@ -146,6 +151,7 @@ export function answer(message: ToHost): void {
     drive(message.control, message.value)
   else if (message.type === 'select') mapper.selected = message.controls
   else if (message.type === 'page') turn(message.step)
+  else if (message.type === 'layer') mapper.layer = message.name
   else if (message.type === 'act') act(message)
   else if (message.type === 'update' && message.properties.name) rename(message.properties.name)
 }
