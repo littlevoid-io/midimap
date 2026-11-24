@@ -9,7 +9,9 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Open with `Panelopen`, or any panel COMP that shows `panel`.
 - The header names the device; the status shows with `?` or while not ready.
 - The dot is green while the status is `ready`; the preset note follows the status when set.
-- The header shows every page as a small map: a dot per control in its binding color.
+- The header shows every page as a small map: a mark per control in its binding color.
+- A mark covers the rows and columns its control spans (`span` of `geometry.ts`); one cell is 3x2 px.
+- Page maps leave out `display`, `fixed` and `space`, and ignore `join` and `size`.
 - A click on a page map shows that page.
 - The draft page (empty, after the last one): dashed frame, dimmed and blurred `Draft` overlay.
 - After the last page map: an empty, dimmed page map with `+`; it shows the draft: a new page at the end.
