@@ -1,0 +1,19 @@
+{
+  "name": "mapper-web-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json && vite build && node scripts/sizes.ts",
+    "preview": "vite preview",
+    "test:python": "node scripts/pytest.ts"
+  },
+  "dependencies": {
+    "pyodide": "^314.0.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.7",
+    "fflate": "^0.8.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}
