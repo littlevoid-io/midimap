@@ -2,7 +2,7 @@
 to the target pars of the current map (`MapperExt.Apply`)."""
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.comp.targets import write
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from littlelib.midi.mapper.comp.presets import Presets
 
 
-def applied(results: Sequence[Write | Action], targets: dict[str, Par], act: Callable[[str], None]) -> list[str]:
+def applied(results: list[Write | Action], targets: dict[str, Par], act: Callable[[str], None]) -> list[str]:
     """Writes each value to its par of `targets` and passes each action name to `act`, in order. Returns the targets
     skipped, in order: not in `targets`, no longer valid, or driven by an expression or an export."""
     skipped = []

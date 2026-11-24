@@ -60,13 +60,6 @@ class Session:
             if binding.control in self._kinds:
                 self._bindings.setdefault(binding.control, []).append(binding)
 
-    def relayer(self, bindings: list[Binding], read: Read) -> list[Write]:
-        """Sets the live bindings of another layer (`bind`). A held button whose bindings differ there is released:
-        a binding that writes on release (momentary) writes its off value now, and the later release writes nothing.
-        Toggles and the other controls keep their state."""
-        self.bind(bindings)
-        return self._presses.released(self._bindings, read)
-
     def input(self, event: Input, read: Read) -> list[Write | Action]:
         """Writes and actions of one control event; empty for an unbound control or a fader waiting for pickup."""
         results = self._results(event, read, takeover=True)
@@ -92,11 +85,11 @@ class Session:
         return moves
 
     def _results(self, event: Input, read: Read, takeover: bool) -> list[Write | Action]:
-        """What every binding of the control does with `event`; `takeover`: a fader away from its value waits. Button
-        presses and releases go to `Presses` first: a release a layer change took writes nothing."""
+        """What every binding of the control does with `event`; `takeover`: a fader away from its value waits. A
+        button release acts on the bindings its press reached (`Presses.take`)."""
         bound = self._bindings.get(event.control, [])
-        if self._kinds.get(event.control) == "button" and not self._presses.take(event, bound):
-            return []
+        if self._kinds.get(event.control) == "button":
+            bound = self._presses.take(event, bound)
         results = [self._apply(event, binding, read, takeover) for binding in bound]
         return [result for result in results if result is not None]
 

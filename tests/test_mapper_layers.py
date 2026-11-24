@@ -1,18 +1,21 @@
 """Mapper layers (`docs/layers.md`): the rows of one layer, merged back, the number of layers, the live rows of a
-layer, holds, and buttons held across a layer change."""
+layer, holds, and presses held across a layer change or a page turn."""
 from __future__ import annotations
 
+import pytest
+from littlelib.midi.mapper.comp.writes import applied
 from littlelib.midi.mapper.core.actions import actionLabel, layerNumber
 from littlelib.midi.mapper.core.automap import Group
 from littlelib.midi.mapper.core.events import Write
 from littlelib.midi.mapper.core.layers import joined, layerCount, within
 from littlelib.midi.mapper.core.pages import composed, pageNote
-from littlelib.midi.mapper.core.params import ACTION
+from littlelib.midi.mapper.core.params import ACTION, Binding
 from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
 from mapper_helpers import Host, binding
 
 ROWS = [Row("k1", "a:X"), Row("b1", "layer.2"), Row("k1", "a:Y", layer=2), Row("k2", "a:Z", 2, layer=3)]
 FIRE = binding("b1", "a:Fire", "pulse", stepped=True)
+OTHER = binding("b1", "a:Other", "pulse", stepped=True)
 
 
 def test_a_layer_action_holds_the_layer_it_numbers() -> None:
@@ -85,27 +88,44 @@ def test_a_release_ends_the_hold_whatever_the_button_is_bound_to_now() -> None:
     assert (host.send("shift", 0.0), host.session.held) == ([], 0)
 
 
-def test_a_held_momentary_button_bound_otherwise_on_the_new_layer_is_released_once() -> None:
+@pytest.mark.parametrize("rebinds", [
+    [[OTHER._replace(layer=2)]],
+    [[OTHER]],
+    [[OTHER], [OTHER._replace(layer=2)]],
+    [[FIRE]],
+    [[]],
+], ids=["layer change", "page turn", "page turn and layer change", "falls through", "target removed"])
+def test_a_momentary_press_is_released_on_the_binding_it_was_pressed_on(rebinds: list[list[Binding]]) -> None:
     host = Host([FIRE], Fire=0.0, Other=0.0)
     assert host.send("b1", 1.0) == [Write("a:Fire", 1.0)]
-    assert host.session.relayer([FIRE._replace(target="a:Other", layer=2)], host.read) == [Write("a:Fire", 0.0)]
-    assert host.send("b1", 0.0) == []
-    assert host.send("b1", 1.0) == [Write("a:Other", 1.0)]
+    for bindings in rebinds:
+        host.session.bind(bindings)
+    assert (host.send("b1", 0.0), host.values["a:Other"]) == ([Write("a:Fire", 0.0)], 0.0)
 
 
-def test_a_held_momentary_button_that_falls_through_stays_pressed() -> None:
-    host = Host([FIRE], Fire=0.0)
+def test_the_release_of_a_target_removed_from_the_map_is_skipped() -> None:
+    """The session still releases the removed target; the mapper has no par for it and skips the write."""
+    assert applied([Write("a:Fire", 0.0)], {}, lambda name: None) == ["a:Fire"]
+
+
+def test_the_new_binding_acts_from_its_first_press() -> None:
+    host = Host([FIRE], Fire=0.0, Other=0.0)
     host.drive("b1", 1.0)
-    assert host.session.relayer([FIRE], host.read) == []
-    assert host.drive("b1", 0.0) == [Write("a:Fire", 0.0)]
+    host.session.bind([OTHER])
+    host.drive("b1", 0.0)
+    assert host.drive("b1", 1.0) == [Write("a:Other", 1.0)]
 
 
-def test_a_held_toggle_keeps_its_value_across_a_layer_change() -> None:
+def test_a_release_without_a_press_writes_nothing() -> None:
+    assert Host([FIRE], Fire=1.0).send("b1", 0.0) == []
+
+
+def test_a_toggle_acts_on_its_press_only() -> None:
     toggle = binding("b2", "a:On", "toggle", stepped=True)
     host = Host([toggle], On=0.0, Off=0.0)
     assert host.send("b2", 1.0) == [Write("a:On", 1.0)]
-    assert host.session.relayer([toggle._replace(target="a:Off", layer=2)], host.read) == []
-    assert (host.send("b2", 0.0), host.values["a:On"]) == ([], 1.0)
+    host.session.bind([toggle._replace(target="a:Off", layer=2)])
+    assert (host.send("b2", 0.0), host.values) == ([], {"a:On": 1.0, "a:Off": 0.0})
 
 
 def test_a_state_numbers_the_layer_of_its_binding() -> None:

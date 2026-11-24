@@ -1,10 +1,10 @@
-"""The buttons a session holds down (`docs/layers.md`): the layer each holds (`layer.<n>`) and the bindings its press
-reached. A layer change releases a held button whose bindings differ on the new layer."""
+"""The buttons a session holds down (`docs/layers.md`): the bindings each press reached and the layer each holds
+(`layer.<n>`). A press belongs to the bindings it reached: its release acts on them, whatever the control is bound to
+by then (another page or layer); the new bindings never saw a press and get no release."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.drive import Read, pressed
-from littlelib.midi.mapper.core.events import Input, Write
-from littlelib.midi.mapper.core.params import ACTION, Binding
+from littlelib.midi.mapper.core.events import Input
+from littlelib.midi.mapper.core.params import Binding
 
 
 class Presses:
@@ -13,8 +13,6 @@ class Presses:
         self._holds: dict[str, int] = {}
         # The bindings the press of each held button reached.
         self._down: dict[str, list[Binding]] = {}
-        # Held buttons released by a layer change: their own release writes nothing.
-        self._released: set[str] = set()
 
     @property
     def held(self) -> int:
@@ -24,28 +22,13 @@ class Presses:
     def hold(self, control: str, layer: int) -> None:
         self._holds[control] = layer
 
-    def take(self, event: Input, bindings: list[Binding]) -> bool:
-        """Records a press (with the `bindings` it reaches) or a release of a button. A release ends the hold and the
-        press of the control, whatever it is bound to now. False for a release a layer change took already."""
+    def take(self, event: Input, bindings: list[Binding]) -> list[Binding]:
+        """The bindings a button event acts on. A press acts on `bindings`, the live ones, and records them; a release
+        acts on those its press recorded (none without a press) and ends the hold of the control."""
         if event.relative:
-            return True
+            return bindings
         if event.value > 0:
             self._down[event.control] = bindings
-            return True
+            return bindings
         self._holds.pop(event.control, None)
-        self._down.pop(event.control, None)
-        taken = event.control in self._released
-        self._released.discard(event.control)
-        return not taken
-
-    def released(self, bindings: dict[str, list[Binding]], read: Read) -> list[Write]:
-        """Releases the held buttons whose bindings differ in `bindings` (of another layer): the writes of a release
-        of the bindings their press reached (a momentary binding writes its off value). A button whose binding falls
-        through stays held."""
-        moved = {control: before for control, before in self._down.items() if bindings.get(control, []) != before}
-        for control in moved:
-            del self._down[control]
-        self._released.update(moved)
-        writes = [pressed(Input(control, 0.0), binding, read) for control, before in moved.items()
-                  for binding in before if binding.mode != ACTION]
-        return [write for write in writes if write is not None]
+        return self._down.pop(event.control, [])

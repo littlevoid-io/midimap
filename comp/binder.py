@@ -42,17 +42,13 @@ class Binder(LittleExt):
 
     def Bind(self) -> None:
         """Makes the page of `Page` live on the layer shown: session bindings, control pars, then a flush. Fills
-        `table_bindings`. On another layer a held button whose binding changed is released (`Session.relayer`)."""
+        `table_bindings`."""
         paged, page = self.Map.paged(), self.Map.page()
-        layer, self._layer = self._layer, self.Map.layer()
+        self._layer = self.Map.layer()
         self.Presets.bound()
         fill(self.ownerComp.opex("table_bindings").asType(td.tableDAT), bindingCells(paged))
-        bindings = paged[page - 1]
-        if layer == self._layer:
-            self._hardware.session.bind(bindings)
-        else:
-            applied(self._hardware.session.relayer(bindings, self._read), self.Map.targets, lambda name: None)
-        bindControls(self.ownerComp, self._hardware.controls, bindings, self.Map.targets)
+        self._hardware.session.bind(paged[page - 1])
+        bindControls(self.ownerComp, self._hardware.controls, paged[page - 1], self.Map.targets)
         self._show()
 
     def Receive(self, message: Message) -> None:
