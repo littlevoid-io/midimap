@@ -49,7 +49,6 @@ Intended or accepted behaviour that can surprise, and known issues. Rules: [mapp
 
 ## Known issues
 
-- `Panelurl` can keep its last value after `Panelnetworkaccess` is turned off.
 - Then `evalExpression()` gives `''`; a force cook or a `Panelkey` change updates it.
 - Windows MIDI Services (Windows 11) can rename ports by naming mode: a stored `Inport` / `Outport` goes stale.
 - loopMIDI ports can be missing under Windows MIDI Services ([known issues](https://devblogs.microsoft.com/windows-music-dev/windows-midi-services-rollout-known-issues-and-workarounds)).

@@ -90,8 +90,8 @@ Save `mapper.tox` and `panel/panel.tox` from a development instance of `mapper` 
 6. Clear `table_map`: `Load` fills it with the default rows of the profile.
 7. Set `Presetfolder` to its default `presets`; `Preset` stays empty.
 8. Check: no errors, `Panelurl` empty, default rows in `table_map` and `table_bindings`, `window_qr` and `window_panel` closed, `Changemarks` on, `mousewheel` and `sizefromwindow` of `panel` on.
-9. Save `panel`; then, in one call, clear `table_map` and save `mapper` (saved empty; `Load` refills it a frame later).
-10. Set `Mapfile` back; compare the map file with its copy.
+9. Move the map file out of its folder. Save `panel`; then, in one call: clear `table_map`, set `Mapfile` to its default, save `mapper`, set `Mapfile` empty (saved empty, with the default path; `Load` refills the table a frame later).
+10. Move the map file back; set `Mapfile` back; compare the map file with its copy.
 11. Set `Presetfolder` to the folder without presets, then `Preset` (finds no files, recalls nothing), then `Presetfolder` (current without a recall).
 12. Set the other pars back, also `Changemarks`; pulse `Reload`; open the panel again (`Panelopen`); delete the copy.
 

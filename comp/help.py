@@ -19,7 +19,8 @@ HELP = {
     "Reload": "Read the profile and the map again and restart the device. Plugging a device in or out also restarts "
               "it.",
     "Status": "What the device is doing, or the last table error.",
-    "Mapfile": "The map as a tsv file, kept in step with `table_map`. Empty: the map lives only in `table_map`.",
+    "Mapfile": "The map as a tsv file, kept in step with `table_map`. A relative path starts at the project folder. "
+               "Empty: the map lives only in `table_map`.",
     "Root": "Map targets are paths relative to this COMP.",
     "Page": "The map page in use. One past the last is an empty page to fill.",
     "Layer": "The current layer, shown and edited, on the device too. 1 is the base layer; one past the last is an "

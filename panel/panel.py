@@ -49,7 +49,7 @@ class PanelExt(LittleExt):
                             lambda: ownerComp.opex("webrender").asType(td.webrenderTOP), lambda: ownerComp,
                             sized=lambda size: self.View.painted(size))
         self._rebuild = Rebuild(ownerComp, self._logger, self.Link.send)
-        self.Drags = Drags(self.Link.send, lambda: requireExtension(parent.Mapper, MapperExt))
+        self.Drags = Drags(self.Link.sendPanel, lambda: requireExtension(parent.Mapper, MapperExt))
         self.Mouse = Mouse(ownerComp, self.Link.sendPanel, lambda: parent.Mapper.par.Panelmode.eval() == "perform")
         self.Share = Share(ownerComp, lambda: parent.Mapper.par.Panelurl.eval())
         self._messages = Messages(ownerComp, self.Link.send, self.Send, self.Drags)

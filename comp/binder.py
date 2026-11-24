@@ -33,6 +33,8 @@ class Binder(LittleExt):
         self.Map = Mapping(ownerComp, self.Bind, lambda: self._hardware.session.holds)
         # The layer shown at the last bind, and whether the Shift bindings were live.
         self._lens = (1, False)
+        # The pars of the targets of held buttons: a release writes there, also once the map dropped the target.
+        self._pressed: dict[str, Par] = {}
         self.Edits = Edits(ownerComp, self.Map)
         self.Groups = Groups(ownerComp, self.Map)
         self.Pages = Pages(self.Map)
@@ -45,6 +47,8 @@ class Binder(LittleExt):
     def Bind(self) -> None:
         """Makes the page of `Page` live on the layer shown: session bindings, control pars, then a flush. Fills
         `table_bindings`."""
+        known = self._pressed | self.Map.targets
+        self._pressed = {name: known[name] for name in self._hardware.session.down() if name in known}
         paged, page = self.Map.paged(), self.Map.page()
         self._lens = (self.Map.layer(), self.Map.shifted())
         self.Presets.bound()
@@ -72,7 +76,7 @@ class Binder(LittleExt):
         """The one write entry: values in par units to the targets of the current map, actions through `Undo.commit`
         (`docs/values.md`). No undo step for the values and the layer steps; works without a device. Returns the
         targets skipped."""
-        skipped = applied(results, self.Map.targets, self._act)
+        skipped = applied(results, self._pressed | self.Map.targets, self._act)
         self.Flush()
         return skipped
 

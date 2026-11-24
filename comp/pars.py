@@ -69,6 +69,8 @@ ENABLED = {
 }
 # The default preset folder, relative to the project folder; empty: the project folder.
 PRESET_FOLDER = "presets"
+# The default map file, relative to the project folder.
+MAP_FILE = "presets/_map.tsv"
 # The menus of `Inport` and `Outport`: the MIDI ports TouchDesigner sees, read each time a menu opens.
 PORTS = {"Inport": "tdu.ParMenu(sysinfo.MIDIInputs)", "Outport": "tdu.ParMenu(sysinfo.MIDIOutputs)"}
 
@@ -121,7 +123,8 @@ def _setup(page: Page, ensure: Ensure) -> None:
            help=HELP["Outport"])
     ensure(page, "Reload", "Pulse", startSection=True, help=HELP["Reload"])
     ensure(page, "Status", "String", "", readOnly=True, help=HELP["Status"])
-    ensure(page, "Mapfile", "File", "", label="Map File", help=HELP["Mapfile"])
+    file = ensure(page, "Mapfile", "File", MAP_FILE, label="Map File", help=HELP["Mapfile"])
+    setIfChanged(file, "default", MAP_FILE)
     folder = ensure(page, "Presetfolder", "Folder", PRESET_FOLDER, label="Preset Folder", help=HELP["Presetfolder"])
     setIfChanged(folder, "default", PRESET_FOLDER)
     ensure(page, "Followselection", "Toggle", False, label="Follow Selection", help=HELP["Followselection"])

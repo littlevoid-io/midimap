@@ -15,7 +15,7 @@ Page `Mapper`: primary setup only, in the sections `Device`, `Map`, `Presets`, `
 | `Inport`, `Outport` | MIDI port names (StrMenu of the ports TouchDesigner sees; free text accepted); no MIDI Device Mapper entry needed. Empty `Outport`: no output |
 | `Reload` | Read the tables again and restart the device (under a separator) |
 | `Status` | Device state, or a table error |
-| `Mapfile` | Map table file; relative inside the project folder (forward slashes), else absolute |
+| `Mapfile` | Map table file, default `presets/_map.tsv`; relative inside the project folder (forward slashes), else absolute. Empty: the map lives only in `table_map` |
 | `Presetfolder` | Preset folder; relative as `Mapfile`. Empty: the project folder |
 | `Followselection` | Map the current operator of the network editor (the auto group) |
 | `Followedoperator` | The followed operator (read-only) |

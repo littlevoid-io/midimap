@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 class Drags:
-    """`send` hands a message to the pages; `mapper` returns the extension of the mapper."""
+    """`send` hands a message to the page of the panel (its geometry answers); `mapper` returns the extension of the mapper."""
 
     def __init__(self, send: Callable[[ToPage], None], mapper: Callable[[], MapperExt]):
         self._send = send

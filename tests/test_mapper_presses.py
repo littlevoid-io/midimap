@@ -52,3 +52,12 @@ def test_a_toggle_acts_on_its_press_only() -> None:
     assert host.send("b2", 1.0) == [Write("a:On", 1.0)]
     host.session.bind([toggle._replace(target="a:Off", layer=2)])
     assert (host.send("b2", 0.0), host.values) == ([], {"a:On": 1.0, "a:Off": 0.0})
+
+
+def test_the_session_names_the_targets_of_held_buttons() -> None:
+    host = Host([FIRE], Fire=0.0, Other=0.0)
+    host.send("b1", 1.0)
+    host.session.bind([])
+    assert host.session.down() == {"a:Fire"}
+    host.send("b1", 0.0)
+    assert host.session.down() == set()

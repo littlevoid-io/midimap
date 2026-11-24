@@ -52,7 +52,6 @@ Page, in `web/`:
 - Wrong `Panelurl`: with several network adapters it takes the last address.
 - An icon draws nothing: its name is not in `web/src/icons.ts`.
 - No mouse wheel on the panel: `Mouse Wheel` of the `panel` COMP is off.
-- `Panelurl` stale after `Panelnetworkaccess` off: force-cook `mapper` or change `Panelkey`.
 - Stored `Inport` / `Outport` matches no port: Windows MIDI Services can rename ports; pick it again.
 - Other known issues: [behaviour](docs/behaviour.md#known-issues).
 
@@ -68,6 +67,7 @@ Page, in `web/`:
 - [Panel](docs/panel.md): display, size, selection, tab bar, curve indicator, control tab, drags.
 - [Protocol](docs/protocol.md): messages, panel server, other machines.
 - [Web page](docs/web.md): stack, look, icons.
+- [Web port](docs/web-port.md): options, shared steps, spike, decisions (not built).
 - [Values](docs/values.md): modes, page input, gestures.
 - [Presets](docs/presets.md): live state, files, actions, marks.
 - [Renames](docs/renames.md): target renames in preset files.

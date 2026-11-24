@@ -5,6 +5,7 @@ import { SELECTION } from '../selection'
 import { act, acting } from './panel'
 import { performing } from './mode'
 import { toggleNames } from './names'
+import { tools } from './tools'
 import { keyed } from './preview'
 
 let host: Held = { ctrl: false, shift: false }
@@ -31,14 +32,15 @@ function clipboard(event: KeyboardEvent): void {
   if (key === 'v') return keyed(acting('paste', SELECTION))
   if (performing.value) return
   act('copy', SELECTION)
-  if (key === 'x') act('remove', SELECTION)
+  if (key === 'x' && tools.value.clear) act('remove', SELECTION)
 }
 
-// Outside a text field: Delete or Backspace clears the selected bindings (not in `perform`), `?` shows or hides the
+// Outside a text field: Delete or Backspace clears the selected bindings of the layer shown (not in `perform`), `?` shows or hides the
 // control names, Ctrl or Cmd with C, X or V copies, cuts or pastes (a paste in `perform`: the host refuses it, with a note).
 function pressed(event: KeyboardEvent): void {
   if (event.target instanceof HTMLInputElement) return
-  if ((event.key === 'Delete' || event.key === 'Backspace') && !performing.value) act('remove', SELECTION)
+  const clears = event.key === 'Delete' || event.key === 'Backspace'
+  if (clears && !performing.value && tools.value.clear) act('remove', SELECTION)
   if (event.key === '?') toggleNames()
   clipboard(event)
 }

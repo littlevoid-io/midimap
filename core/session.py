@@ -51,6 +51,10 @@ class Session:
         """The last position each control had at the device."""
         return dict(self._physical)
 
+    def down(self) -> set[str]:
+        """The targets of the buttons held down (`Presses.targets`)."""
+        return self._presses.targets()
+
     def bind(self, bindings: list[Binding]) -> None:
         """Sets the live bindings (one page). Bindings of unknown controls are dropped."""
         self._bindings = {}

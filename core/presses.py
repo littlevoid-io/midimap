@@ -21,3 +21,7 @@ class Presses:
             self._down[event.control] = bindings
             return bindings
         return self._down.pop(event.control, [])
+
+    def targets(self) -> set[str]:
+        """The targets of the bindings held down: a release writes to them, also once the map dropped them."""
+        return {binding.target for bindings in self._down.values() for binding in bindings}

@@ -69,7 +69,7 @@ flowchart TD
 - A layer change, a shift or a page turn writes nothing for held buttons.
 - The physical release acts on the bindings of the press: a momentary one writes its off value there.
 - The binding the control has at release gets no release: it never saw a press.
-- Target removed from the map while held: the release write is skipped; the par keeps its pressed value.
+- Target removed from the map while held: the release still writes its off value to the par.
 - Toggles act on press only. A release without a recorded press (a new session) writes nothing.
 - Holds: each release ends its own hold, whatever the control is bound to by then, in any order.
 - Holds live in the session: a new session (profile load) forgets them; `Layer` stays.
@@ -120,5 +120,5 @@ flowchart TD
 ## Known behaviour
 
 - A par an operator gets while another layer is shown does not join its group.
-- A dimmed binding's name still drags; the move changes nothing on the layer shown.
+- A dimmed binding does not drag (cell or name), and Delete and cut leave it.
 - `+` during a hold picks the new layer; the release then shows it, as the current layer.
