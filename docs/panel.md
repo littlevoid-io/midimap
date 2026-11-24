@@ -137,7 +137,10 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - A fader waiting for takeover has the travel left outlined.
 - The value hover adds a virtual knob on encoders and faders ([Hover](#hover)).
 - Fader positions survive map changes. An encoder the host sets (XL3) has no indicator.
-- An unbound control that moves shows its position in a neutral tone; the glow fades in 1.8 s.
+- An unbound encoder or fader that moves shows its position in a neutral tone; the glow fades in 1.8 s.
+- An unbound button pressed at the device lights in that tone while held; it fades out 240 ms after release.
+- That light ends at the physical release, also after a layer change or page turn bound the control.
+- A page press of an unbound cell lights nothing: only the press fill shows.
 
 ## Selection
 

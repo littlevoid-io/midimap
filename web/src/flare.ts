@@ -1,10 +1,14 @@
 // The glow of a light rises when its value changes, then fades back: `--flare` (registered in `lights.css`) runs from
-// 1 to 0 on the element. A touch of a control without a binding also runs `--touch`, which holds its neutral light
-// and fades it out with the tail of the glow.
+// 1 to 0 on the element. A touch of an encoder or a fader without a binding also runs `--touch`, which holds its
+// neutral light and fades it out with the tail of the glow. A button without a binding sets `--touch` by CSS while
+// held, and its glow follows it (`.held`, `ControlCell.css`).
 import { watch, type Ref, type WatchSource } from 'vue'
 
 // ms of the tail of the glow.
 export const TAIL = 1800
+// ms a button without a binding stays touched after its release: the fade out of its light, `--press-out` of
+// `lights.css`.
+export const RELEASE = 240
 const KEYFRAMES = [{ '--flare': 1 }, { '--flare': 0 }]
 // A quick rise is in the first frame; the tail eases out slowly.
 const TIMING = { duration: TAIL, easing: 'cubic-bezier(0.25, 0.5, 0.3, 1)' }
