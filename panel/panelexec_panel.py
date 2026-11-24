@@ -6,15 +6,25 @@ from littlelib.utils.extensions.extensions import requireExtension
 # Where the cursor of the page goes when it left the panel: its top left pixel, which holds nothing. What it hovered
 # is released (a point outside the page is not passed on).
 REST = (0.0, 1.0)
+# The size of the panel's window.
+SIZE = ("screenw", "screenh")
 
 
 def onValueChange(panelValue: PanelValue, prev: float) -> None:
+    """The panel was resized: the page gets its new size (`size.py`). Else the mouse (`_mouse`)."""
+    panel = requireExtension(parent.Panel, PanelExt)
+    if panelValue.name in SIZE:
+        panel.Resize.changed()
+    else:
+        _mouse(panel, panelValue)
+
+
+def _mouse(panel: PanelExt, panelValue: PanelValue) -> None:
     """The cursor of a drag over the panel moved, the wheel turned, or the cursor over the panel or its left button
     changed: the page gets the drag position, the wheel, and of the mouse every move over the panel (the button held
     or not; held, also beyond the panel: `u`, `v`), the press and the release. The link shows the page's cursor while
     the pointer is inside."""
     values = panelValue.owner.asType(containerCOMP).panel
-    panel = requireExtension(parent.Panel, PanelExt)
     panel.Link.inside(bool(values.inside.val))
     held = bool(values.lselect.val)
     if panelValue.name.startswith("dragroll"):

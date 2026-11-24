@@ -16,16 +16,20 @@ if TYPE_CHECKING:
 PANEL_PAGE = "Panel"
 # The pars of the section `Panel` of page `Mapper`.
 START_PARS = ("Panelactive", "Panelopen", "Panelshowqrcode")
-# The pars of page `Panel` in order: the panel, the section `Access` (key and network) under its header, the rebuild.
+# The pars of page `Panel` in order: the panel, its opening size, the section `Access` (key and network) under its
+# header, the rebuild.
 ACCESS_PARS = ("Panelkeyrequired", "Panelkey", "Panelnetworkaccess", "Panelurl")
-PANEL_PARS = ("Panelmode", "Paneldriveinedit", "Panelhardwarepositions", "Panelport", "Accesshead", *ACCESS_PARS,
-              "Rebuildpanel")
+PANEL_PARS = ("Panelmode", "Paneldriveinedit", "Panelhardwarepositions", "Panelport", "Panelwidth", "Panelheight",
+              "Accesshead", *ACCESS_PARS, "Rebuildpanel")
+# The size a closed panel opens at, in panel units, and the least one.
+OPEN_SIZE = (1100, 600)
+SMALLEST = 200
 # Pars that are greyed out while their expression is false: they do nothing then.
 ACTIVE = "me.par.Panelactive"
 NETWORK = f"{ACTIVE} and me.par.Panelnetworkaccess"
 PANEL_ENABLED = {
-    **dict.fromkeys(("Panelmode", "Panelhardwarepositions", "Panelopen", "Panelkeyrequired", "Panelnetworkaccess",
-                     "Rebuildpanel"), ACTIVE),
+    **dict.fromkeys(("Panelmode", "Panelhardwarepositions", "Panelopen", "Panelwidth", "Panelheight",
+                     "Panelkeyrequired", "Panelnetworkaccess", "Rebuildpanel"), ACTIVE),
     "Paneldriveinedit": f"{ACTIVE} and me.par.Panelmode == 'edit'",
     "Panelkey": f"{ACTIVE} and me.par.Panelkeyrequired",
     "Panelurl": NETWORK,
@@ -49,8 +53,8 @@ def startPanel(page: Page, ensure: Ensure) -> None:
 
 
 def buildPanel(params: ParamManager) -> None:
-    """Page `Panel`: the mode and port, the section `Access`, then the rebuild. The page title names the panel: no
-    header."""
+    """Page `Panel`: the mode and port, the opening size, the section `Access`, then the rebuild. The page title names
+    the panel: no header."""
     page = params.ensurePage(PANEL_PAGE, setToCurrent=False)
     ensure = params.ensureParameter
     ensure(page, "Panelmode", "Menu", MODES[0], label="Mode", menuNames=list(MODES),
@@ -60,9 +64,18 @@ def buildPanel(params: ParamManager) -> None:
            help=HELP["Panelhardwarepositions"])
     ensure(page, "Panelport", "Int", 9981, label="Port", min=1024, max=65535, clampMin=True, clampMax=True,
            help=HELP["Panelport"])
+    _size(page, ensure)
     _access(page, ensure)
     ensure(page, "Rebuildpanel", "Pulse", label="Rebuild Panel", startSection=True, help=HELP["Rebuildpanel"])
     sortPage(page, *PANEL_PARS)
+
+
+def _size(page: Page, ensure: Ensure) -> None:
+    """The size the panel opens at, under a separator."""
+    ensure(page, "Panelwidth", "Int", OPEN_SIZE[0], label="Width", min=SMALLEST, clampMin=True, normMin=SMALLEST,
+           normMax=3840, startSection=True, help=HELP["Panelwidth"])
+    ensure(page, "Panelheight", "Int", OPEN_SIZE[1], label="Height", min=SMALLEST, clampMin=True, normMin=SMALLEST,
+           normMax=2160, help=HELP["Panelheight"])
 
 
 def _access(page: Page, ensure: Ensure) -> None:
