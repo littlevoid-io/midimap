@@ -22,8 +22,8 @@ HELP = {
     "Mapfile": "The map as a tsv file, kept in step with `table_map`. Empty: the map lives only in `table_map`.",
     "Root": "Map targets are paths relative to this COMP.",
     "Page": "The map page in use. One past the last is an empty page to fill.",
-    "Layer": "The layer shown and edited, on the device too. Empty: the base layer. A layer held at the device is "
-             "shown while held. A new name starts a new layer.",
+    "Layer": "The layer shown and edited, on the device too. 1 is the base layer; one past the last is an empty layer "
+             "to fill. A layer held at the device is shown while held.",
     "Pages": "Number of pages, the empty page included while it is shown.",
     "Unbound": "Map targets that bind nothing: not found below `Root`, or an action on an encoder or a fader.",
     "Builtinpars": "On: followed and dropped operators also map built-in pars, except the pages every operator of the "

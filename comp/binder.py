@@ -31,7 +31,7 @@ class Binder(LittleExt):
         self._hardware = Hardware(ownerComp, self._params)
         self.Map = Mapping(ownerComp, self.Bind, lambda: self._hardware.session.held)
         # The layer shown at the last bind.
-        self._layer = ""
+        self._layer = 1
         self.Edits = Edits(ownerComp, self.Map)
         self.Groups = Groups(ownerComp, self.Map)
         self.Pages = Pages(self.Map)
@@ -42,13 +42,17 @@ class Binder(LittleExt):
 
     def Bind(self) -> None:
         """Makes the page of `Page` live on the layer shown: session bindings, control pars, then a flush. Fills
-        `table_bindings`."""
+        `table_bindings`. On another layer a held button whose binding changed is released (`Session.relayer`)."""
         paged, page = self.Map.paged(), self.Map.page()
-        self._layer = self.Map.layer()
+        layer, self._layer = self._layer, self.Map.layer()
         self.Presets.bound()
         fill(self.ownerComp.opex("table_bindings").asType(td.tableDAT), bindingCells(paged))
-        self._hardware.session.bind(paged[page - 1])
-        bindControls(self.ownerComp, self._hardware.controls, paged[page - 1], self.Map.targets)
+        bindings = paged[page - 1]
+        if layer == self._layer:
+            self._hardware.session.bind(bindings)
+        else:
+            applied(self._hardware.session.relayer(bindings, self._read), self.Map.targets, lambda name: None)
+        bindControls(self.ownerComp, self._hardware.controls, bindings, self.Map.targets)
         self._show()
 
     def Receive(self, message: Message) -> None:

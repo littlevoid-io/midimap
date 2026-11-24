@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from littlelib.midi.mapper.core.actions import ACTIONS, actionLabel, isAction
+from littlelib.midi.mapper.core.actions import ACTIONS, NUMBER, actionLabel, isAction
 from littlelib.midi.mapper.core.tables import DEFAULT, body
 
 PROFILE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "col", "source", "index", "width", "height", "join",
@@ -21,7 +21,7 @@ RANGE = re.compile(r"\[(\d+)-(\d+)\]")
 # MIDI In channel names: `ch16ctrl13` (controller), `ch10n37` (note).
 SOURCE = re.compile(r"ch(\d+)(ctrl|n)(\d+)$")
 CONTROLLER, NOTE_ON, NOTE_OFF = 0xB0, 0x90, 0x80
-# Between the layer and the target of a default on a layer: `shift=page.first`.
+# Between the layer and the target of a default on a layer: `2=page.first`.
 LAYERED = "="
 
 
@@ -45,9 +45,9 @@ class Control:
     icon: str = ""
     # Width on the map in px when it is narrower than its grid cells (a square button); 0: its cells.
     size: int = 0
-    # Default bindings (`core/defaults.py`) as (layer, target); layer empty: the base layer. A new map binds each on
-    # every page of its layer.
-    defaults: tuple[tuple[str, str], ...] = ()
+    # Default bindings (`core/defaults.py`) as (layer, target); layer 1: the base layer. A new map binds each on every
+    # page of its layer.
+    defaults: tuple[tuple[int, str], ...] = ()
 
 
 def parseProfile(cells: list[list[str]]) -> list[Control]:
@@ -119,14 +119,14 @@ def _control(lineNumber: int, values: list[str]) -> Control:
                    _defaults(lineNumber, default))
 
 
-def _defaults(lineNumber: int, cell: str) -> tuple[tuple[str, str], ...]:
-    """The defaults of a `default` cell: entries separated by spaces, `<target>` on the base layer, `<layer>=<target>`
-    on a layer. Raises on a target that is neither a parameter nor an action, or a layer named twice."""
+def _defaults(lineNumber: int, cell: str) -> tuple[tuple[int, str], ...]:
+    """The defaults of a `default` cell: entries separated by spaces, `<target>` on layer 1, `<n>=<target>` on layer
+    `n`. Raises on a layer that is no number from 1, a target that is no parameter or action, a layer twice."""
     entries = [] if cell == DEFAULT else [entry.rpartition(LAYERED) for entry in cell.split()]
-    pairs = tuple((layer, target) for layer, _, target in entries)
-    wrong = [target for _, target in pairs if isAction(target) and not actionLabel(target)]
+    pairs = tuple((int(layer) if NUMBER.match(layer) else 0 if layer else 1, target) for layer, _, target in entries)
+    wrong = [target for layer, target in pairs if not layer or (isAction(target) and not actionLabel(target))]
     if wrong:
-        rule = "a parameter (owner:name) or one of"
+        rule = "on a layer from 1 (`2=page.first`), a parameter (owner:name) or one of"
         raise ValueError(f"profile line {lineNumber}: default {wrong[0]!r} is not {rule} {tuple(ACTIONS)}")
     if len({layer for layer, _ in pairs}) < len(pairs):
         raise ValueError(f"profile line {lineNumber}: default {cell!r} names a layer twice")

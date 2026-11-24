@@ -6,7 +6,7 @@ export type Binding = Pick<ControlState, 'label' | 'type'> & Partial<ControlStat
 
 function control(name: string, layout: Layout): ControlState {
   const place = { width: 1, height: 1, join: '', legend: '', icon: '', size: 0 }
-  const binding = { target: '', label: '', text: '', position: null, color: null, group: '', auto: false, layer: '' }
+  const binding = { target: '', label: '', text: '', position: null, color: null, group: '', auto: false, layer: 1 }
   const light = { pinned: false, curve: '', type: '', steps: 0, index: null, origin: null }
   const device = { physical: null, pickup: false, changed: false, warning: '' }
   return { control: name, ...place, ...binding, ...light, ...device, ...layout }

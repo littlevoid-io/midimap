@@ -1,15 +1,22 @@
-// The layers of the map: the one shown, the one held at the device, the named ones, and the pick (`Layer` of the
+// The layers of the map: the one shown, the one held at the device, the layers to show, and the pick (`Layer` of the
 // host). The host holds them, so every page shows the same.
 import { computed } from 'vue'
-import { shownOf } from '../layers'
+import { layersOf, shownOf } from '../layers'
 import { send } from './host'
 import { snapshot } from './panel'
 
 export const shown = computed(() => shownOf(snapshot.value))
-export const held = computed(() => snapshot.value?.held ?? '')
-export const layers = computed(() => snapshot.value?.layers ?? [])
+export const held = computed(() => snapshot.value?.held ?? 0)
+export const layers = computed(() => layersOf(snapshot.value))
+// The layer shown is past the last layer with rows: kept once it gets a binding.
+export const draft = computed(() => shown.value > (snapshot.value?.layers ?? 1))
 
-// Shows and edits the layer `name`, on the device too; empty: the base layer.
-export function pickLayer(name: string): void {
-  send({ type: 'layer', name })
+// Shows and edits layer `layer`, on the device too.
+export function pickLayer(layer: number): void {
+  send({ type: 'layer', layer })
+}
+
+// A new layer is the one after the last layer with rows: it is shown, and kept once it gets a binding.
+export function addLayer(): void {
+  pickLayer((snapshot.value?.layers ?? 1) + 1)
 }

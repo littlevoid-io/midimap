@@ -13,9 +13,10 @@ LIVE = "Live"
 Lines = tuple[str, str, str]
 
 
-def titleLines(preset: str, rows: list[Row], groups: list[Group], page: int, layer: str = "") -> Lines:
-    """The preset (empty: `LIVE`), `Page <page> / <pages>`, and the layer shown (none on the base layer) with the page
-    note. The page count includes the page shown, which can be the draft page after the last one."""
+def titleLines(preset: str, rows: list[Row], groups: list[Group], page: int, layer: int = 1) -> Lines:
+    """The preset (empty: `LIVE`), `Page <page> / <pages>`, and `Layer <n>` (none on layer 1) with the page note. The
+    page count includes the page shown, which can be the draft page after the last one."""
     pages = max(pageCount(rows + [row for group in groups for row in group.rows]), page)
-    note = " ".join(part for part in (layer, pageNote(rows, groups, page, layer)) if part)
+    shown = f"Layer {layer}" if layer > 1 else ""
+    note = " ".join(part for part in (shown, pageNote(rows, groups, page, layer)) if part)
     return preset or LIVE, f"Page {page} / {pages}", note

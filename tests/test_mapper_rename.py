@@ -84,7 +84,7 @@ class Mapper(Operator):
     def __init__(self, root: Root, table: Table):
         super().__init__("/mapper")
         self.par = SimpleNamespace(Root=SimpleNamespace(eval=lambda: root), Followclosegaps=SimpleNamespace(eval=lambda: 0),
-                                   Layer=SimpleNamespace(eval=lambda: ""))
+                                   Layer=SimpleNamespace(eval=lambda: 1))
         self.table = table
 
     def opex(self, name: str) -> Table:
@@ -100,7 +100,7 @@ def world(monkeypatch: pytest.MonkeyPatch) -> tuple[Mapping, Operator, Table]:
     geo, noise = Operator("/project/geo1", ("Tx", "Ty")), Operator("/project/noise1", ("Amp",))
     rows = [Row("k1", "geo1:Tx", group="geo1"), Row("k2", "geo1:Ty", group="geo1"), Row("k3", "noise1:Amp")]
     table = Table(toCells(rows))
-    mapping = Mapping(cast("COMP", Mapper(Root("/project", [geo, noise]), table)), lambda: None, lambda: "")
+    mapping = Mapping(cast("COMP", Mapper(Root("/project", [geo, noise]), table)), lambda: None, lambda: 0)
     mapping.load([])
     mapping.resolve()
     return mapping, geo, table
@@ -161,10 +161,9 @@ def test_a_new_map_gets_the_default_rows_of_the_profile(world: tuple[Mapping, Op
     mapping, _, table = world
     table.lines = []
     mapping.load(lcxl3())
-    base = ["solo", "mute", "pageup", "pagedown", "shift"]
-    assert [row.control for row in mapping.rows] == base
-    assert within(mapping.all, "shift") == [Row("pageup", "page.first"), Row("pagedown", "page.last")]
-    assert len(mapping.all) == 7
+    assert mapping.rows == [Row("pageup", "page.previous"), Row("pagedown", "page.next"), Row("shift", "layer.2")]
+    assert within(mapping.all, 2) == [Row("pageup", "page.first"), Row("pagedown", "page.last")]
+    assert len(mapping.all) == 5
     table.lines = [[Cell(name) for name in MAP_COLUMNS]]
     mapping.load(lcxl3())
     assert mapping.all == []

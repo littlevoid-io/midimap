@@ -13,11 +13,11 @@ def defaults(controls: Iterable[Control]) -> list[Row]:
     return [Row(control.name, target, layer=layer) for control in controls for layer, target in control.defaults]
 
 
-def restored(rows: list[Row], controls: Iterable[Control], names: Iterable[str], layer: str = "") -> list[Row]:
-    """`rows` (of one layer, without their layer cell) with each control of `names` that has a default on `layer`
-    bound to it on every page, in place of its rows. A control at its default and a pinned control keep their rows."""
+def restored(rows: list[Row], controls: Iterable[Control], names: Iterable[str], layer: int = 1) -> list[Row]:
+    """`rows` (of one layer, as rows of layer 1) with each control of `names` that has a default on `layer` bound to
+    it on every page, in place of its rows. A control at its default and a pinned control keep their rows."""
     picked = set(names)
-    own = [row._replace(layer="") for row in defaults(controls) if row.layer == layer and row.control in picked]
+    own = [row._replace(layer=1) for row in defaults(controls) if row.layer == layer and row.control in picked]
     wanted = [row for row in own if not _kept(rows, row)]
     changed = {row.control for row in wanted}
     return [row for row in rows if row.control not in changed] + wanted

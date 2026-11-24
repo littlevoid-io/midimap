@@ -1,83 +1,112 @@
-"""Mapper layers (`docs/layers.md`): the rows of one layer, merged back, the named layers, the live rows of a layer
-and the holds of the session."""
+"""Mapper layers (`docs/layers.md`): the rows of one layer, merged back, the number of layers, the live rows of a
+layer, holds, and buttons held across a layer change."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.actions import actionLabel, layerName
+from littlelib.midi.mapper.core.actions import actionLabel, layerNumber
 from littlelib.midi.mapper.core.automap import Group
-from littlelib.midi.mapper.core.layers import joined, layerNames, within
+from littlelib.midi.mapper.core.events import Write
+from littlelib.midi.mapper.core.layers import joined, layerCount, within
 from littlelib.midi.mapper.core.pages import composed, pageNote
 from littlelib.midi.mapper.core.params import ACTION
-from littlelib.midi.mapper.core.rows import Row
-from mapper_helpers import Host, binding, lcxl3
+from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
+from mapper_helpers import Host, binding
 
-ROWS = [Row("k1", "a:X"), Row("b1", "layer.shift"), Row("k1", "a:Y", layer="shift"), Row("k2", "a:Z", 2, layer="fx")]
-
-
-def test_a_layer_action_holds_the_layer_it_names() -> None:
-    assert (layerName("layer.shift"), actionLabel("layer.shift")) == ("shift", "Hold shift")
-    assert (layerName("page.next"), layerName("layer.x:Y")) == ("", "")
+ROWS = [Row("k1", "a:X"), Row("b1", "layer.2"), Row("k1", "a:Y", layer=2), Row("k2", "a:Z", 2, layer=3)]
+FIRE = binding("b1", "a:Fire", "pulse", stepped=True)
 
 
-def test_an_edit_sees_the_rows_of_its_layer_without_the_layer_cell() -> None:
-    assert within(ROWS, "") == ROWS[:2]
-    assert within(ROWS, "shift") == [Row("k1", "a:Y")]
+def test_a_layer_action_holds_the_layer_it_numbers() -> None:
+    assert (layerNumber("layer.2"), actionLabel("layer.2")) == (2, "Hold layer 2")
+    assert [layerNumber(target) for target in ("layer.0", "layer.02", "layer.x", "page.next")] == [0, 0, 0, 0]
+
+
+def test_the_layer_cell_is_a_number_from_1_and_1_is_written_as_the_default() -> None:
+    cells = toCells(ROWS)
+    assert [(len(line), line[-1]) for line in cells[1:]] == [(2, "a:X"), (2, "layer.2"), (12, "2"), (12, "3")]
+    assert parseMap(cells) == ROWS
+    assert parseMap([["control", "target", "page", "mode", "min", "max", "curve", "label", "color", "group", "pin",
+                      "layer"], ["k1", "a:X", *["-"] * 9, "1"]]) == [Row("k1", "a:X")]
+
+
+def test_an_edit_sees_the_rows_of_its_layer_as_rows_of_layer_1() -> None:
+    assert within(ROWS, 1) == ROWS[:2]
+    assert within(ROWS, 2) == [Row("k1", "a:Y")]
 
 
 def test_edited_rows_replace_those_of_their_layer_only() -> None:
-    edited = joined(ROWS, [Row("k3", "a:W")], "shift")
-    assert edited == [*ROWS[:2], Row("k3", "a:W", layer="shift"), ROWS[3]]
-    assert joined(ROWS, [Row("k4", "a:V")], "") == [Row("k4", "a:V"), *ROWS[2:]]
-    assert joined(ROWS, [Row("k4", "a:V")], "new") == [*ROWS, Row("k4", "a:V", layer="new")]
+    assert joined(ROWS, [Row("k3", "a:W")], 2) == [*ROWS[:2], Row("k3", "a:W", layer=2), ROWS[3]]
+    assert joined(ROWS, [Row("k4", "a:V")], 1) == [Row("k4", "a:V"), *ROWS[2:]]
+    assert joined(ROWS, [Row("k4", "a:V")], 4) == [*ROWS, Row("k4", "a:V", layer=4)]
 
 
-def test_the_named_layers_come_from_the_profile_the_rows_and_the_pick() -> None:
-    assert layerNames(lcxl3(), []) == ["solo", "mute", "shift"]
-    assert layerNames([], ROWS) == ["shift", "fx"]
-    assert layerNames([], ROWS, "fx") == ["shift", "fx"]
-    assert layerNames([], [], "new") == ["new"]
+def test_the_layer_count_is_the_highest_layer_a_row_is_on() -> None:
+    assert (layerCount([]), layerCount(ROWS[:2]), layerCount(ROWS)) == (1, 1, 3)
 
 
 def test_a_layer_row_replaces_the_base_binding_of_its_control_only() -> None:
-    live = composed(ROWS, [], 1, "shift")
-    assert [row for row, _ in live] == [ROWS[1], ROWS[2]]
+    assert [row for row, _ in composed(ROWS, [], 1, 2)] == [ROWS[1], ROWS[2]]
     assert [row for row, _ in composed(ROWS, [], 1)] == ROWS[:2]
-    assert [row for row, _ in composed(ROWS, [], 2, "fx")] == [ROWS[0], ROWS[1], ROWS[3]]
+    assert [row for row, _ in composed(ROWS, [], 2, 3)] == [ROWS[0], ROWS[1], ROWS[3]]
 
 
 def test_a_page_row_of_a_layer_replaces_its_every_page_row() -> None:
-    rows = [Row("k1", "a:X", layer="fx"), Row("k1", "a:Y", 2, layer="fx")]
-    assert [row.target for row, _ in composed(rows, [], 1, "fx")] == ["a:X"]
-    assert [row.target for row, _ in composed(rows, [], 2, "fx")] == ["a:Y"]
+    rows = [Row("k1", "a:X", layer=2), Row("k1", "a:Y", 2, layer=2)]
+    assert [row.target for row, _ in composed(rows, [], 1, 2)] == ["a:X"]
+    assert [row.target for row, _ in composed(rows, [], 2, 2)] == ["a:Y"]
 
 
 def test_the_auto_group_falls_through_to_a_layer() -> None:
     group = Group("a", "k1", 1, (Row("k1", "a:X", 1), Row("k2", "a:Y", 1)))
-    live = composed([Row("k1", "b:X", layer="fx")], [group], 1, "fx")
+    live = composed([Row("k1", "b:X", layer=2)], [group], 1, 2)
     assert [(row.target, auto) for row, auto in live] == [("a:Y", True), ("b:X", False)]
 
 
 def test_a_layer_counts_as_empty_without_a_parameter_binding() -> None:
-    rows = [Row("b1", "layer.shift"), Row("k1", "a:X", 2), Row("b1", "page.first", layer="shift")]
-    assert [pageNote(rows, [], 1, layer) for layer in ("", "shift")] == ["Empty", "Empty"]
-    assert pageNote(rows, [], 2, "shift") == ""
+    rows = [Row("b1", "layer.2"), Row("k1", "a:X", 2), Row("b1", "page.first", layer=2)]
+    assert [pageNote(rows, [], 1, layer) for layer in (1, 2)] == ["Empty", "Empty"]
+    assert pageNote(rows, [], 2, 2) == ""
 
 
-def test_a_hold_lasts_while_its_button_is_pressed_and_runs_no_action() -> None:
-    host = Host([binding("shift", "layer.shift", ACTION), binding("solo", "layer.solo", ACTION)])
-    assert (host.drive("shift", 1.0), host.session.held) == ([], "shift")
+def test_holds_end_with_their_own_release_in_any_order() -> None:
+    host = Host([binding("shift", "layer.2", ACTION), binding("solo", "layer.3", ACTION)])
+    assert (host.drive("shift", 1.0), host.session.held) == ([], 2)
     host.drive("solo", 1.0)
-    assert host.session.held == "solo"
+    held = [host.session.held]
+    host.drive("shift", 0.0)
+    held.append(host.session.held)
     host.drive("solo", 0.0)
-    assert host.session.held == "shift"
+    assert [*held, host.session.held] == [3, 3, 0]
 
 
 def test_a_release_ends_the_hold_whatever_the_button_is_bound_to_now() -> None:
-    host = Host([binding("shift", "layer.shift", ACTION)])
+    host = Host([binding("shift", "layer.2", ACTION)])
     host.send("shift", 1.0)
     host.session.bind([binding("shift", "page.first", ACTION)])
-    assert (host.send("shift", 0.0), host.session.held) == ([], "")
+    assert (host.send("shift", 0.0), host.session.held) == ([], 0)
 
 
-def test_a_state_names_the_layer_of_its_binding() -> None:
-    layered = binding()._replace(layer="shift")
-    assert Host([layered], X=0.0).state("k1").layer == "shift"
+def test_a_held_momentary_button_bound_otherwise_on_the_new_layer_is_released_once() -> None:
+    host = Host([FIRE], Fire=0.0, Other=0.0)
+    assert host.send("b1", 1.0) == [Write("a:Fire", 1.0)]
+    assert host.session.relayer([FIRE._replace(target="a:Other", layer=2)], host.read) == [Write("a:Fire", 0.0)]
+    assert host.send("b1", 0.0) == []
+    assert host.send("b1", 1.0) == [Write("a:Other", 1.0)]
+
+
+def test_a_held_momentary_button_that_falls_through_stays_pressed() -> None:
+    host = Host([FIRE], Fire=0.0)
+    host.drive("b1", 1.0)
+    assert host.session.relayer([FIRE], host.read) == []
+    assert host.drive("b1", 0.0) == [Write("a:Fire", 0.0)]
+
+
+def test_a_held_toggle_keeps_its_value_across_a_layer_change() -> None:
+    toggle = binding("b2", "a:On", "toggle", stepped=True)
+    host = Host([toggle], On=0.0, Off=0.0)
+    assert host.send("b2", 1.0) == [Write("a:On", 1.0)]
+    assert host.session.relayer([toggle._replace(target="a:Off", layer=2)], host.read) == []
+    assert (host.send("b2", 0.0), host.values["a:On"]) == ([], 1.0)
+
+
+def test_a_state_numbers_the_layer_of_its_binding() -> None:
+    assert Host([binding()._replace(layer=2)], X=0.0).state("k1").layer == 2

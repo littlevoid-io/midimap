@@ -57,14 +57,14 @@ def refused(mapping: Mapping, note: str) -> Plan:
     return Plan("", before, before, note=note)
 
 
-def changed(planned: Plan | None, page: int, layer: str = "") -> list[Change]:
+def changed(planned: Plan | None, page: int, layer: int = 1) -> list[Change]:
     """What `planned` would change on `page` of `layer`, per control (None: nothing)."""
     if planned is None:
         return []
     return changes(_live(planned.before, page, layer), _live(planned.after, page, layer))
 
 
-def _live(state: State, page: int, layer: str) -> Live:
+def _live(state: State, page: int, layer: int) -> Live:
     """The live rows of `page` on `layer` in `state`."""
     rows, (group, _) = state
     return composed(rows, [] if group is None else [group], page, layer)

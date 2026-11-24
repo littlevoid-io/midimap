@@ -5,16 +5,16 @@ k[17-24]	encoder	3	[3-10]	ch16ctrl[29-36]	[29-36]
 s[1-8]	fader	4	[3-10]	ch16ctrl[5-12]	[5-12]	1	4
 b[1-8]	button	8	[3-10]	ch1ctrl[37-44]	[37-44]	-	-	row8
 b[9-16]	button	9	[3-10]	ch1ctrl[45-52]	[45-52]	-	-	row9
-solo	button	8	1	ch1ctrl65	65	-	-	row8	Solo / Arm	-	-	layer.solo
-mute	button	9	1	ch1ctrl66	66	-	-	row9	Mute / Select	-	-	layer.mute
+solo	button	8	1	ch1ctrl65	65	-	-	row8	Solo / Arm
+mute	button	9	1	ch1ctrl66	66	-	-	row9	Mute / Select
 gap	space	9	2	-	-	-	-	row9	-	-	40
-pageup	button	2	1	ch1ctrl106	106	-	-	page	Page	chevron-up	-	page.previous shift=page.first
-pagedown	button	2	2	ch1ctrl107	107	-	-	page	-	chevron-down	-	page.next shift=page.last
+pageup	button	2	1	ch1ctrl106	106	-	-	page	Page	chevron-up	-	page.previous 2=page.first
+pagedown	button	2	2	ch1ctrl107	107	-	-	page	-	chevron-down	-	page.next 2=page.last
 trackleft	button	3	1	ch1ctrl103	103	-	-	track	Track	chevron-left
 trackright	button	3	2	ch1ctrl102	102	-	-	track	-	chevron-right
 record	button	4	1	ch1ctrl118	118	2	1	transport	-	circle
 play	button	5	1	ch1ctrl116	116	2	1	transport	-	play
-shift	button	6	1	ch7ctrl63	-	2	1	shift	Shift	-	-	layer.shift
+shift	button	6	1	ch7ctrl63	-	2	1	shift	Shift	-	-	layer.2
 novation	button	8	2	ch1ctrl104	-	-	-	row8	-	square	40
 display	display	1	1	-	-	2	1
 mode	fixed	7	1	-	-	2	1	shift	Mode

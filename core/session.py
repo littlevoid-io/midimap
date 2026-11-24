@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from littlelib.midi.mapper.core.actions import layerName
+from littlelib.midi.mapper.core.actions import layerNumber
 from littlelib.midi.mapper.core.drive import (
     Read,
     acted,
@@ -18,6 +18,7 @@ from littlelib.midi.mapper.core.drive import (
 from littlelib.midi.mapper.core.events import Action, Input, State, Write
 from littlelib.midi.mapper.core.lights import light
 from littlelib.midi.mapper.core.params import ACTION, Binding, tint
+from littlelib.midi.mapper.core.presses import Presses
 from littlelib.midi.mapper.core.profile import Control
 from littlelib.midi.mapper.core.values import held, isOn, nearest, valueText
 
@@ -40,8 +41,7 @@ class Session:
         # Position per (control, target), and the last position each control had at the device.
         self._positions: dict[tuple[str, str], float] = {}
         self._physical = {name: at for name, at in (physical or {}).items() if self._kinds.get(name) in KEPT}
-        # The layer each pressed control holds (`layer.<name>`), in the order they were pressed.
-        self._holds: dict[str, str] = {}
+        self._presses = Presses()
 
     @property
     def physical(self) -> dict[str, float]:
@@ -49,9 +49,9 @@ class Session:
         return dict(self._physical)
 
     @property
-    def held(self) -> str:
-        """The layer held at the device: of the control pressed last that holds one; empty: none."""
-        return next(reversed(self._holds.values()), "")
+    def held(self) -> int:
+        """The layer held at the device (`Presses.held`); 0: none."""
+        return self._presses.held
 
     def bind(self, bindings: list[Binding]) -> None:
         """Sets the live bindings (one page). Bindings of unknown controls are dropped."""
@@ -59,6 +59,13 @@ class Session:
         for binding in bindings:
             if binding.control in self._kinds:
                 self._bindings.setdefault(binding.control, []).append(binding)
+
+    def relayer(self, bindings: list[Binding], read: Read) -> list[Write]:
+        """Sets the live bindings of another layer (`bind`). A held button whose bindings differ there is released:
+        a binding that writes on release (momentary) writes its off value now, and the later release writes nothing.
+        Toggles and the other controls keep their state."""
+        self.bind(bindings)
+        return self._presses.released(self._bindings, read)
 
     def input(self, event: Input, read: Read) -> list[Write | Action]:
         """Writes and actions of one control event; empty for an unbound control or a fader waiting for pickup."""
@@ -78,21 +85,19 @@ class Session:
 
     def syncs(self, states: list[State]) -> list[tuple[str, float]]:
         """Encoders whose device position differs from their state, as (control, position); they count as sent."""
-        moves = []
-        for state in states:
-            if state.position is None or self._kinds[state.control] != "encoder":
-                continue
-            if nearest(state.position / STEP) != nearest(self._physical.get(state.control, -1.0) / STEP):
-                self._physical[state.control] = state.position
-                moves.append((state.control, state.position))
+        encoders = [(state.control, state.position) for state in states
+                    if state.position is not None and self._kinds[state.control] == "encoder"]
+        moves = [(name, at) for name, at in encoders if nearest(at / STEP) != nearest(self._physical.get(name, -1.0) / STEP)]
+        self._physical.update(moves)
         return moves
 
     def _results(self, event: Input, read: Read, takeover: bool) -> list[Write | Action]:
-        """What every binding of the control does with `event`; `takeover`: a fader away from its value waits. A
-        release ends the hold of the control, whatever it is bound to now."""
-        if event.value <= 0 and not event.relative:
-            self._holds.pop(event.control, None)
-        results = [self._apply(event, binding, read, takeover) for binding in self._bindings.get(event.control, [])]
+        """What every binding of the control does with `event`; `takeover`: a fader away from its value waits. Button
+        presses and releases go to `Presses` first: a release a layer change took writes nothing."""
+        bound = self._bindings.get(event.control, [])
+        if self._kinds.get(event.control) == "button" and not self._presses.take(event, bound):
+            return []
+        results = [self._apply(event, binding, read, takeover) for binding in bound]
         return [result for result in results if result is not None]
 
     def _apply(self, event: Input, binding: Binding, read: Read, takeover: bool) -> Write | Action | None:
@@ -108,13 +113,13 @@ class Session:
         return written(self._positions[key], binding)
 
     def _acted(self, event: Input, binding: Binding) -> Action | None:
-        """The action of a press; a layer action (`layer.<name>`) holds its layer while the control is pressed, and
-        runs no action."""
-        layer = layerName(binding.target)
+        """The action of a press; a layer action (`layer.<n>`) holds its layer while the control is pressed, and runs
+        no action."""
+        layer = layerNumber(binding.target)
         if not layer:
             return acted(event, binding)
         if event.value > 0 and not event.relative:
-            self._holds[event.control] = layer
+            self._presses.hold(event.control, layer)
         return None
 
     def _waiting(self, event: Input, base: float) -> bool:

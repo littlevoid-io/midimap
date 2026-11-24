@@ -5,7 +5,7 @@
   "$defs": {
     "ControlState": {
       "type": "object",
-      "description": "A row of the profile with its first binding on the page shown; unbound or of a fixed kind (`display`, `fixed`, `space`): empty cells. Layout: `width` x `height` grid cells from `row`, `column`; rows with the same `join` form one body; `legend` and `icon` (a name of `web/src/icons.ts`) are printed on the device; `size`: its width in px where it is narrower than its cells (0: its cells). `pinned`: that binding is pinned. `curve`: its mapping curve, a name of `utils/easing` (empty: unbound or an action). `layer`: the layer of that binding (empty: the base layer; on another layer shown, a binding of the base layer falls through). Light: `type` (`float`, `int`, `menu`, `toggle`, `momentary`, `pulse`, `action`), `steps` of an `int` or a `menu` (else 0) with `index`, the step of the value, and `origin`, the position of zero of a `float` whose range crosses it. `physical`: where the control is at the device (0..1; a button: 1 pressed), bound or not; null until it moved or was set. `pickup`: the control writes only after soft takeover and is not yet where its parameter is. `changed`: the value of the first binding differs from the current preset (false without a current preset or a preset value). `warning`: why the last recall could not apply the value of the first binding, a short text such as `missing` (empty: none).",
+      "description": "A row of the profile with its first binding on the page shown; unbound or of a fixed kind (`display`, `fixed`, `space`): empty cells. Layout: `width` x `height` grid cells from `row`, `column`; rows with the same `join` form one body; `legend` and `icon` (a name of `web/src/icons.ts`) are printed on the device; `size`: its width in px where it is narrower than its cells (0: its cells). `pinned`: that binding is pinned. `curve`: its mapping curve, a name of `utils/easing` (empty: unbound or an action). `layer`: the layer of that binding, from 1 (1: the base layer; on another layer shown, a binding of the base layer falls through). Light: `type` (`float`, `int`, `menu`, `toggle`, `momentary`, `pulse`, `action`), `steps` of an `int` or a `menu` (else 0) with `index`, the step of the value, and `origin`, the position of zero of a `float` whose range crosses it. `physical`: where the control is at the device (0..1; a button: 1 pressed), bound or not; null until it moved or was set. `pickup`: the control writes only after soft takeover and is not yet where its parameter is. `changed`: the value of the first binding differs from the current preset (false without a current preset or a preset value). `warning`: why the last recall could not apply the value of the first binding, a short text such as `missing` (empty: none).",
       "properties": {
         "control": {"type": "string"},
         "kind": {"type": "string"},
@@ -26,7 +26,7 @@
         "auto": {"type": "boolean"},
         "pinned": {"type": "boolean"},
         "curve": {"type": "string"},
-        "layer": {"type": "string"},
+        "layer": {"type": "integer"},
         "type": {"type": "string"},
         "steps": {"type": "integer"},
         "index": {"type": ["integer", "null"]},
@@ -41,7 +41,7 @@
     },
     "Snapshot": {
       "type": "object",
-      "description": "The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the mode of the mapper, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control). `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too. `positions`: bound encoders and faders show where their control is at the device and the travel left until pickup. `draft`: the page shown is the empty page after the last one, gone once it is left without a binding (pinned rows do not count). `presets`: the names of the named presets in the preset folder, sorted. `preset`: the name of the current preset (empty: the live state). `differs`: a value or the map rows differ from the current preset (false in the live state and while change marks are off). `status`: the status of the device. `note`: the last thing to tell about presets, such as targets a recall skipped (empty: none). `layer`: the layer picked on the panel (`Layer`; empty: the base layer). `held`: the layer held at the device (empty: none); while held it is the layer shown. `layers`: the named layers.",
+      "description": "The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the mode of the mapper, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control). `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too. `positions`: bound encoders and faders show where their control is at the device and the travel left until pickup. `draft`: the page shown is the empty page after the last one, gone once it is left without a binding (pinned rows do not count). `presets`: the names of the named presets in the preset folder, sorted. `preset`: the name of the current preset (empty: the live state). `differs`: a value or the map rows differ from the current preset (false in the live state and while change marks are off). `status`: the status of the device. `note`: the last thing to tell about presets, such as targets a recall skipped (empty: none). `layer`: the layer picked on the panel (`Layer`, from 1; 1: the base layer). `held`: the layer held at the device (0: none); while held it is the layer shown. `layers`: the number of layers, the highest layer a row is on.",
       "properties": {
         "type": {"const": "state"},
         "controls": {
@@ -61,9 +61,9 @@
         "preset": {"type": "string"},
         "differs": {"type": "boolean"},
         "note": {"type": "string"},
-        "layer": {"type": "string"},
-        "held": {"type": "string"},
-        "layers": {"type": "array", "items": {"type": "string"}}
+        "layer": {"type": "integer"},
+        "held": {"type": "integer"},
+        "layers": {"type": "integer"}
       },
       "required": ["type", "controls", "page", "pages", "selected", "status", "device", "mode", "editDrive", "positions", "draft", "presets", "preset", "differs", "note", "layer", "held", "layers"],
       "additionalProperties": false
@@ -356,12 +356,12 @@
     },
     "Layer": {
       "type": "object",
-      "description": "Picks the layer the panel shows and edits, on the device too (`Layer` of the mapper): a name of `layers`; empty: the base layer. A layer held at the device is shown while held.",
+      "description": "Picks the layer the panel shows and edits, on the device too (`Layer` of the mapper): from 1, up to one past `layers` (a new layer, kept once it gets a binding). A layer held at the device is shown while held.",
       "properties": {
         "type": {"const": "layer"},
-        "name": {"type": "string"}
+        "layer": {"type": "integer"}
       },
-      "required": ["type", "name"],
+      "required": ["type", "layer"],
       "additionalProperties": false
     },
     "ToHost": {

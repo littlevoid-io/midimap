@@ -9,7 +9,7 @@ import littlelib.td as td
 from littlelib.midi.mapper.comp.followed import Followed, Saved
 from littlelib.midi.mapper.comp.targets import cells, fill
 from littlelib.midi.mapper.core.defaults import defaults
-from littlelib.midi.mapper.core.layers import joined, layerNames, within
+from littlelib.midi.mapper.core.layers import joined, layerCount, within
 from littlelib.midi.mapper.core.pages import pageCount
 from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
 
@@ -25,8 +25,8 @@ class Rows:
     (`changed`), and `datexec_tables` then finds the table `unchanged`. An edit sees `rows` and `auto`: those of the
     layer shown (`docs/layers.md`)."""
 
-    def __init__(self, ownerComp: COMP, changed: Callable[[], None], held: Callable[[], str]):
-        """`held`: the layer held at the device (empty: none)."""
+    def __init__(self, ownerComp: COMP, changed: Callable[[], None], held: Callable[[], int]):
+        """`held`: the layer held at the device (0: none)."""
         self._comp = ownerComp
         self._changed = changed
         self.held = held
@@ -40,25 +40,28 @@ class Rows:
 
     @property
     def rows(self) -> list[Row]:
-        """The rows of the layer shown, without their layer cell: what an edit changes (`merged`)."""
+        """The rows of the layer shown, as rows of layer 1: what an edit changes (`merged`)."""
         return within(self.all, self.layer())
 
     @property
     def auto(self) -> Followed:
         """The auto group while the base layer is shown; on another layer one without a group."""
-        return self._none if self.layer() else self.followed
+        return self.followed if self.layer() == 1 else self._none
 
     def merged(self, rows: list[Row]) -> list[Row]:
-        """Every row of the map, with `rows` (without their layer cell) as those of the layer shown."""
+        """Every row of the map, with `rows` (rows of layer 1) as those of the layer shown."""
         return joined(self.all, rows, self.layer())
 
-    def layer(self) -> str:
-        """The layer shown, on the device too: the layer held at the device, else `Layer` (empty: the base layer)."""
-        return self.held() or str(self._comp.par.Layer.eval())
+    def layer(self) -> int:
+        """The layer shown, on the device too: the layer held at the device, else `picked`."""
+        return self.held() or self.picked()
 
-    def layers(self) -> list[str]:
-        """The named layers (`layerNames`), the one of `Layer` too."""
-        return layerNames(self.controls, self.all, str(self._comp.par.Layer.eval()))
+    def picked(self) -> int:
+        """`Layer`, from 1 to the new layer after the last one; like `page`."""
+        return min(max(int(self._comp.par.Layer.eval()), 1), self.layers() + 1)
+
+    def layers(self) -> int:
+        return layerCount(self.all)
 
     def load(self, controls: list[Control]) -> None:
         """Reads `table_map`; raises ValueError on an invalid table. An empty table (a new map: no header either) gets

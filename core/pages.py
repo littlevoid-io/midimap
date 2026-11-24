@@ -40,18 +40,18 @@ def layered(manual: list[Row], groups: list[Group], page: int) -> list[tuple[Row
     return live
 
 
-def composed(rows: list[Row], groups: list[Group], page: int, layer: str = "") -> list[tuple[Row, bool]]:
+def composed(rows: list[Row], groups: list[Group], page: int, layer: int = 1) -> list[tuple[Row, bool]]:
     """Live rows of `page` on `layer` as (row, auto): per control the live rows `layer` has on `page`, else the live
-    base rows (`layered`, the auto group is on the base layer). Each row keeps its layer cell."""
-    base = layered([row for row in rows if not row.layer], groups, page)
-    if not layer:
+    rows of layer 1, the base (`layered`; the auto group is on the base). Each row keeps its layer."""
+    base = layered([row for row in rows if row.layer == 1], groups, page)
+    if layer == 1:
         return base
     over = [(row, False) for row in onPage([row for row in rows if row.layer == layer], page)]
     covered = {row.control for row, _ in over}
     return [item for item in base if item[0].control not in covered] + over
 
 
-def pageNote(rows: list[Row], groups: list[Group], page: int, layer: str = "") -> str:
+def pageNote(rows: list[Row], groups: list[Group], page: int, layer: int = 1) -> str:
     """What a device shows about `page` next to its number: `Draft` on the page after the last one (it is gone once
     it is left without a binding), `Empty` on a page without a parameter binding on `layer`, else nothing."""
     if page > pageCount(rows + [row for group in groups for row in group.rows]):
@@ -66,7 +66,7 @@ def shown(manual: list[Row], group: Group) -> list[Row]:
 
 
 def bindings(rows: list[Row], groups: list[Group], page: int, params: dict[str, Param], controls: list[Control],
-             layer: str = "") -> list[Binding]:
+             layer: int = 1) -> list[Binding]:
     """Bindings of `page` on `layer` (`composed`). Rows that bind nothing (`binds`) are left out (see `missing`)."""
     live, moving = composed(rows, groups, page, layer), _moving(controls)
     return [_binding(row, auto, params) for row, auto in live if binds(row, params, moving)]

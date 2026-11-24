@@ -76,7 +76,7 @@ def test_a_device_shows_a_note_on_a_draft_and_on_an_empty_page() -> None:
 @pytest.mark.parametrize("case", vectors("titles"))
 def test_the_device_title_shows_the_preset_or_free_and_the_page(case: dict[str, Any]) -> None:
     manual = [Row(*cells) for cells in case["manual"]]
-    assert titleLines(case["preset"], manual, [], case["page"], case.get("layer", "")) == tuple(case["lines"])
+    assert titleLines(case["preset"], manual, [], case["page"], case.get("layer", 1)) == tuple(case["lines"])
 
 
 def test_the_device_title_counts_the_pages_of_the_auto_group() -> None:

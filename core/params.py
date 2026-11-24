@@ -54,8 +54,8 @@ class Binding(NamedTuple):
     pinned: bool = False
     # The style of the parameter (`STYLES`); `action` for an action.
     style: str = "float"
-    # The layer of the row; empty: the base layer.
-    layer: str = ""
+    # The layer of the row; 1: the base layer.
+    layer: int = 1
 
 
 def tint(color: str | None, auto: bool) -> str:
