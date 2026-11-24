@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Corners } from '../src/geometry'
-import { controlTab, enclose, tabPath, union } from '../src/plate'
+import { controlTab, enclose, tabArea, tabPath, union } from '../src/plate'
 
 const CELL = { width: 100, height: 50, corners: [10, 10, 10, 10] as Corners }
 
@@ -62,6 +62,29 @@ test('the path of a control tab: inset and moved', () => {
   const found = { tab: { x: 0, y: 0, width: 20, height: 10 }, corners: [0, 0, 0, 0] as Corners }
   expect(tabPath(found, { inset: 1 })).toMatch(/^M1 1.*Z$/)
   expect(tabPath(found, { by: { x: 5, y: 5 } })).toMatch(/^M5 5/)
+})
+
+test('an island that does not carry the tab is a plain plate, out of the tab area', () => {
+  // The carrier in row 2; another island in row 1, two columns right: its plate lies beside the tab.
+  const found = enclose(
+    [
+      { x: 4, y: 100, ...CELL },
+      { x: 212, y: 40, ...CELL },
+    ],
+    60,
+    500,
+  )
+  const index = found.loops.findIndex((loop) => loop.some((point) => point.x === 208))
+  expect(found.loops[index]).toEqual([
+    { x: 208, y: 36 },
+    { x: 316, y: 36 },
+    { x: 316, y: 94 },
+    { x: 208, y: 94 },
+  ])
+  expect(found.radii[index]).toEqual([14, 14, 14, 14])
+  const area = tabArea(found)
+  expect(area).toEqual({ x: 0, y: 66, width: 68, height: 30 })
+  expect(area.x + area.width).toBeLessThan(208)
 })
 
 test('a tab that would pass the limit ends at the right of the first plate', () => {
