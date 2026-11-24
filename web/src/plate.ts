@@ -72,33 +72,46 @@ export function enclose(cells: Cornered[], width: number, limit: number): Enclos
 }
 
 // The tab of one control of a group: its `buttons`, `width` wide, beside the group tab `group` (right of it, left
-// where they would pass `limit`), and the outline that joins them to the control's `cell`: a row as tall as the group
-// tab from the group tab over the buttons and the cell, and the cell reached up to the foot of the row. The group
-// tab lies over the row. A cell that does not touch the plate edge below the row (a lower row of the group) is left
-// out: its own ring marks it.
-export type ControlTab = { buttons: Rect; foot: number; loops: Point[][]; radii: number[][] }
+// where they would pass `limit`), and the `tab` around them, as tall as the group tab. The tab reaches TAB.radius under
+// the group tab: its top edge runs on to the rounded corner of the group tab. `corners`: the radii of its top left and
+// top right corners; the one under the group tab is square.
+export type ControlTab = { buttons: Rect; tab: Rect; corners: [number, number] }
 
-export function controlTab(group: Rect, cell: Cornered, width: number, limit: number): ControlTab {
+export function controlTab(group: Rect, width: number, limit: number): ControlTab {
   const beside = group.x + group.width + SIDE
-  const x = beside + width > limit ? group.x - width - SIDE : beside
-  const foot = group.y + group.height
-  const left = Math.min(x, cell.x, group.x + OUTSET)
-  const right = Math.max(x + width, cell.x + cell.width, group.x + group.width - OUTSET)
-  const row = { x: left, y: group.y, width: right - left, height: group.height }
-  const neck = { x: cell.x, y: foot, width: cell.width, height: cell.y + cell.height - foot }
-  const found = union(Math.abs(cell.y - OUTSET - foot) < NEAR ? [row, neck] : [row])
-  const radii = found.map((loop) => radiiOf(loop, [cell], foot))
-  return { buttons: { x, y: group.y, width, height: group.height }, foot, loops: found, radii }
+  const right = beside + width <= limit
+  const x = right ? beside : group.x - width - SIDE
+  const inner = right ? group.x + group.width - TAB.radius : group.x + TAB.radius
+  const left = Math.min(x, inner)
+  const tab = { x: left, y: group.y, width: Math.max(x + width, inner) - left, height: group.height }
+  const corners: [number, number] = right ? [0, TAB.radius] : [TAB.radius, 0]
+  return { buttons: { x, y: group.y, width, height: group.height }, tab, corners }
 }
 
-// The path of an enclosure or a control tab, moved down by `down` pixels.
-export function platePath(enclosure: Pick<Enclosure, 'loops' | 'radii'>, down = 0): string {
-  return enclosure.loops
-    .map((loop, index) =>
-      roundedPath(
-        loop.map((point) => ({ x: point.x, y: point.y + down })),
-        enclosure.radii[index],
-      ),
-    )
-    .join(' ')
+const ORIGIN = { x: 0, y: 0 }
+
+function moved(points: Point[], by: Point): Point[] {
+  return points.map((point) => ({ x: point.x + by.x, y: point.y + by.y }))
+}
+
+// The path of an enclosure, moved by `by`.
+export function platePath(enclosure: Pick<Enclosure, 'loops' | 'radii'>, by = ORIGIN): string {
+  return enclosure.loops.map((loop, index) => roundedPath(moved(loop, by), enclosure.radii[index])).join(' ')
+}
+
+type Drawn = { by?: Point; inset?: number }
+
+// The path of a control tab, moved by `by`: closed, or `inset` pixels inside its edge and open at the bottom.
+export function tabPath(found: Pick<ControlTab, 'tab' | 'corners'>, { by = ORIGIN, inset }: Drawn = {}): string {
+  const { x, y, width, height } = found.tab
+  const shrink = inset ?? 0
+  const [left, right, top, bottom] = [x + shrink, x + width - shrink, y + shrink, y + height]
+  const points = [
+    { x: left, y: bottom },
+    { x: left, y: top },
+    { x: right, y: top },
+    { x: right, y: bottom },
+  ]
+  const radii = [0, ...found.corners.map((corner) => Math.max(corner - shrink, 0)), 0]
+  return roundedPath(moved(points, by), radii, inset === undefined)
 }

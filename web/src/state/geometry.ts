@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { place, type Placed } from '../geometry'
 import { controlTab, enclose } from '../plate'
 import { grid } from '../tracks'
-import { binding, controls, selected, selection } from './panel'
+import { binding, controls, selection } from './panel'
 import { selectedRestorable } from './pages'
 
 // The size of the area the controls fill, and the width of the tab of the selection; set by the components that
@@ -37,7 +37,6 @@ export const enclosure = computed(() => {
 export const controlTabWidth = ref(0)
 export const controlPlace = computed(() => {
   const group = enclosure.value?.tab
-  const control = binding.value && selection.value.group ? selected.value : null
-  const cell = control && placed.value.get(control.control)
-  return group && cell ? controlTab(group, cell, controlTabWidth.value, bounds.value.width) : null
+  const one = binding.value && selection.value.group
+  return group && one ? controlTab(group, controlTabWidth.value, bounds.value.width) : null
 })
