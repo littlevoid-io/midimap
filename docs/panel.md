@@ -192,6 +192,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - A tab bar sits above the top left cell of an island: cells of the plate whose plates share an edge.
 - Which island (`carrier`, `src/islands.ts`): the one holding a selected cell.
 - Selected cells on several islands, or the whole group: the island whose top left cell is highest, then leftmost.
+- Other islands: a plain plate, cell corners plus 4 px; the frosted tab glass stays on the tab (`tabArea`).
 - Its buttons are icons; the name shows on hover.
 - Which actions show: `toolsOf` (`src/tools.ts`), only those that change something on the layer shown.
 - Group part: name, sort, color, remove. Drag the name onto a control: the group moves.

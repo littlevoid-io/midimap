@@ -1,7 +1,7 @@
 // The plate of what is selected: the union of its cells, OUTSET around them, with the tab growing out of its top edge
 // at the first cell. Each patch of touching cells gets its own loop. Corners nest: a plate corner is the corner of
-// its cell plus OUTSET; the tab has TAB.radius above its foot, and a concave corner (the foot of the tab, where the
-// plate turns inward) is CONCAVE.
+// its cell plus OUTSET, on every island; the tab has TAB.radius where no cell has a corner, and a concave corner (the
+// foot of the tab, where the plate turns inward) is CONCAVE.
 import type { Cornered, Corners, Rect } from './geometry'
 import { convex, loops, roundedPath, type Point } from './outline'
 
@@ -50,12 +50,12 @@ function cornerOf(rects: Cornered[], point: Point): number | undefined {
   return undefined
 }
 
-function radiiOf(loop: Point[], rects: Cornered[], foot: number): number[] {
+function radiiOf(loop: Point[], rects: Cornered[]): number[] {
   return loop.map((point, index) => {
     const before = loop[(index + loop.length - 1) % loop.length]
     const after = loop[(index + 1) % loop.length]
     if (!convex(before, point, after)) return CONCAVE
-    return point.y < foot - NEAR ? TAB.radius : (cornerOf(rects, point) ?? TAB.radius)
+    return cornerOf(rects, point) ?? TAB.radius
   })
 }
 
@@ -68,7 +68,15 @@ export function enclose(cells: Cornered[], width: number, limit: number): Enclos
   const x = first.x + width > limit ? first.x + first.width - width : first.x
   const tab = { x, y: foot - TAB.height, width, height: TAB.height }
   const found = union([...plates, tab])
-  return { tab, foot, plates, loops: found, radii: found.map((loop) => radiiOf(loop, plates, foot)) }
+  return { tab, foot, plates, loops: found, radii: found.map((loop) => radiiOf(loop, plates)) }
+}
+
+// The part of the plate above its foot that belongs to the tab: the tab and the concave corner right of its foot (the
+// cell that carries the tab is the top left one of its island: nothing of the island lies left of it at the foot).
+// Other islands in the row above stay out of it.
+export function tabArea(enclosure: Pick<Enclosure, 'tab' | 'foot'>): Rect {
+  const { tab, foot } = enclosure
+  return { x: tab.x, y: tab.y, width: tab.width + CONCAVE, height: foot - tab.y }
 }
 
 // The tab of one control of a group: its `buttons`, `width` wide, beside the group tab (right of it, left where they

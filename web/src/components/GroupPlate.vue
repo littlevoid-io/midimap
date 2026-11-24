@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { platePath } from '../plate'
+import { platePath, tabArea } from '../plate'
 import { enclosed, enclosure } from '../state/geometry'
 import { snapshot } from '../state/panel'
 import { toneStyle } from '../tones'
@@ -9,7 +9,7 @@ import ControlTab from './ControlTab.vue'
 import TabBar from './TabBar.vue'
 
 // The plate of what is selected, tinted with its color. `below` the cells: the plate. Above them: the frosted part
-// of the tab that lies over the row above, the outline (dashed for the auto group), the tab with its actions. For one
+// of the tab that lies over the row above (`tabArea`: not the other islands there), the outline (dashed for the auto group), the tab with its actions. For one
 // control of a group, its tab beside the group tab, cut off where it meets the group.
 defineProps<{ layer: 'below' | 'above' }>()
 const tones = computed(() => toneStyle(enclosed.value[0]?.color))
@@ -17,12 +17,9 @@ const auto = computed(() => enclosed.value[0]?.auto)
 const glass = computed(() => {
   const found = enclosure.value
   if (!found) return null
-  const { tab, foot } = found
-  return {
-    top: `${tab.y}px`,
-    height: `${foot - tab.y}px`,
-    clipPath: `path('${platePath(found, { x: 0, y: -tab.y })}')`,
-  }
+  const { x, y, width, height } = tabArea(found)
+  const clipPath = `path('${platePath(found, { x: -x, y: -y })}')`
+  return { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px`, clipPath }
 })
 </script>
 
@@ -34,7 +31,7 @@ const glass = computed(() => {
     </svg>
     <template v-if="layer === 'above'">
       <ControlOutline />
-      <div v-if="glass" class="glass absolute inset-x-0" :style="glass" />
+      <div v-if="glass" class="glass absolute" :style="glass" />
       <svg v-if="enclosure" class="absolute inset-0 size-full overflow-visible">
         <path :d="platePath(enclosure)" class="edge" :class="{ auto }" />
       </svg>
