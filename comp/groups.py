@@ -35,8 +35,9 @@ class Groups:
 
     def add(self, sources: list[OP], start: str = "") -> Plan:
         """Writes the pars each of `sources` offers (`offered`) to the map from `start` on, as a group named by the
-        owner path of the operator, in the order of its pars. Rows the map has for these pars move there too. Rows of the group
-        without a color get the color of the group (`colors`). The content of the mapper is left out."""
+        owner path of the operator, in the order of its pars. Rows the map has for these pars move there too. Rows of
+        the group without a color get the color of the group (`colors`). The content of the mapper is left out. With
+        no row of these groups on the page shown, the plan shows the first page they have."""
         before, root, page = self._map.state(), self._map.root(), self._map.page()
         rows = self._map.rows
         for source in sources:
@@ -44,7 +45,9 @@ class Groups:
             params = [param for par in pars if (param := describe(address(root, par), par)) is not None]
             rows = settled(rows, Group(ownerPath(root, source), start, page), params, self._map.controls)
             rows = self._tinted(rows, ownerPath(root, source), page)
-        return plan(self._map, "Map operator", before, rows)
+        names = {ownerPath(root, source) for source in sources}
+        pages = {row.page or page for row in rows if row.group in names}
+        return plan(self._map, "Map operator", before, rows, None if page in pages or not pages else min(pages))
 
     def move(self, name: str, start: str) -> Plan:
         """Moves the group `name`: its rows go to `start` and the controls after it, in the order of the parameter

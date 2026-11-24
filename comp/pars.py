@@ -69,8 +69,8 @@ ENABLED = {
 }
 # The default preset folder, relative to the project folder; empty: the project folder.
 PRESET_FOLDER = "presets"
-# The default map file, relative to the project folder.
-MAP_FILE = "presets/_map.tsv"
+# The default map file, relative to the project folder: the working copy of the map, beside the stored states.
+MAP_FILE = "presets/_working.map.tsv"
 # The menus of `Inport` and `Outport`: the MIDI ports TouchDesigner sees, read each time a menu opens.
 PORTS = {"Inport": "tdu.ParMenu(sysinfo.MIDIInputs)", "Outport": "tdu.ParMenu(sysinfo.MIDIOutputs)"}
 

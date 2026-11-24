@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.comp.help import HELP
 from littlelib.midi.mapper.drivers.catalog import DEFAULT, FLOORS
-from littlelib.utils.params.params import sortPage
+from littlelib.utils.params.params import setIfChanged, sortPage
 
 if TYPE_CHECKING:
     from littlelib.utils.params.params import ParamManager
@@ -34,9 +34,12 @@ def buildMap(params: ParamManager) -> None:
     ensure(page, "Unbound", "String", "", readOnly=True, help=HELP["Unbound"])
     ensure(page, "Preset", "String[]", "", menuSource=PRESETS, startSection=True, help=HELP["Preset"])
     ensure(page, "Changemarks", "Toggle", True, label="Change Marks", help=HELP["Changemarks"])
-    ensure(page, "Builtinpars", "Toggle", False, label="Built-in Pars", startSection=True, help=HELP["Builtinpars"])
+    builtin = ensure(page, "Builtinpars", "Toggle", True, label="Built-in Pars", startSection=True,
+                     help=HELP["Builtinpars"])
     ensure(page, "Pollalways", "Toggle", False, label="Poll Always", help=HELP["Pollalways"])
-    ensure(page, "Followclosegaps", "Toggle", False, label="Follow Close Gaps", help=HELP["Followclosegaps"])
+    gaps = ensure(page, "Followclosegaps", "Toggle", True, label="Follow Close Gaps", help=HELP["Followclosegaps"])
+    for par in (builtin, gaps):
+        setIfChanged(par, "default", True)
     sortPage(page, *MAP_PARS)
 
 

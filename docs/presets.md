@@ -18,6 +18,8 @@ A preset holds the manual map and its values, recalled on demand. The live state
 
 - One live state beside the named presets; label `Live` on the page and in the `Preset` menu.
 - Files: `_live.map.tsv`, `_live.values.tsv` in the preset folder; the stem is reserved.
+- `_working.map.tsv` (`Mapfile`) is the map in use, written on every edit: the file to edit by hand.
+- Every other file is a stored state: an edit of it shows only after a recall.
 - Live state current: no change marks, `differs` false; Save, Reset, Rename and Delete do nothing.
 - Its files are written when the mapper leaves it for a named preset: recall, redo, New.
 - Also written by a project save while it is current.

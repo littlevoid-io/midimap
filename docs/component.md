@@ -15,7 +15,7 @@ Page `Mapper`: primary setup only, in the sections `Device`, `Map`, `Presets`, `
 | `Inport`, `Outport` | MIDI port names (StrMenu of the ports TouchDesigner sees; free text accepted); no MIDI Device Mapper entry needed. Empty `Outport`: no output |
 | `Reload` | Read the tables again and restart the device (under a separator) |
 | `Status` | Device state, or a table error |
-| `Mapfile` | Map table file, default `presets/_map.tsv`; relative inside the project folder (forward slashes), else absolute. Empty: the map lives only in `table_map` |
+| `Mapfile` | Map table file, default `presets/_working.map.tsv`; relative inside the project folder (forward slashes), else absolute. Empty: the map lives only in `table_map` |
 | `Presetfolder` | Preset folder; relative as `Mapfile`. Empty: the project folder |
 | `Followselection` | Map the current operator of the network editor (the auto group) |
 | `Followedoperator` | The followed operator (read-only) |
@@ -46,7 +46,7 @@ Page `Map`: the map, then the preset, then what Follow and drops offer, separate
 | `Unbound` | Targets that bind nothing: not found, or an action on an encoder or fader |
 | `Preset` | Current preset, a menu of `Live (no preset)` and the preset names; a pick recalls it. Empty: the live state |
 | `Changemarks` | Change Marks (default on): off hides `changed` and `differs`; warnings stay |
-| `Builtinpars` | Follow and operator drops also map built-in pars (off: custom only) |
+| `Builtinpars` | On (default): Follow and operator drops also map built-in pars; off: custom only |
 | `Pollalways` | Poll 4 times a second also without Follow, for pars joining groups |
 | `Followclosegaps` | Follow Close Gaps: lay out the auto group's pars again without gaps |
 
@@ -70,7 +70,7 @@ Page `Device`:
 - Page `Controls`: one par per control, bound to its target on the current page.
 - An unbound control par is constant 0 with an empty `bindExpr`.
 - `Followclosegaps` acts when a mode shows or hides pars, or a control is cleared or taken.
-- `Followclosegaps` off: auto rows keep their controls.
+- `Followclosegaps` (on by default) off: auto rows keep their controls.
 - `Pollalways` off: the poll runs while `Followselection` is on or an operator is followed.
 - The poll also refreshes preset marks of targets on other pages ([presets.md](presets.md#changes-and-warnings)).
 - Device `page.next` / `page.previous` / `page.first` / `page.last`: change the page.

@@ -21,6 +21,8 @@ BUTTONS = "Actions go on buttons"
 PERFORM = "Perform: switch to Edit to map"
 # The note of a drop of pars of the mapper none of which is an action.
 MAPPER_PARS = "Only the Actions pars of the mapper bind"
+# The note of a drop of operators that offer no par (`offered`).
+NO_PARS = "No custom parameters to map (built-in ones: turn on Built-in Pars)"
 
 
 def noted(mapper: MapperExt, items: Dropped | None) -> str:

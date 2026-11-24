@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 import littlelib.td as td
+from littlelib.midi.mapper.comp.followed import offered
 from littlelib.midi.mapper.comp.plans import changed, refused
 from littlelib.midi.mapper.comp.targets import within
 from littlelib.midi.mapper.core.actions import ACTION_PARS
@@ -12,6 +13,7 @@ from littlelib.midi.mapper.panel.edits import acted, updated
 from littlelib.midi.mapper.panel.notes import (
     BUTTONS,
     MAPPER_PARS,
+    NO_PARS,
     PERFORM,
     PINNED,
     fixed,
@@ -73,12 +75,14 @@ def planned(mapper: MapperExt, edit: Edit, items: Dropped | None, selected: list
 
 
 def refusal(mapper: MapperExt, items: Dropped) -> str:
-    """Why a drop of `items` binds nothing wherever it lands: the mode `perform`, or pars of the mapper none of which
-    is an action. Empty when it may bind."""
+    """Why a drop of `items` binds nothing wherever it lands: the mode `perform`, pars of the mapper none of which
+    is an action, or operators that offer no par. Empty when it may bind."""
     comp = mapper.ownerComp
     if comp.par.Panelmode.eval() == "perform":
         return PERFORM
     own = all(within(comp, par.owner) for par in items.pars) and not actionsOf(comp, items.pars)
+    if items.sources and not items.pars:
+        return "" if any(offered(comp, source) for source in items.sources) else NO_PARS
     return MAPPER_PARS if own and not items.sources else ""
 
 
