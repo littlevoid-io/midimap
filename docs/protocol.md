@@ -19,8 +19,8 @@ Messages of page and host, the panel server and panel input.
 | `hover`, `leave` | A TouchDesigner drag is over a point, or gone |
 | `locate` | Which control is at this point: a drop |
 | `changes` | Answer to a preview, with a `note` for the footer; `refused`: the edit changes nothing |
-| `keys` | Ctrl and Shift held over the panel |
-| `pointer` | The cursor of a held drag, also beyond the panel |
+| `keys` | Ctrl and Shift held over the panel; to the panel's page only |
+| `pointer` | The cursor of a held drag, also beyond the panel; to the panel's page only |
 | `building` | `Rebuildpanel` runs |
 
 - `unsorted`: groups a sort would change (`panel/sorts.py`).
@@ -87,6 +87,11 @@ Messages of page and host, the panel server and panel input.
 - Page and socket need the key: `Panelkey` of the mapper, saved with the project.
 - `Panelkeyrequired` off: no key is needed; every machine that reaches the port drives the panel.
 - A change of `Panelkey` or `Panelkeyrequired` closes every socket; a page with the key connects again.
+- Sockets run the web link ([README](../../../utils/weblink/README.md)): hello, welcome, then the messages above.
+- Link messages (`link.*`) are not in `spec/protocol.json`; the key never appears in them.
+- A page reconnects with backoff: 1 s, growing 1.5 times per try, up to 10 s.
+- The host sends `bindings` and `state` to a page when it welcomes it.
+- The page in `webrender` claims the role `panel`: it alone gets `pointer` and `keys` and sets the cursor.
 - Key check: `hmac.compare_digest`.
 - No or wrong key: 403. Path other than `/`: 404.
 - Method other than GET: 405 (`Allow: GET`). Built page missing: 500.

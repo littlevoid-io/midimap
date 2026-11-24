@@ -89,9 +89,8 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 | Module | Content |
 |---|---|
-| `panel.py` | `PanelExt` |
+| `panel.py` | `PanelExt`; its sockets through `Link` (`utils/weblink`) |
 | `messages.py` | `Messages`: page messages (`ToHost`) applied to the mapper; `selected` |
-| `clients.py` | The connected pages |
 | `access.py` | No TouchDesigner: the HTTP answer, the key check |
 | `drags.py` | `Drags`: TouchDesigner items dragged over the panel and dropped |
 | `mouse.py` | `Mouse`: mouse and wheel of the panel COMP for the page; `pointer` while held |

@@ -23,7 +23,7 @@ Adjust parameters from the panel: a cell acts like its control on the device.
 - Unbound cells have no hit area. Off: no hit areas; `panel` ignores `drive` in `Edit`.
 - The cursor of the gesture shows over the hit area only.
 - Over the hit area the cell shows the value hover, not the cell hover ([panel](panel.md#hover)).
-- The Web Render TOP draws no cursor: the value hover is the only sign there.
+- The panel shows no drive cursor (`move`, `ns-resize`): the value hover is the only sign there.
 - A drag goes on beyond the panel: in `Edit` the host also sends `pointer` while held.
 
 ## Write path

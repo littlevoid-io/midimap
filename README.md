@@ -34,7 +34,7 @@ Page, in `web/`:
 | `npm install` | Packages; generates `src/protocol.ts` from `spec/protocol.json` |
 | `npm run build` | Types, type check, `panel/panel.html`; then pulse `reloadsrc` on `panel/webrender` |
 | `npm run dev` | Dev server on port 5183; socket passed on to `Panelport` (9981) |
-| `npm run test` | vitest: vector messages against the schema, drag edits |
+| `npm run test` | vitest: vector messages against the schema, drag edits, the web link (`utils/weblink`) |
 | `npm run lint`, `npm run format` | ESLint, Prettier |
 
 - Dev server page: `http://localhost:5183/panel.html?key=<Panelkey>`.
