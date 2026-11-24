@@ -170,7 +170,9 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 
 ## Tab bar
 
-- A tab bar sits above the selected cell, or the first cell of its group.
+- A tab bar sits above the top left cell of an island: cells of the plate whose plates share an edge.
+- Which island (`carrier`, `src/islands.ts`): the one holding a selected cell.
+- Selected cells on several islands, or the whole group: the island whose top left cell is highest, then leftmost.
 - Its buttons are icons; the name shows on hover.
 - Which actions show: `toolsOf` (`src/tools.ts`), only those that change something on the layer shown.
 - Group part: name, sort, color, remove. Drag the name onto a control: the group moves.
@@ -227,10 +229,13 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 
 - One selected bound control has a control tab (`ControlPart`): its actions only.
 - In a group: its buttons sit right of the group tab (`ControlTab`); left where they would pass the right edge.
-- Look (`ControlOutline`): neutral glass, 1 px `hair-2` outline, as tall as the group tab, open at the bottom.
+- Look (`ControlOutline`): neutral glass, 1 px `hair-2` outline, as tall as the group tab.
 - Outer top corner: tab radius. It reaches 9 px under the group tab (`controlTab`, `plate.ts`).
-- Cut by the area of the group (even-odd clip): it shows only beside the group tab.
-- Its top edge ends at the rounded corner of the group tab; its sides end at the plate.
+- Cut by the area of the group and its edge: it shows only beside the group tab.
+- Its top edge ends at the rounded corner of the group tab.
+- Outer bottom corner over the straight top edge of the group plate: square, the sides end at the plate.
+- Elsewhere (other cells, unbound cells, no cell): tab radius; the bottom edge runs to the group tab.
+- Partly over the plate: the bottom edge shows only outside the plate.
 - No outline around the cell: the selected cell keeps its own ring, in any row of the group.
 - Outline and glass take no pointer; only the buttons do.
 - Outside a group: the tab of the plate is the control tab; no second tab.

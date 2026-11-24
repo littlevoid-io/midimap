@@ -93,9 +93,8 @@ function toward(from: Point, to: Point, distance: number): Point {
   return { x: from.x + ((to.x - from.x) * distance) / length, y: from.y + ((to.y - from.y) * distance) / length }
 }
 
-// The SVG path of a clockwise loop through `points`, each corner rounded by a circle of its radius in `radii`; open
-// (no edge from the last point back to the first) unless `closed`.
-export function roundedPath(points: Point[], radii: number[], closed = true): string {
+// The SVG path of a closed clockwise loop through `points`, each corner rounded by a circle of its radius in `radii`.
+export function roundedPath(points: Point[], radii: number[]): string {
   const parts = points.map((point, index) => {
     const before = points[(index + points.length - 1) % points.length]
     const after = points[(index + 1) % points.length]
@@ -105,5 +104,5 @@ export function roundedPath(points: Point[], radii: number[], closed = true): st
     const sweep = convex(before, point, after) ? 1 : 0
     return `${index ? 'L' : 'M'}${start.x} ${start.y}A${radius} ${radius} 0 0 ${sweep} ${end.x} ${end.y}`
   })
-  return `${parts.join('')}${closed ? 'Z' : ''}`
+  return `${parts.join('')}Z`
 }
