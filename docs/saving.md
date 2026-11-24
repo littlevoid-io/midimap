@@ -19,6 +19,7 @@ What is stored where, what a project save writes, and how the toxes are saved.
 | `table_bindings`, `table_state` | `Bind`, `Flush` | `mapper.tox` | Every bind, every value change |
 | `table_device` | `Ports.write`, `Ports.close` | `mapper.tox` | Empty during a reconnect |
 | `Selected` of `panel` | Page message `select` | `mapper.tox` | Every selection |
+| `w`, `h` of `panel` | Its viewer window (`sizefromwindow`), `Resize.open` | `panel.tox` | Every window resize |
 | `Panelkey` | `buildPages` once, while empty; user | Parent, `mapper.tox` | No: constant per project |
 | `table_profile`, `text_page` | `syncfile` of `Profile`, `panel.html` | `mapper.tox`, `panel.tox` | With their files |
 | `Panelurl`, `webserver`, `webrender`, `midiin`, `lfo_poll` pars | Expressions | Expression text | No |
@@ -80,13 +81,13 @@ sequenceDiagram
 Save `mapper.tox` and `panel/panel.tox` from a development instance of `mapper` in a default state: no project paths, no key. Run each step in its own script call.
 
 1. Copy the map file. Note `Mapfile`, `Followselection`, `Page`, `Panelnetworkaccess`, `Panelmode`, `Paneldriveinedit`, `Presetfolder`, `Preset`, `Changemarks`, `Panelkey`, `Panelkeyrequired`, `Selected` of `panel`.
-2. Set `Panelmode` `edit`, `Paneldriveinedit` on, `Presetfolder` to a folder without presets (empty is the project folder).
+2. Close the viewer of `panel`; set its `w`, `h` to 1100 x 600 (the defaults of `Panelwidth`, `Panelheight`). Set `Panelmode` `edit`, `Paneldriveinedit` on, `Presetfolder` to a folder without presets (empty is the project folder).
 3. Set `Preset` empty (the live state; the pick recalls nothing).
 4. Turn `Followselection` and `Panelnetworkaccess` off, remove the auto group, set `Page` 1, `Selected` empty.
 5. Turn `Panelkeyrequired` on; set `Panelkey` empty (a new key is made at the next start) and `Mapfile` empty (detaches `table_map`).
 6. Clear `table_map`: `Load` fills it with the default rows of the profile.
 7. Set `Presetfolder` to its default `presets`; `Preset` stays empty.
-8. Check: no errors, `Panelurl` empty, default rows in `table_map` and `table_bindings`, `window_qr` closed, `Changemarks` on, `mousewheel` of `panel` on.
+8. Check: no errors, `Panelurl` empty, default rows in `table_map` and `table_bindings`, `window_qr` closed, `Changemarks` on, `mousewheel` and `sizefromwindow` of `panel` on.
 9. Save `panel`; then, in one call, clear `table_map` and save `mapper` (saved empty; `Load` refills it a frame later).
 10. Set `Mapfile` back; compare the map file with its copy.
 11. Set `Presetfolder` to the folder without presets, then `Preset` (finds no files, recalls nothing), then `Presetfolder` (current without a recall).

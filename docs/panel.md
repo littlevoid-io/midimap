@@ -38,6 +38,22 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Icons: `dashboard_2_edit` for `Edit`, `instant_mix` for `Perform`.
 - A pick sends `switch`; the host holds the mode. A click on the current mode keeps it.
 
+## Size
+
+- The page renders at the pixel size of `panel` (`width`, `height` of the COMP): sharp, not stretched.
+- `sizefromwindow` of `panel` is on: its floating viewer window sets `w`, `h`.
+- `resolutionw`, `resolutionh` of `webrender`: `parent.Panel.Resolution[0]`, `[1]`, a dependable property.
+- `panelexec_panel` watches `screenw`, `screenh`; `Resize` (`panel/size.py`) applies the new size.
+- While resizing: at most one size every `THROTTLE` (100 ms), then one after the last change.
+- Until a size is applied the page shows stretched to the panel; pointer positions stay right.
+- Nothing runs per frame while the size holds.
+- Page size: 16 to 8192 px per side.
+- `dpiscale` of `webrender` keeps its default (monitor 0): a CSS pixel of the page is one panel unit.
+- Pointer: `u`, `v` stay normalized to the page (`interactMouse`, `pointer`); the page multiplies by its viewport.
+- The page lays out from its element sizes (`useElementSize`): a resize needs no reload.
+- `Panelopen`: a closed viewer opens at `Panelwidth` x `Panelheight`; an open one comes to the front at its size.
+- A viewer opened another way (network editor, shortcut) opens at the last `w`, `h`.
+
 ## Cursor
 
 - The page in `webrender` reports its CSS cursor; `panel` shows it ([web link](../../../utils/weblink/README.md)).

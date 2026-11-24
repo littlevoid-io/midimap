@@ -8,6 +8,7 @@ from littlelib.midi.mapper.comp.help import HELP
 from littlelib.midi.mapper.comp.pagepars import DEVICE_PARS, MAP_PARS
 from littlelib.midi.mapper.comp.panelpars import (
     ACCESS_PARS,
+    PANEL_ENABLED,
     PANEL_PARS,
     START_PARS,
     buildPanel,
@@ -106,6 +107,15 @@ def test_access_section_under_its_header_then_the_rebuild_under_a_separator() ->
     assert list(params.made) == list(PANEL_PARS)
     assert params.pages["Panel"].sorted == PANEL_PARS
     assert params.made["Rebuildpanel"][1] | {"help": ""} == {"label": "Rebuild Panel", "startSection": True, "help": ""}
+
+
+def test_the_opening_size_follows_the_port_under_a_separator_and_greys_out_with_the_panel() -> None:
+    params = builtPanel()
+    assert PANEL_PARS[PANEL_PARS.index("Panelport") + 1:][:2] == ("Panelwidth", "Panelheight")
+    width, height = params.made["Panelwidth"][1], params.made["Panelheight"][1]
+    assert (width["label"], width["startSection"], width["min"], width["clampMin"]) == ("Width", True, 200, True)
+    assert (height["label"], height.get("startSection"), height["min"]) == ("Height", None, 200)
+    assert PANEL_ENABLED["Panelwidth"] == PANEL_ENABLED["Panelheight"] == "me.par.Panelactive"
 
 
 def test_the_start_page_holds_the_primary_setup_in_sections() -> None:

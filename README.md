@@ -65,7 +65,7 @@ Page, in `web/`:
 - [Device](docs/device.md): value math, start, reconnect, drivers.
 - [Mapping](docs/mapping.md): drops, groups, auto group, pins, pages, copy and paste, undo.
 - [Layers](docs/layers.md): layers, holds, Shift Layer and Shift bindings, layer steps, panel toggle.
-- [Panel](docs/panel.md): display, selection, tab bar, curve indicator, control tab, drags.
+- [Panel](docs/panel.md): display, size, selection, tab bar, curve indicator, control tab, drags.
 - [Protocol](docs/protocol.md): messages, panel server, other machines.
 - [Web page](docs/web.md): stack, look, icons.
 - [Values](docs/values.md): modes, page input, gestures.

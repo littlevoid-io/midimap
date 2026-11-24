@@ -107,6 +107,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `clipboard.py` | `copied` (the `copy` of the page), `pasted`: a paste as a plan, refused in `perform` |
 | `notes.py`, `qr.py`, `rebuild.py` | Footer notes of a drop and of refusals, `qrImage`, `Rebuildpanel` |
 | `share.py` | `Share`: `window_qr` of `Panelurl`, its link and copy |
+| `size.py` | `Resize`: the page at the pixel size of the panel, paced (`Pace`, `clamp`); opening at `Panelwidth` x `Panelheight` |
 | `panel.html`, `error.html` | The built page; the error page |
 
 ## web/src
