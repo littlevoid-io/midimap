@@ -39,24 +39,29 @@ test('the tab grows out of the top of the first cell; its foot turns inward', ()
 })
 
 test('a control tab: buttons right of the group tab, the tab from under the group tab around them', () => {
-  const found = controlTab({ x: 0, y: 6, width: 60, height: 30 }, 40, 500)
-  expect(found.buttons).toEqual({ x: 62, y: 6, width: 40, height: 30 })
-  expect(found.tab).toEqual({ x: 51, y: 6, width: 51, height: 30 })
-  expect(found.corners).toEqual([0, 9])
+  const found = controlTab(enclose([{ x: 4, y: 40, ...CELL }], 60, 500), 20, 500)
+  expect(found.buttons).toEqual({ x: 62, y: 6, width: 20, height: 30 })
+  expect(found.tab).toEqual({ x: 51, y: 6, width: 31, height: 30 })
+  expect(found.corners).toEqual([0, 9, 0, 0])
 })
 
 test('a control tab near the limit has its buttons left of the group tab', () => {
-  const found = controlTab({ x: 400, y: 6, width: 60, height: 30 }, 40, 470)
+  const found = controlTab(enclose([{ x: 404, y: 40, ...CELL }], 60, 520), 40, 500)
   expect(found.buttons.x).toBe(358)
   expect(found.tab).toEqual({ x: 358, y: 6, width: 51, height: 30 })
-  expect(found.corners).toEqual([9, 0])
 })
 
-test('the outline of a control tab is open at the bottom and inset; its area is closed', () => {
-  const found = { tab: { x: 0, y: 0, width: 20, height: 10 }, corners: [0, 0] as [number, number] }
-  expect(tabPath(found, { inset: 1 })).not.toContain('Z')
-  expect(tabPath(found, { inset: 1 })).toMatch(/^M1 10/)
-  expect(tabPath(found, { by: { x: 5, y: 5 } })).toMatch(/^M5 15.*Z$/)
+test('a control tab closes its outer bottom corner where no plate lies under it', () => {
+  const plate = enclose([{ x: 4, y: 40, ...CELL }], 30, 500)
+  expect(controlTab(plate, 40, 500).corners).toEqual([0, 9, 0, 0])
+  expect(controlTab(plate, 90, 500).corners).toEqual([0, 9, 9, 0])
+  expect(controlTab(enclose([{ x: 404, y: 40, ...CELL }], 60, 520), 40, 500).corners).toEqual([9, 0, 0, 9])
+})
+
+test('the path of a control tab: inset and moved', () => {
+  const found = { tab: { x: 0, y: 0, width: 20, height: 10 }, corners: [0, 0, 0, 0] as Corners }
+  expect(tabPath(found, { inset: 1 })).toMatch(/^M1 1.*Z$/)
+  expect(tabPath(found, { by: { x: 5, y: 5 } })).toMatch(/^M5 5/)
 })
 
 test('a tab that would pass the limit ends at the right of the first plate', () => {

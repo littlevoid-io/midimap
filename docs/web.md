@@ -35,6 +35,7 @@ Stack and build of the panel page in `web/`. Commands: [README](../README.md#key
 - `?pages=<n>`: pages with rows (default 2); move and remove act on them (`src/dev/pages.ts`).
 - Curves: `k1`, `k8`, `k11`, `s1` not linear; a curve pick applies (`src/dev/curves.ts`).
 - Groups: `noise` (`k1`..`k4`) on the left, `grain` (`k7`, `k8`, `k15`, `k16`) at the right edge, two rows.
+- `trail` in three islands: `k6`, `k9`, `b11`.
 - Page `n` of the start binds the first `n` encoders in a color of its own: a move shows.
 - Device input: `device('<control>', <position>)` in the console; a button 1 pressed, 0 released (`src/dev/device.ts`).
 - The fixture keeps presets and the live state in memory. The build takes `panel.html` only: the fixture stays out.
