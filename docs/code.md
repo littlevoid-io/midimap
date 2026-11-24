@@ -33,6 +33,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `presets` | Values file: `parseValues`, `valueCells`, `formatted`, `captured`, `writes`, `renamedPreset` |
 | `marks` | `differs`, `changedTargets`, `sameRows`, recall warnings (`missed`, `kept`, `warned`), `lighted` |
 | `names` | Preset names: `LIVE`, `listed`, `taken`, `nameNote`, `numberedName`, `freeName`, `copyName`, `stepped` |
+| `clipboard` | `Clip`, `copied`, `offsets`, `landing`, `landed`, `pasted`: copy and paste of rows |
 
 ## drivers/ (no TouchDesigner)
 
@@ -59,6 +60,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `undo` | `Undo.commit`: a plan as an undo step; after an undo or redo the state goes to the panel while unsent |
 | `pages` | `Pages`: `turn`, `move`, `remove`, `act` (`page.next`, `previous`, `first`, `last`) as plans |
 | `pins` | `Pins`: `bindings`, `group`; a refused pin is a plan with a `note` |
+| `clipboard` | `Clipboard`: the copy in memory; `paste` as a plan with values |
 | `joins` | `Joins`: new pars of operators with a group |
 | `followed` | `Followed`: the auto group, `offered` pars |
 | `device` | `Device`: start, readiness, `reconnect`, feedback |
@@ -85,7 +87,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 - An edit writes `table_map` and binds at once: one bind per edit and per recall.
 - `Apply`: the one write entry of values and actions ([values.md](values.md#write-path)).
 - `Drive`: a control input from the page; `PanelExt` calls it in `perform`, in `edit` with `Paneldriveinedit`.
-- `MapperExt` members: `Map`, `Edits`, `Groups`, `Pages`, `Pins`, `Presets`, `Undo`.
+- `MapperExt` members: `Map`, `Edits`, `Groups`, `Pages`, `Pins`, `Presets`, `Undo`, `Clipboard`.
 - `*_callbacks.py`, `*exec_*.py`, `execute_devices.py`, `execute_save.py`: callbacks of the COMP.
 
 ## panel/ (panel COMP)
@@ -102,6 +104,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `edits.py` | Protocol edits `act` and `update` as plans |
 | `dialogs.py`, `sorts.py`, `restores.py`, `pins.py` | `openParameters`, `unsorted`, `restorable`, `unpinnable` |
 | `presets.py` | Preset recall, reset, delete and file actions of the page; preset fields of `state` |
+| `clipboard.py` | `copied` (the `copy` of the page), `pasted`: a paste as a plan, refused in `perform` |
 | `notes.py`, `qr.py`, `rebuild.py` | Footer notes of a drop and of refusals, `qrImage`, `Rebuildpanel` |
 | `share.py` | `Share`: `window_qr` of `Panelurl`, its link and copy |
 | `panel.html`, `error.html` | The built page; the error page |
@@ -127,7 +130,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 - `profiles/`: device profiles. `spec/protocol.json`: messages.
 - `spec/palette.json`: colors of `core/colors.py`, compared by a test.
 - `spec/vectors.json`: cases shared with the web port.
-- Vector keys: values, curves, texts, session, XL3 bytes, titles, auto-map, shifts, edits, snapshot, bindings, preview, messages.
+- Vector keys: values, curves, texts, session, XL3 bytes, titles, auto-map, shifts, paste, edits, snapshot, bindings, preview, messages.
 - Preset keys: `presetValues`, `presetDiffers`, `presetNames`, `presetSteps`, `presetRenames`.
 - `session`: a case has `bindings`, `values` and `steps`; a binding lists only cells unlike `binding()` of `tests/mapper_helpers.py`.
 - A step: `input` (control, value, relative) or `drive` (control, position), optional `set` (values first), `results`, optional `pickup`.

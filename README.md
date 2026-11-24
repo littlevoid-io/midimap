@@ -4,6 +4,7 @@ Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curv
 
 - Built: `mapper.tox` with map file, default bindings, pages, groups, Follow, pins, curves, panel, reconnect, generic driver.
 - Built: values from the panel (`Perform`, drive in `Edit`), presets and the live state, the `Actions` page.
+- Built: copy and paste of selected bindings and values across presets (Ctrl+C, Ctrl+V on the panel).
 - Not built: a browser host without TouchDesigner.
 
 ## Setup
@@ -62,7 +63,7 @@ Page, in `web/`:
 - [Component](docs/component.md): pars, inputs, targets.
 - [Formats](docs/formats.md): profile, map, driver table.
 - [Device](docs/device.md): value math, start, reconnect, drivers.
-- [Mapping](docs/mapping.md): drops, groups, auto group, pins, pages, undo.
+- [Mapping](docs/mapping.md): drops, groups, auto group, pins, pages, copy and paste, undo.
 - [Layers](docs/layers.md): layers, holds, defaults per layer, panel toggle.
 - [Panel](docs/panel.md): display, selection, tab bar, curve indicator, control tab, drags.
 - [Protocol](docs/protocol.md): messages, panel server, other machines.

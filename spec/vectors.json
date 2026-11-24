@@ -360,6 +360,17 @@
     {"bound": ["k23", "k24", "s1"], "start": "k23", "count": 1, "moves": null},
     {"bound": ["k1"], "start": "ghost", "count": 1, "moves": {}}
   ],
+  "paste": [
+    {"sources": ["k1", "k3"], "start": "k9", "pins": [], "landing": {"k1": "k9", "k3": "k11"}},
+    {"sources": ["k1", "k3"], "start": "", "pins": [], "landing": {"k1": "k1", "k3": "k3"}},
+    {"sources": ["k2", "k3"], "start": "k23", "pins": [], "landing": {"k2": "k23", "k3": "k24"}},
+    {"sources": ["k2", "k4"], "start": "k24", "pins": [], "landing": {"k2": "k24"}},
+    {"sources": ["k1", "k2", "s1", "b1"], "start": "k5", "pins": [], "landing": {"k1": "k5", "k2": "k6", "s1": "k7", "b1": "k8"}},
+    {"sources": ["k1", "k2", "k3"], "start": "k5", "pins": ["k6"], "landing": {"k1": "k5", "k2": "k7", "k3": "k8"}},
+    {"sources": ["k1", "k2"], "start": "", "pins": ["k2"], "landing": {"k1": "k1"}},
+    {"sources": ["k1"], "start": "k5", "pins": ["k5"], "landing": {}},
+    {"sources": ["s1", "s3"], "start": "s7", "pins": [], "landing": {"s1": "s7"}}
+  ],
   "edits": [
     {
       "rows": [["pagedown", "page.next"], ["k1", "a:X"], ["k2", "a:Y", 1], ["k3", "a:Z", 2]],
@@ -634,6 +645,9 @@
     {"to": "host", "message": {"type": "act", "action": "remove", "target": {"kind": "preset", "name": "intro"}, "control": "", "insert": false, "page": 0}},
     {"to": "host", "message": {"type": "update", "target": {"kind": "preset", "name": "intro"}, "properties": {"name": "outro"}}},
     {"to": "host", "message": {"type": "preview", "id": 7, "edit": {"type": "act", "action": "move", "target": {"kind": "control", "name": "k1"}, "control": "k2", "insert": true, "page": 0}}},
-    {"to": "host", "message": {"type": "preview", "id": 8, "edit": {"type": "drop", "control": "k2", "insert": false}}}
+    {"to": "host", "message": {"type": "preview", "id": 8, "edit": {"type": "drop", "control": "k2", "insert": false}}},
+    {"to": "host", "message": {"type": "act", "action": "copy", "target": {"kind": "selection", "name": ""}, "control": "", "insert": false, "page": 0}},
+    {"to": "host", "message": {"type": "preview", "id": 9, "edit": {"type": "act", "action": "paste", "target": {"kind": "selection", "name": ""}, "control": "", "insert": false, "page": 0}}},
+    {"to": "host", "message": {"type": "act", "action": "paste", "target": {"kind": "selection", "name": ""}, "control": "", "insert": false, "page": 0}}
   ]
 }

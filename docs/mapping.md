@@ -1,6 +1,6 @@
 # Mapping
 
-Rules of drops, groups, the auto group, pins, pages and undo. Panel: [panel.md](panel.md).
+Rules of drops, groups, the auto group, pins, pages, copy and paste, and undo. Panel: [panel.md](panel.md).
 
 ## Drops
 
@@ -106,6 +106,25 @@ Rules of drops, groups, the auto group, pins, pages and undo. Panel: [panel.md](
 - Rows without a page stay. Pages are moved and removed on the panel only.
 - XL3 Shift + page buttons: the last or the first page, Shift holds layer 2 ([layers.md](layers.md#defaults)).
 - The last page: the last one with rows, not the draft.
+
+## Copy and paste
+
+- Ctrl+C (Cmd+C) copies the live rows of the selected controls on the page shown.
+- Copied: every cell of a row (group, color, range, curve, label, pin) and the values of its targets.
+- Values: as a preset holds them (`capture`); an auto row is copied without its group.
+- The clipboard is the host's, in memory: one for every page, kept across recalls.
+- A copy of controls without a binding keeps the clipboard before. Gone with an extension reload.
+- Ctrl+V (Cmd+V) pastes on the page shown, one undo step: rows and values, as a recall.
+- With a selection: from its first control in profile order.
+- From there the copied controls keep their places within a kind; the kinds follow one another.
+- They land on the kind of that control, as a move of a selection; beyond the last control: left out.
+- Without a selection: onto the controls they were copied from.
+- The rows of the page shown on those controls are replaced; rows without a page stay covered.
+- Auto rows there are cleared. Pinned controls are skipped; a paste from a pinned control does nothing.
+- A copied pin is pinned again; rows in its way move ([pins](#pins)).
+- The values of the rows that land are written; undo writes the values before.
+- Refused with a footer note: in `Perform`, before any copy, a pin that does not fit.
+- Layout rule: `core/clipboard.py` (`landing`); cases in `spec/vectors.json` (`paste`).
 
 ## Undo
 

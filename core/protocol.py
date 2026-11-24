@@ -229,10 +229,15 @@ class Act(TypedDict):
     number of its name (`intro 02`, `take10`), the current preset stays; of the live state it saves the mapper as a
     new preset, the first free `preset01`, `preset02`, ..., which becomes current; `save` writes the mapper into the
     current preset; `remove` deletes its files (undo brings them back), and the current one returns to the live state,
-    recalled. A target without the action: nothing happens."""
+    recalled. `copy`: the host keeps the live bindings of a control or of the selection on the page shown and the
+    values of their targets, across recalls; not an edit. `paste`: those bindings on the page shown, from the control
+    `name` or the first selected control (keeping their places within a kind), or without one onto the controls they
+    were copied from; the rows there are replaced, pinned controls skipped, the values written; one undo step. A
+    target without the action: nothing happens."""
 
     type: Literal["act"]
-    action: Literal["move", "remove", "sort", "keep", "group", "ungroup", "add", "restore", "recall", "reset", "save"]
+    action: Literal["move", "remove", "sort", "keep", "group", "ungroup", "add", "restore", "recall", "reset", "save",
+                    "copy", "paste"]
     target: Target
     control: str
     insert: bool

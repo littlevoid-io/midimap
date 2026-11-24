@@ -2,9 +2,10 @@
 import type { Keys } from '../protocol'
 import type { Held } from '../select'
 import { SELECTION } from '../selection'
-import { act } from './panel'
+import { act, acting } from './panel'
 import { performing } from './mode'
 import { toggleNames } from './names'
+import { keyed } from './preview'
 
 let host: Held = { ctrl: false, shift: false }
 
@@ -21,12 +22,22 @@ export function keysOf(event: MouseEvent): Held {
   return { ctrl: event.ctrlKey || event.metaKey || host.ctrl, shift: event.shiftKey || host.shift }
 }
 
+// Ctrl or Cmd with C or V: copy or paste of the selected bindings; the clipboard is the host's, not the system's.
+function clipboard(event: KeyboardEvent): void {
+  const key = event.key.toLowerCase()
+  if (!(event.ctrlKey || event.metaKey) || (key !== 'c' && key !== 'v')) return
+  event.preventDefault()
+  if (key === 'v') keyed(acting('paste', SELECTION))
+  else if (!performing.value) act('copy', SELECTION)
+}
+
 // Outside a text field: Delete or Backspace clears the selected bindings (not in `perform`), `?` shows or hides the
-// control names.
+// control names, Ctrl or Cmd with C or V copies or pastes (a paste in `perform`: the host refuses it, with a note).
 function pressed(event: KeyboardEvent): void {
   if (event.target instanceof HTMLInputElement) return
   if ((event.key === 'Delete' || event.key === 'Backspace') && !performing.value) act('remove', SELECTION)
   if (event.key === '?') toggleNames()
+  clipboard(event)
 }
 
 export function watchKeys(): void {

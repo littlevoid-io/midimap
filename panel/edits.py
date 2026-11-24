@@ -1,10 +1,11 @@
-"""The edits of the protocol (`act`, `update`) as plans of `Edits` (bindings), `Groups`, `Pages`, `Pins` and the
-presets. Drops: `drops.py`."""
+"""The edits of the protocol (`act`, `update`) as plans of `Edits` (bindings), `Groups`, `Pages`, `Pins`, the
+presets and the clipboard. Drops: `drops.py`."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.comp.plans import refused
+from littlelib.midi.mapper.panel.clipboard import pasted
 from littlelib.midi.mapper.panel.presets import recalled
 
 if TYPE_CHECKING:
@@ -20,11 +21,13 @@ BINDINGS = ("control", "selection")
 
 
 def acted(mapper: MapperExt, edit: Act, selected: list[str]) -> Plan | None:
-    """An action on bindings (of a control, of the selection), a group of the map, the auto group, a page or a preset;
-    None where the target has no such action. A reset and a recall are those of the presets (`presets.py`)."""
+    """An action on bindings (of a control, of the selection), a group, the auto group, a page or a preset; None where
+    the target has none. Reset and recall: the presets (`presets.py`); paste: the clipboard (`clipboard.py`)."""
     kind, name, action = edit["target"]["kind"], edit["target"]["name"], edit["action"]
     if kind == "preset" or action == "reset":
         return recalled(mapper, edit, selected)
+    if action == "paste":
+        return pasted(mapper, selected if kind == "selection" else [name])
     if kind in BINDINGS:
         return onBindings(mapper.Edits, edit, selected if kind == "selection" else [name])
     if kind == "auto":

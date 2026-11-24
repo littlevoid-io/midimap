@@ -72,6 +72,7 @@ sequenceDiagram
 | Driver settings | `Driver`, or a table on `in_driver` | toe |
 | Parameter values | The target pars | With the target; the mapper stores none |
 | Auto group | `Followed` | Memory |
+| Copied rows and values | `Clipboard` | Memory; kept across recalls |
 | Pickup, physical positions | `Session` | Memory; faders and buttons kept across `Load` |
 | Page shown, selection | `Page` of `mapper`, `Selected` of `panel` | toe |
 | Undo steps | TouchDesigner undo stack | Memory; map rows and auto group only |

@@ -3,6 +3,7 @@ Loading and the device lifecycle: `mapper.py`."""
 from __future__ import annotations
 
 import littlelib.td as td
+from littlelib.midi.mapper.comp.clipboard import Clipboard
 from littlelib.midi.mapper.comp.edits import Edits
 from littlelib.midi.mapper.comp.groups import Groups
 from littlelib.midi.mapper.comp.hardware import Hardware
@@ -23,8 +24,8 @@ from littlelib.utils.extensions.little_ext import LittleExt
 
 class Binder(LittleExt):
     """`Bind` makes one page live and fills `table_bindings`, `Apply` writes values and runs actions, `Flush` sends
-    feedback and fills `table_state`. `Map` holds the map; `Edits`, `Groups`, `Pages` and `Pins` plan edits, `Undo`
-    commits them."""
+    feedback and fills `table_state`. `Map` holds the map; `Edits`, `Groups`, `Pages`, `Pins` and `Clipboard` plan
+    edits, `Undo` commits them."""
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
@@ -38,6 +39,7 @@ class Binder(LittleExt):
         self.Pins = Pins(self.Map, self.Groups)
         self.Presets = Presets(ownerComp, self.Map, self.Apply, self.Flush)
         self.Undo = Undo(ownerComp, self.Map, self.Presets.settle, self._send)
+        self.Clipboard = Clipboard(self.Map)
         self._joins = Joins(ownerComp, self.Map)
 
     def Bind(self) -> None:

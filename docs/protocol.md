@@ -58,7 +58,10 @@ Messages of page and host, the panel server and panel input.
 | `switch` | Sets the mode of the mapper: `edit` or `perform` |
 | `layer` | Sets `Layer` of the mapper: from 1 to one past `layers` |
 
-- `act` actions: `move`, `remove`, `sort`, `keep`, `group`, `ungroup`, `add`, `restore`, `recall`, `reset`, `save`.
+- `act` actions: `move`, `remove`, `sort`, `keep`, `group`, `ungroup`, `add`, `restore`, `recall`, `reset`, `save`, `copy`, `paste`.
+- `copy` of a control or the selection: the host keeps rows and values; no edit, never previewed.
+- `paste` of the selection: from its first control, or in place without one ([mapping](mapping.md#copy-and-paste)).
+- A paste by key: the page sends a `preview` first, for its refusal note only, then the `act`.
 - `keep` saves the auto group; `remove` of a page: any page.
 - `move` of a page: to the place `page` of `act` (its new number); `page` is 0 for other actions.
 - A page move needs both numbers on pages with rows; the draft does not move.
