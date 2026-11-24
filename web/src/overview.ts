@@ -1,13 +1,15 @@
-// The overview of the pages: the color of each bound control, page by page, as dots on the grid of the profile.
+// The overview of the pages: the color of each bound control, page by page, as marks on the grid of the profile.
+import { span, type Rect } from './geometry'
 import { FIXED } from './kinds'
 import type { Bound, ControlState } from './protocol'
 import { tonesOf } from './tones'
+import type { Grid } from './tracks'
 
-// A dot and the space after it, px.
-export const DOT = { width: 3, height: 2, gap: 1.5 }
+// One cell of the grid and the space after it, px: a control of one row and column is a 3 by 2 mark.
+const CELL = { width: 3, height: 2, gap: 1.5 }
 const UNBOUND = 'rgb(255 255 255 / 0.12)'
 
-export type Dot = { control: string; x: number; y: number; fill: string }
+export type Dot = Rect & { control: string; fill: string }
 
 // One map per page from 1 to `pages`: control to `rrggbb`. Bindings of other pages are left out.
 export function overview(bindings: Bound[], pages: number): Map<string, string>[] {
@@ -16,18 +18,27 @@ export function overview(bindings: Bound[], pages: number): Map<string, string>[
   return colors
 }
 
-// The dots of every page: one per control that takes a binding, at its row and column, lit in its color there.
+// `count` tracks of one size, CELL.gap apart.
+function even(count: number, size: number): Grid['columns'] {
+  const sizes = Array.from({ length: count }, () => size)
+  return { sizes, offsets: sizes.map((_, index) => index * (size + CELL.gap)) }
+}
+
+// The grid of the thumbnails: every row and column one cell, so a control covers as many cells as it spans.
+function cells(controls: ControlState[]): Grid {
+  const columns = Math.max(1, ...controls.map((control) => control.column + control.width - 1))
+  const rows = Math.max(1, ...controls.map((control) => control.row + control.height - 1))
+  return { columns: even(columns, CELL.width), rows: even(rows, CELL.height) }
+}
+
+// The marks of every page: one per control that takes a binding, over the cells it spans, lit in its color there.
 export function dotsOf(controls: ControlState[], bindings: Bound[], pages: number): Dot[][] {
   const placed = controls.filter((control) => !FIXED.includes(control.kind))
+  const layout = cells(placed)
   return overview(bindings, pages).map((colors) =>
     placed.map((control) => {
       const color = colors.get(control.control)
-      return {
-        control: control.control,
-        x: (control.column - 1) * (DOT.width + DOT.gap),
-        y: (control.row - 1) * (DOT.height + DOT.gap),
-        fill: color ? tonesOf(color).lit : UNBOUND,
-      }
+      return { control: control.control, ...span(control, layout), fill: color ? tonesOf(color).lit : UNBOUND }
     }),
   )
 }

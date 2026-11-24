@@ -55,20 +55,31 @@ function after(control: ControlState, controls: ControlState[]): ControlState | 
   )
 }
 
+// The tracks a control covers: from its row and column over its height and width.
+export function span(control: ControlState, layout: Grid): Rect {
+  return {
+    x: layout.columns.offsets[control.column - 1],
+    y: layout.rows.offsets[control.row - 1],
+    width: extent(layout.columns, control.column - 1, control.width),
+    height: extent(layout.rows, control.row - 1, control.height),
+  }
+}
+
 // The rectangle and corners of a control: on a joined side it reaches into the gap up to SEAM from its neighbor,
 // and the corners on that side are the small ones.
 export function place(control: ControlState, controls: ControlState[], layout: Grid): Placed {
   const [top, right, bottom, left] = joints(control, controls).map((joined) => (joined ? (GAP - SEAM) / 2 : 0))
-  const x = layout.columns.offsets[control.column - 1] - left
-  const width = extent(layout.columns, control.column - 1, control.width) + left + right
+  const covered = span(control, layout)
+  const x = covered.x - left
+  const width = covered.width + left + right
   const next = after(control, controls)
   const end = next?.size ? place(next, controls, layout).x - SEAM : x + width
   const size = control.size && control.size < end - x ? control.size : end - x
   return {
     x: end - size,
-    y: layout.rows.offsets[control.row - 1] - top,
+    y: covered.y - top,
     width: size,
-    height: extent(layout.rows, control.row - 1, control.height) + top + bottom,
+    height: covered.height + top + bottom,
     corners: [corner(top, left), corner(top, right), corner(bottom, right), corner(bottom, left)],
     gap: left ? SEAM : GAP,
   }

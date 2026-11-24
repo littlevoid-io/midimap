@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { DOT, type Dot } from '../overview'
+import type { Dot } from '../overview'
 
-// One page as a small map of the device: a dot per control, in the color of its binding on that page.
-// An SVG, not a grid: Chromium 132 (the Web Render TOP) lays out no grid inside a `<button>`.
+// One page as a small map of the device: a mark per control over the cells it spans, in the color of its binding on
+// that page. An SVG, not a grid: Chromium 132 (the Web Render TOP) lays out no grid inside a `<button>`.
 const props = defineProps<{ dots: Dot[] }>()
 const box = computed(() => {
-  const width = Math.max(0, ...props.dots.map((dot) => dot.x + DOT.width))
-  const height = Math.max(0, ...props.dots.map((dot) => dot.y + DOT.height))
+  const width = Math.max(0, ...props.dots.map((dot) => dot.x + dot.width))
+  const height = Math.max(0, ...props.dots.map((dot) => dot.y + dot.height))
   return { width, height, viewBox: `0 0 ${width} ${height}` }
 })
 </script>
@@ -19,8 +19,8 @@ const box = computed(() => {
       :key="dot.control"
       :x="dot.x"
       :y="dot.y"
-      :width="DOT.width"
-      :height="DOT.height"
+      :width="dot.width"
+      :height="dot.height"
       rx="0.5"
       :fill="dot.fill"
     />
