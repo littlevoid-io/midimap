@@ -40,8 +40,8 @@ Messages of page and host, the panel server and panel input.
 - `editDrive`: par `Paneldriveinedit` of `mapper`; the page shows its `Edit` hit areas only while on.
 - `positions`: par `Panelhardwarepositions` of `mapper`; encoders and faders show device position and pickup travel.
 - `draft`: the page shown is past the last page with rows; pinned rows do not count.
-- `layer`: par `Layer`; `held`: the layer held at the device; `layers`: the named layers.
-- `layer` of a control: the layer of its binding; a base binding on another layer falls through.
+- `layer`: par `Layer`, from 1; `held`: the layer held at the device (0: none); `layers`: the layer count.
+- `layer` of a control: the layer of its binding; a layer 1 binding on another layer falls through.
 
 ## From the page
 
@@ -56,7 +56,7 @@ Messages of page and host, the panel server and panel input.
 | `update` | Properties of the rows of a target; the name of a preset |
 | `drive` | A control input: `value` a position 0..1; a button 1 pressed, 0 released |
 | `switch` | Sets the mode of the mapper: `edit` or `perform` |
-| `layer` | Sets `Layer` of the mapper: a named layer; empty: the base layer |
+| `layer` | Sets `Layer` of the mapper: from 1 to one past `layers` |
 
 - `act` actions: `move`, `remove`, `sort`, `keep`, `group`, `ungroup`, `add`, `restore`, `recall`, `reset`, `save`.
 - `keep` saves the auto group; `remove` of a page: any page.

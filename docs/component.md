@@ -40,7 +40,7 @@ Page `Map`: the map, then the preset, then what Follow and drops offer, separate
 |---|---|
 | `Root` | COMP the target paths are relative to (default: the parent) |
 | `Page`, `Pages` | Current page and page count |
-| `Layer` | Layer shown and edited, a menu of the named layers; empty: the base layer |
+| `Layer` | Layer shown and edited, from 1 (the base) to one past the last, like `Page` |
 | `Unbound` | Targets that bind nothing: not found, or an action on an encoder or fader |
 | `Preset` | Current preset, a menu of `Live (no preset)` and the preset names; a pick recalls it. Empty: the live state |
 | `Changemarks` | Change Marks (default on): off hides `changed` and `differs`; warnings stay |
@@ -101,7 +101,7 @@ actions start a section.
 | `Presetreset` | Reset Preset | `preset.reset` |
 
 - Names, labels, order: `ACTION_PARS` from `ACTIONS` (`core/actions.py`); `Build` adds the page.
-- `layer.<name>` has no par: type it as a map target, or set it as a profile default.
+- `layer.<n>` has no par: type it as a map target, or set it as a profile default.
 - `Build` destroys no undeclared par: a par of a removed action stays until destroyed by hand.
 - The help of `Actionshead`: drag a pulse by its label onto a panel button; encoders and faders refuse it.
 - No pulse adds or removes a page: pages are added and removed on the panel.

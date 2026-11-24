@@ -54,7 +54,7 @@ flowchart TD
 - Handled like device input, through every binding of the control (`core/drive.py`, shared with `input`).
 - `Session.drive` records no hardware position (`_physical`) and skips soft takeover.
 - The device position stays known: a far fader then waits for pickup.
-- A driven `layer.<name>` button holds its layer like a device press ([layers.md](layers.md#shown-layer)).
+- A driven `layer.<n>` button holds its layer like a device press ([layers.md](layers.md#shown-layer)).
 - The page sends positions, not values: value math stays in Core.
 - No local value: the cell draws host state.
 - Vectors: `session` steps `input` (device) or `drive` (page).

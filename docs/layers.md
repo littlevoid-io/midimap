@@ -1,19 +1,19 @@
 # Layers
 
-Status: built 2026-11-24; not checked in TouchDesigner or on the XL3. Open questions: [plan](../PLAN.md#open-questions).
+Status: built, not checked live.
 
 More than one mapping per page: a layer is a set of rows laid over the base rows while it is shown.
 
 ## Summary
 
-- Map rows have a `layer` cell; `-` is the base layer.
-- A layer row replaces the base binding of its control; other controls keep theirs (fall through).
-- `layer.<name>` is an action: it holds layer `<name>` while its button is pressed.
-- `page.first` and `page.last` are actions like `page.next`; nothing about Shift is in code.
-- The profile declares defaults per layer in its `default` cell: `page.previous shift=page.first`.
+- Layers are numbered from 1, like pages; layer 1 is the base.
+- Map rows have a `layer` cell; `-` is layer 1.
+- A row on a higher layer replaces the base binding of its control; other controls keep theirs (fall through).
+- `layer.<n>` is an action: it holds layer `n` while its button is pressed.
+- The profile declares defaults per layer in its `default` cell: `page.previous 2=page.first`.
 - `Layer` of the mapper picks a layer; a held layer wins while held. Device and panel show the same.
-- Edits, drops, groups, sort, pins and restore act on the rows of the layer shown.
-- Presets and the map file hold the rows of every layer.
+- A layer change gives access to that layer's bindings; it changes no button state but one (below).
+- Edits act on the rows of the layer shown; presets and the map file hold every layer.
 
 ## Flow
 
@@ -27,17 +27,17 @@ flowchart TD
   over --> panel[Panel cells]
 ```
 
-## Layers
+## Numbers
 
-- Named layers: those of the profile defaults, then those the map names (`layer` cells, `layer.<name>` targets), then the picked one.
-- A new layer starts by typing its name into `Layer`, or by a map row that names it.
-- No limit on their number: a layer exists while something names it.
-- Layer names: any text without a tab or `:`; in a profile `default` cell no space and no `=`.
-- The auto group (Follow) is on the base layer only.
+- Layer count: the highest layer a row is on; 1 without rows on other layers.
+- One past the last layer is a new layer to fill, as the draft page; it is kept once it gets a binding.
+- `Layer` (page `Map`): Int from 1, clamped to one past the last layer, like `Page`.
+- The last layer goes with its last row; an empty layer below it stays, as an empty page.
+- The auto group (Follow) is on layer 1 only; it falls through.
 
 ## Shown layer
 
-- Shown layer: the layer held at the device, else `Layer` (page `Map`; empty: the base layer).
+- Shown layer: the layer held at the device, else `Layer`.
 - Held: the control pressed last that holds a layer; its release shows the one held before it.
 - A release of a holding control ends its hold, whatever its binding on the layer shown.
 - A hold is no undo step and changes no row; it binds the page again, like a page turn.
@@ -51,31 +51,44 @@ flowchart TD
 - Pins hold inside each layer; a layer row covers a pinned base control.
 - Soft takeover: a fader bound on the layer waits for pickup of its new target, as on a page turn.
 - A fader without a layer row keeps its base binding: no pickup, no jump.
-- LEDs and display texts show the bindings of the layer shown; others keep the base look.
-- Device display at rest: third line is the layer name, then the page note (`shift Empty`).
+- LEDs and display texts show the bindings of the layer shown.
+- Device display at rest, third line: `Layer <n>` on a layer above 1, then the page note (`Layer 2 Empty`).
 - Pages count rows of every layer: a layer row on page 3 makes page 3.
+
+## Buttons across a layer change
+
+- A layer change changes no value: toggles, faders, encoders and other buttons keep their state.
+- Exception: a button held during the change whose binding differs on the new layer is released.
+- Released: a binding that writes on release (momentary, pulse) writes its off value at once.
+- Its later physical release writes nothing to the new binding.
+- A held button whose binding falls through (the same binding) stays pressed; its release writes as usual.
+- Hold buttons: each release ends its own hold, in any order.
 
 ## Defaults
 
-- Profile `default` cell: entries separated by spaces; `<target>` for the base, `<layer>=<target>` for a layer.
-- A new or empty map gets one every-page row per entry, in its layer.
+- Profile `default` cell: entries separated by spaces; `<target>` on layer 1, `<n>=<target>` on layer `n`.
+- One entry per layer and control; a fixed kind has none (`-`).
+- A new or empty map gets one every-page row per entry, in its layer: real rows of the map.
 - Every-page rows reach every page, the draft and empty pages included, until replaced or cleared.
 - `Restore default` binds the defaults of the layer shown.
-- XL3: `shift` holds `shift`; `solo`, `mute` hold `solo`, `mute`; page buttons as below.
 
-| Control | Base | Layer `shift` |
+| XL3 control | Layer 1 | Layer 2 |
 |---|---|---|
+| `shift` | `layer.2` | falls through |
 | `pageup` | `page.previous` | `page.first` |
 | `pagedown` | `page.next` | `page.last` |
-| `shift` | `layer.shift` | falls through |
+| `trackleft`, `trackright` | none | none |
+| `solo`, `mute` | none | none |
+
+- New map: 5 rows (3 on layer 1, 2 on layer 2).
 
 ## Panel
 
-- Header: one toggle per named layer; none pressed is the base layer. A click sends `layer`.
-- A click on the pressed toggle shows the base layer.
-- The held layer marks its toggle; it is the layer shown while held.
-- Cells whose binding falls through from the base are dimmed on a layer.
-- A drop on a dimmed cell makes a layer row; clear, move and color of it change nothing.
+- Header: one toggle per layer, numbered from 1; the pressed one is the layer shown. A click sends `layer`.
+- `+` after the toggles (in `edit`) shows a new layer past the last one; it is dashed while shown.
+- The held layer has a dot; it is the layer shown while held.
+- Cells whose binding falls through from layer 1 are dimmed.
+- A drop or bind on a dimmed cell makes a row on the layer shown; clear, move and color change nothing.
 - Page maps show the bindings of the layer shown.
 
 ## Edits
@@ -85,8 +98,13 @@ flowchart TD
 - Undo and redo restore the rows; they do not change the layer shown.
 - A recall replaces the rows of every layer.
 
+## Not built
+
+- Remove, move or reorder a layer.
+- A `Layers` par with the count; next and previous layer actions.
+- Release of held momentary buttons on a page turn (a layer change only).
+
 ## Known behaviour
 
-- A button held across a layer change releases into the binding of the new layer: a momentary target stays on.
 - A par an operator gets while another layer is shown does not join its group.
 - `Open parameters` on a dimmed cell opens nothing: it acts on the layer shown.

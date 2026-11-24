@@ -9,8 +9,8 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `tables` | tsv rules |
 | `profile` | `Control`, `parseProfile` |
 | `rows` | `Row`, `parseMap`, `toCells`, `renamed`, `pinned`, `renumbered`, `withPageMoved`, `withoutPage` |
-| `actions` | `ACTIONS`, `ACTION_PARS`, `isAction`, `presetName`, `layerName`, `actionLabel` |
-| `layers` | `within` (rows of one layer), `joined` (merged back), `layerNames` |
+| `actions` | `ACTIONS`, `ACTION_PARS`, `isAction`, `presetName`, `layerNumber`, `actionLabel` |
+| `layers` | `within` (rows of one layer), `joined` (merged back), `layerCount` |
 | `events` | `Input`, `Write`, `Action`, `State` |
 | `params`, `values` | `Param`, `Binding`; value math |
 | `pages` | `bindings`, `binds` (actions on buttons only), `missing`, `layered`, `composed` (a layer over the base), `shown`, `pageNote`, `shownAfterRemoval` |
@@ -22,7 +22,8 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `lights` | `Light`: type, steps, index, origin of a binding |
 | `pins` | `pin`, `unpinned`, `consolidated`, `displaced`, `pinnedGroups` |
 | `joins` | New pars of operators with a group |
-| `session` | `Session`: bindings, control positions, states, encoder sync, layer holds (`held`); `input` (device), `drive` (page) |
+| `session` | `Session`: bindings, control positions, states, encoder sync, `relayer`; `input` (device), `drive` (page) |
+| `presses` | `Presses`: layer holds (`held`), buttons held across a layer change (`released`) |
 | `drive` | What one binding does with an input: `acted`, `pressed`, `moved`, `written`, soft takeover |
 | `snapshot` | `stateCells`, `snapshot`, `bindingCells`, `bound` |
 | `preview` | `changes` |
@@ -50,7 +51,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `binder` | `Binder`, base of `MapperExt`: the parts; `Bind`, `Receive`, `Drive`, `Apply`, `Poll`, `Flush` |
 | `hardware` | `Hardware`: profile, page `Controls`, `Session`, `Device`; `read`, `take`, `decode`, `show` |
 | `help` | Help texts of the pars |
-| `rows` | `Rows`, base of `Mapping`: `table_map` rows (`all`) read back after a write, rows of the layer shown (`rows`, `merged`), auto group, `state`, `apply`, `unchanged`, `page`, `layer` |
+| `rows` | `Rows`, base of `Mapping`: `table_map` rows (`all`) read back after a write, rows of the layer shown (`rows`, `merged`), auto group, `state`, `apply`, `unchanged`, `page`, `layer`, `picked`, `layers` |
 | `mapping` | `Mapping(Rows)`: target pars, `retarget`, `moved`, `resolve`, `paged`, `poll` |
 | `edits` | `Edits`: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen`, `restore` as plans |
 | `groups` | `Groups`: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; auto group `restart`, `resort`, `release` |
@@ -108,7 +109,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 ## web/src
 
 - `state/`: `host`, `panel`, `lasso`, `preview`, `drag`, `pages`, `reorder`, `messages`, `geometry`, `names`, `keys`, `pointer`, `drive`, `layers`.
-- Layers: `layers.ts` (layer shown, fall-through cells; vitest), `LayerToggle` (Reka `ToggleGroup` in the header).
+- Layers: `layers.ts` (layer shown, layers to show, fall-through cells; vitest), `LayerToggle` (Reka `ToggleGroup` in the header).
 - Page reorder: `reorder.ts` (landing place, bar side; vitest), `state/reorder.ts` (press, drag, release).
 - Indicators: `pickup.ts` (pickup, virtual knob), `touch.ts`, `state/positions`, `state/touch`.
 - Geometry: `zones.ts`, `tracks.ts`, `geometry.ts`, `plate.ts`, `outline.ts`; edits of a drag: `edits.ts`.
