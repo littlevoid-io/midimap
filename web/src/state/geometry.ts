@@ -1,9 +1,9 @@
 // The panel laid out in the pixels of the page: the place of every control, and the plate of what is selected.
 import { computed, ref } from 'vue'
 import { place, type Placed } from '../geometry'
-import { enclose } from '../plate'
+import { controlTab, enclose } from '../plate'
 import { grid } from '../tracks'
-import { controls, selection } from './panel'
+import { binding, controls, selected, selection } from './panel'
 import { selectedRestorable } from './pages'
 
 // The size of the area the controls fill, and the width of the tab of the selection; set by the components that
@@ -30,4 +30,14 @@ export const enclosed = computed(() => {
 export const enclosure = computed(() => {
   const cells = enclosed.value.flatMap((control) => placed.value.get(control.control) ?? [])
   return cells.length && tabWidth.value ? enclose(cells, tabWidth.value, bounds.value.width) : null
+})
+
+// The tab of the one selected binding of a group, beside the group tab; null otherwise. Its buttons are
+// `controlTabWidth` wide (set by `ControlTab`).
+export const controlTabWidth = ref(0)
+export const controlPlace = computed(() => {
+  const group = enclosure.value?.tab
+  const control = binding.value && selection.value.group ? selected.value : null
+  const cell = control && placed.value.get(control.control)
+  return group && cell ? controlTab(group, cell, controlTabWidth.value, bounds.value.width) : null
 })
