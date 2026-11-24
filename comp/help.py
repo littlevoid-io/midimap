@@ -22,8 +22,8 @@ HELP = {
     "Mapfile": "The map as a tsv file, kept in step with `table_map`. Empty: the map lives only in `table_map`.",
     "Root": "Map targets are paths relative to this COMP.",
     "Page": "The map page in use. One past the last is an empty page to fill.",
-    "Layer": "The layer shown and edited, on the device too. 1 is the base layer; one past the last is an empty layer "
-             "to fill. A layer button sets it too: a press its layer, a release the layer still held, else 1.",
+    "Layer": "The current layer, shown and edited, on the device too. 1 is the base layer; one past the last is an "
+             "empty layer to fill. While a layer button is held its layer is shown (Shift Layer: the one above).",
     "Pages": "Number of pages, the empty page included while it is shown.",
     "Unbound": "Map targets that bind nothing: not found below `Root`, or an action on an encoder or a fader.",
     "Builtinpars": "On: followed and dropped operators also map built-in pars, except the pages every operator of the "
@@ -73,6 +73,8 @@ HELP |= {name: text + DROP for name, text in {
     "Pageprevious": "Show the page before.",
     "Pagefirst": "Show the first page.",
     "Pagelast": "Show the last page with bindings.",
+    "Layerprevious": "Make the layer before current, down to 1.",
+    "Layernext": "Make the next layer current, up to the empty layer after the last one.",
     "Presetnext": "Recall the next preset by name; from the live state the first.",
     "Presetprevious": "Recall the previous preset by name; from the live state the last.",
     "Presetnew": "Save the mapper as a new preset (`preset01`, `preset02`, ...), which becomes current.",

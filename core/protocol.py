@@ -13,8 +13,8 @@ class ControlState(TypedDict):
     empty cells. Layout: `width` x `height` grid cells from `row`, `column`; rows with the same `join` form one body;
     `legend` and `icon` (a name of `web/src/icons.ts`) are printed on the device; `size`: its width in px where it is narrower than
     its cells (0: its cells). `pinned`: that binding is pinned. `curve`: its mapping curve, a name of `utils/easing`
-    (empty: unbound or an action). `layer`: the layer of that binding, from 1 (1: the base layer; on another layer shown,
-    a binding of the base layer falls through). Light: `type`
+    (empty: unbound or an action). `layer`: the layer of that binding, from 1 (1: the base layer; 0: a Shift binding,
+    live while Shift Layer is held; on another layer shown, a base binding or a Shift binding falls through). Light: `type`
     (`float`, `int`, `menu`, `toggle`, `momentary`, `pulse`, `action`), `steps` of an `int` or a `menu` (else 0) with
     `index`, the step of the value, and `origin`, the position of zero of a `float` whose range crosses it. `physical`:
     where the control is at the device (0..1; a button: 1 pressed), bound or not; null until it moved or was set.
@@ -62,9 +62,9 @@ class Snapshot(TypedDict):
     `presets`: the names of the named presets in the preset folder, sorted. `preset`: the name of the current preset
     (empty: the live state). `differs`: a value or the map rows differ from the current preset (false in the live state
     and while change marks are off). `status`: the status of the device. `note`: the last thing to tell about presets,
-    such as targets a recall skipped (empty: none). `layer`: the layer shown, on the device too (`Layer`, from 1; 1:
-    the base layer), set by its last event: a pick on the panel, a hold at the device or its release. `layers`: the
-    number of layers, the highest layer a row is on."""
+    such as targets a recall skipped (empty: none). `layer`: the layer shown, on the device too, from 1 (1: the
+    base layer): the layer of the active hold (Shift Layer: the one above the current layer), else the current layer
+    (`Layer`). `layers`: the number of layers, the highest layer a row is on."""
 
     type: Literal["state"]
     controls: list[ControlState]
@@ -318,9 +318,9 @@ class Switch(TypedDict):
 
 
 class Layer(TypedDict):
-    """Picks the layer the panel shows and edits, on the device too (`Layer` of the mapper): from 1, up to one past
-    `layers` (a new layer, kept once it gets a binding). Shown at once, also while a layer is held, until the next
-    layer event."""
+    """Picks the current layer (`Layer` of the mapper), which the panel and the device show and edit: from 1, up to one
+    past `layers` (a new layer, kept once it gets a binding). Shown at once, also while a layer is held, until the
+    next hold event."""
 
     type: Literal["layer"]
     layer: int

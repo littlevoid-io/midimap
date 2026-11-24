@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.events import Action, Result, Shown, State, Write
+from littlelib.midi.mapper.core.events import Action, Result, State, Write
 from littlelib.midi.mapper.core.lights import Light
 from littlelib.midi.mapper.core.params import (
     ACTION,
@@ -113,10 +113,8 @@ def test_states_describe_every_control() -> None:
     assert host.state("k2") == State("k2", "", "", None, None, "")
 
 
-def expected(result: list[Any] | dict[str, int]) -> tuple[Any, ...]:
-    """A result of the vectors: `[target, value]` a write, `[name]` an action, `{"layer": n}` a layer shown."""
-    if isinstance(result, dict):
-        return Shown(result["layer"])
+def expected(result: list[Any]) -> tuple[Any, ...]:
+    """A result of the vectors: `[target, value]` a write, `[name]` an action."""
     return (result[0], pytest.approx(result[1])) if len(result) == 2 else (result[0],)
 
 
@@ -138,5 +136,7 @@ def test_session_input_vectors(case: dict[str, Any]) -> None:
     for step in case["steps"]:
         host.values.update(step.get("set", {}))
         assert stepped(host, step) == [expected(result) for result in step["results"]]
+        if "shown" in step:
+            assert host.shown() == step["shown"]
         if "pickup" in step:
             assert [state.control for state in host.session.states(host.read) if state.pickup] == step["pickup"]

@@ -20,6 +20,8 @@ export const LAYOUT: ControlState[] = [
   control('display', { kind: 'display', row: 1, column: 1, width: 2 }),
   control('pageup', { kind: 'button', row: 2, column: 1, join: 'page', legend: 'Page', icon: 'chevron-up' }),
   control('pagedown', { kind: 'button', row: 2, column: 2, join: 'page', icon: 'chevron-down' }),
+  control('trackleft', { kind: 'button', row: 3, column: 1, join: 'track', legend: 'Track', icon: 'chevron-left' }),
+  control('trackright', { kind: 'button', row: 3, column: 2, join: 'track', icon: 'chevron-right' }),
   control('record', { kind: 'button', row: 4, column: 1, width: 2, join: 'transport', icon: 'circle' }),
   control('play', { kind: 'button', row: 5, column: 1, width: 2, join: 'transport', icon: 'play' }),
   control('shift', { kind: 'button', row: 6, column: 1, width: 2, legend: 'Shift' }),
@@ -35,8 +37,8 @@ export const LAYOUT: ControlState[] = [
 const NOISE = { group: 'noise', color: 'ff8000', type: 'float' }
 // A group at the right edge in two rows: a control tab there goes left of the group tab.
 const GRAIN = { group: 'grain', color: '8000ff', type: 'float' }
-// The layer action of the fixture: Shift holds layer 2, as the default of the profile.
-export const HOLD = 'layer.2'
+// The hold of the fixture: Shift Layer, as the default of the profile.
+export const HOLD = 'layer.shift'
 // The bindings of the fixture by control; `k11` lost its target at the last recall. `k2` and `s1` wait for pickup at
 // their device position (`physical`), `s2` is picked up. Curves: linear unless given (`mapper.ts`).
 export const BINDINGS: Record<string, Binding> = {
@@ -55,5 +57,12 @@ export const BINDINGS: Record<string, Binding> = {
   b1: { label: 'Bypass', type: 'toggle', color: 'ff4060' },
   b2: { label: 'Flash', type: 'momentary', color: 'ff4060' },
   b3: { label: 'Reset', type: 'pulse', color: 'ff4060' },
-  shift: { label: 'Hold layer 2', type: 'action', target: HOLD },
+  shift: { label: 'Shift Layer', type: 'action', target: HOLD, color: 'ffffff' },
+}
+// The Shift bindings of the fixture, live while Shift Layer is held (layer 0), as the defaults of the profile.
+export const SHIFTS: Record<string, Binding> = {
+  pageup: { label: 'First page', type: 'action', target: 'page.first', layer: 0, color: 'ffffff' },
+  pagedown: { label: 'Last page', type: 'action', target: 'page.last', layer: 0, color: 'ffffff' },
+  trackleft: { label: 'Previous layer', type: 'action', target: 'layer.previous', layer: 0, color: 'ffffff' },
+  trackright: { label: 'Next layer', type: 'action', target: 'layer.next', layer: 0, color: 'ffffff' },
 }

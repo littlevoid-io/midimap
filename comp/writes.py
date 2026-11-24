@@ -6,27 +6,23 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.comp.targets import write
-from littlelib.midi.mapper.core.actions import PRESET
-from littlelib.midi.mapper.core.events import Action, Result, Shown
+from littlelib.midi.mapper.core.actions import PRESET, STEPS
+from littlelib.midi.mapper.core.events import Action, Result
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.comp.mapping import Mapping
     from littlelib.midi.mapper.comp.pages import Pages
     from littlelib.midi.mapper.comp.plans import Plan
     from littlelib.midi.mapper.comp.presets import Presets
 
 
-def applied(results: list[Result], targets: dict[str, Par], act: Callable[[str], None],
-            show: Callable[[int], None]) -> list[str]:
-    """Writes each value to its par of `targets`, passes each action name to `act` and each layer shown to `show`, in
-    order. Returns the targets skipped, in order: not in `targets`, no longer valid, or driven by an expression or an
-    export."""
+def applied(results: list[Result], targets: dict[str, Par], act: Callable[[str], None]) -> list[str]:
+    """Writes each value to its par of `targets` and passes each action name to `act`, in order. Returns the targets
+    skipped, in order: not in `targets`, no longer valid, or driven by an expression or an export."""
     skipped = []
     for result in results:
         if isinstance(result, Action):
             act(result.name)
-            continue
-        if isinstance(result, Shown):
-            show(result.layer)
             continue
         par = targets.get(result.target)
         if par is None or not par.valid or not write(par, result.value):
@@ -34,6 +30,10 @@ def applied(results: list[Result], targets: dict[str, Par], act: Callable[[str],
     return skipped
 
 
-def acted(name: str, pages: Pages, presets: Presets) -> Plan | None:
-    """The plan of an action: a preset action (`preset.`) of `presets`, any other of `pages`."""
+def acted(name: str, pages: Pages, presets: Presets, mapping: Mapping) -> Plan | None:
+    """The plan of an action: a preset action (`preset.`) of `presets`, any other of `pages`. A layer step moves the
+    current layer of `mapping` and has no plan: no undo step, as a pick on the panel."""
+    if name in STEPS:
+        mapping.step(STEPS[name])
+        return None
     return presets.act(name) if name.startswith(PRESET) else pages.act(name)

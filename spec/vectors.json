@@ -149,7 +149,7 @@
       ]
     },
     {
-      "name": "action runs on a press; a layer action shows its layer on a press and on its release the layer still held, else 1",
+      "name": "action runs on a press; a layer hold shows its layer while held, the last press wins",
       "bindings": [
         {"control": "pagedown", "target": "page.next", "mode": "action", "stepped": true, "style": "action"},
         {"control": "shift", "target": "layer.2", "mode": "action", "stepped": true, "style": "action"},
@@ -157,12 +157,34 @@
       ],
       "values": {},
       "steps": [
-        {"input": ["pagedown", 1, false], "results": [["page.next"]]},
+        {"input": ["pagedown", 1, false], "results": [["page.next"]], "shown": 1},
         {"input": ["pagedown", 0, false], "results": []},
-        {"input": ["shift", 1, false], "results": [{"layer": 2}]},
-        {"input": ["solo", 1, false], "results": [{"layer": 3}]},
-        {"input": ["solo", 0, false], "results": [{"layer": 2}]},
-        {"input": ["shift", 0, false], "results": [{"layer": 1}]}
+        {"input": ["shift", 1, false], "results": [], "shown": 2},
+        {"input": ["solo", 1, false], "results": [], "shown": 3},
+        {"input": ["solo", 0, false], "results": [], "shown": 2},
+        {"input": ["shift", 0, false], "results": [], "shown": 1}
+      ]
+    },
+    {
+      "name": "Shift Layer shows the layer above the current one; a layer step moves the current layer, from 1 to one past the last",
+      "bindings": [
+        {"control": "shift", "target": "layer.shift", "mode": "action", "stepped": true, "style": "action"},
+        {"control": "trackleft", "target": "layer.previous", "mode": "action", "stepped": true, "style": "action"},
+        {"control": "trackright", "target": "layer.next", "mode": "action", "stepped": true, "style": "action"}
+      ],
+      "values": {},
+      "steps": [
+        {"input": ["shift", 1, false], "results": [], "shown": 2},
+        {"input": ["trackright", 1, false], "results": [["layer.next"]], "shown": 3},
+        {"input": ["trackright", 0, false], "results": []},
+        {"input": ["trackright", 1, false], "results": [["layer.next"]], "shown": 3},
+        {"input": ["trackright", 0, false], "results": []},
+        {"input": ["shift", 0, false], "results": [], "shown": 3},
+        {"input": ["trackleft", 1, false], "results": [["layer.previous"]], "shown": 2},
+        {"input": ["trackleft", 0, false], "results": []},
+        {"input": ["trackleft", 1, false], "results": [["layer.previous"]], "shown": 1},
+        {"input": ["trackleft", 0, false], "results": []},
+        {"input": ["trackleft", 1, false], "results": [["layer.previous"]], "shown": 1}
       ]
     },
     {
@@ -214,7 +236,7 @@
       ]
     },
     {
-      "name": "drive: an action runs on a press; a page press of a layer action shows its layer, its release layer 1",
+      "name": "drive: an action runs on a press; a page press of a layer hold shows its layer until its release",
       "bindings": [
         {"control": "pagedown", "target": "page.last", "mode": "action", "stepped": true, "style": "action"},
         {"control": "shift", "target": "layer.2", "mode": "action", "stepped": true, "style": "action"}
@@ -223,8 +245,8 @@
       "steps": [
         {"drive": ["pagedown", 1], "results": [["page.last"]]},
         {"drive": ["pagedown", 0], "results": []},
-        {"drive": ["shift", 1], "results": [{"layer": 2}]},
-        {"drive": ["shift", 0], "results": [{"layer": 1}]}
+        {"drive": ["shift", 1], "results": [], "shown": 2},
+        {"drive": ["shift", 0], "results": [], "shown": 1}
       ]
     }
   ],

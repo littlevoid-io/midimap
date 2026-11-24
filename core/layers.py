@@ -1,5 +1,6 @@
-"""Layers of the map (`docs/layers.md`): numbered from 1 like pages, layer 1 the base. The rows of one layer as edits
-see them, merged back, and the number of layers. Which rows are live on a layer: `pages.composed`."""
+"""Layers of the map (`docs/layers.md`): numbered from 1 like pages, layer 1 the base; the Shift bindings on layer
+`SHIFTED`. The rows of one layer as edits see them, merged back, the number of layers and a layer step. Which rows
+are live on a layer: `pages.composed`."""
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -19,5 +20,10 @@ def joined(rows: list[Row], edited: list[Row], layer: int) -> list[Row]:
 
 
 def layerCount(rows: Iterable[Row]) -> int:
-    """The highest layer a row names; 1 without rows on other layers."""
-    return max((row.layer for row in rows), default=1)
+    """The highest layer a row names; 1 without rows on other layers (Shift bindings count as none)."""
+    return max([1, *(row.layer for row in rows)])
+
+
+def stepped(current: int, step: int, layers: int) -> int:
+    """The current layer after a step: from 1 to the new layer after the last one, as a pick on the panel."""
+    return min(max(current + step, 1), layers + 1)

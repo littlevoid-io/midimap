@@ -33,7 +33,7 @@ Source: Novation programmer's reference v1.0, and a probe of the device (marked 
 | Mode | No control message; sends the mode report; LED owned by the device |
 
 - Button names in `lcxl3.tsv` follow the press order and the product photo: Page up / down, Track left / right, Record above Play.
-- Defaults (`default`): Shift holds layer 2; Page up / down change pages; Track left / right have none ([layers](../docs/layers.md#defaults)).
+- Defaults (`default`): Shift is Shift Layer; Page up / down change pages, first / last with Shift; Track left / right step the layer with Shift ([layers](../docs/layers.md#defaults)).
 
 ## Layout
 

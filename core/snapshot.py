@@ -80,7 +80,7 @@ def _cells(control: Control, state: State | None) -> list[str]:
         return [*layout, *[""] * 16]
     flags = ["1" if flag else "" for flag in (state.auto, state.pinned)]
     binding = [state.target, state.label, state.text, _number(state.position), state.color or "", state.group, *flags,
-               state.curve, str(state.layer) if state.layer > 1 else ""]
+               state.curve, "" if state.layer == 1 else str(state.layer)]
     return [*layout, *binding, *_light(state.light), _number(state.physical), "1" if state.pickup else ""]
 
 

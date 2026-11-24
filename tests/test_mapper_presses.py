@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 from littlelib.midi.mapper.comp.writes import applied
+from littlelib.midi.mapper.core.actions import SHIFTED
 from littlelib.midi.mapper.core.events import Write
 from littlelib.midi.mapper.core.params import Binding
 from mapper_helpers import Host, binding
@@ -14,11 +15,12 @@ OTHER = binding("b1", "a:Other", "pulse", stepped=True)
 
 @pytest.mark.parametrize("rebinds", [
     [[OTHER._replace(layer=2)]],
+    [[OTHER._replace(layer=SHIFTED)]],
     [[OTHER]],
     [[OTHER], [OTHER._replace(layer=2)]],
     [[FIRE]],
     [[]],
-], ids=["layer change", "page turn", "page turn and layer change", "falls through", "target removed"])
+], ids=["layer change", "shift binding", "page turn", "page turn and layer change", "falls through", "target removed"])
 def test_a_momentary_press_is_released_on_the_binding_it_was_pressed_on(rebinds: list[list[Binding]]) -> None:
     host = Host([FIRE], Fire=0.0, Other=0.0)
     assert host.send("b1", 1.0) == [Write("a:Fire", 1.0)]
@@ -29,7 +31,7 @@ def test_a_momentary_press_is_released_on_the_binding_it_was_pressed_on(rebinds:
 
 def test_the_release_of_a_target_removed_from_the_map_is_skipped() -> None:
     """The session still releases the removed target; the mapper has no par for it and skips the write."""
-    assert applied([Write("a:Fire", 0.0)], {}, lambda name: None, lambda layer: None) == ["a:Fire"]
+    assert applied([Write("a:Fire", 0.0)], {}, lambda name: None) == ["a:Fire"]
 
 
 def test_the_new_binding_acts_from_its_first_press() -> None:

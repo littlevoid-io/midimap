@@ -20,7 +20,7 @@ from littlelib.midi.mapper.comp.panelpars import (
     buildPanel,
     startPanel,
 )
-from littlelib.midi.mapper.core.actions import ACTION_PARS, ACTIONS, PRESET
+from littlelib.midi.mapper.core.actions import ACTION_PARS, ACTIONS, LAYER, PRESET
 from littlelib.midi.mapper.drivers.catalog import DEFAULT, RELATIVE, SUPPORTS, lit
 from littlelib.utils.params.params import (
     orderPages,
@@ -99,13 +99,13 @@ def sortMapperPages(comp: COMP) -> None:
 
 def _actions(params: ParamManager) -> None:
     """Page `Actions`: a header on how to map the actions, then a pulse par per action (`ACTION_PARS`), labelled as the
-    action; the preset actions start a section."""
+    action; the layer and the preset actions start a section."""
     page = params.ensurePage(ACTIONS_PAGE, setToCurrent=False)
     params.ensureParameter(page, ACTIONS_HEADER, "Header", label="Drag onto a panel button to map",
                            help=HELP[ACTIONS_HEADER])
-    first = next(action for action in ACTIONS if action.startswith(PRESET))
+    firsts = {next(action for action in ACTIONS if action.startswith(prefix)) for prefix in (LAYER, PRESET)}
     for name, action in ACTION_PARS.items():
-        params.ensureParameter(page, name, "Pulse", label=ACTIONS[action].title(), startSection=action == first,
+        params.ensureParameter(page, name, "Pulse", label=ACTIONS[action].title(), startSection=action in firsts,
                                help=HELP[name])
     sortPage(page, ACTIONS_HEADER, *ACTION_PARS)
 

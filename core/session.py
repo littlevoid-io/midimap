@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from littlelib.midi.mapper.core.actions import layerNumber
+from littlelib.midi.mapper.core.actions import heldLayer
 from littlelib.midi.mapper.core.drive import (
     Read,
     acted,
@@ -15,7 +15,8 @@ from littlelib.midi.mapper.core.drive import (
     waits,
     written,
 )
-from littlelib.midi.mapper.core.events import Action, Input, Result, Shown, State
+from littlelib.midi.mapper.core.events import Action, Input, Result, State
+from littlelib.midi.mapper.core.holds import Holds
 from littlelib.midi.mapper.core.lights import light
 from littlelib.midi.mapper.core.params import ACTION, Binding, tint
 from littlelib.midi.mapper.core.presses import Presses
@@ -42,6 +43,8 @@ class Session:
         self._positions: dict[tuple[str, str], float] = {}
         self._physical = {name: at for name, at in (physical or {}).items() if self._kinds.get(name) in KEPT}
         self._presses = Presses()
+        # The layer holds (`layer.<n>`, Shift Layer): the mapper reads the layer shown from them.
+        self.holds = Holds()
 
     @property
     def physical(self) -> dict[str, float]:
@@ -100,15 +103,17 @@ class Session:
         self._positions[key] = moved(event, base, self._step)
         return written(self._positions[key], binding)
 
-    def _acted(self, event: Input, binding: Binding) -> Action | Shown | None:
-        """The action of a press. A layer action (`layer.<n>`) holds its layer while the control is pressed: its press
-        and its release show a layer (`Presses`). Every layer control event of the device starts here."""
-        layer = layerNumber(binding.target)
-        if not layer:
+    def _acted(self, event: Input, binding: Binding) -> Action | None:
+        """The action of a press. A hold (`layer.<n>`, Shift Layer) holds its layer while the control is pressed
+        (`Holds`) and runs no action; a layer step is an action (`layer.next`)."""
+        layer = heldLayer(binding.target)
+        if layer is None:
             return acted(event, binding)
-        if event.relative:
-            return None
-        return Shown(self._presses.hold(event.control, layer) if event.value > 0 else self._presses.release(event.control))
+        if not event.relative and event.value > 0:
+            self.holds.hold(event.control, layer)
+        elif not event.relative:
+            self.holds.release(event.control)
+        return None
 
     def _waiting(self, event: Input, base: float) -> bool:
         """True when an absolute move of a takeover control does not hold the parameter at `base` yet."""

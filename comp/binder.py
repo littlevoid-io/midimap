@@ -30,9 +30,9 @@ class Binder(LittleExt):
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
         self._hardware = Hardware(ownerComp, self._params)
-        self.Map = Mapping(ownerComp, self.Bind)
-        # The layer shown at the last bind.
-        self._layer = 1
+        self.Map = Mapping(ownerComp, self.Bind, lambda: self._hardware.session.holds)
+        # The layer shown at the last bind, and whether the Shift bindings were live.
+        self._lens = (1, False)
         self.Edits = Edits(ownerComp, self.Map)
         self.Groups = Groups(ownerComp, self.Map)
         self.Pages = Pages(self.Map)
@@ -46,7 +46,7 @@ class Binder(LittleExt):
         """Makes the page of `Page` live on the layer shown: session bindings, control pars, then a flush. Fills
         `table_bindings`."""
         paged, page = self.Map.paged(), self.Map.page()
-        self._layer = self.Map.layer()
+        self._lens = (self.Map.layer(), self.Map.shifted())
         self.Presets.bound()
         fill(self.ownerComp.opex("table_bindings").asType(td.tableDAT), bindingCells(paged))
         self._hardware.session.bind(paged[page - 1])
@@ -70,10 +70,9 @@ class Binder(LittleExt):
 
     def Apply(self, results: list[Result]) -> list[str]:
         """The one write entry: values in par units to the targets of the current map, actions through `Undo.commit`
-        (`docs/values.md`), the layer shown to `Layer`. No undo step for the values and the layer; works without a
-        device. Returns the targets skipped."""
-        commit = self.Undo.commit
-        skipped = applied(results, self.Map.targets, lambda name: commit(acted(name, self.Pages, self.Presets)), self.Map.show)
+        (`docs/values.md`). No undo step for the values and the layer steps; works without a device. Returns the
+        targets skipped."""
+        skipped = applied(results, self.Map.targets, self._act)
         self.Flush()
         return skipped
 
@@ -86,9 +85,9 @@ class Binder(LittleExt):
 
     def Flush(self) -> None:
         """Sends what changed since the last flush, the device title too: the current preset, the layer and the page.
-        A removed, renamed or moved target binds the page again instead; another layer shown (a hold event) too, and
-        then the panel gets the state."""
-        layered = self.Map.layer() != self._layer
+        A removed, renamed or moved target binds the page again instead; another layer shown or Shift bindings live
+        or not (a hold, a step, a pick) too, and then the panel gets the state."""
+        layered = (self.Map.layer(), self.Map.shifted()) != self._lens
         if self.Map.moved() or layered:
             self.Bind()
             if layered:
@@ -101,7 +100,10 @@ class Binder(LittleExt):
         cells = self.Presets.marks.cells(self._hardware.profile, states)
         fill(self.ownerComp.opex("table_state").asType(td.tableDAT), cells)
         groups = self.Map.followed.groups()
-        self._hardware.show(states, titleLines(self.Presets.current, self.Map.all, groups, self.Map.page(), self._layer))
+        self._hardware.show(states, titleLines(self.Presets.current, self.Map.all, groups, self.Map.page(), *self._lens))
+
+    def _act(self, name: str) -> None:
+        self.Undo.commit(acted(name, self.Pages, self.Presets, self.Map))
 
     def _send(self) -> None:
         """Sends the state to the panel while its preset fields are unsent (`Library.unsent`): an undo of a delete of

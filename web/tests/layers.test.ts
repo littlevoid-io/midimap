@@ -24,9 +24,10 @@ test('only the layer shown stands out; past the last layer with rows it is a dra
   expect(lookOf(1, null)).toBe('shown')
 })
 
-test('a base binding falls through on another layer; an unbound cell and a layer binding do not', () => {
+test('a base or Shift binding falls through on another layer; an unbound cell and a layer binding do not', () => {
   const base = control('k1', { target: 'a:X' })
   expect([fallsThrough(base, 1), fallsThrough(base, 2)]).toEqual([false, true])
   expect(fallsThrough(control('k2'), 2)).toBe(false)
   expect(fallsThrough(control('k3', { target: 'a:Y', layer: 2 }), 2)).toBe(false)
+  expect(fallsThrough(control('k4', { target: 'page.first', layer: 0 }), 2)).toBe(true)
 })
