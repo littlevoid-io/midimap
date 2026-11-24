@@ -38,7 +38,7 @@ flowchart TD
 ```
 
 - `MapperExt.Apply(results: list[Write | Action]) -> list[str]`: the one write entry.
-- Callers: device input, page input, preset recall and reset ([presets.md](presets.md)).
+- Callers: device input, page input, preset recall and reset ([presets.md](presets.md)), paste.
 - Values in par units: number, menu index, toggle 0/1; a pulse fires above 0.
 - Targets come from `Map.targets`: targets of the current map only.
 - Missing targets and pars driven by an expression or export are skipped and returned.
@@ -69,7 +69,8 @@ flowchart TD
 
 - Live value writes (device, page) are no undo steps.
 - Preset recall, reset and delete are one undo step each; other preset actions are none.
-- `Plan` carries `values` (before, after) and the current preset: shared by recall and reset.
+- A paste is one undo step with its values ([mapping](mapping.md#copy-and-paste)).
+- `Plan` carries `values` (before, after) and the current preset: shared by recall, reset and paste.
 
 ## Fine adjustment
 

@@ -127,6 +127,7 @@ flowchart TD
 - New value texts: whole numbers without a point, else the shortest text that reads back the same.
 - Values are written through `MapperExt.Apply` ([values.md](values.md#write-path)).
 - Auto group and page shown stay on recall; the page is limited to the last page.
+- The clipboard stays on recall: copy in one preset, paste in another ([mapping](mapping.md#copy-and-paste)).
 - Preset actions work in `Edit` and `Perform`.
 - The folder is listed at start, before each preset action and for each `state` (`Folder.scan`).
 - Start (also a `Presetfolder` change) clears the note.

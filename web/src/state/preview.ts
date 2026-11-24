@@ -1,6 +1,6 @@
 // The preview of an edit: the host says what the edit would change, and the panel marks those controls.
 import { ref, shallowRef } from 'vue'
-import type { Change, Changes, Edit, Snapshot } from '../protocol'
+import type { Act, Change, Changes, Edit, Snapshot } from '../protocol'
 import { send } from './host'
 
 const SETTLE_MS = 600
@@ -17,6 +17,8 @@ let clicked = false
 // The edit previewed last, as JSON, and the id of its request.
 let previewed = 'null'
 let asked = 0
+// The request of the last edit by key (`keyed`).
+let quiet = 0
 // The targets of the controls in the last state, as JSON; after a drop, those at the drop and the timer of `settle`.
 let targets = ''
 let dropped: string | null = null
@@ -49,10 +51,18 @@ export function preview(edit: Edit | null, again = false): void {
   else show([])
 }
 
+// An edit by key (a paste): sent at once after its preview, whose answer marks nothing and shows only why the edit
+// changes nothing, for WARN_MS.
+export function keyed(edit: Act): void {
+  preview(edit, true)
+  quiet = asked
+  send(edit)
+}
+
 // The answer of the host; one to an older request is dropped.
 export function answered(message: Changes): void {
   if (message.id !== asked) return
-  show(message.changes, message.refused ? '' : message.note)
+  show(message.id === quiet ? [] : message.changes, message.refused ? '' : message.note)
   if (!message.refused) return
   clearTimeout(fading)
   warning.value = message.note

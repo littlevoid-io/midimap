@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from littlelib.midi.mapper.panel.clipboard import copied
 from littlelib.midi.mapper.panel.dialogs import openParameters
 from littlelib.midi.mapper.panel.drops import answered, planned
 from littlelib.midi.mapper.panel.presets import performed
@@ -66,8 +67,10 @@ class Messages:
                 self._state()
 
     def _edit(self, mapper: MapperExt, message: Act | Update) -> None:
-        """Applies an edit of the map or of a preset. A preset edit also sends the state: the delete of a preset that
-        is not current changes no table the panel watches."""
+        """Applies an edit of the map or of a preset; a copy is none. A preset edit also sends the state: the delete
+        of a preset that is not current changes no table the panel watches."""
+        if copied(mapper, message, selected(self._comp)):
+            return
         mapper.Undo.commit(planned(mapper, message, None, selected(self._comp)))
         if message["target"]["kind"] == "preset":
             self._state()

@@ -61,6 +61,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 
 - `Perform` hides selection, plate, tab bar, page add and remove; Delete and drags do nothing.
 - Drops from TouchDesigner bind nothing in `Perform`: footer note ([mapping](mapping.md#drops)).
+- Ctrl+C copies nothing in `Perform`; Ctrl+V is refused with a footer note.
 - A bound cell carries the gesture of its kind (`web/src/components/perform`); unbound cells do nothing.
 - Fader: vertical drag from the press, relative to the host position; a tap sends nothing.
 - Encoder: vertical and horizontal drag; up or right is more.
@@ -179,6 +180,8 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Clear removes the live rows of the control on the page shown and its auto row.
 - `Reset to preset` (binding, selection, group): shown while one of its controls has `changed`; values only.
 - Delete or Backspace clears the bindings of the selected controls.
+- Ctrl+C, Ctrl+V (Cmd on macOS): copy and paste of the selected bindings ([mapping](mapping.md#copy-and-paste)).
+- No key acts while a text field has focus; there the keys edit the text.
 - The selected group has a dashed outline with travelling dashes (`src/outline.ts`).
 - Edit buttons preview their edit under the pointer.
 
