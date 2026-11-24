@@ -82,10 +82,10 @@ sequenceDiagram
 
 Save `mapper.tox` and `panel/panel.tox` from a development instance of `mapper` in a default state: no project paths, no key. Run each step in its own script call.
 
-1. Copy the map file. Note `Mapfile`, `Followselection`, `Page`, `Panelnetworkaccess`, `Panelmode`, `Paneldriveinedit`, `Presetfolder`, `Preset`, `Changemarks`, `Panelkey`, `Panelkeyrequired`, `Selected` of `panel`.
+1. Copy the map file. Note `Mapfile`, `Followselection`, `Page`, `Layer`, `Panelnetworkaccess`, `Panelmode`, `Paneldriveinedit`, `Presetfolder`, `Preset`, `Changemarks`, `Panelkey`, `Panelkeyrequired`, `Selected` of `panel`.
 2. Close `window_panel`; set `w`, `h` of `panel` and `winw`, `winh` of `window_panel` to 1100 x 600, `winoffsetx`, `winoffsety` to 410, 240, and `Panelx`, `Panely`, `Panelwidth`, `Panelheight` to their defaults. Set `Panelmode` `edit`, `Paneldriveinedit` on, `Presetfolder` to a folder without presets (empty is the project folder).
 3. Set `Preset` empty (the live state; the pick recalls nothing).
-4. Turn `Followselection` and `Panelnetworkaccess` off, remove the auto group, set `Page` 1, `Selected` empty.
+4. Turn `Followselection` and `Panelnetworkaccess` off, remove the auto group, set `Page` 1, `Layer` 1, `Selected` empty.
 5. Turn `Panelkeyrequired` on; set `Panelkey` empty (a new key is made at the next start) and `Mapfile` empty (detaches `table_map`).
 6. Clear `table_map`: `Load` fills it with the default rows of the profile.
 7. Set `Presetfolder` to its default `presets`; `Preset` stays empty.
@@ -93,7 +93,7 @@ Save `mapper.tox` and `panel/panel.tox` from a development instance of `mapper` 
 9. Save `panel`; then, in one call, clear `table_map` and save `mapper` (saved empty; `Load` refills it a frame later).
 10. Set `Mapfile` back; compare the map file with its copy.
 11. Set `Presetfolder` to the folder without presets, then `Preset` (finds no files, recalls nothing), then `Presetfolder` (current without a recall).
-12. Set the other pars back, also `Changemarks`; pulse `Load` and `Bind`; delete the copy.
+12. Set the other pars back, also `Changemarks`; pulse `Reload`; open the panel again (`Panelopen`); delete the copy.
 
 ## Reload after a Python change
 
