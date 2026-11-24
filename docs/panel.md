@@ -171,7 +171,9 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Pin: binding, selection, group; hover marks the bindings it would move.
 - Curve: a popover of `utils/easing` curves that rise 0 to 1 without turning back.
 - Curve picker: families across; In, Out, InOut, OutIn down; Linear below.
-- The curve button draws the curve; accent color when not linear. Floats, ints, menus only.
+- The curve button draws the curve; accent color when not linear.
+- Curves: floats, ints, menus on encoders and faders. A button's curve does nothing (`core/drive.py`).
+- Inside a group, option B moves the control's curve, reset and restore to its own tab ([Curve indicator](#curve-indicator)).
 - `Restore default` (symbol `settings_backup_restore`): binds selected controls to their profile default.
 - Restore shows while a selected control is not at its default; it is an undo step.
 - Restore ignores label, color and group; pinned controls stay and count as at default.
@@ -181,6 +183,36 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Delete or Backspace clears the bindings of the selected controls.
 - The selected group has a dashed outline with travelling dashes (`src/outline.ts`).
 - Edit buttons preview their edit under the pointer.
+
+## Curve indicator
+
+Two options to compare (Q19); one stays, the other and the switch go.
+
+- Switch: `?indicator=tab` in the page address shows B; anything else A (`src/indicator.ts`).
+- Shared: `CurveIndicator` draws the curve with `curvePath`, the function of the value math.
+- Not linear: accent color. Linear: muted (`ink-4`).
+- A click opens the curve picker of the tab bar (`CurveMenu`); a pick sets the curve of that control.
+- `Perform` and auto rows: it shows, takes no press, opens nothing.
+- Unbound controls, buttons and actions: none.
+- Coarse pointer: the hit area grows 6 px per side (22 px to 34 px).
+
+### Option A: in the cell
+
+- Encoders and faders: bottom right corner, 4 px from the edges, 22 px.
+- A small encoder (below 38 x 78 px): left of its ring, on the value line.
+- The encoder value line ends before it (`EncoderFace`); faders have the corner free.
+- A layer over the cell (`CellCurve`), not inside it: a button holds no button.
+- The layer takes no pointer: presses beside the curve and drops reach the cell.
+- No selection needed; the click does not select the control.
+
+### Option B: a tab of the control
+
+- One bound control of a group selected: a tab beside the group tab (`ControlTab`).
+- Default color: glass, no group tint. Holds label, curve, reset, restore.
+- Stands over the control's cell, right of the group tab where that covers the cell.
+- Left of the group tab where it would pass the right edge.
+- Shown only while it holds more than the label.
+- Outside a group the binding tab keeps the curve, as before.
 
 ## Drags
 

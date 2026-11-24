@@ -2,6 +2,7 @@
 // drive in `edit`). It stands in for the socket of `state/host.ts`: it sends `bindings` and `state`, applies the messages of the
 // page (`mapper.ts`) and logs each one; the presets travel in `state`. Not part of the build, which takes `panel.html` only.
 import type { ToHost, ToPage } from '../protocol'
+import { answerCurve } from './curves'
 import { answer, bindingsOf, snapshotOf } from './mapper'
 
 class FixtureSocket extends EventTarget {
@@ -20,6 +21,7 @@ class FixtureSocket extends EventTarget {
     const message: ToHost = JSON.parse(text)
     console.debug('to host', message)
     answer(message)
+    answerCurve(message, snapshotOf().selected)
     this.receive(bindingsOf())
     this.receive(snapshotOf())
   }

@@ -17,9 +17,16 @@ const BOX = 24
 const INSET = 3
 const SEGMENTS = 32
 
-// True when a curve shapes the value of the binding of `control`; an action has no curve.
+// True when a curve shapes the value of the binding of `control`; an action has no curve. A button writes `min` or
+// `max`, or steps a menu or an int (`pressed` of `core/drive.py`): its curve does nothing.
 export function shaped(control: ControlState): boolean {
-  return Boolean(control.curve) && SHAPED.has(control.type)
+  return Boolean(control.curve) && SHAPED.has(control.type) && control.kind !== 'button'
+}
+
+// The color of the drawn curve `curve`: accented when it is not linear; `muted` dims a linear one.
+export function curveTone(curve: string, muted = false): string {
+  if (curve !== LINEAR) return 'text-accent'
+  return muted ? 'text-ink-4' : ''
 }
 
 // The curve the bindings of `controls` share; null when they differ.

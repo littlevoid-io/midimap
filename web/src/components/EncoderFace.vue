@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { LINE_TONES, NAME, type Line } from '../cells'
+import { indicated } from '../indicator'
 import type { Light } from '../lights'
 import { knobOf, pickupOf } from '../pickup'
 import type { ControlState } from '../protocol'
@@ -17,7 +18,10 @@ defineProps<{ control: ControlState; line: Line; light: Light }>()
   >
     {{ control.label }}
   </span>
-  <span class="value absolute bottom-1.75 left-2.25 flex items-baseline justify-between gap-1">
+  <span
+    class="value absolute bottom-1.75 left-2.25 flex items-baseline justify-between gap-1"
+    :class="{ curved: indicated(control) }"
+  >
     <span class="truncate text-value" :class="LINE_TONES[line.tone]">{{ line.text }}</span>
     <span :class="NAME">{{ control.control }}</span>
   </span>
@@ -38,6 +42,10 @@ defineProps<{ control: ControlState; line: Line; light: Light }>()
 .value {
   right: 36px;
 }
+/* TEMPORARY (Q19, option A): the curve of the cell (`CellCurve`, 22 px) ends the value line. */
+.value.curved {
+  right: 58px;
+}
 .dial {
   --dial: 26px;
   bottom: 5px;
@@ -47,6 +55,9 @@ defineProps<{ control: ControlState; line: Line; light: Light }>()
 @container face (min-width: 38px) and (min-height: 78px) {
   .value {
     right: 9px;
+  }
+  .value.curved {
+    right: 28px;
   }
   .dial {
     --dial: min(100cqw - 12px, 100cqh - 52px);

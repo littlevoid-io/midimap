@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { INDICATOR } from '../indicator'
 import { platePath } from '../plate'
 import { enclosed, enclosure } from '../state/geometry'
 import { snapshot } from '../state/panel'
 import { toneStyle } from '../tones'
+import ControlTab from './ControlTab.vue'
 import TabBar from './TabBar.vue'
 
 // The plate of what is selected, tinted with its color. `below` the cells: the plate. Above them: the frosted part
@@ -32,6 +34,7 @@ const glass = computed(() => {
       </svg>
       <!-- A new tab for each selection: an open popover closes. -->
       <TabBar :key="snapshot?.selected.join(' ')" />
+      <ControlTab v-if="INDICATOR === 'tab'" :key="snapshot?.selected.join(' ')" />
     </template>
   </div>
 </template>

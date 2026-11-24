@@ -40,7 +40,7 @@ function stateOf(control: ControlState): ControlState {
   const saved = mapper.presets.get(mapper.preset)?.get(control.control)
   const changed = mapper.preset !== '' && saved !== undefined && Math.abs(saved - position) > 1e-6
   const values = { text: textOf(binding, position), position, index: indexOf(binding, position), changed }
-  return { ...control, target: `geo1:${binding.label}`, ...values, ...binding }
+  return { ...control, target: `geo1:${binding.label}`, curve: 'Linear.None', ...values, ...binding }
 }
 
 export function snapshotOf(): Snapshot {

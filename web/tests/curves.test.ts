@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { CHOICES, common, curveName, curvePath, LINEAR, shaped } from '../src/curves'
+import { CHOICES, common, curveName, curvePath, curveTone, LINEAR, shaped } from '../src/curves'
 import { EASINGS } from '../src/easing'
 import { control } from './controls'
 
@@ -47,8 +47,14 @@ test('a curve that leaves 0..1 is scaled into the box', () => {
 
 test('a curve shapes floats, ints and menus; the bindings of a selection share one or differ', () => {
   expect([FLOAT, MENU, TOGGLE, ACTION, control('k9')].map(shaped)).toEqual([true, true, false, false, false])
+  expect(shaped({ ...FLOAT, kind: 'fader' })).toBe(true)
+  expect(shaped({ ...FLOAT, kind: 'button' })).toBe(false)
   expect(common([FLOAT, { ...MENU, curve: 'Cubic.In' }])).toBe('Cubic.In')
   expect(common([FLOAT, MENU])).toBeNull()
+})
+
+test('a curve that is not linear is accented; a muted linear one is dimmed', () => {
+  expect([curveTone('Cubic.In'), curveTone(LINEAR), curveTone(LINEAR, true)]).toEqual(['text-accent', '', 'text-ink-4'])
 })
 
 test('curves are named for people', () => {

@@ -2,6 +2,7 @@
 import { useElementSize } from '@vueuse/core'
 import { computed, useTemplateRef, watch } from 'vue'
 import { common, shaped } from '../curves'
+import { INDICATOR } from '../indicator'
 import { OUTSET, TAB } from '../plate'
 import { parametersOf, SELECTION } from '../selection'
 import { enclosed, enclosure, placed, tabWidth } from '../state/geometry'
@@ -78,6 +79,7 @@ const place = computed(() => {
         <CurveMenu
           v-if="curving.length"
           label="Curve of the bindings"
+          class="h-6 w-6.5"
           :curve="common(curving)"
           @pick="recurve(SELECTION, $event)"
         />
@@ -90,11 +92,18 @@ const place = computed(() => {
       /></IconButton>
     </template>
     <template v-else-if="binding && selected && selection.group">
-      <template v-if="(!selected.auto && shaped(selected)) || selected.changed || selectedRestorable.length">
+      <!-- TEMPORARY (Q19): option B shows this part on the tab of the control (`ControlTab`). -->
+      <template
+        v-if="
+          INDICATOR === 'cell' &&
+          ((!selected.auto && shaped(selected)) || selected.changed || selectedRestorable.length)
+        "
+      >
         <span class="mx-1 h-4 w-px bg-white/16" />
         <CurveMenu
           v-if="!selected.auto && shaped(selected)"
           :label="`Curve of ${selected.label}`"
+          class="h-6 w-6.5"
           :curve="selected.curve"
           @pick="recurve(binding, $event)"
         />
@@ -113,6 +122,7 @@ const place = computed(() => {
       <CurveMenu
         v-if="!selected.auto && shaped(selected)"
         label="Curve of the binding"
+        class="h-6 w-6.5"
         :curve="selected.curve"
         @pick="recurve(binding, $event)"
       />
