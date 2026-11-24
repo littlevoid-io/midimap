@@ -1,6 +1,6 @@
 # Web port: options
 
-Status: designed, not built. Plan: [PLAN.md](../PLAN.md#web). Digest of three independent reports (2026-11-24).
+Status: spike built (`web/spike`), host not built. Plan: [PLAN.md](../PLAN.md#web). Digest of three independent reports (2026-11-24).
 
 ## Summary
 
@@ -8,7 +8,7 @@ Status: designed, not built. Plan: [PLAN.md](../PLAN.md#web). Digest of three in
 - All three agree: Python is the reference; a rewrite in a third language (Rust, Haxe, F#) is rejected.
 - All three agree: the host logic in `comp/` must move into `core` first, on every route.
 - Split: run the Python files in the browser (Pyodide) or port them to TypeScript by hand.
-- Recommended: shared steps 1 and 2 below, then a one-day Pyodide spike decides the route.
+- Recommended: shared steps 1 and 2 below; the Pyodide spike passed (see [results](#spike-results)).
 - Drift exists today: `valueText` (`.3g`) and JS `toPrecision(3)` differ on ties and trailing zeros.
 
 ## Measured
@@ -41,7 +41,7 @@ flowchart TD
 | Single source | All logic; nothing ported | Specs, formats, protocol, panel UI |
 | New TypeScript | IO only: MIDI, storage, adapters | About 2400 lines, kept in step by hand |
 | Drift guard | Same files; a hash check of the bundle | Vectors and traces recorded from Python |
-| Runtime cost | 10 to 17 MB, cold start 1 to 5 s (old figures, not measured) | None |
+| Runtime cost | 13 MB (5.4 MB brotli), cold start 2 s ([spike](#spike-results)) | None |
 | Debugging | Python tracebacks only | Browser devtools |
 | For a web developer | A Python runtime in the bundle; no single file | A plain npm package |
 | Each later change | Once | Twice |
@@ -55,25 +55,43 @@ flowchart TD
 5. Adapter per panel library: `params()`, `read(target)`, `write(target, value)`, `watch(changed)`; target `<panelId>:<path>`.
 6. Map and presets as the same tsv texts, kept in localStorage; the app decides where files go.
 
-## Spike (one day, after step 1 or on `core` as it is)
+## Spike results
 
-| Measure | Pass |
+2026-11-24, `web/spike`, Pyodide 314.0.8, on `core` as it is; XL3 driver, 58 controls bound; Chrome, localhost. Page / worker.
+
+| Measure | Result | Pass |
+|---|---|---|
+| Cold start until the first event (under 5 s) | 2.05 s / 2.05 s; 10.6 s at 4x CPU throttle | Pass |
+| Bundle (`dist/`) | 13.3 MB raw, 6.3 MB gzip, 5.4 MB brotli; `mapper.zip` 59 KB | - |
+| `receive` at 1 kHz for 60 s, p99 (under 1 ms) | 60 / 65 µs; median 15 µs; max 0.40 / 0.81 ms | Pass |
+| Flush per animation frame (states, feedback) | median 1.3 / 1.4 ms, p99 2.1 ms | - |
+| `file://` | Fails: module script and `fetch` blocked from origin `null` | Server needed |
+| pytest inside Pyodide (Node) | 638 of 638 pass, same ids as CPython | Pass |
+| Web MIDI with SysEx | Path checked with a stand-in `MIDIAccess`; no real device | Owner |
+
+- Python 3.14.2 in Pyodide: `core`, `drivers` and the tests needed no change.
+- Start time is the runtime (1.95 s); sources unpack in 16 ms, host in 70 ms.
+- 638 tests: 433 in `core`/`drivers` files, 205 reach `comp`/`panel` through stand-ins.
+- No Python GC collection ran during either benchmark (`gc.callbacks`).
+- A flush takes 8% of a 60 Hz frame: run the session in a worker.
+- Web MIDI is not available in workers: the page forwards messages to the worker.
+- A server needs `application/wasm` for `.wasm` and a JS type for `.mjs`; nothing else.
+- COOP/COEP only sharpen `performance.now()` to 5 µs for the benchmark.
+
+In `web/spike/`:
+
+| Command | Effect |
 |---|---|
-| Cold start offline from committed files | under 5 s |
-| p99 per `receive` call at 1 kHz for 60 s | under 1 ms |
-| Loading without a server (`file://`, inlined) | works, or a local server is acceptable |
-| pytest inside Pyodide (Node) | 637 pass |
-| Web MIDI with SysEx in the same page | works |
-
-- States and feedback run once per animation frame, as `Flush` does in TouchDesigner.
-- Fail: hand port, gated by the suite of step 3.
+| `npm ci`, `npm run build` | `dist/`: page, worker, `pyodide/`, `mapper.zip`; size table |
+| `npm run preview` | `http://localhost:5191/`; `?thread=worker`, `?bench=60` |
+| `npm run test:python` | Mapper pytest suite in Pyodide; pytest from Pyodide's CDN, test time only |
 
 ## Decisions (owner)
 
 | Question | Options | Recommendation |
 |---|---|---|
-| Route | Pyodide; hand port | Spike first; Pyodide if it passes |
-| Pyodide files in git | Commit (10+ MB per upgrade); build on install | Owner to say: counts as a vendored runtime |
+| Route | Pyodide; hand port | Pyodide: the spike passed; real device open |
+| Pyodide files in git | Commit (10+ MB per upgrade); build on install | Build on install (owner); the spike does |
 | Who uses the web build | Own projects; public npm users | Own projects first: runtime size matters less |
 | Repo for `web/` (Q12) | Stay; split | Stay: core, spec and web change in one commit |
 | Values on the web | Mapper presets; little-dialkit versions | Open |
