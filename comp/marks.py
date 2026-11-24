@@ -14,7 +14,6 @@ from littlelib.midi.mapper.core.marks import (
     sameRows,
     warned,
 )
-from littlelib.midi.mapper.core.pages import layered
 from littlelib.midi.mapper.core.snapshot import stateCells
 
 if TYPE_CHECKING:
@@ -50,11 +49,11 @@ class Marks:
     def compare(self) -> None:
         """Compares the rows of the map with those of the preset's map file (after a bind); order alone is no
         change."""
-        self._mapDiffers = self._rows is not None and not sameRows(self._map.rows, self._rows)
+        self._mapDiffers = self._rows is not None and not sameRows(self._map.all, self._rows)
 
     def recalled(self, skipped: list[str]) -> None:
         """The warnings of a recall, in place of those before: the targets whose value it could not apply."""
-        self._misses = missed(skipped, self._map.targets, self._map.rows)
+        self._misses = missed(skipped, self._map.targets, self._map.all)
 
     def lit(self, states: list[State]) -> list[State]:
         """Compares the values with the preset (while `Changemarks` is on) and sets `differs`, then lights the preset
@@ -89,11 +88,8 @@ class Marks:
     def _warnings(self) -> dict[str, str]:
         """The warning of each control of the page shown. A warning clears once its target can be written or the rows
         that name it change."""
-        self._misses = kept(self._misses, self._map.rows, self._usable)
-        if not self._misses:
-            return {}
-        live = layered(self._map.rows, self._map.auto.groups(), self._map.page())
-        return warned(self._misses, [row for row, _ in live])
+        self._misses = kept(self._misses, self._map.all, self._usable)
+        return warned(self._misses, self._map.onLayer(self._map.page())) if self._misses else {}
 
     def _usable(self, target: str) -> bool:
         par = self._map.targets.get(target)

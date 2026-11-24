@@ -4,11 +4,13 @@ import { lineOf } from '../cells'
 import { curveInCell } from '../curves'
 import { useFlare, useTouch } from '../flare'
 import { boxStyle, insertBar, type Placed } from '../geometry'
+import { fallsThrough } from '../layers'
 import { lightOf } from '../lights'
 import type { Change, ControlState } from '../protocol'
 import { SELECTION } from '../selection'
 import { dragged, press } from '../state/drag'
 import { keysOf } from '../state/keys'
+import { shown } from '../state/layers'
 import { click, controls, picked, selection } from '../state/panel'
 import { drivesInEdit, performing } from '../state/mode'
 import { touches } from '../state/touch'
@@ -51,6 +53,8 @@ const light = computed(() => (touched.value ? touchLight(props.control) : lightO
 // Too narrow for the name of its control.
 const narrow = computed(() => props.place.width < NAMED)
 const tall = computed(() => props.place.height >= TALL)
+// A binding of the base layer while another layer is shown: dimmed.
+const under = computed(() => fallsThrough(props.control, shown.value))
 const line = computed(() => lineOf(props.control, props.change, controls.value))
 const face = computed(() => FACES[props.control.kind as keyof typeof FACES] ?? ButtonFace)
 // The gesture of the cell in `perform`, and over its hit area in `edit` while `drivesInEdit`; none without a binding.
@@ -95,7 +99,7 @@ function clicked(event: MouseEvent): void {
     :class="[
       control.kind,
       { bound: control.target, auto: control.auto, pinned: control.pinned, selected, lifted, narrow, tall, performing },
-      { curved: curveInCell(control, place.width) },
+      { under, curved: curveInCell(control, place.width) },
       change?.kind,
     ]"
     :style

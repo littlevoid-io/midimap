@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.plans import Plan, plan
+from littlelib.midi.mapper.comp.plans import Plan, whole
 from littlelib.midi.mapper.core.pages import shownAfterRemoval
 from littlelib.midi.mapper.core.rows import renumbered, withoutPage, withPageMoved
 
@@ -29,29 +29,28 @@ class Pages:
 
     def move(self, page: int, to: int) -> Plan | None:
         """Page `page` takes the place `to`; the pages between move one toward the place it left (`renumbered`), with
-        the rows of the auto group. Rows without a page stay. The page shown stays shown, under its new number. None
+        the rows of the auto group, on every layer. Rows without a page stay. The page shown stays shown, under its new number. None
         unless both are pages with rows: the draft does not move."""
         pages = self._map.pages()
         if not (1 <= page <= pages and 1 <= to <= pages):
             return None
         before, shown = self._map.state(), renumbered(self._map.page(), page, to)
-        self._map.auto.movePage(page, to)
-        return plan(self._map, "Move page", before, withPageMoved(self._map.rows, page, to), shown)
+        self._map.followed.movePage(page, to)
+        return whole(self._map, "Move page", before, withPageMoved(self._map.all, page, to), shown)
 
     def remove(self, page: int) -> Plan:
-        """Removes the rows of `page`, any page (the pars of auto rows get no control again); the rows of the pages
+        """Removes the rows of `page` on every layer (the pars of auto rows get no control again); the rows of the pages
         after it move one page back. The page shown stays (`shownAfterRemoval`): the page before `page` when it was
         `page`."""
         before, shown = self._map.state(), shownAfterRemoval(self._map.page(), page)
-        self._map.auto.removePage(page)
-        return plan(self._map, "Remove page", before, withoutPage(self._map.rows, page), shown)
+        self._map.followed.removePage(page)
+        return whole(self._map, "Remove page", before, withoutPage(self._map.all, page), shown)
 
-    def act(self, action: str) -> Plan:
-        """A page action of a control, on the page shown: `page.next`, `page.previous`; Shift turns the page buttons
-        into `page.first` and `page.last` (the last page with rows). Pages are moved and removed on the panel."""
+    def act(self, action: str) -> Plan | None:
+        """A page action of a control, on the page shown: `page.next`, `page.previous`, `page.first`, `page.last` (the
+        last page with rows); None for another action. Pages are moved and removed on the panel."""
         page = self._map.page()
-        if action == "page.first":
-            return self.turn(1 - page)
-        if action == "page.last":
-            return self.turn(self._map.pages() - page)
-        return self.turn(1, extend=True) if action == "page.next" else self.turn(-1)
+        if action == "page.next":
+            return self.turn(1, extend=True)
+        steps = {"page.previous": -1, "page.first": 1 - page, "page.last": self._map.pages() - page}
+        return self.turn(steps[action]) if action in steps else None

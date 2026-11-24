@@ -11,10 +11,10 @@ from littlelib.midi.mapper.comp.captures import capture
 from littlelib.midi.mapper.comp.files import collapse, parsedPreset, readPreset
 from littlelib.midi.mapper.comp.plans import Plan
 from littlelib.midi.mapper.comp.recalls import Recalls
+from littlelib.midi.mapper.core.actions import presetName
 from littlelib.midi.mapper.core.display import LIVE as LIVE_LABEL
 from littlelib.midi.mapper.core.names import LIVE, stepped
 from littlelib.midi.mapper.core.pages import pageCount
-from littlelib.midi.mapper.core.rows import presetName
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.rows import Row
@@ -103,4 +103,4 @@ class Presets(Recalls):
 
     def _last(self, rows: list[Row]) -> int:
         """The page shown, limited to the last page of `rows` and the auto group."""
-        return min(self._map.page(), pageCount(rows + [row for group in self._map.auto.groups() for row in group.rows]))
+        return min(self._map.page(), pageCount(rows + [row for group in self._map.followed.groups() for row in group.rows]))

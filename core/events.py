@@ -45,3 +45,5 @@ class State(NamedTuple):
     physical: float | None = None
     # True when the control writes only after pickup and is not where the parameter is: it waits for pickup.
     pickup: bool = False
+    # The layer of the first binding; 1: the base layer (also unbound).
+    layer: int = 1

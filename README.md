@@ -63,6 +63,7 @@ Page, in `web/`:
 - [Formats](docs/formats.md): profile, map, driver table.
 - [Device](docs/device.md): value math, start, reconnect, drivers.
 - [Mapping](docs/mapping.md): drops, groups, auto group, pins, pages, undo.
+- [Layers](docs/layers.md): layers, holds, defaults per layer, panel toggle.
 - [Panel](docs/panel.md): display, selection, tab bar, curve indicator, control tab, drags.
 - [Protocol](docs/protocol.md): messages, panel server, other machines.
 - [Web page](docs/web.md): stack, look, icons.

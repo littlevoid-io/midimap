@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 import littlelib.td as td
 from littlelib.midi.mapper.comp.plans import changed, refused
 from littlelib.midi.mapper.comp.targets import within
-from littlelib.midi.mapper.core.rows import ACTION_PARS
+from littlelib.midi.mapper.core.actions import ACTION_PARS
 from littlelib.midi.mapper.panel.edits import acted, updated
 from littlelib.midi.mapper.panel.notes import (
     BUTTONS,
@@ -52,7 +52,7 @@ def answered(mapper: MapperExt, preview: Preview, items: Dropped | None, selecte
     found = planned(mapper, edit, items, selected)
     note = found.note if found and found.note else noted(mapper, items) if edit["type"] == "drop" else ""
     refused = bool(found and found.note and not found.changes())
-    return {"type": "changes", "id": preview["id"], "changes": changed(found, mapper.Map.page()), "note": note,
+    return {"type": "changes", "id": preview["id"], "changes": changed(found, mapper.Map.page(), mapper.Map.layer()), "note": note,
             "refused": refused}
 
 

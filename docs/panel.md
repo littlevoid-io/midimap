@@ -31,7 +31,8 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Footer, left: the selection (control, binding, group).
 - Footer, right: warning, note or help line, then the `?` button (`Control names`) at the end.
 - The `?` icon is `ink-3`, quieter than the header icons; `ink-1` while on or hovered.
-- The mode is one toggle group in the header (`ModeToggle`): `Edit mode`, `Perform mode`.
+- The mode is one lock switch in the header (`ModeToggle`): `edit` or `perform`.
+- Layers: numbered toggles and `+` in the header (`LayerToggle`); [layers.md](layers.md#panel).
 - Icons: `dashboard_2_edit` for `Edit`, `instant_mix` for `Perform`.
 - A pick sends `switch`; the host holds the mode. A click on the current mode keeps it.
 
@@ -158,6 +159,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 
 - A tab bar sits above the selected cell, or the first cell of its group.
 - Its buttons are icons; the name shows on hover.
+- Which actions show: `toolsOf` (`src/tools.ts`), only those that change something on the layer shown.
 - Group part: name, sort, color, remove. Drag the name onto a control: the group moves.
 - Sort shows only when it would change the group; never on a pinned group.
 - Sort: non-buttons from the group's first encoder or fader, toggles and pulses from its first button.

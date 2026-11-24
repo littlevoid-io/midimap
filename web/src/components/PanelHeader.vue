@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { building, snapshot, status } from '../state/panel'
 import { names } from '../state/names'
+import LayerToggle from './LayerToggle.vue'
 import ModeToggle from './ModeToggle.vue'
 import PageOverview from './PageOverview.vue'
 import SymbolIcon from './SymbolIcon.vue'
@@ -23,6 +24,7 @@ const READY = 'ready'
       </span>
     </span>
     <span class="flex shrink-0 items-center gap-1">
+      <LayerToggle />
       <PageOverview />
       <ModeToggle />
     </span>

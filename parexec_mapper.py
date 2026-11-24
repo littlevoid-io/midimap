@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from littlelib.midi.mapper.comp.pagepars import LED_PARS
 from littlelib.midi.mapper.comp.pars import CONTROLS_PAGE
+from littlelib.midi.mapper.core.actions import ACTION_PARS
 from littlelib.midi.mapper.core.events import Action
-from littlelib.midi.mapper.core.rows import ACTION_PARS
 from littlelib.midi.mapper.mapper import MapperExt
 from littlelib.midi.mapper.panel.panel import PanelExt
 from littlelib.utils.extensions.extensions import requireExtension
@@ -11,8 +11,8 @@ from littlelib.utils.extensions.extensions import requireExtension
 # Pars that restart the device, and those that only bind the page again.
 RESTART = ("Active", "Driver", "Inport", "Outport", "Relativeencoders")
 BIND = ("Page", "Root", "Followclosegaps")
-# Pars of the presets and of the panel access that change what the panel shows.
-SHOWN = ("Presetfolder", "Changemarks", "Panelactive", "Panelnetworkaccess")
+# Pars of the presets, the layer and the panel access that change what the panel shows.
+SHOWN = ("Presetfolder", "Changemarks", "Layer", "Panelactive", "Panelnetworkaccess")
 
 
 def onPulse(par: Par) -> None:
@@ -49,13 +49,16 @@ def onValueChange(par: Par, prev) -> None:
 
 
 def _show(par: Par, mapper: MapperExt) -> None:
-    """`Presetfolder` lists the folder again, `Changemarks` shows or hides the change marks, `Panelactive` or
-    `Panelnetworkaccess` off closes the QR code window; then the panel gets the state."""
+    """`Presetfolder` lists the folder again, `Changemarks` shows or hides the change marks, `Layer` binds the page
+    on the layer picked, `Panelactive` or `Panelnetworkaccess` off closes the QR code window; then the panel gets the
+    state."""
     panel = requireExtension(par.owner.opex("panel"), PanelExt)
     if par.name == "Presetfolder":
         mapper.Presets.start()
     elif par.name == "Changemarks":
         mapper.Flush()
+    elif par.name == "Layer":
+        mapper.Bind()
     else:
         panel.Share.close()
     panel.Send()

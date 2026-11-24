@@ -104,7 +104,7 @@ Rules of drops, groups, the auto group, pins, pages and undo. Panel: [panel.md](
 - After a remove the page shown stays, renumbered; removing the page shown shows the page before.
 - Removed auto rows: their pars get no control again in the auto group.
 - Rows without a page stay. Pages are moved and removed on the panel only.
-- Shift + page buttons on the device: Shift + next shows the last page, Shift + previous the first.
+- XL3 Shift + page buttons: the last or the first page, Shift holds layer 2 ([layers.md](layers.md#defaults)).
 - The last page: the last one with rows, not the draft.
 
 ## Undo

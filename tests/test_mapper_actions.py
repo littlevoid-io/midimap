@@ -8,18 +8,13 @@ from typing import TYPE_CHECKING, cast
 
 import pytest  # type: ignore[import-not-found]
 from littlelib.midi.mapper.comp.edits import Edits
+from littlelib.midi.mapper.core.actions import ACTION_PARS, ACTIONS, presetName
 from littlelib.midi.mapper.core.events import State
 from littlelib.midi.mapper.core.lights import Light
 from littlelib.midi.mapper.core.marks import lighted
 from littlelib.midi.mapper.core.names import RESERVED
 from littlelib.midi.mapper.core.params import action
-from littlelib.midi.mapper.core.rows import (
-    ACTION_PARS,
-    ACTIONS,
-    Row,
-    parseMap,
-    presetName,
-)
+from littlelib.midi.mapper.core.rows import Row, parseMap
 from littlelib.midi.mapper.panel.drags import Drags
 from littlelib.midi.mapper.panel.drops import Dropped, planned
 from littlelib.midi.mapper.panel.notes import BUTTONS, MAPPER_PARS, PERFORM

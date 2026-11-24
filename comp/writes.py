@@ -6,8 +6,8 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.comp.targets import write
+from littlelib.midi.mapper.core.actions import PRESET
 from littlelib.midi.mapper.core.events import Action, Write
-from littlelib.midi.mapper.core.rows import PRESET
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.comp.pages import Pages

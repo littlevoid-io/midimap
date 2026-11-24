@@ -19,7 +19,7 @@ from littlelib.midi.mapper.comp.pars import (
     SETUP_PARS,
     buildPages,
 )
-from littlelib.midi.mapper.core.rows import ACTION_PARS
+from littlelib.midi.mapper.core.actions import ACTION_PARS
 from stand_ins import Value
 
 

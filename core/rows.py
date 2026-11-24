@@ -5,26 +5,24 @@ import re
 from collections.abc import Iterable
 from typing import NamedTuple
 
+from littlelib.midi.mapper.core.actions import (
+    ACTIONS,
+    LAYER,
+    PARAMETER,
+    PRESET,
+    actionLabel,
+    isAction,
+)
 from littlelib.midi.mapper.core.tables import DEFAULT, body, number, trimmed
 from littlelib.utils.easing.easing import EASINGS
 
 MAP_COLUMNS: tuple[str, ...] = ("control", "target", "page", "mode", "min", "max", "curve", "label", "color",
-                                 "group", "pin")
+                                 "group", "pin", "layer")
 # A map may lack the columns after these (a file written before a column was added).
 REQUIRED = 2
 # `range`: the control's position, shaped by the curve, over `min`..`max`. `toggle`: a press flips between `min` and
 # `max`. `pulse`: `max` while pressed, `min` after.
 MODES = ("range", "toggle", "pulse")
-# A target with `:` is a parameter (`<owner>:<parameter>`); every other target is one of the actions.
-PARAMETER = ":"
-# Action and its default label. Any other `preset.<name>` recalls the preset `name`, labeled with it.
-ACTIONS = {"page.next": "Next page", "page.previous": "Previous page", "preset.next": "Next preset",
-           "preset.previous": "Previous preset", "preset.new": "New preset", "preset.save": "Save preset",
-           "preset.reset": "Reset preset"}
-# The pulse par of each action on the page `Actions` of the mapper COMP (`Pagenext`): a pulse runs the action, a
-# drop of the par on a button binds it.
-ACTION_PARS = {action.replace(".", "").capitalize(): action for action in ACTIONS}
-PRESET = "preset."
 COLOR = re.compile(r"[0-9a-f]{6}$")
 # The `pin` cell of a pinned row.
 PINNED = "1"
@@ -46,26 +44,13 @@ class Row(NamedTuple):
     group: str | None = None
     # Pinned: on every page (no page), and no other row is live on its control; every layout skips the control.
     pin: bool = False
-
-
-def isAction(target: str) -> bool:
-    return PARAMETER not in target
-
-
-def presetName(target: str) -> str:
-    """The preset a `preset.<name>` action recalls; empty for any other target (`preset.next` too)."""
-    named = isAction(target) and target.startswith(PRESET) and target not in ACTIONS
-    return target.removeprefix(PRESET) if named else ""
-
-
-def actionLabel(target: str) -> str:
-    """The default label of an action: of `ACTIONS`, or the name of the preset it recalls."""
-    return ACTIONS.get(target) or presetName(target)
+    # Layer of the row, from 1 (`docs/layers.md`); 1: the base layer.
+    layer: int = 1
 
 
 def parseMap(cells: list[list[str]]) -> list[Row]:
     """Rows of the map table. Raises on a wrong header, a missing control or target, an unknown action, mode or curve,
-    a bad number, page or color."""
+    a bad number, page, layer or color."""
     return [_row(lineNumber, line) for lineNumber, line in body(cells, MAP_COLUMNS, "map", REQUIRED)]
 
 
@@ -111,16 +96,17 @@ def _cells(row: Row) -> list[str]:
     numbers = [DEFAULT if value is None else number(value) for value in (row.page, row.low, row.high)]
     texts = [value or DEFAULT for value in (row.mode, row.curve, row.label, row.color, row.group)]
     pin = PINNED if row.pin else DEFAULT
-    return [row.control, row.target, numbers[0], texts[0], numbers[1], numbers[2], *texts[1:], pin]
+    return [row.control, row.target, numbers[0], texts[0], numbers[1], numbers[2], *texts[1:], pin,
+            str(row.layer) if row.layer > 1 else DEFAULT]
 
 
 def _row(lineNumber: int, line: list[str]) -> Row:
     cells = (None if cell == DEFAULT else cell for cell in line)
-    control, target, page, mode, low, high, curve, label, color, group, pin = cells
+    control, target, page, mode, low, high, curve, label, color, group, pin, layer = cells
     if not control or not target:
         raise ValueError(f"map line {lineNumber}: needs a control and a target")
     if isAction(target) and not actionLabel(target):
-        actions = (*ACTIONS, f"{PRESET}<name>")
+        actions = (*ACTIONS, f"{PRESET}<name>", f"{LAYER}<n>")
         raise ValueError(f"map line {lineNumber}: target {target!r} is neither a parameter (owner:name) nor one of {actions}")
     if mode and mode not in MODES:
         raise ValueError(f"map line {lineNumber}: mode {mode!r} is not one of {MODES}")
@@ -130,16 +116,17 @@ def _row(lineNumber: int, line: list[str]) -> Row:
         raise ValueError(f"map line {lineNumber}: color {color!r} is not rrggbb")
     if pin not in (None, PINNED) or (pin and page):
         raise ValueError(f"map line {lineNumber}: pin {pin!r} is not {PINNED!r} on a row without a page")
-    return Row(control, target, _page(lineNumber, page), mode, *_range(lineNumber, low, high), curve, label, color,
-               group, pin == PINNED)
+    return Row(control, target, _ordinal(lineNumber, "page", page), mode, *_range(lineNumber, low, high), curve, label,
+               color, group, pin == PINNED, _ordinal(lineNumber, "layer", layer) or 1)
 
 
-def _page(lineNumber: int, page: str | None) -> int | None:
-    if page is None:
+def _ordinal(lineNumber: int, column: str, cell: str | None) -> int | None:
+    """A page or layer cell: a number from 1; None for `-`."""
+    if cell is None:
         return None
-    if not page.isdigit() or int(page) < 1:
-        raise ValueError(f"map line {lineNumber}: page {page!r} is not a number from 1")
-    return int(page)
+    if not cell.isdigit() or int(cell) < 1:
+        raise ValueError(f"map line {lineNumber}: {column} {cell!r} is not a number from 1")
+    return int(cell)
 
 
 def _range(lineNumber: int, low: str | None, high: str | None) -> tuple[float | None, float | None]:

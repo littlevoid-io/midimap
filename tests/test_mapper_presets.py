@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
+from littlelib.midi.mapper.core.actions import actionLabel, presetName
 from littlelib.midi.mapper.core.events import State
 from littlelib.midi.mapper.core.lights import Light
 from littlelib.midi.mapper.core.marks import (
@@ -36,7 +37,7 @@ from littlelib.midi.mapper.core.presets import (
     valueCells,
     writes,
 )
-from littlelib.midi.mapper.core.rows import Row, actionLabel, parseMap, presetName
+from littlelib.midi.mapper.core.rows import Row, parseMap
 from mapper_helpers import vectors
 
 

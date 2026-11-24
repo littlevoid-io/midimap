@@ -10,7 +10,7 @@ from littlelib.midi.mapper.core.rows import Row
 from preset_world import World, built
 
 ROWS = [Row("k1", "noise1:Amp"), Row("k2", "noise1:Seed"), Row("b1", "preset.next")]
-MAP = "control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\nk1\tnoise1:Amp\nk2\tnoise1:Seed\nb1\tpreset.next\n"
+MAP = "control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\tlayer\nk1\tnoise1:Amp\nk2\tnoise1:Seed\nb1\tpreset.next\n"
 
 
 @pytest.fixture

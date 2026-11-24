@@ -11,6 +11,8 @@ if TYPE_CHECKING:
 
 
 def restorable(mapper: MapperExt) -> list[str]:
-    """The controls with a default binding (profile) whose restore would change a row, in profile order."""
-    defaulted = [control.name for control in mapper.Map.controls if control.default]
+    """The controls with a default binding (profile) on the layer shown whose restore would change a row, in profile
+    order."""
+    layer = mapper.Map.layer()
+    defaulted = [control.name for control in mapper.Map.controls if layer in dict(control.defaults)]
     return [name for name in defaulted if alters(mapper.Edits.restore([name]))]
