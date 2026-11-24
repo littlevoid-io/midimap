@@ -33,9 +33,7 @@ Stack and build of the panel page in `web/`. Commands: [README](../README.md#key
 - `src/dev/` feeds `state` and `bindings`, applies page messages and logs each with `console.debug`.
 - `k2` and `s1` wait for pickup, `s2` is picked up: the pickup indicator shows.
 - `?pages=<n>`: pages with rows (default 2); move and remove act on them (`src/dev/pages.ts`).
-- Curves: `k1`, `k11`, `s1` not linear; a curve pick applies (`src/dev/curves.ts`).
-- `?indicator=tab`: curve indicator option B; works on the panel address of TouchDesigner too.
-- Page `n` of the start binds the first `n` encoders in a color of its own: a move shows.
+- Curves: `k1`, `k11`, `s1` not linear; a curve pick applies (`src/dev/curves.ts`).- Page `n` of the start binds the first `n` encoders in a color of its own: a move shows.
 - The fixture keeps presets and the live state in memory. The build takes `panel.html` only: the fixture stays out.
 - Fixture preset names (`src/dev/names.ts`) follow the host's [naming](presets.md#naming); tested with the vectors.
 

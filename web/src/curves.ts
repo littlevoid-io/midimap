@@ -16,11 +16,19 @@ const SHAPED = new Set(['float', 'int', 'menu'])
 const BOX = 24
 const INSET = 3
 const SEGMENTS = 32
+// The narrowest cell that shows its curve, px. There a small encoder keeps 45 px of value line beside the curve (22 px)
+// and its ring: six characters of the mono value (`Sparse`, `-0.125`). The cut started below it (900 x 480: 86 px).
+export const CURVE_CELL = 112
 
 // True when a curve shapes the value of the binding of `control`; an action has no curve. A button writes `min` or
 // `max`, or steps a menu or an int (`pressed` of `core/drive.py`): its curve does nothing.
 export function shaped(control: ControlState): boolean {
   return Boolean(control.curve) && SHAPED.has(control.type) && control.kind !== 'button'
+}
+
+// True when the cell of `control`, `width` px wide, shows its curve (`CellCurve`); else the tab of the control does.
+export function curveInCell(control: ControlState, width: number): boolean {
+  return shaped(control) && width >= CURVE_CELL
 }
 
 // The color of the drawn curve `curve`: accented when it is not linear; `muted` dims a linear one.

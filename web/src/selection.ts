@@ -54,14 +54,14 @@ export interface Handle {
   fixed: boolean
 }
 
-// The handle of several selected bindings, or of the one; null without a selected binding or for a whole group,
-// whose name is its handle.
+// The handle of several selected bindings, or of the one, named by its control (the cell shows the parameter label);
+// null without a selected binding or for a whole group, whose name is its handle.
 export function handleOf(selection: Selection): Handle | null {
   const { kind, bound } = selection
   if (!bound.length || kind === 'group') return null
   const fixed = bound.every((control) => control.pinned)
   if (kind === 'controls') return { target: SELECTION, text: `${bound.length} bindings`, tip: 'Drag bindings', fixed }
-  return { target: { kind: 'control', name: bound[0].control }, text: bound[0].label, tip: 'Drag binding', fixed }
+  return { target: { kind: 'control', name: bound[0].control }, text: bound[0].control, tip: 'Drag binding', fixed }
 }
 
 // The selected controls, bound or not, that a restore would change (`restorable` of the `bindings` message): the host

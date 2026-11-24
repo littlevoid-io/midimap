@@ -162,8 +162,8 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Sort shows only when it would change the group; never on a pinned group.
 - Sort: non-buttons from the group's first encoder or fader, toggles and pulses from its first button.
 - Color sets the `color` of every row; `Default color` empties it.
-- Binding part (outside a group): name, color, pin, clear.
-- Selection part: name (`3 bindings`), group (`group1`, `group2`, ...), ungroup, color, clear.
+- One selected binding: its actions are on the control tab ([Control tab](#control-tab)).
+- Selection part: name (`3 bindings`), group (`group1`, `group2`, ...), ungroup, color, curve, pin, clear.
 - Binding or selection name: drag it onto a control, as a drag of the cells.
 - A pinned binding, or a selection of pinned ones, has a plain name: no drag.
 - Rename a group: click its name, type, Enter; Escape keeps it. Another group's name joins both.
@@ -173,11 +173,12 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Curve picker: families across; In, Out, InOut, OutIn down; Linear below.
 - The curve button draws the curve; accent color when not linear.
 - Curves: floats, ints, menus on encoders and faders. A button's curve does nothing (`core/drive.py`).
-- Inside a group, option B moves the control's curve, reset and restore to its own tab ([Curve indicator](#curve-indicator)).
+- The curve of one control: in its cell or on its control tab ([Curve indicator](#curve-indicator)).
 - `Restore default` (symbol `settings_backup_restore`): binds selected controls to their profile default.
 - Restore shows while a selected control is not at its default; it is an undo step.
 - Restore ignores label, color and group; pinned controls stay and count as at default.
 - `Open parameters`, last after a divider: the parameter dialog of each driven operator.
+- Main tab: open parameters of a group or several bindings; of one binding on the control tab.
 - Clear removes the live rows of the control on the page shown and its auto row.
 - `Reset to preset` (binding, selection, group): shown while one of its controls has `changed`; values only.
 - Delete or Backspace clears the bindings of the selected controls.
@@ -186,33 +187,35 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 
 ## Curve indicator
 
-Two options to compare (Q19); one stays, the other and the switch go.
-
-- Switch: `?indicator=tab` in the page address shows B; anything else A (`src/indicator.ts`).
-- Shared: `CurveIndicator` draws the curve with `curvePath`, the function of the value math.
+- `CurveIndicator` draws the curve with `curvePath`, the function of the value math.
 - Not linear: accent color. Linear: muted (`ink-4`).
-- A click opens the curve picker of the tab bar (`CurveMenu`); a pick sets the curve of that control.
+- A click opens the curve picker (`CurveMenu`); a pick sets the curve of that control.
 - `Perform` and auto rows: it shows, takes no press, opens nothing.
 - Unbound controls, buttons and actions: none.
 - Coarse pointer: the hit area grows 6 px per side (22 px to 34 px).
+- Where: in the cell from `CURVE_CELL` (112 px) wide, else on the control tab (`curveInCell`).
+- 112 px: a small encoder keeps 45 px of value line, six mono characters.
+- `Perform` hides the control tab: cells narrower than 112 px show no curve there.
 
-### Option A: in the cell
+### In the cell
 
 - Encoders and faders: bottom right corner, 4 px from the edges, 22 px.
 - A small encoder (below 38 x 78 px): left of its ring, on the value line.
-- The encoder value line ends before it (`EncoderFace`); faders have the corner free.
+- The encoder value line ends before it (`.curved` cell, `EncoderFace`); faders have the corner free.
 - A layer over the cell (`CellCurve`), not inside it: a button holds no button.
 - The layer takes no pointer: presses beside the curve and drops reach the cell.
 - No selection needed; the click does not select the control.
 
-### Option B: a tab of the control
+## Control tab
 
-- One bound control of a group selected: a tab beside the group tab (`ControlTab`).
-- Default color: glass, no group tint. Holds label, curve, reset, restore.
-- Stands over the control's cell, right of the group tab where that covers the cell.
+- One selected bound control has a control tab (`ControlPart`): its actions only.
+- In a group: its own tab beside the group tab (`ControlTab`), in the default color (glass).
+- It stands over the control's cell, right of the group tab where that covers the cell.
 - Left of the group tab where it would pass the right edge.
-- Shown only while it holds more than the label.
-- Outside a group the binding tab keeps the curve, as before.
+- Outside a group: the tab of the plate is the control tab; no second tab.
+- Title: the control name (`k2`), not the parameter label. It drags the binding.
+- Outside a group: color, pin. In a group the group holds them.
+- Both: curve (narrow cell only), reset, restore, clear, then `Open parameters`.
 
 ## Drags
 

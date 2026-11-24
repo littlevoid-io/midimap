@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 import { computed, useTemplateRef, watchEffect } from 'vue'
-import { indicated } from '../indicator'
+import { curveInCell } from '../curves'
 import { FIXED, SPACE } from '../kinds'
 import { insert } from '../state/drag'
 import { bounds, laid } from '../state/geometry'
@@ -40,7 +40,7 @@ const drawn = computed(() => laid.value.filter(({ control }) => control.kind !==
           :insert="control.control === insert"
           :change="changes.get(control.control)"
         />
-        <CellCurve v-if="indicated(control)" :control :place />
+        <CellCurve v-if="curveInCell(control, place.width)" :control :place />
       </template>
       <GroupPlate v-if="!performing" layer="above" />
       <SelectBox />

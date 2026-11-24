@@ -4,10 +4,11 @@ import { boxStyle, type Placed } from '../geometry'
 import type { ControlState } from '../protocol'
 import CurveIndicator from './CurveIndicator.vue'
 
-// TEMPORARY (Q19, option A; `indicator.ts`): the curve of a bound encoder or fader in the bottom right corner of its
-// cell. A layer over the cell at its `place`, not inside it: the cell is a button, and a button holds no button. The
-// layer takes no pointer: presses beside the curve reach the cell, and drops see through it (`zoneAt`). The encoder
-// face leaves room on its value line (`EncoderFace`).
+// The curve of a bound encoder or fader in the bottom right corner of its cell, while the cell is wide enough
+// (`curveInCell`); a narrower one shows it on the tab of the control (`ControlPart`). A layer over the cell at its
+// `place`, not inside it: the cell is a button, and a button holds no button. The layer takes no pointer: presses
+// beside the curve reach the cell, and drops see through it (`zoneAt`). The encoder face leaves room on its value
+// line (`curved`, `EncoderFace`).
 const props = defineProps<{ control: ControlState; place: Placed }>()
 const style = computed(() => boxStyle(props.place))
 </script>

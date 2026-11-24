@@ -1,5 +1,15 @@
 import { expect, test } from 'vitest'
-import { CHOICES, common, curveName, curvePath, curveTone, LINEAR, shaped } from '../src/curves'
+import {
+  CHOICES,
+  common,
+  CURVE_CELL,
+  curveInCell,
+  curveName,
+  curvePath,
+  curveTone,
+  LINEAR,
+  shaped,
+} from '../src/curves'
 import { EASINGS } from '../src/easing'
 import { control } from './controls'
 
@@ -51,6 +61,11 @@ test('a curve shapes floats, ints and menus; the bindings of a selection share o
   expect(shaped({ ...FLOAT, kind: 'button' })).toBe(false)
   expect(common([FLOAT, { ...MENU, curve: 'Cubic.In' }])).toBe('Cubic.In')
   expect(common([FLOAT, MENU])).toBeNull()
+})
+
+test('a cell as wide as CURVE_CELL or wider shows the curve of its binding', () => {
+  expect([curveInCell(FLOAT, CURVE_CELL), curveInCell(FLOAT, CURVE_CELL - 1)]).toEqual([true, false])
+  expect([curveInCell(ACTION, CURVE_CELL), curveInCell(control('k9'), CURVE_CELL)]).toEqual([false, false])
 })
 
 test('a curve that is not linear is accented; a muted linear one is dimmed', () => {
