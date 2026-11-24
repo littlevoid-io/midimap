@@ -109,13 +109,15 @@ def test_access_section_under_its_header_then_the_rebuild_under_a_separator() ->
     assert params.made["Rebuildpanel"][1] | {"help": ""} == {"label": "Rebuild Panel", "startSection": True, "help": ""}
 
 
-def test_the_opening_size_follows_the_port_under_a_separator_and_greys_out_with_the_panel() -> None:
+def test_the_window_place_follows_the_port_under_a_separator_and_greys_out_with_the_panel() -> None:
     params = builtPanel()
-    assert PANEL_PARS[PANEL_PARS.index("Panelport") + 1:][:2] == ("Panelwidth", "Panelheight")
+    place = ("Panelwidth", "Panelheight", "Panelx", "Panely")
+    assert PANEL_PARS[PANEL_PARS.index("Panelport") + 1:][:4] == place
+    assert {name: params.made[name][1]["label"] for name in place[2:]} == {"Panelx": "X", "Panely": "Y"}
     width, height = params.made["Panelwidth"][1], params.made["Panelheight"][1]
     assert (width["label"], width["startSection"], width["min"], width["clampMin"]) == ("Width", True, 200, True)
     assert (height["label"], height.get("startSection"), height["min"]) == ("Height", None, 200)
-    assert PANEL_ENABLED["Panelwidth"] == PANEL_ENABLED["Panelheight"] == "me.par.Panelactive"
+    assert {PANEL_ENABLED[name] for name in place} == {"me.par.Panelactive"}
 
 
 def test_the_start_page_holds_the_primary_setup_in_sections() -> None:

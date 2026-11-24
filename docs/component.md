@@ -20,7 +20,7 @@ Page `Mapper`: primary setup only, in the sections `Device`, `Map`, `Presets`, `
 | `Followselection` | Map the current operator of the network editor (the auto group) |
 | `Followedoperator` | The followed operator (read-only) |
 | `Panelactive` | Panel Active: panel on / off (header `Panelhead`) |
-| `Panelopen`, `Panelshowqrcode` | Open Panel in a window ([size](panel.md#size)); Show Panel QR Code of `Panelurl` |
+| `Panelopen`, `Panelshowqrcode` | Open Panel in its window where it was ([window](panel.md#window)); Show Panel QR Code of `Panelurl` |
 
 Page `Panel` (no header: the page title names it), the section `Access` (header `Accesshead`), then `Rebuildpanel`:
 
@@ -30,7 +30,8 @@ Page `Panel` (no header: the page title names it), the section `Access` (header 
 | `Paneldriveinedit` | Drive in Edit (default on): LED, track and arc drive in `edit` |
 | `Panelhardwarepositions` | Hardware Positions (default on): device position and pickup travel of encoders and faders |
 | `Panelport` | Port on 127.0.0.1 |
-| `Panelwidth`, `Panelheight` | Width, Height (under a separator): size a closed panel opens at, panel units (default 1100 x 600, least 200) |
+| `Panelwidth`, `Panelheight` | Width, Height (under a separator): size of the panel window, panel units (default 1100 x 600, least 200) |
+| `Panelx`, `Panely` | X, Y: position of the panel window from the bottom left of the primary display (default 410, 240) |
 | `Panelkeyrequired`, `Panelkey` | Key Required (default on); the key, saved with the project |
 | `Panelnetworkaccess`, `Panelurl` | Reach the panel from other machines; its address with key |
 | `Rebuildpanel` | Rebuild Panel (under a separator): `npm run build` in `web`, reload the Web Render TOP |
@@ -78,7 +79,7 @@ Page `Device`:
 - `Panelmode`: the page sets it with `switch`; a change of `Panelmode` or `Preset` reaches the page through `parexec_mapper` of `panel`.
 - `Paneldriveinedit`: reaches the page through `parexec_mapper` of `panel` ([values.md](values.md#drive-in-edit)).
 - `Panelhardwarepositions`: for every page; reaches it through `parexec_mapper` of `panel`.
-- `Panelwidth`, `Panelheight`: read only by `PanelExt.Show` on `Panelopen`, not at start.
+- `Panelwidth`, `Panelheight`, `Panelx`, `Panely`: read by `Panelopen`, written from the open window; not read at start.
 - `Rebuildpanel` needs Node; the page header shows `Rebuilding`; a failed build is logged.
 - `Panelnetworkaccess` off (default): 127.0.0.1 only. `Panelurl` is read-only.
 - `Panelactive` or `Panelnetworkaccess` off closes `window_qr` (`parexec_mapper` of `mapper`, `Share.close`).
@@ -132,7 +133,7 @@ actions start a section.
 | `Driver` | A table on `in_driver` |
 | `Profile` | A table on `in_profile` |
 | `Relativeencoders`, `Ledminencoder`, `Ledminbutton` | A driver whose `SUPPORT` lacks it, or a table on `in_driver` |
-| `Panelmode`, `Panelhardwarepositions`, `Panelopen`, `Panelwidth`, `Panelheight`, `Panelkeyrequired`, `Rebuildpanel`, `Panelnetworkaccess` | `Panelactive` off |
+| `Panelmode`, `Panelhardwarepositions`, `Panelopen`, `Panelwidth`, `Panelheight`, `Panelx`, `Panely`, `Panelkeyrequired`, `Rebuildpanel`, `Panelnetworkaccess` | `Panelactive` off |
 | `Paneldriveinedit` | `Panelactive` off, or `Panelmode` `perform` |
 | `Panelkey` | `Panelactive` or `Panelkeyrequired` off |
 | `Panelurl`, `Panelshowqrcode` | `Panelactive` or `Panelnetworkaccess` off |

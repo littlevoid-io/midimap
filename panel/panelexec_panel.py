@@ -11,12 +11,15 @@ SIZE = ("screenw", "screenh")
 
 
 def onValueChange(panelValue: PanelValue, prev: float) -> None:
-    """The panel was resized: the page gets its new size (`size.py`). Else the mouse (`_mouse`)."""
+    """The panel was resized: the page gets its new size (`view.py`). Else the mouse (`_mouse`); when the pointer
+    enters or leaves, the place of the window is stored (it may have moved)."""
     panel = requireExtension(parent.Panel, PanelExt)
     if panelValue.name in SIZE:
-        panel.Resize.changed()
-    else:
-        _mouse(panel, panelValue)
+        panel.View.changed()
+        return
+    if panelValue.name == "inside":
+        panel.View.store()
+    _mouse(panel, panelValue)
 
 
 def _mouse(panel: PanelExt, panelValue: PanelValue) -> None:

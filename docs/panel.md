@@ -43,18 +43,47 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 ## Size
 
 - The page renders at the pixel size of `panel` (`width`, `height` of the COMP): sharp, not stretched.
-- `sizefromwindow` of `panel` is on: its floating viewer window sets `w`, `h`.
+- `sizefromwindow` of `panel` is on: its window sets `w`, `h`.
 - `resolutionw`, `resolutionh` of `webrender`: `parent.Panel.Resolution[0]`, `[1]`, a dependable property.
-- `panelexec_panel` watches `screenw`, `screenh`; `Resize` (`panel/size.py`) applies the new size.
-- While resizing: at most one size every `THROTTLE` (100 ms), then one after the last change.
-- Until a size is applied the page shows stretched to the panel; pointer positions stay right.
+- `panelexec_panel` watches `screenw`, `screenh`; `View` (`panel/view.py`) takes the new size.
+- Pace (`Resize`): the first change at once, then at most one size every `THROTTLE` (100 ms), then one after the last.
 - Nothing runs per frame while the size holds.
 - Page size: 16 to 8192 px per side.
 - `dpiscale` of `webrender` keeps its default (monitor 0): a CSS pixel of the page is one panel unit.
 - Pointer: `u`, `v` stay normalized to the page (`interactMouse`, `pointer`); the page multiplies by its viewport.
 - The page lays out from its element sizes (`useElementSize`): a resize needs no reload.
-- `Panelopen`: a closed viewer opens at `Panelwidth` x `Panelheight`; an open one comes to the front at its size.
-- A viewer opened another way (network editor, shortcut) opens at the last `w`, `h`.
+
+### Held frame
+
+- `panel` shows `null_view`: `switch_view` picks the live `webrender` or the held frame.
+- Held frame: `cache_hold` (one image), blurred by `blur_hold`, stretched to the panel.
+- A new size: `cache_hold` takes the frame (`activepulse`) and `Held` turns on in that frame.
+- The size reaches `webrender` one frame later, when its texture turns black for about 4 frames.
+- More sizes while held: straight to `webrender`; the held frame stays.
+- The live page shows again when the page reports the last size applied (`link.size`).
+- Live: `switch_view` pulls only `webrender`; `cache_hold` and `blur_hold` do not cook.
+
+### Stall workaround
+
+- TouchDesigner 2025.33230 (CEF): after a user drag of the window edge the browser can stall at an older size.
+- Stalled: the page keeps its old `innerWidth`, `webrender` stays black and stops cooking.
+- Cooking `webrender` or setting its resolution again does not help; pointer moves over it do.
+- `Wake` (`panel/stall.py`): 150 ms after a size is applied, it looks for the page's report of it.
+- Missing: the page pointer moves 1 px aside or back, one move per look, every 50 ms, at most 40 looks.
+- The move is beside the pointer the page last got: the rest pixel (top left) or the real point.
+- No move while the left button is held. The last move puts the pointer back.
+- After 40 looks: one warning in the log; the held frame stays until the page reports the size.
+
+### Window
+
+- `Panelopen` opens `window_panel` (Window COMP, borders, resizable) at `Panelx`, `Panely`, `Panelwidth`, `Panelheight`.
+- Units: panel units (`dpiscaling` Use DPI Scale), from the bottom left of the primary display.
+- An open window comes to the front where it is (`setForeground`).
+- The window's place goes to those pars (`Place.store`) when a resize settles and when the pointer enters or leaves.
+- Also before a project save (`execute_save` of `mapper`): the save stores the place.
+- A move followed by a close without the pointer entering again is not stored: a window has no move or close event.
+- A place on a display that is gone: `single` (Keep on Single Display) of `window_panel` shifts the window onto a display.
+- A viewer opened another way (network editor, shortcut) opens at the last `w`, `h`; its place is not stored.
 
 ## Cursor
 

@@ -54,11 +54,15 @@ HELP |= {
     "Panelhardwarepositions": "On: show where each bound encoder and fader sits on the device, and how far it must "
                               "move to pick up the value.",
     "Panelport": "Port of the panel. Each mapper COMP needs its own.",
-    "Panelopen": "Open the panel in a window, at `Width` x `Height` of page Panel; an open one comes to the front.",
-    "Panelwidth": "Width of the panel window when Open Panel opens it, in panel units (pixels at 100 % display "
-                  "scaling). A resized window keeps its size until it is closed and opened again.",
-    "Panelheight": "Height of the panel window when Open Panel opens it, in panel units (pixels at 100 % display "
-                   "scaling).",
+    "Panelopen": "Open the panel in a window where it was (page Panel: X, Y, Width, Height); an open one comes to "
+                 "the front.",
+    "Panelwidth": "Width of the panel window in panel units (pixels at 100 % display scaling). Follows the open "
+                  "window; a project save keeps it.",
+    "Panelheight": "Height of the panel window in panel units. Follows the open window; a project save keeps it.",
+    "Panelx": "Left edge of the panel window, from the left of the primary display, in panel units. Follows the open "
+              "window when a resize ends, the pointer enters or leaves it, and before a project save.",
+    "Panely": "Bottom edge of the panel window, from the bottom of the primary display, in panel units. Follows the "
+              "open window as X does.",
     "Panelkeyrequired": "On: a page needs `Key` in its address. Off: anyone who reaches the port can open and drive "
                         "the panel.",
     "Panelkey": "Key of the panel, saved with the project. Letters, digits, - and _. Empty at start: a new one is "

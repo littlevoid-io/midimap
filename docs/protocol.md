@@ -121,7 +121,8 @@ Messages of page and host, the panel server and panel input.
 
 - `panelexec_panel` -> `PanelExt.Mouse` (`panel/mouse.py`) passes mouse moves, left press and release.
 - Panel values watched: `lselect inside insideu insidev u v wheel dragrollu dragrollv screenw screenh`.
-- `screenw`, `screenh` go to `PanelExt.Resize` ([size](panel.md#size)), the others to the mouse.
+- `screenw`, `screenh` go to `PanelExt.View` ([size](panel.md#size)), the others to the mouse.
+- A change of `inside` also stores the place of the window ([window](panel.md#window)).
 - `ctrl`, `shift` are read with each move, not watched: a key change shows with the next move.
 - Wheel sign: `interactMouse(wheel=1)` reaches the page as a turn up (more).
 - Edit: moves go to `interactMouse` at `insideu`, `insidev` (held at the panel edge).

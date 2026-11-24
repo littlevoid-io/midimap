@@ -1,7 +1,6 @@
-"""The size of the panel COMP and of the page in `webrender`. The page renders at the pixel size of the panel
-(`PanelCOMP.width`, `height`): `webrender` reads it from `Resolution` of `PanelExt`. While the panel is resized
-(`screenw`, `screenh` of `panelexec_panel`) a new size is applied at most every `THROTTLE` ms, and once more after the
-last change (`Pace`). The panel opens at `Panelwidth` x `Panelheight` of the mapper."""
+"""The size of the page in `webrender`: the pixel size of the panel COMP (`PanelCOMP.width`, `height`). While the
+panel is resized (`screenw`, `screenh` of `panelexec_panel`) a new size is applied at once, then at most every
+`THROTTLE` ms, and once more after the last change (`Pace`): the page redraws during a drag. `view.py` applies it."""
 from __future__ import annotations
 
 import math
@@ -46,7 +45,8 @@ class Pace:
 
 
 class Resize:
-    """`apply` hands `PanelExt` the size the page renders at; `size` is the last one handed."""
+    """`apply` gets each new size the page is to render at; `size` is the last one. A new instance (an extension
+    made again) starts with no apply waiting: a run of the old one applies to the old one only."""
 
     def __init__(self, ownerComp: containerCOMP, apply: Callable[[Size], None]):
         self._comp, self._apply = ownerComp, apply
@@ -70,15 +70,6 @@ class Resize:
         if size != self.size:
             self.size = size
             self._apply(size)
-
-    def open(self, size: Size) -> None:
-        """Opens the viewer of the panel. A closed one opens at `size`, in panel units; an open one comes to the front
-        at the size it has."""
-        comp = self._comp
-        if not comp.panel.winopen.val:
-            comp.par.w.val, comp.par.h.val = size
-        comp.openViewer()
-        self.changed()
 
 
 def _now() -> float:
