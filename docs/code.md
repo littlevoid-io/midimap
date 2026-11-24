@@ -107,7 +107,10 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `clipboard.py` | `copied` (the `copy` of the page), `pasted`: a paste as a plan, refused in `perform` |
 | `notes.py`, `qr.py`, `rebuild.py` | Footer notes of a drop and of refusals, `qrImage`, `Rebuildpanel` |
 | `share.py` | `Share`: `window_qr` of `Panelurl`, its link and copy |
-| `size.py` | `Resize`: the page at the pixel size of the panel, paced (`Pace`, `clamp`); opening at `Panelwidth` x `Panelheight` |
+| `view.py` | `View`: held frame while the size changes, live page once painted ([size](panel.md#size)) |
+| `size.py` | `Resize`: the page at the pixel size of the panel, paced (`Pace`, `clamp`) |
+| `stall.py` | `Wake`, `Stall`: TouchDesigner/CEF stall workaround, pointer nudges until the page reports its size |
+| `place.py` | `Place`: `window_panel` opened at `Panelx`, `Panely`, `Panelwidth`, `Panelheight`; its place stored back |
 | `panel.html`, `error.html` | The built page; the error page |
 
 ## web/src

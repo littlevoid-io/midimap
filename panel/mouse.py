@@ -45,6 +45,11 @@ class Mouse:
             self._interact(self._mouse[0], False)
         self._interact(inside, held)
 
+    @property
+    def last(self) -> tuple[Point, bool]:
+        """The point the page last got and whether its left button was held."""
+        return self._mouse
+
     def wheel(self, amount: int) -> None:
         """The mouse wheel turned over the panel: the page gets it at the last point of the mouse."""
         point, held = self._mouse

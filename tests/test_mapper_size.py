@@ -1,8 +1,7 @@
-"""The size of the panel and of its page (`panel/size.py`): clamping, the pace of a resize, and the opening of the
-viewer, on a stand-in for the panel COMP and for `run`."""
+"""The size of the page of the panel (`panel/size.py`): clamping and the pace of a resize, on a stand-in for the panel
+COMP and for `run`."""
 from __future__ import annotations
 
-from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest  # type: ignore[import-not-found]
@@ -19,16 +18,10 @@ import __main__
 
 
 class Panel:
-    """The panel COMP: its pixel size, `w`, `h`, whether its viewer is open, the viewers opened."""
+    """The panel COMP: its pixel size."""
 
-    def __init__(self, width: int, height: int, isOpen: bool = False):
+    def __init__(self, width: int, height: int):
         self.width, self.height = width, height
-        self.par = SimpleNamespace(w=SimpleNamespace(val=0), h=SimpleNamespace(val=0))
-        self.panel = SimpleNamespace(winopen=SimpleNamespace(val=int(isOpen)))
-        self.viewers = 0
-
-    def openViewer(self) -> None:
-        self.viewers += 1
 
 
 class World:
@@ -87,16 +80,22 @@ def test_settle_hands_on_a_new_size_only(runs: list[dict[str, Any]]) -> None:
     assert 0 < runs[0]["delayMilliSeconds"] <= THROTTLE
 
 
-def test_a_closed_viewer_opens_at_the_size_given(runs: list[dict[str, Any]]) -> None:
-    world = World(Panel(800, 400))
-    world.resize.open((1100, 600))
-    assert (world.panel.par.w.val, world.panel.par.h.val) == (1100, 600)
-    assert world.panel.viewers == 1
-    assert len(runs) == 1
+
+def test_a_drag_redraws_at_most_every_interval_and_once_after_its_last_change() -> None:
+    """Changes every 16 ms (a frame) up to 496 ms; each apply runs in the first frame its wait is over."""
+    pace, due, applies = Pace(100), None, []
+    for now in range(0, 1000, 16):
+        if due is not None and now >= due:
+            pace.applied(now)
+            applies.append(now)
+            due = None
+        wait = pace.wait(now) if now < 500 else None
+        if wait is not None:
+            due = now + wait
+    assert applies == [16, 128, 240, 352, 464, 576]
 
 
-def test_an_open_viewer_comes_to_the_front_at_its_size(runs: list[dict[str, Any]]) -> None:
-    world = World(Panel(1400, 900, isOpen=True))
-    world.resize.open((1100, 600))
-    assert (world.panel.par.w.val, world.panel.par.h.val) == (0, 0)
-    assert world.panel.viewers == 1
+def test_a_resize_made_again_has_no_apply_waiting(runs: list[dict[str, Any]]) -> None:
+    World(Panel(1100, 600)).resize.changed()
+    World(Panel(1100, 600)).resize.changed()
+    assert [run["delayMilliSeconds"] for run in runs] == [0, 0]

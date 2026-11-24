@@ -16,8 +16,8 @@ from littlelib.midi.mapper.panel.presets import stated
 from littlelib.midi.mapper.panel.rebuild import Rebuild
 from littlelib.midi.mapper.panel.restores import restorable
 from littlelib.midi.mapper.panel.share import Share
-from littlelib.midi.mapper.panel.size import Resize
 from littlelib.midi.mapper.panel.sorts import unsorted
+from littlelib.midi.mapper.panel.view import View
 from littlelib.utils.extensions.extensions import requireExtension
 from littlelib.utils.extensions.little_ext import LittleExt
 from littlelib.utils.weblink.link import WebLink
@@ -38,26 +38,29 @@ class PanelExt(LittleExt):
     change, also to each page the link welcomes; `_receive` applies their messages, answers their previews and opens
     parameter dialogs (`messages.py`); `Drags` takes the items dragged over the panel and dropped on it; `Mouse` hands
     the page of `webrender` the mouse and the wheel of the panel. `Share` shows, opens and copies the address for
-    another machine (`share.py`). `Resize` keeps `Resolution`, the size of the page, at the pixel size of this COMP
-    and opens it (`size.py`)."""
+    another machine (`share.py`). `View` keeps the page at the size of this COMP, holds the last frame while it
+    changes and opens and stores the window (`view.py`)."""
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
         self.Link = WebLink(lambda: ownerComp.opex("webserver").asType(td.webserverDAT),
                             lambda uri: keyed(socketKey(uri), self._key()), self._receive, lambda client: self.Publish(),
-                            lambda: ownerComp.opex("webrender").asType(td.webrenderTOP), lambda: ownerComp)
+                            lambda: ownerComp.opex("webrender").asType(td.webrenderTOP), lambda: ownerComp,
+                            sized=lambda size: self.View.painted(size))
         self._rebuild = Rebuild(ownerComp, self._logger, self.Link.send)
         self.Drags = Drags(self.Link.send, lambda: requireExtension(parent.Mapper, MapperExt))
         self.Mouse = Mouse(ownerComp, self.Link.sendPanel, lambda: parent.Mapper.par.Panelmode.eval() == "perform")
         self.Share = Share(ownerComp, lambda: parent.Mapper.par.Panelurl.eval())
         self._messages = Messages(ownerComp, self.Link.send, self.Send, self.Drags)
-        self.Resize = Resize(ownerComp.asType(td.containerCOMP), lambda size: setattr(self, "Resolution", size))
-        # The size of `webrender` (its `resolutionw`, `resolutionh` expressions).
-        tdf.createProperty(self, "Resolution", self.Resize.size, dependable=True)
+        self.View = View(ownerComp.asType(td.containerCOMP), lambda name, value: setattr(self, name, value),
+                         lambda: self.Mouse.last, lambda: parent.Mapper, self._logger)
+        # Read by expressions: the size of `webrender`; the held frame shown (`switch_view`).
+        tdf.createProperty(self, "Resolution", self.View.size, dependable=True)
+        tdf.createProperty(self, "Held", False, dependable=True)
 
     def onInitTD(self) -> None:
         self.Build()
-        self.Resize.changed()
+        self.View.changed()
 
     def Build(self) -> None:
         page = self._params.ensurePage("Panel", setToCurrent=False)
@@ -104,9 +107,8 @@ class PanelExt(LittleExt):
         self.ownerComp.opex("webrender").asType(webrenderTOP).sendKey(key, char=character, ctrl=ctrl, shift=shift)
 
     def Show(self) -> None:
-        """Opens the panel (`size.py`): a closed viewer at `Panelwidth` x `Panelheight` of the mapper."""
-        mapper = parent.Mapper.par
-        self.Resize.open((int(mapper.Panelwidth.eval()), int(mapper.Panelheight.eval())))
+        """Opens the window of the panel where it was (`place.py`)."""
+        self.View.open()
 
     def Rebuild(self) -> None:
         """Builds the page again and loads it into a new browser (`rebuild.py`)."""
