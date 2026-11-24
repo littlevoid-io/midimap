@@ -159,6 +159,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 
 - A tab bar sits above the selected cell, or the first cell of its group.
 - Its buttons are icons; the name shows on hover.
+- Which actions show: `toolsOf` (`src/tools.ts`), only those that change something on the layer shown.
 - Group part: name, sort, color, remove. Drag the name onto a control: the group moves.
 - Sort shows only when it would change the group; never on a pinned group.
 - Sort: non-buttons from the group's first encoder or fader, toggles and pulses from its first button.

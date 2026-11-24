@@ -22,8 +22,8 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `lights` | `Light`: type, steps, index, origin of a binding |
 | `pins` | `pin`, `unpinned`, `consolidated`, `displaced`, `pinnedGroups` |
 | `joins` | New pars of operators with a group |
-| `session` | `Session`: bindings, control positions, states, encoder sync, `relayer`; `input` (device), `drive` (page) |
-| `presses` | `Presses`: layer holds (`held`), buttons held across a layer change (`released`) |
+| `session` | `Session`: bindings, control positions, states, encoder sync; `input` (device), `drive` (page) |
+| `presses` | `Presses`: the bindings each button press reached (`take`), layer holds (`held`) |
 | `drive` | What one binding does with an input: `acted`, `pressed`, `moved`, `written`, soft takeover |
 | `snapshot` | `stateCells`, `snapshot`, `bindingCells`, `bound` |
 | `preview` | `changes` |
@@ -109,6 +109,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 ## web/src
 
 - `state/`: `host`, `panel`, `lasso`, `preview`, `drag`, `pages`, `reorder`, `messages`, `geometry`, `names`, `keys`, `pointer`, `drive`, `layers`.
+- Tab bar actions per selection and layer: `tools.ts` (`toolsOf`; vitest), `state/tools.ts`.
 - Layers: `layers.ts` (layer shown, layers to show, fall-through cells; vitest), `LayerToggle` (Reka `ToggleGroup` in the header).
 - Page reorder: `reorder.ts` (landing place, bar side; vitest), `state/reorder.ts` (press, drag, release).
 - Indicators: `pickup.ts` (pickup, virtual knob), `touch.ts`, `state/positions`, `state/touch`.

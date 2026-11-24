@@ -91,6 +91,7 @@ flowchart TD
 - A drag that moved is no first press of a double click.
 - A drag goes on outside the panel while the left button is held ([protocol](protocol.md#panel-input)).
 - Button: 1 on pointerdown, 0 on release; `Session` handles toggle, menu, action.
+- A release acts on the bindings of its press, also after a page turn ([layers.md](layers.md#held-buttons)).
 - Touch: `touch-action: none`; two fingers drive two cells.
 - Pointer capture: moves outside the cell keep driving it, also in the Web Render TOP.
 

@@ -12,7 +12,7 @@ More than one mapping per page: a layer is a set of rows laid over the base rows
 - `layer.<n>` is an action: it holds layer `n` while its button is pressed.
 - The profile declares defaults per layer in its `default` cell: `page.previous 2=page.first`.
 - `Layer` of the mapper picks a layer; a held layer wins while held. Device and panel show the same.
-- A layer change gives access to that layer's bindings; it changes no button state but one (below).
+- A layer change gives access to that layer's bindings; it changes no value and writes nothing.
 - Edits act on the rows of the layer shown; presets and the map file hold every layer.
 
 ## Flow
@@ -55,14 +55,17 @@ flowchart TD
 - Device display at rest, third line: `Layer <n>` on a layer above 1, then the page note (`Layer 2 Empty`).
 - Pages count rows of every layer: a layer row on page 3 makes page 3.
 
-## Buttons across a layer change
+## Held buttons
 
-- A layer change changes no value: toggles, faders, encoders and other buttons keep their state.
-- Exception: a button held during the change whose binding differs on the new layer is released.
-- Released: a binding that writes on release (momentary, pulse) writes its off value at once.
-- Its later physical release writes nothing to the new binding.
-- A held button whose binding falls through (the same binding) stays pressed; its release writes as usual.
-- Hold buttons: each release ends its own hold, in any order.
+- A press belongs to the bindings it reached (`core/presses.py`).
+- A layer change or a page turn writes nothing for held buttons.
+- The physical release acts on the bindings of the press: a momentary one writes its off value there.
+- The binding the control has at release gets no release: it never saw a press.
+- Fall-through or new binding: the same rule; the next press acts on the binding then live.
+- Target removed from the map while held: the release write is skipped; the par keeps its pressed value.
+- Toggles act on press only: a release writes nothing.
+- A release without a recorded press (a new session) writes nothing.
+- Hold buttons (`layer.<n>`): each release ends its own hold, in any order.
 
 ## Defaults
 
@@ -88,7 +91,9 @@ flowchart TD
 - `+` after the toggles (in `edit`) shows a new layer past the last one; it is dashed while shown.
 - The held layer has a dot; it is the layer shown while held.
 - Cells whose binding falls through from layer 1 are dimmed.
-- A drop or bind on a dimmed cell makes a row on the layer shown; clear, move and color change nothing.
+- A drop or bind on a dimmed cell makes a row on the layer shown.
+- The tab bar offers only actions that change something on the layer shown (`web/src/tools.ts`).
+- A dimmed binding: name, `Reset to preset` (its value), `Restore default`; no group part.
 - Page maps show the bindings of the layer shown.
 
 ## Edits
@@ -101,10 +106,10 @@ flowchart TD
 ## Not built
 
 - Remove, move or reorder a layer.
-- A `Layers` par with the count; next and previous layer actions.
-- Release of held momentary buttons on a page turn (a layer change only).
+- A `Layers` par with the count.
+- A profile `role` column: Shift and the page buttons are known by their defaults only.
 
 ## Known behaviour
 
 - A par an operator gets while another layer is shown does not join its group.
-- `Open parameters` on a dimmed cell opens nothing: it acts on the layer shown.
+- A dimmed binding's name still drags; the move changes nothing on the layer shown.
