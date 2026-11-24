@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from littlelib.midi.mapper.core.rows import ACTIONS, actionLabel, isAction
+from littlelib.midi.mapper.core.actions import ACTIONS, actionLabel, isAction
 from littlelib.midi.mapper.core.tables import DEFAULT, body
 
 PROFILE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "col", "source", "index", "width", "height", "join",

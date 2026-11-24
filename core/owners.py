@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from littlelib.midi.mapper.core.actions import isAction
 from littlelib.midi.mapper.core.pages import layered
-from littlelib.midi.mapper.core.rows import isAction
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.automap import Group

@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING
 
 import littlelib.td as td
 from littlelib.midi.mapper.comp.controls import bindExpression, controlPar
+from littlelib.midi.mapper.core.actions import PARAMETER
 from littlelib.midi.mapper.core.params import ACTION, Binding, Param
-from littlelib.midi.mapper.core.rows import PARAMETER
 from littlelib.utils.params.params import requirePar, setIfChanged
 
 if TYPE_CHECKING:

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 import littlelib.td as td
 from littlelib.midi.mapper.comp.plans import changed, refused
 from littlelib.midi.mapper.comp.targets import within
-from littlelib.midi.mapper.core.rows import ACTION_PARS
+from littlelib.midi.mapper.core.actions import ACTION_PARS
 from littlelib.midi.mapper.panel.edits import acted, updated
 from littlelib.midi.mapper.panel.notes import (
     BUTTONS,

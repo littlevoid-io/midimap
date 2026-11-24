@@ -1,10 +1,11 @@
 """Pages and layers: which rows are live on a page, and their bindings."""
 from __future__ import annotations
 
+from littlelib.midi.mapper.core.actions import isAction
 from littlelib.midi.mapper.core.automap import Group
 from littlelib.midi.mapper.core.params import Binding, Param, action, resolve
 from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.rows import Row, isAction, pinned
+from littlelib.midi.mapper.core.rows import Row, pinned
 
 
 def pageCount(rows: list[Row]) -> int:

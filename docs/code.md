@@ -8,7 +8,8 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 |---|---|
 | `tables` | tsv rules |
 | `profile` | `Control`, `parseProfile` |
-| `rows` | `Row`, `ACTIONS`, `ACTION_PARS`, `parseMap`, `toCells`, `renamed`, `pinned`, `renumbered`, `withPageMoved`, `withoutPage` |
+| `rows` | `Row`, `parseMap`, `toCells`, `renamed`, `pinned`, `renumbered`, `withPageMoved`, `withoutPage` |
+| `actions` | `ACTIONS`, `ACTION_PARS`, `isAction`, `presetName`, `actionLabel` |
 | `events` | `Input`, `Write`, `Action`, `State` |
 | `params`, `values` | `Param`, `Binding`; value math |
 | `pages` | `bindings`, `binds` (actions on buttons only), `missing`, `layered`, `shown`, `pageNote`, `shownAfterRemoval` |

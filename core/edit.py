@@ -5,10 +5,11 @@ from __future__ import annotations
 from collections.abc import Collection, Sequence
 from itertools import count
 
+from littlelib.midi.mapper.core.actions import isAction
 from littlelib.midi.mapper.core.pages import onPage
 from littlelib.midi.mapper.core.params import LINEAR
 from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.rows import COLOR, Row, isAction, pinned
+from littlelib.midi.mapper.core.rows import COLOR, Row, pinned
 from littlelib.utils.easing.easing import EASINGS
 
 

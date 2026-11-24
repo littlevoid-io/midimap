@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING
 from littlelib.midi.mapper.comp.followed import offered
 from littlelib.midi.mapper.comp.plans import Plan, plan
 from littlelib.midi.mapper.comp.targets import ROOT, address, describe, within
+from littlelib.midi.mapper.core.actions import PARAMETER
 from littlelib.midi.mapper.core.joins import Known, Source, grown
-from littlelib.midi.mapper.core.rows import PARAMETER
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.comp.mapping import Mapping

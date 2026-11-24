@@ -11,10 +11,10 @@ from littlelib.midi.mapper.comp.captures import capture
 from littlelib.midi.mapper.comp.files import collapse, parsedPreset, readPreset
 from littlelib.midi.mapper.comp.plans import Plan
 from littlelib.midi.mapper.comp.recalls import Recalls
+from littlelib.midi.mapper.core.actions import presetName
 from littlelib.midi.mapper.core.display import LIVE as LIVE_LABEL
 from littlelib.midi.mapper.core.names import LIVE, stepped
 from littlelib.midi.mapper.core.pages import pageCount
-from littlelib.midi.mapper.core.rows import presetName
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.rows import Row

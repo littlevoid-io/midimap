@@ -8,8 +8,9 @@ import littlelib.td as td
 from littlelib.midi.mapper.comp.files import collapse
 from littlelib.midi.mapper.comp.rows import Rows
 from littlelib.midi.mapper.comp.targets import address, describe, find
+from littlelib.midi.mapper.core.actions import isAction
 from littlelib.midi.mapper.core.pages import bindings, layered, missing
-from littlelib.midi.mapper.core.rows import isAction, renamed
+from littlelib.midi.mapper.core.rows import renamed
 from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:

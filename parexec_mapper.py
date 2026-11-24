@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from littlelib.midi.mapper.comp.pagepars import LED_PARS
 from littlelib.midi.mapper.comp.pars import CONTROLS_PAGE
+from littlelib.midi.mapper.core.actions import ACTION_PARS
 from littlelib.midi.mapper.core.events import Action
-from littlelib.midi.mapper.core.rows import ACTION_PARS
 from littlelib.midi.mapper.mapper import MapperExt
 from littlelib.midi.mapper.panel.panel import PanelExt
 from littlelib.utils.extensions.extensions import requireExtension
