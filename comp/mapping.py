@@ -25,8 +25,8 @@ class Mapping(Rows):
     """Binds the rows and the auto group: `paged` finds the target pars and returns the bindings of every page. Edits:
     `comp/edits.py`."""
 
-    def __init__(self, ownerComp: COMP, changed: Callable[[], None], held: Callable[[], int]):
-        super().__init__(ownerComp, changed, held)
+    def __init__(self, ownerComp: COMP, changed: Callable[[], None]):
+        super().__init__(ownerComp, changed)
         # Par of every parameter target that is found: of the rows (below `Root`), and of the auto-mapped operator.
         self.targets: dict[str, Par] = {}
         self.params: dict[str, Param] = {}
@@ -65,15 +65,14 @@ class Mapping(Rows):
         return params
 
     def paged(self) -> list[list[Binding]]:
-        """Binds the rows again: renames moved targets, finds the target pars, sets `Page`, `Pages` and `Layer`, reports the
-        targets; `Layer` too. Returns the bindings of every page up to the page shown (`[0]`: page 1), on the layer shown."""
+        """Binds the rows again: renames moved targets, finds the target pars, sets `Page` and `Pages`, reports the
+        targets. Returns the bindings of every page up to the page shown (`[0]`: page 1), on the layer shown."""
         self.renames = self.retarget()
         params = self.resolve()
         page = self.page()
         pages = max(self.pages(), page)
         setIfChanged(self._comp.par.Pages, "val", pages)
         setIfChanged(self._comp.par.Page, "val", page)
-        setIfChanged(self._comp.par.Layer, "val", self.picked())
         self._report(params)
         layer, groups = self.layer(), self.followed.groups()
         return [bindings(self.all, groups, i, params, self.controls, layer) for i in range(1, pages + 1)]

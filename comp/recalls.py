@@ -14,9 +14,9 @@ if TYPE_CHECKING:
     from littlelib.midi.mapper.comp.mapping import Mapping
     from littlelib.midi.mapper.comp.plans import Plan
     from littlelib.midi.mapper.comp.rows import State
-    from littlelib.midi.mapper.core.events import Action, Write
+    from littlelib.midi.mapper.core.events import Result
 
-Apply = Callable[[list["Write | Action"]], list[str]]
+Apply = Callable[[list["Result"]], list[str]]
 
 
 class Recalls(Library):

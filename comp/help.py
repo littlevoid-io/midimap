@@ -23,7 +23,7 @@ HELP = {
     "Root": "Map targets are paths relative to this COMP.",
     "Page": "The map page in use. One past the last is an empty page to fill.",
     "Layer": "The layer shown and edited, on the device too. 1 is the base layer; one past the last is an empty layer "
-             "to fill. A layer held at the device is shown while held.",
+             "to fill. A layer button sets it too: a press its layer, a release the layer still held, else 1.",
     "Pages": "Number of pages, the empty page included while it is shown.",
     "Unbound": "Map targets that bind nothing: not found below `Root`, or an action on an encoder or a fader.",
     "Builtinpars": "On: followed and dropped operators also map built-in pars, except the pages every operator of the "

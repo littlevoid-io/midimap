@@ -100,7 +100,7 @@ def world(monkeypatch: pytest.MonkeyPatch) -> tuple[Mapping, Operator, Table]:
     geo, noise = Operator("/project/geo1", ("Tx", "Ty")), Operator("/project/noise1", ("Amp",))
     rows = [Row("k1", "geo1:Tx", group="geo1"), Row("k2", "geo1:Ty", group="geo1"), Row("k3", "noise1:Amp")]
     table = Table(toCells(rows))
-    mapping = Mapping(cast("COMP", Mapper(Root("/project", [geo, noise]), table)), lambda: None, lambda: 0)
+    mapping = Mapping(cast("COMP", Mapper(Root("/project", [geo, noise]), table)), lambda: None)
     mapping.load([])
     mapping.resolve()
     return mapping, geo, table

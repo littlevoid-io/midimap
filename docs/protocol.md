@@ -14,7 +14,7 @@ Messages of page and host, the panel server and panel input.
 
 | Message | Content |
 |---|---|
-| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `positions`, `draft`, `presets`, `preset`, `differs`, `note`, `layer`, `held`, `layers` |
+| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `positions`, `draft`, `presets`, `preset`, `differs`, `note`, `layer`, `layers` |
 | `bindings` | Every page, without values; `unsorted`, `restorable`, `unpinnable` |
 | `hover`, `leave` | A TouchDesigner drag is over a point, or gone |
 | `locate` | Which control is at this point: a drop |
@@ -40,7 +40,7 @@ Messages of page and host, the panel server and panel input.
 - `editDrive`: par `Paneldriveinedit` of `mapper`; the page shows its `Edit` hit areas only while on.
 - `positions`: par `Panelhardwarepositions` of `mapper`; encoders and faders show device position and pickup travel.
 - `draft`: the page shown is past the last page with rows; pinned rows do not count.
-- `layer`: par `Layer`, from 1; `held`: the layer held at the device (0: none); `layers`: the layer count.
+- `layer`: par `Layer`, the layer shown, from 1; `layers`: the layer count.
 - `layer` of a control: the layer of its binding; a layer 1 binding on another layer falls through.
 
 ## From the page

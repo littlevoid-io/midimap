@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from littlelib.midi.mapper.core.events import Action, Input, State, Write
+from littlelib.midi.mapper.core.events import Input, Result, Shown, State, Write
 from littlelib.midi.mapper.core.params import LINEAR, Binding
 from littlelib.midi.mapper.core.profile import Control, bindable, parseProfile
 from littlelib.midi.mapper.core.session import Session
@@ -33,25 +33,28 @@ def binding(control: str = "k1", target: str = "a:X", mode: str = "range", low: 
 
 
 class Host:
-    """Parameter values of a host; applies the writes of a session like the TD COMP does."""
+    """Parameter values of a host; applies the writes of a session like the TD COMP does. `layer` is the layer shown
+    (`Layer`): its last event sets it, a layer shown by the session or a pick on the panel."""
 
     def __init__(self, bindings: list[Binding], **values: float):
         self.values = {f"a:{name}": value for name, value in values.items()}
+        self.layer = 1
         self.session = Session(lcxl3())
         self.session.bind(bindings)
 
     def read(self, target: str) -> float:
         return self.values[target]
 
-    def send(self, control: str, value: float, relative: bool = False) -> list[Write | Action]:
+    def send(self, control: str, value: float, relative: bool = False) -> list[Result]:
         return self._applied(self.session.input(Input(control, value, relative), self.read))
 
-    def drive(self, control: str, value: float) -> list[Write | Action]:
+    def drive(self, control: str, value: float) -> list[Result]:
         """A control input from the page."""
         return self._applied(self.session.drive(Input(control, value), self.read))
 
-    def _applied(self, results: list[Write | Action]) -> list[Write | Action]:
+    def _applied(self, results: list[Result]) -> list[Result]:
         self.values.update({result.target: result.value for result in results if isinstance(result, Write)})
+        self.layer = next((result.layer for result in reversed(results) if isinstance(result, Shown)), self.layer)
         return results
 
     def state(self, control: str) -> State:

@@ -1,27 +1,21 @@
-// The mapper of the fixture host: the position of every bound control, presets and the live state in memory, mode,
-// page, selection. `answer` applies a message of the page; the rules are rough stand-ins for those of the host.
+// The mapper of the fixture host: mode, page, selection, the layer shown; values and presets: `presets.ts`. `answer`
+// applies a message of the page; the rules are rough stand-ins for those of the host.
 import type { Act, Bindings, ControlState, Snapshot, ToHost } from '../protocol'
-import { BINDINGS, LAYOUT, type Binding } from './layout'
-import { byName, copyName, freeName } from './names'
+import { BINDINGS, HOLD, LAYOUT, type Binding } from './layout'
+import { byName } from './names'
 import { boundOf, pageAct, pages, turn } from './pages'
+import { presetAct, rename, reset, store } from './presets'
 
 const ITEMS = ['Sparse', 'Random', 'Harmonic', 'Simplex']
 const mapper = {
   mode: 'edit' as Snapshot['mode'],
   selected: [] as string[],
-  preset: 'intro',
-  values: new Map(Object.keys(BINDINGS).map((name) => [name, BINDINGS[name].type === 'float' ? 0.5 : 0])),
-  presets: new Map<string, Map<string, number>>(),
-  // The live state (preset ''): kept when the mapper leaves it.
-  live: new Map<string, number>(),
   editDrive: new URLSearchParams(location.search).get('editdrive') !== '0',
   positions: new URLSearchParams(location.search).get('positions') !== '0',
-  // The layer picked. The fixture has rows on layer 1 only: on another layer every binding falls through.
+  // The layer shown, set by its last event: a pick, or a press or release of the hold (`HOLD`). The fixture has rows
+  // on layer 1 only: on another layer every binding falls through.
   layer: 1,
 }
-mapper.presets.set('intro', new Map(mapper.values))
-mapper.live = new Map(mapper.values)
-mapper.presets.set('outro', new Map([...mapper.values].map(([name]) => [name, 0.2])))
 
 function indexOf(binding: Binding, position: number): number | null {
   return binding.steps ? Math.round(position * (binding.steps - 1)) : null
@@ -38,17 +32,17 @@ function textOf(binding: Binding, position: number): string {
 function stateOf(control: ControlState): ControlState {
   const binding = BINDINGS[control.control]
   if (!binding) return control
-  const position = mapper.values.get(control.control) ?? 0
-  const saved = mapper.presets.get(mapper.preset)?.get(control.control)
-  const changed = mapper.preset !== '' && saved !== undefined && Math.abs(saved - position) > 1e-6
+  const position = store.values.get(control.control) ?? 0
+  const saved = store.presets.get(store.preset)?.get(control.control)
+  const changed = store.preset !== '' && saved !== undefined && Math.abs(saved - position) > 1e-6
   const values = { text: textOf(binding, position), position, index: indexOf(binding, position), changed }
   return { ...control, target: `geo1:${binding.label}`, curve: 'Linear.None', ...values, ...binding }
 }
 
 export function snapshotOf(): Snapshot {
   const controls = LAYOUT.map(stateOf)
-  const { mode, editDrive, positions, selected, preset } = mapper
-  const presets = [...mapper.presets.keys()].sort(byName)
+  const { mode, editDrive, positions, selected } = mapper
+  const presets = [...store.presets.keys()].sort(byName)
   const differs = controls.some((control) => control.changed)
   return {
     type: 'state',
@@ -63,11 +57,10 @@ export function snapshotOf(): Snapshot {
     positions,
     draft: pages.page > pages.count,
     presets,
-    preset,
+    preset: store.preset,
     differs,
     note: '',
     layer: mapper.layer,
-    held: 0,
     layers: 2,
   }
 }
@@ -76,64 +69,14 @@ export function bindingsOf(): Bindings {
   return { type: 'bindings', bindings: boundOf(), unsorted: [], restorable: [], unpinnable: [] }
 }
 
-// A toggle flips on a press; a value with steps takes the nearest step.
+// A toggle flips on a press; a value with steps takes the nearest step. The hold shows layer 2 while pressed.
 function drive(name: string, value: number): void {
   const binding = BINDINGS[name]
   const steps = binding?.steps ?? 0
-  if (binding?.type === 'toggle' && value) mapper.values.set(name, 1 - (mapper.values.get(name) ?? 0))
+  if (binding?.target === HOLD) mapper.layer = value ? 2 : 1
+  else if (binding?.type === 'toggle' && value) store.values.set(name, 1 - (store.values.get(name) ?? 0))
   else if (binding && binding.type !== 'toggle')
-    mapper.values.set(name, steps ? Math.round(value * (steps - 1)) / (steps - 1) : value)
-}
-
-// Leaving the live state keeps it; '' recalls it.
-function recall(name: string): void {
-  const saved = name ? mapper.presets.get(name) : mapper.live
-  if (!saved) return
-  if (!mapper.preset) mapper.live = new Map(mapper.values)
-  mapper.values = new Map(saved)
-  mapper.preset = name
-}
-
-function create(): void {
-  const name = freeName(mapper.presets.keys())
-  if (!mapper.preset) mapper.live = new Map(mapper.values)
-  mapper.presets.set(name, new Map(mapper.values))
-  mapper.preset = name
-}
-
-// A copy of the preset `name`; of the live state: `create`.
-function duplicate(name: string): void {
-  const saved = mapper.presets.get(name)
-  if (!saved) return create()
-  mapper.presets.set(copyName(name, mapper.presets.keys()), new Map(saved))
-}
-
-function rename(name: string): void {
-  const saved = mapper.presets.get(mapper.preset)
-  if (!saved || mapper.presets.has(name)) return
-  mapper.presets.delete(mapper.preset)
-  mapper.presets.set(name, saved)
-  mapper.preset = name
-}
-
-// Deletes the preset `name`; the current one returns to the live state.
-function remove(name: string): void {
-  mapper.presets.delete(name)
-  if (name === mapper.preset) [mapper.values, mapper.preset] = [new Map(mapper.live), '']
-}
-
-// The values of `names` back to the current preset.
-function reset(names: string[]): void {
-  const saved = mapper.presets.get(mapper.preset)
-  for (const name of names) mapper.values.set(name, saved?.get(name) ?? mapper.values.get(name) ?? 0)
-}
-
-function presetAct(action: Act['action'], name: string): void {
-  if (action === 'recall') recall(name)
-  else if (action === 'reset') recall(mapper.preset)
-  else if (action === 'save') mapper.presets.set(mapper.preset, new Map(mapper.values))
-  else if (action === 'add') duplicate(name)
-  else if (action === 'remove') remove(name)
+    store.values.set(name, steps ? Math.round(value * (steps - 1)) / (steps - 1) : value)
 }
 
 function act({ action, target, page }: Act): void {

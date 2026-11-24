@@ -22,6 +22,15 @@ class Action(NamedTuple):
     name: str
 
 
+class Shown(NamedTuple):
+    """A layer control event: `layer` is the layer shown from now on (`docs/layers.md`)."""
+    layer: int
+
+
+# What one control event makes.
+Result = Write | Action | Shown
+
+
 class State(NamedTuple):
     control: str
     label: str

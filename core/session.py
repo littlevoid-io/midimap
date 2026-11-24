@@ -15,7 +15,7 @@ from littlelib.midi.mapper.core.drive import (
     waits,
     written,
 )
-from littlelib.midi.mapper.core.events import Action, Input, State, Write
+from littlelib.midi.mapper.core.events import Action, Input, Result, Shown, State
 from littlelib.midi.mapper.core.lights import light
 from littlelib.midi.mapper.core.params import ACTION, Binding, tint
 from littlelib.midi.mapper.core.presses import Presses
@@ -48,11 +48,6 @@ class Session:
         """The last position each control had at the device."""
         return dict(self._physical)
 
-    @property
-    def held(self) -> int:
-        """The layer held at the device (`Presses.held`); 0: none."""
-        return self._presses.held
-
     def bind(self, bindings: list[Binding]) -> None:
         """Sets the live bindings (one page). Bindings of unknown controls are dropped."""
         self._bindings = {}
@@ -60,14 +55,14 @@ class Session:
             if binding.control in self._kinds:
                 self._bindings.setdefault(binding.control, []).append(binding)
 
-    def input(self, event: Input, read: Read) -> list[Write | Action]:
+    def input(self, event: Input, read: Read) -> list[Result]:
         """Writes and actions of one control event; empty for an unbound control or a fader waiting for pickup."""
         results = self._results(event, read, takeover=True)
         if not event.relative:
             self._physical[event.control] = event.value
         return results
 
-    def drive(self, event: Input, read: Read) -> list[Write | Action]:
+    def drive(self, event: Input, read: Read) -> list[Result]:
         """Writes and actions of a control input from the page (a position): like `input`, without soft takeover and
         without moving the device position. A fader away from the new value then waits for pickup."""
         return self._results(event, read, takeover=False)
@@ -84,7 +79,7 @@ class Session:
         self._physical.update(moves)
         return moves
 
-    def _results(self, event: Input, read: Read, takeover: bool) -> list[Write | Action]:
+    def _results(self, event: Input, read: Read, takeover: bool) -> list[Result]:
         """What every binding of the control does with `event`; `takeover`: a fader away from its value waits. A
         button release acts on the bindings its press reached (`Presses.take`)."""
         bound = self._bindings.get(event.control, [])
@@ -93,7 +88,7 @@ class Session:
         results = [self._apply(event, binding, read, takeover) for binding in bound]
         return [result for result in results if result is not None]
 
-    def _apply(self, event: Input, binding: Binding, read: Read, takeover: bool) -> Write | Action | None:
+    def _apply(self, event: Input, binding: Binding, read: Read, takeover: bool) -> Result | None:
         if binding.mode == ACTION:
             return self._acted(event, binding)
         if self._kinds[event.control] == "button":
@@ -105,15 +100,15 @@ class Session:
         self._positions[key] = moved(event, base, self._step)
         return written(self._positions[key], binding)
 
-    def _acted(self, event: Input, binding: Binding) -> Action | None:
-        """The action of a press; a layer action (`layer.<n>`) holds its layer while the control is pressed, and runs
-        no action."""
+    def _acted(self, event: Input, binding: Binding) -> Action | Shown | None:
+        """The action of a press. A layer action (`layer.<n>`) holds its layer while the control is pressed: its press
+        and its release show a layer (`Presses`). Every layer control event of the device starts here."""
         layer = layerNumber(binding.target)
         if not layer:
             return acted(event, binding)
-        if event.value > 0 and not event.relative:
-            self._presses.hold(event.control, layer)
-        return None
+        if event.relative:
+            return None
+        return Shown(self._presses.hold(event.control, layer) if event.value > 0 else self._presses.release(event.control))
 
     def _waiting(self, event: Input, base: float) -> bool:
         """True when an absolute move of a takeover control does not hold the parameter at `base` yet."""

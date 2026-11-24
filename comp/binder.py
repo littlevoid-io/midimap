@@ -16,7 +16,7 @@ from littlelib.midi.mapper.comp.targets import bindControls, fill, read
 from littlelib.midi.mapper.comp.undo import Undo
 from littlelib.midi.mapper.comp.writes import acted, applied
 from littlelib.midi.mapper.core.display import titleLines
-from littlelib.midi.mapper.core.events import Action, Input, Write
+from littlelib.midi.mapper.core.events import Input, Result
 from littlelib.midi.mapper.core.snapshot import bindingCells
 from littlelib.midi.mapper.drivers.generic import Message, Report
 from littlelib.utils.extensions.little_ext import LittleExt
@@ -30,7 +30,7 @@ class Binder(LittleExt):
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
         self._hardware = Hardware(ownerComp, self._params)
-        self.Map = Mapping(ownerComp, self.Bind, lambda: self._hardware.session.held)
+        self.Map = Mapping(ownerComp, self.Bind)
         # The layer shown at the last bind.
         self._layer = 1
         self.Edits = Edits(ownerComp, self.Map)
@@ -68,10 +68,12 @@ class Binder(LittleExt):
         without a device. Returns the targets skipped."""
         return self.Apply(self._hardware.session.drive(Input(control, value), self._read))
 
-    def Apply(self, results: list[Write | Action]) -> list[str]:
+    def Apply(self, results: list[Result]) -> list[str]:
         """The one write entry: values in par units to the targets of the current map, actions through `Undo.commit`
-        (`docs/values.md`). No undo step for the values; works without a device. Returns the targets skipped."""
-        skipped = applied(results, self.Map.targets, lambda name: self.Undo.commit(acted(name, self.Pages, self.Presets)))
+        (`docs/values.md`), the layer shown to `Layer`. No undo step for the values and the layer; works without a
+        device. Returns the targets skipped."""
+        commit = self.Undo.commit
+        skipped = applied(results, self.Map.targets, lambda name: commit(acted(name, self.Pages, self.Presets)), self.Map.show)
         self.Flush()
         return skipped
 
@@ -84,8 +86,8 @@ class Binder(LittleExt):
 
     def Flush(self) -> None:
         """Sends what changed since the last flush, the device title too: the current preset, the layer and the page.
-        A removed, renamed or moved target binds the page again instead; another layer shown (a hold) too, and then
-        the panel gets the state."""
+        A removed, renamed or moved target binds the page again instead; another layer shown (a hold event) too, and
+        then the panel gets the state."""
         layered = self.Map.layer() != self._layer
         if self.Map.moved() or layered:
             self.Bind()

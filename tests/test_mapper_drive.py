@@ -57,11 +57,12 @@ def test_page_drives_reach_the_target_pars(monkeypatch: pytest.MonkeyPatch) -> N
     targets = cast("dict[str, Par]", pars)
     session = Session(lcxl3())
     session.bind([binding("s1"), binding("b1", "a:On", "toggle", stepped=True), binding("k1", "a:E"),
-                  binding("pagedown", "page.next", ACTION)])
+                  binding("pagedown", "page.next", ACTION), binding("shift", "layer.2", ACTION)])
     actions: list[str] = []
-    for control, value in (("s1", 0.7), ("b1", 1.0), ("b1", 0.0), ("k1", 0.4), ("pagedown", 1.0)):
+    layers: list[int] = []
+    for control, value in (("s1", 0.7), ("b1", 1.0), ("b1", 0.0), ("k1", 0.4), ("pagedown", 1.0), ("shift", 1.0)):
         skipped = applied(session.drive(Input(control, value), lambda target: read(targets[target])), targets,
-                          actions.append)
+                          actions.append, layers.append)
         assert skipped == (["a:E"] if control == "k1" else [])
     assert (pars["a:X"].val, pars["a:On"].val, pars["a:E"].val) == (pytest.approx(0.7), True, 0.0)
-    assert actions == ["page.next"]
+    assert (actions, layers) == (["page.next"], [2])

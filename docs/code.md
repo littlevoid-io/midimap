@@ -11,7 +11,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `rows` | `Row`, `parseMap`, `toCells`, `renamed`, `pinned`, `renumbered`, `withPageMoved`, `withoutPage` |
 | `actions` | `ACTIONS`, `ACTION_PARS`, `isAction`, `presetName`, `layerNumber`, `actionLabel` |
 | `layers` | `within` (rows of one layer), `joined` (merged back), `layerCount` |
-| `events` | `Input`, `Write`, `Action`, `State` |
+| `events` | `Input`, `Write`, `Action`, `Shown` (a layer event), `Result`, `State` |
 | `params`, `values` | `Param`, `Binding`; value math |
 | `pages` | `bindings`, `binds` (actions on buttons only), `missing`, `layered`, `composed` (a layer over the base), `shown`, `pageNote`, `shownAfterRemoval` |
 | `display` | `titleLines`: resting text of the device display; `LIVE` |
@@ -23,7 +23,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `pins` | `pin`, `unpinned`, `consolidated`, `displaced`, `pinnedGroups` |
 | `joins` | New pars of operators with a group |
 | `session` | `Session`: bindings, control positions, states, encoder sync; `input` (device), `drive` (page) |
-| `presses` | `Presses`: the bindings each button press reached (`take`), layer holds (`held`) |
+| `presses` | `Presses`: the bindings each button press reached (`take`), layer holds and the layer they show |
 | `drive` | What one binding does with an input: `acted`, `pressed`, `moved`, `written`, soft takeover |
 | `snapshot` | `stateCells`, `snapshot`, `bindingCells`, `bound` |
 | `preview` | `changes` |
@@ -52,7 +52,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `binder` | `Binder`, base of `MapperExt`: the parts; `Bind`, `Receive`, `Drive`, `Apply`, `Poll`, `Flush` |
 | `hardware` | `Hardware`: profile, page `Controls`, `Session`, `Device`; `read`, `take`, `decode`, `show` |
 | `help` | Help texts of the pars |
-| `rows` | `Rows`, base of `Mapping`: `table_map` rows (`all`) read back after a write, rows of the layer shown (`rows`, `merged`), auto group, `state`, `apply`, `unchanged`, `page`, `layer`, `picked`, `layers` |
+| `rows` | `Rows`, base of `Mapping`: `table_map` rows (`all`) read back after a write, rows of the layer shown (`rows`, `merged`), auto group, `state`, `apply`, `unchanged`, `page`, `layer`, `show`, `layers` |
 | `mapping` | `Mapping(Rows)`: target pars, `retarget`, `moved`, `resolve`, `paged`, `poll` |
 | `edits` | `Edits`: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen`, `restore` as plans |
 | `groups` | `Groups`: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; auto group `restart`, `resort`, `release` |
@@ -67,7 +67,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `driver` | `Driver`: the driver of `Driver` or of `in_driver`; `settings`, `configure`, `relative`, `current` |
 | `ports` | `Ports`: `table_device`, whether the MIDI operators opened the ports |
 | `targets` | `find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill` |
-| `writes` | `applied`: the write loop of `Apply`; returns the skipped targets |
+| `writes` | `applied`: the write loop of `Apply` (values, actions, layer shown); returns the skipped targets |
 | `pars` | Page `Mapper`: sections, enable expressions; page `Actions` with `Actionshead`; `PAGES` order |
 | `panelpars` | Section `Panel` of page `Mapper` (`startPanel`), page `Panel`; `MODES` of `Panelmode`, `PANEL_URL` |
 | `pagepars` | Pages `Map` (`buildMap`) and `Device` (`buildDevice`); `LED_PARS` |

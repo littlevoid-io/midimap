@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.events import Action, State, Write
+from littlelib.midi.mapper.core.events import Action, Result, Shown, State, Write
 from littlelib.midi.mapper.core.lights import Light
 from littlelib.midi.mapper.core.params import (
     ACTION,
@@ -113,8 +113,10 @@ def test_states_describe_every_control() -> None:
     assert host.state("k2") == State("k2", "", "", None, None, "")
 
 
-def expected(result: list[Any]) -> tuple[Any, ...]:
-    """A result of the vectors: `[target, value]` a write, `[name]` an action."""
+def expected(result: list[Any] | dict[str, int]) -> tuple[Any, ...]:
+    """A result of the vectors: `[target, value]` a write, `[name]` an action, `{"layer": n}` a layer shown."""
+    if isinstance(result, dict):
+        return Shown(result["layer"])
     return (result[0], pytest.approx(result[1])) if len(result) == 2 else (result[0],)
 
 
@@ -124,7 +126,7 @@ def bindingOf(cells: dict[str, Any]) -> Binding:
     return binding(**rest, options=tuple(cells.get("options", ())))
 
 
-def stepped(host: Host, step: dict[str, Any]) -> list[Write | Action]:
+def stepped(host: Host, step: dict[str, Any]) -> list[Result]:
     """The results of a step of the vectors: device `input` or page `drive`."""
     return host.drive(*step["drive"]) if "drive" in step else host.send(*step["input"])
 
@@ -136,7 +138,5 @@ def test_session_input_vectors(case: dict[str, Any]) -> None:
     for step in case["steps"]:
         host.values.update(step.get("set", {}))
         assert stepped(host, step) == [expected(result) for result in step["results"]]
-        if "held" in step:
-            assert host.session.held == step["held"]
         if "pickup" in step:
             assert [state.control for state in host.session.states(host.read) if state.pickup] == step["pickup"]

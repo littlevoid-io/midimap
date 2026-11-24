@@ -50,7 +50,7 @@ def onValueChange(par: Par, prev) -> None:
 
 def _show(par: Par, mapper: MapperExt) -> None:
     """`Presetfolder` lists the folder again, `Changemarks` shows or hides the change marks, `Layer` binds the page
-    on the layer picked, `Panelactive` or `Panelnetworkaccess` off closes the QR code window; then the panel gets the
+    on the layer shown, `Panelactive` or `Panelnetworkaccess` off closes the QR code window; then the panel gets the
     state."""
     panel = requireExtension(par.owner.opex("panel"), PanelExt)
     if par.name == "Presetfolder":

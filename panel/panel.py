@@ -76,8 +76,8 @@ class PanelExt(LittleExt):
         draft = extension.Map.page() > extension.Map.pages()
         found = snapshot(state, int(mapper.Page.eval()), int(mapper.Pages.eval()), selected(self.ownerComp),
                          mapper.Status.eval(), device, mapper.Panelmode.eval(), bool(mapper.Panelhardwarepositions.eval()),
-                         bool(mapper.Paneldriveinedit.eval()), draft, layer=extension.Map.picked(),
-                         held=extension.Map.held(), layers=extension.Map.layers())
+                         bool(mapper.Paneldriveinedit.eval()), draft, layer=extension.Map.layer(),
+                         layers=extension.Map.layers())
         self.Link.send(stated(extension, found))
 
     def Publish(self) -> None:
