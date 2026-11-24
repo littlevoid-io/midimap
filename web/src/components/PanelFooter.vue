@@ -8,7 +8,7 @@ import IconButton from './IconButton.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
 const HELP =
-  'Drop a parameter or an operator on a control. Ctrl or Shift selects more, Delete clears, Ctrl+C and Ctrl+V copy and paste.'
+  'Drop a parameter or an operator on a control. Ctrl or Shift selects more, Delete clears, Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste.'
 const PERFORM_HELP = 'Drag a fader or an encoder up or down, with Shift in fine steps. Press a button.'
 // `perform` shows no selection.
 // The selection: one control with its binding, a count, or a whole group by its name and its controls.

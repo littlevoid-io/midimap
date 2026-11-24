@@ -9,6 +9,7 @@ from littlelib.midi.mapper.core.snapshot import bound, snapshot
 from littlelib.midi.mapper.mapper import MapperExt
 from littlelib.midi.mapper.panel.access import answer, keyed, respond, socketKey
 from littlelib.midi.mapper.panel.drags import Drags
+from littlelib.midi.mapper.panel.keys import chord
 from littlelib.midi.mapper.panel.messages import Messages, selected
 from littlelib.midi.mapper.panel.mouse import Mouse
 from littlelib.midi.mapper.panel.pins import unpinnable
@@ -103,8 +104,13 @@ class PanelExt(LittleExt):
         self._messages.receive(requireExtension(parent.Mapper, MapperExt), message)
 
     def Key(self, key: str, character: str, ctrl: bool = False, shift: bool = False) -> None:
-        """A key pressed while the panel has the focus, for the page: text typed into a field of it."""
-        self.ownerComp.opex("webrender").asType(webrenderTOP).sendKey(key, char=character, ctrl=ctrl, shift=shift)
+        """A key pressed while the panel has the focus, for the page: text typed into a field of it; with Ctrl, a
+        `keydown` of its own (`keys.py`)."""
+        render = self.ownerComp.opex("webrender").asType(webrenderTOP)
+        if ctrl:
+            render.executeJavaScript(chord(key, shift))
+            return
+        render.sendKey(key, char=character, shift=shift)
 
     def Show(self) -> None:
         """Opens the window of the panel where it was (`place.py`)."""

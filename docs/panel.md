@@ -240,6 +240,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - A pinned binding, or a selection of pinned ones, has a plain name: no drag.
 - Rename a group: click its name, type, Enter; Escape keeps it. Another group's name joins both.
 - `keyboardin` of `panel` passes keys to the page while the panel has focus.
+- A key with Ctrl reaches the page as a `keydown` event of its own (`panel/keys.py`): `sendKey` drops the Ctrl flag.
 - Pin: binding, selection, group; hover marks the bindings it would move.
 - Curve: a popover of `utils/easing` curves that rise 0 to 1 without turning back.
 - Curve picker: families across; In, Out, InOut, OutIn down; Linear below.
@@ -254,7 +255,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Clear removes the live rows of the control on the page shown and its auto row.
 - `Reset to preset` (binding, selection, group): shown while one of its controls has `changed`; values only.
 - Delete or Backspace clears the bindings of the selected controls.
-- Ctrl+C, Ctrl+V (Cmd on macOS): copy and paste of the selected bindings ([mapping](mapping.md#copy-and-paste)).
+- Ctrl+C, Ctrl+X, Ctrl+V (Cmd on macOS): copy, cut and paste of the selected bindings ([mapping](mapping.md#copy-and-paste)).
 - No key acts while a text field has focus; there the keys edit the text.
 - The selected group has a dashed outline with travelling dashes (`src/outline.ts`).
 - Edit buttons preview their edit under the pointer.

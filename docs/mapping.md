@@ -114,6 +114,7 @@ Rules of drops, groups, the auto group, pins, pages, copy and paste, and undo. P
 - Values: as a preset holds them (`capture`); an auto row is copied without its group.
 - The clipboard is the host's, in memory: one for every page, kept across recalls.
 - A copy of controls without a binding keeps the clipboard before. Gone with an extension reload.
+- Ctrl+X (Cmd+X) cuts: a copy, then a clear of the selected controls (the clear is one undo step). Not in `Perform`.
 - Ctrl+V (Cmd+V) pastes on the page shown, one undo step: rows and values, as a recall.
 - With a selection: from its first control in profile order.
 - From there the copied controls keep their places within a kind; the kinds follow one another.
