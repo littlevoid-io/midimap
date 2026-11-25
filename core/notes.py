@@ -8,9 +8,9 @@ from littlelib.midi.mapper.core.pins import pinnedGroups
 from littlelib.midi.mapper.core.rows import pinned
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.drops import Dropped
+    from littlelib.midi.mapper.core.mapping import Mapping
     from littlelib.midi.mapper.core.protocol import Edit
-    from littlelib.midi.mapper.mapper import MapperExt
-    from littlelib.midi.mapper.panel.drops import Dropped
 
 # The note of an edit of something pinned.
 PINNED = "Pinned: unpin to change"
@@ -20,22 +20,22 @@ BUTTONS = "Actions go on buttons"
 PERFORM = "Perform: switch to Edit to map"
 # The note of a drop of pars of the mapper none of which is an action.
 MAPPER_PARS = "Only the Actions pars of the mapper bind"
-# The note of a drop of operators that offer no par (`offered`).
+# The note of a drop of operators that offer no par (`Owners.drivable`).
 NO_PARS = "No custom parameters to map (built-in ones: turn on Built-in Pars)"
 
 
-def noted(mapper: MapperExt, items: Dropped | None) -> str:
+def noted(mapping: Mapping, items: Dropped | None) -> str:
     """The groups of the map that a drop of `items` moves: those of the operators among them; empty for none."""
-    groups, owners = {row.group for row in mapper.Map.rows}, mapper.Map.owners
+    groups, owners = {row.group for row in mapping.rows}, mapping.owners
     keys = [owners.key(source) for source in (items.sources if items else [])]
     names = [key for key in keys if key is not None and key in groups]
     return f"Already on the map, its group moves here: {', '.join(names)}" if names else ""
 
 
-def fixed(mapper: MapperExt, edit: Edit, items: Dropped | None) -> bool:
+def fixed(mapping: Mapping, edit: Edit, items: Dropped | None) -> bool:
     """True for a drop on a pinned control or of an operator whose group is pinned, and for a move onto a pinned
     control or of a pinned binding or group."""
-    rows, owners = mapper.Map.rows, mapper.Map.owners
+    rows, owners = mapping.rows, mapping.owners
     pins, groups = pinned(rows), pinnedGroups(rows)
     if edit["type"] == "drop":
         sources = items.sources if items else []

@@ -2,20 +2,14 @@
 its recall; delete back to it; duplicate; the `Preset` menu; the `Changemarks` toggle; and the state the page gets."""
 from __future__ import annotations
 
-from types import SimpleNamespace
-from typing import TYPE_CHECKING, cast
-
 import pytest  # type: ignore[import-not-found]
 from littlelib.midi.mapper.core.events import State
 from littlelib.midi.mapper.core.lights import Light
+from littlelib.midi.mapper.core.presetrequests import stated
 from littlelib.midi.mapper.core.rows import Row
 from littlelib.midi.mapper.core.snapshot import snapshot
-from littlelib.midi.mapper.panel.presets import stated
 from mapper_helpers import lcxl3
 from preset_world import World
-
-if TYPE_CHECKING:
-    from littlelib.midi.mapper.mapper import MapperExt
 
 ROWS = [Row("k1", "noise1:Amp"), Row("k2", "noise1:Seed")]
 INTRO = [Row("k1", "noise1:Amp"), Row("k3", "geo1:Tx")]
@@ -31,7 +25,7 @@ def world() -> World:
 
 def shown(world: World) -> tuple[str, list[str], str]:
     """The current preset and the names of the `state` message, and the par `Preset`."""
-    message = stated(cast("MapperExt", SimpleNamespace(Presets=world.presets)), snapshot([], 1, 1, [], "", "", "edit", True))
+    message = stated(world.presets, snapshot([], 1, 1, [], "", "", "edit", True))
     return message["preset"], message["presets"], world.store.preset
 
 

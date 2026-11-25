@@ -1,5 +1,5 @@
-"""The write loop of the `mapper` COMP: parameter writes and actions of the session, preset recall and reset, applied
-to the target pars of the current map (`MapperExt.Apply`)."""
+"""The write loop of the host: parameter writes and actions of the session, preset recall and reset, applied to the
+targets of the current map (`Host.apply`)."""
 from __future__ import annotations
 
 from collections.abc import Callable

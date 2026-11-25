@@ -1,10 +1,16 @@
-"""TouchDesigner side of the state of the `mapper` COMP (`Store` of `core/storage.py`): `table_map` and the pars `Page`,
-`Pages`, `Layer`, `Preset` and its toggles. Writes set a par only when its value changes."""
+"""TouchDesigner side of the state of the `mapper` COMP (`Store` of `core/storage.py`): `table_map`, the pars `Page`,
+`Pages`, `Layer`, `Preset`, `Panelmode` and its toggles, and `Selected` of `panel`. Writes set a par only when its value
+changes."""
 from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import littlelib.midi.mapper.comp.tables as tables
 import littlelib.td as td
 from littlelib.utils.params.params import setIfChanged
+
+if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.protocol import Mode
 
 
 class ParStore:
@@ -43,6 +49,22 @@ class ParStore:
     def preset(self, name: str) -> None:
         setIfChanged(self._comp.par.Preset, "val", name)
 
+    @property
+    def mode(self) -> Mode:
+        return self._comp.par.Panelmode.eval()
+
+    @mode.setter
+    def mode(self, mode: Mode) -> None:
+        setIfChanged(self._comp.par.Panelmode, "val", mode)
+
+    @property
+    def selected(self) -> list[str]:
+        return self._panel().par.Selected.eval().split()
+
+    @selected.setter
+    def selected(self, controls: list[str]) -> None:
+        setIfChanged(self._panel().par.Selected, "val", " ".join(controls))
+
     def cells(self) -> list[list[str]]:
         return tables.cells(self._table())
 
@@ -54,3 +76,6 @@ class ParStore:
 
     def _table(self) -> tableDAT:
         return self._comp.opex("table_map").asType(td.tableDAT)
+
+    def _panel(self) -> COMP:
+        return self._comp.opex("panel").asType(td.COMP)

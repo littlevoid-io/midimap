@@ -1,8 +1,8 @@
-"""Device side of the `mapper` COMP: ports, start and readiness, reconnects, feedback through `midiout`. The driver:
-`driver.py`."""
+"""Device side of the `mapper` COMP, the `Device` port of `core/device.py`: ports, start and readiness, reconnects,
+messages through `midiout`. The driver: `driver.py`; what the device is sent: `core/feedback.py`."""
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
 import littlelib.td as td
@@ -12,8 +12,6 @@ from littlelib.midi.mapper.comp.ports import Ports
 from littlelib.utils.params.params import requirePar, setIfChanged
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.display import Lines
-    from littlelib.midi.mapper.core.events import State
     from littlelib.midi.mapper.core.profile import Control
     from littlelib.midi.mapper.drivers.generic import Message, Report
     from littlelib.midi.mapper.drivers.settings import Settings
@@ -30,9 +28,6 @@ class Device:
     def __init__(self, ownerComp: COMP):
         self._comp = ownerComp
         self.driver = Driver(ownerComp)
-        # What the device shows: the states and title lines sent; None: unknown.
-        self._sent: dict[str, State] = {}
-        self._title: Lines | None = None
         self._started = 0.0
         self._ports = Ports(ownerComp)
         self._text = ""
@@ -52,7 +47,6 @@ class Device:
         """Starts or releases the device (`Active`). It is ready once it answered; a driver without a handshake is
         ready at once. A port the MIDI operators cannot open: `device not connected`."""
         self.ready, self._started = False, td.absTime.frame
-        self.forget()
         connected, self._open = self._ports.opened()
         driver = self.driver.current()
         if not self._comp.par.Active.eval():
@@ -87,29 +81,22 @@ class Device:
         if td.absTime.frame <= self._started or ready == self.ready:
             return False
         self.ready = ready
-        self.forget()
         self._status("ready" if ready else "device left host mode")
         return True
 
-    def forget(self) -> None:
-        """The next `show` sends every state and the title again."""
-        self._sent, self._title = {}, None
+    def current(self):
+        """The driver in use (`Driver.current`)."""
+        return self.driver.current()
 
-    def show(self, controls: list[Control], states: list[State], positions: list[tuple[str, float]], title: Lines) -> None:
-        """Sends what changed since the last call: the states, the `title` lines of the resting display (a driver
-        without a display sends none), and the encoder `positions` (control, position)."""
-        if not self.ready:
-            return
-        driver = self.driver.current()
-        floors = {kind: float(requirePar(self._comp, name).eval()) for kind, name in LED_PARS.items()}
-        messages = driver.feedback(controls, self._sent, states, floors)
-        byName = {control.name: control for control in controls}
-        for control, position in positions:
-            messages += driver.position(byName[control], position)
-        if title != self._title:
-            messages += driver.title(*title)
-        self.send(messages)
-        self._sent, self._title = {state.control: state for state in states}, title
+    def relative(self) -> bool:
+        return self.driver.relative()
+
+    def floors(self) -> Mapping[str, float]:
+        """The LED brightness at position 0 per kind: the `Ledmin<kind>` pars."""
+        return {kind: float(requirePar(self._comp, name).eval()) for kind, name in LED_PARS.items()}
+
+    def status(self) -> str:
+        return self._comp.par.Status.eval()
 
     def send(self, messages: list[Message]) -> None:
         """Sends while the port is open: `midiout` raises on a port it could not open."""

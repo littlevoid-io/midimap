@@ -5,9 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.comp.clipboard import EMPTY, Clipboard
 from littlelib.midi.mapper.core.automap import Group
 from littlelib.midi.mapper.core.clipboard import copied, landed, landing, pasted
+from littlelib.midi.mapper.core.clips import EMPTY, Clipboard
 from littlelib.midi.mapper.core.rows import Row
 from mapper_helpers import lcxl3, vectors
 from preset_world import World

@@ -3,7 +3,10 @@ The targets and their operators: `ports.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.protocol import Mode
 
 # The texts of the map and the values file of a preset; None: no such file.
 Texts = tuple[str | None, str | None]
@@ -11,7 +14,8 @@ Texts = tuple[str | None, str | None]
 
 class Store(Protocol):
     """The state of the mapper the host keeps: the map table, the page shown (`Page`, not limited), the page count
-    (`Pages`), the current layer (`Layer`, not limited), the current preset (`Preset`) and its toggles."""
+    (`Pages`), the current layer (`Layer`, not limited), the current preset (`Preset`), the mode of the panel
+    (`Panelmode`), the controls selected on it (`Selected` of `panel`) and the toggles."""
 
     @property
     def page(self) -> int: ...
@@ -33,6 +37,16 @@ class Store(Protocol):
     @preset.setter
     def preset(self, name: str) -> None: ...
 
+    @property
+    def mode(self) -> Mode: ...
+    @mode.setter
+    def mode(self, mode: Mode) -> None: ...
+
+    @property
+    def selected(self) -> list[str]: ...
+    @selected.setter
+    def selected(self, controls: list[str]) -> None: ...
+
     def cells(self) -> list[list[str]]:
         """The map table: a header and a line per row; empty for a new map."""
         ...
@@ -41,7 +55,8 @@ class Store(Protocol):
         ...
 
     def flag(self, name: str) -> bool:
-        """A toggle of the mapper by its par name: `Followclosegaps`, `Followselection`, `Builtinpars`, `Changemarks`."""
+        """A toggle of the mapper by its par name: `Followclosegaps`, `Followselection`, `Builtinpars`, `Changemarks`,
+        `Paneldriveinedit`, `Panelhardwarepositions`."""
         ...
 
 

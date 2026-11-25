@@ -3,11 +3,11 @@ its press reached."""
 from __future__ import annotations
 
 import pytest
-from littlelib.midi.mapper.comp.writes import applied
 from littlelib.midi.mapper.core.actions import SHIFTED
 from littlelib.midi.mapper.core.events import Write
 from littlelib.midi.mapper.core.params import Binding
 from littlelib.midi.mapper.core.registry import Registry
+from littlelib.midi.mapper.core.writes import applied
 from mapper_helpers import Host, binding
 
 FIRE = binding("b1", "a:Fire", "pulse", stepped=True)

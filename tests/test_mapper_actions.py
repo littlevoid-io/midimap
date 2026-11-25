@@ -2,30 +2,26 @@
 `preset.new`, `preset.save` and `preset.reset` through `Presets.act`, and a drop of an action par of the mapper."""
 from __future__ import annotations
 
-from types import SimpleNamespace
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import pytest  # type: ignore[import-not-found]
 from littlelib.midi.mapper.core.actions import ACTION_PARS, ACTIONS, presetName
-from littlelib.midi.mapper.core.editing import Edits
+from littlelib.midi.mapper.core.drags import Drags
+from littlelib.midi.mapper.core.drops import Dropped, planned, refusal
 from littlelib.midi.mapper.core.events import State
 from littlelib.midi.mapper.core.lights import Light
 from littlelib.midi.mapper.core.marks import lighted
 from littlelib.midi.mapper.core.names import RESERVED
+from littlelib.midi.mapper.core.notes import BUTTONS, MAPPER_PARS, PERFORM
 from littlelib.midi.mapper.core.params import action
 from littlelib.midi.mapper.core.registry import Owner, Parameter
 from littlelib.midi.mapper.core.rows import Row, parseMap
-from littlelib.midi.mapper.panel.drags import Drags
-from littlelib.midi.mapper.panel.drops import Dropped, planned
-from littlelib.midi.mapper.panel.notes import BUTTONS, MAPPER_PARS, PERFORM
 from mapper_helpers import lcxl3
 from preset_world import World
-from stand_ins import Value
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.plans import Plan
-    from littlelib.midi.mapper.core.protocol import Drop
-    from littlelib.midi.mapper.mapper import MapperExt
+    from littlelib.midi.mapper.core.protocol import Drop, Mode
 
 ROWS = [Row("k1", "noise1:Amp"), Row("k2", "noise1:Seed")]
 
@@ -37,23 +33,20 @@ def world() -> World:
     return world
 
 
-class Mapper(Owner):
-    """The mapper COMP as the owner of some of its pars, with the `Panelmode` the panel reads."""
+def mapper(world: World) -> Owner:
+    """The mapper itself as the owner of some of its pars."""
+    world.registry.mapper = world.registry.add("mapper", {"Presetnext": 0.0, "Presetsave": 0.0, "Page": 1.0},
+                                               inside=True)
+    return world.registry.mapper
 
-    def __init__(self, mode: str):
-        super().__init__("mapper", {"Presetnext": 0.0, "Presetsave": 0.0, "Page": 1.0}, inside=True)
-        self.par = SimpleNamespace(Panelmode=Value(mode))
 
-
-def dropping(world: World, name: str, control: str, owner: Owner | None = None, mode: str = "edit") -> Plan | None:
+def dropping(world: World, name: str, control: str, owner: Owner | None = None, mode: Mode = "edit") -> Plan | None:
     """The plan of a drop of the par `name` of `owner` (default: the mapper) on `control` of page 1, in `mode`."""
     world.map.load(lcxl3())
-    comp = Mapper(mode)
-    world.registry.owners.append(comp)
-    mapper = SimpleNamespace(ownerComp=comp, Map=world.map, Edits=Edits(world.map))
+    comp = mapper(world)
+    world.store.mode = mode
     drop: Drop = {"type": "drop", "control": control, "insert": False}
-    dropped = Dropped(cast("list[Par]", [(owner or comp).pars[name]]), [])
-    return planned(cast("MapperExt", mapper), drop, dropped, [])
+    return planned(world.host, drop, Dropped([(owner or comp).pars[name]], []), [])
 
 
 def test_new_save_and_reset_are_actions_with_pars_and_reserved_names() -> None:
@@ -132,11 +125,11 @@ def test_a_drop_in_perform_is_refused_with_a_note(world: World, name: str, contr
 
 def test_a_drag_of_pars_marks_an_insert_unless_its_drop_is_refused(world: World) -> None:
     sent: list[dict[str, object]] = []
-    comp = Mapper("edit")
-    drags = Drags(lambda message: sent.append(dict(message)), lambda: cast("MapperExt", SimpleNamespace(
-        ownerComp=comp)))
-    for owner, mode in ((world.geo, "edit"), (comp, "edit"), (world.geo, "perform")):
-        comp.par.Panelmode = Value(mode)
-        drags.hovered = Dropped(cast("list[Par]", [Parameter(owner, "Tx")]), [])
+    comp = mapper(world)
+    drags = Drags(lambda message: sent.append(dict(message)), lambda items: refusal(world.host, items))
+    cases: list[tuple[Owner, Mode]] = [(world.geo, "edit"), (comp, "edit"), (world.geo, "perform")]
+    for owner, mode in cases:
+        world.store.mode = mode
+        drags.hover(Dropped([Parameter(owner, "Tx")], []))
         drags.point(0.5, 0.5)
     assert [message["insert"] for message in sent] == [True, False, False]

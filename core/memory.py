@@ -1,11 +1,19 @@
-"""Ports in memory (`storage.py`): the state of the mapper, the preset files and the undo stack, for the tests and for a
-host without TouchDesigner. Targets and operators: `registry.py`."""
+"""Ports in memory (`storage.py`, `device.py`, `surface.py`): the state of the mapper, the preset files, the undo
+stack, the device and the surface, for the tests and for a host without TouchDesigner. Targets and operators:
+`registry.py`."""
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.core.names import SUFFIXES
 from littlelib.midi.mapper.core.storage import Texts
+
+if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.device import Driver
+    from littlelib.midi.mapper.core.params import Binding
+    from littlelib.midi.mapper.core.protocol import Mode, ToPage
+    from littlelib.midi.mapper.drivers.settings import Message
 
 
 class MemoryStore:
@@ -15,6 +23,8 @@ class MemoryStore:
         self.table = [list(line) for line in cells or []]
         self.flags = flags
         self.page, self.pages, self.layer, self.preset = 1, 0, 1, ""
+        self.mode: Mode = "edit"
+        self.selected: list[str] = []
 
     def cells(self) -> list[list[str]]:
         return [list(line) for line in self.table]
@@ -83,3 +93,52 @@ class MemoryHistory:
         step = self.undone.pop()
         step[1](False)
         self.steps.append(step)
+
+
+class MemoryDevice:
+    """`Device` on `driver`: `ready` and `ticks` (relative encoders) as set, the LED floors of the driver, `text` the
+    status; `sent` holds the messages sent, in order."""
+
+    def __init__(self, driver: Driver, ticks: bool = False):
+        self.driver, self.ticks = driver, ticks
+        self.ready = True
+        self.text = ""
+        self.sent: list[Message] = []
+
+    def current(self) -> Driver:
+        return self.driver
+
+    def relative(self) -> bool:
+        return self.ticks
+
+    def floors(self) -> Mapping[str, float]:
+        return self.driver.SUPPORT.floors
+
+    def status(self) -> str:
+        return self.text
+
+    def send(self, messages: list[Message]) -> None:
+        self.sent += messages
+
+
+class MemorySurface:
+    """`Surface`: `binds` holds the bindings of each bind; `cells` the last state table; `messages` what every page
+    got, `panel` what the page of the panel got alone."""
+
+    def __init__(self) -> None:
+        self.binds: list[list[list[Binding]]] = []
+        self.cells: list[list[str]] = []
+        self.messages: list[ToPage] = []
+        self.panel: list[ToPage] = []
+
+    def bound(self, pages: list[list[Binding]], page: int) -> None:
+        self.binds.append(pages)
+
+    def shown(self, cells: list[list[str]]) -> None:
+        self.cells = cells
+
+    def send(self, message: ToPage) -> None:
+        self.messages.append(message)
+
+    def sendPanel(self, message: ToPage) -> None:
+        self.panel.append(message)

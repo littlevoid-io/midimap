@@ -2,18 +2,16 @@
 a save that leaves the state unsent, the folder listed with each state, and the note at start."""
 from __future__ import annotations
 
-from types import SimpleNamespace
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import pytest  # type: ignore[import-not-found]
+from littlelib.midi.mapper.core.presetrequests import stated
 from littlelib.midi.mapper.core.rows import Row
 from littlelib.midi.mapper.core.snapshot import snapshot
-from littlelib.midi.mapper.panel.presets import stated
 from preset_world import World
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.protocol import Snapshot
-    from littlelib.midi.mapper.mapper import MapperExt
 
 # `noise1:Amp` on page 1, `geo1:Tx` on page 2; page 1 is shown.
 ROWS = [Row("k1", "noise1:Amp", 1), Row("k1", "geo1:Tx", 2), Row("b1", "preset.save")]
@@ -30,7 +28,7 @@ def world() -> World:
 
 def state(world: World) -> Snapshot:
     """The `state` message the page gets."""
-    return stated(cast("MapperExt", SimpleNamespace(Presets=world.presets)), snapshot([], 1, 2, [], "", "", "edit", True))
+    return stated(world.presets, snapshot([], 1, 2, [], "", "", "edit", True))
 
 
 def test_a_target_on_another_page_makes_the_marks_stale_and_the_mapper_differ(world: World) -> None:

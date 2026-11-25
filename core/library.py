@@ -30,7 +30,7 @@ class Library(Folder):
         self.marks = Marks(mapping)
         self.current = ""
         self._values: dict[str, str] = {}
-        # The preset fields of the last `state` message (`panel/presets.py`); None before the first.
+        # The preset fields of the last `state` message (`core/presetrequests.py`); None before the first.
         self.sent: Shown | None = None
 
     def shown(self) -> Shown:

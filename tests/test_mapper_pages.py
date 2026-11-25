@@ -14,6 +14,7 @@ from littlelib.midi.mapper.core.automap import (
 from littlelib.midi.mapper.core.display import titleLines
 from littlelib.midi.mapper.core.pages import pageNote, shownAfterRemoval
 from littlelib.midi.mapper.core.paging import Pages
+from littlelib.midi.mapper.core.requests import acted
 from littlelib.midi.mapper.core.rows import (
     Row,
     parseMap,
@@ -21,13 +22,12 @@ from littlelib.midi.mapper.core.rows import (
     withoutPage,
     withPageMoved,
 )
-from littlelib.midi.mapper.panel.edits import acted
 from mapper_helpers import vectors
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.host import Host
     from littlelib.midi.mapper.core.mapping import Mapping
     from littlelib.midi.mapper.core.protocol import Act
-    from littlelib.midi.mapper.mapper import MapperExt
 
 ROWS = [Row("pagedown", "page.next"), Row("k1", "a:X", 1), Row("k1", "a:Y", 2), Row("k2", "a:Z", 3)]
 
@@ -130,10 +130,10 @@ def test_the_draft_and_pages_beyond_do_not_move(page: int, to: int) -> None:
 
 def test_the_panel_moves_and_removes_a_page_with_act() -> None:
     pages = SimpleNamespace(move=lambda page, to: ("move", page, to), remove=lambda page: ("remove", page))
-    mapper = cast("MapperExt", SimpleNamespace(Pages=pages))
+    host = cast("Host", SimpleNamespace(pages=pages))
     edits: list[Act] = [{"type": "act", "target": {"kind": "page", "name": "2"}, "action": action, "control": "",
                          "insert": False, "page": 1} for action in ("move", "remove", "add")]
-    assert [acted(mapper, edit, []) for edit in edits] == [("move", 2, 1), ("remove", 2), None]
+    assert [acted(host, edit, []) for edit in edits] == [("move", 2, 1), ("remove", 2), None]
 
 
 @pytest.mark.parametrize("target", ["page.add", "page.remove"])

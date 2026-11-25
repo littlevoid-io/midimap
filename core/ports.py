@@ -1,17 +1,33 @@
 """The ports of the targets of the mapper (`docs/ports.md`): its parameters and their operators in the host it runs in,
 TouchDesigner or a browser. A handle of a target or of an operator is opaque to `core`: it only passes back what a port
 returned. A target handle is never tested for truth or compared: a par of TouchDesigner is truthy and equal by its
-value. Operator handles are equal when they are the same operator. What the host keeps: `storage.py`."""
+value. Operator handles are equal when they are the same operator. What the host keeps: `storage.py`; the device:
+`device.py`; the surface: `surface.py`."""
 from __future__ import annotations
 
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, NamedTuple, Protocol
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.device import Device
     from littlelib.midi.mapper.core.params import Param
+    from littlelib.midi.mapper.core.storage import Files, History, Store
+    from littlelib.midi.mapper.core.surface import Surface
 
 # Where the parameter dialog lists a par: owner path, built-in after custom, page index, order, vector index.
 Order = tuple[str, bool, int, float, int]
+
+
+class Ports(NamedTuple):
+    """Every port of the host (`host.py`): what it needs of the program it runs in."""
+
+    store: Store
+    targets: Targets
+    owners: Owners
+    files: Files
+    history: History
+    device: Device
+    surface: Surface
 
 
 class Targets(Protocol):
@@ -70,9 +86,22 @@ class Owners(Protocol):
         """The targets of every par of an operator, also of those it does not offer."""
         ...
 
+    def drivable(self, owner: object) -> bool:
+        """True when the operator has a par a control can drive, also the mapper and what is inside it: a drop of it
+        is not refused."""
+        ...
+
     def inside(self, handle: object) -> bool:
         """True for a par of the mapper or of an operator inside it."""
         ...
 
+    def own(self, handle: object) -> str | None:
+        """The name of a par of the mapper itself (its action pars bind actions); None for a par of another operator."""
+        ...
+
     def order(self, handle: object) -> Order:
+        ...
+
+    def open(self, handles: list[object]) -> None:
+        """Opens the parameter dialog of the operator of each par, once per operator."""
         ...

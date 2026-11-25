@@ -1,17 +1,17 @@
 """Actions of the tab bar of the map UI on the host: the parameters `open` reaches (`core/owners.py`), and whether a
-sort changes a group (`panel/sorts.py`, with the sort of `core/automap.py`)."""
+sort changes a group (`core/hints.py`, with the sort of `core/automap.py`)."""
 from __future__ import annotations
 
 from collections import Counter
 from typing import Literal
 
 from littlelib.midi.mapper.core.automap import Group, gathered, lay
+from littlelib.midi.mapper.core.hints import alters
 from littlelib.midi.mapper.core.owners import driven
 from littlelib.midi.mapper.core.params import Param
 from littlelib.midi.mapper.core.plans import Plan
 from littlelib.midi.mapper.core.protocol import Target
 from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.panel.sorts import alters
 from mapper_helpers import lcxl3
 
 NOISE = "geo1/noise1"

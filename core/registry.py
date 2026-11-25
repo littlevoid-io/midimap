@@ -33,11 +33,14 @@ class Parameter:
 
 class Registry:
     """`owners`: the operators that exist; a par is gone with its owner or once its owner lost it. `selected`: the
-    operator the selection follows."""
+    operator the selection follows. `mapper`: the mapper itself, whose action pars bind actions. `opened`: the
+    operators whose parameter dialog was opened, in order, once per operator and call."""
 
     def __init__(self) -> None:
         self.owners: list[Owner] = []
         self.selected: Owner | None = None
+        self.mapper: Owner | None = None
+        self.opened: list[Owner] = []
 
     def add(self, path: str, values: dict[str, float] | None = None, inside: bool = False) -> Owner:
         owner = Owner(path, values, inside)
@@ -99,12 +102,22 @@ class Registry:
     def present(self, owner: object) -> frozenset[str]:
         return frozenset(_name(par) for par in cast("Owner", owner).pars.values())
 
+    def drivable(self, owner: object) -> bool:
+        return any(par.offered and not par.driven for par in cast("Owner", owner).pars.values())
+
     def inside(self, handle: object) -> bool:
         return cast("Parameter", handle).owner.inside
+
+    def own(self, handle: object) -> str | None:
+        par = cast("Parameter", handle)
+        return par.name if self.mapper is not None and par.owner is self.mapper else None
 
     def order(self, handle: object) -> Order:
         par = cast("Parameter", handle)
         return par.owner.path, False, 0, float(list(par.owner.pars).index(par.name)), 0
+
+    def open(self, handles: list[object]) -> None:
+        self.opened += dict.fromkeys(cast("Parameter", handle).owner for handle in handles)
 
 
 def _stored(style: str, value: float) -> float:

@@ -117,11 +117,11 @@ def test_undo_and_redo_of_such_a_delete_send_the_state_with_the_folder_changed(w
     world.store.preset = "outro"
     world.presets.start()
     world.undo.commit(world.presets.remove("intro"))
-    world.presets.sent = world.presets.shown()
+    world.host.sendState()
+    world.surface.messages.clear()
     world.history.undo()
-    world.presets.sent = world.presets.shown()
     world.history.redo()
-    assert world.sends == [True, True]
+    assert [message["type"] for message in world.surface.messages] == ["state", "state"]
     assert world.presets.names == ["outro"]
 
 

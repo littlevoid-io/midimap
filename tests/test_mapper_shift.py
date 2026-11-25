@@ -3,14 +3,14 @@ and the shown layer of the mapper, layer steps without an undo step, and copy an
 from __future__ import annotations
 
 import pytest
-from littlelib.midi.mapper.comp.clipboard import EMPTY, Clipboard
-from littlelib.midi.mapper.comp.writes import acted
 from littlelib.midi.mapper.core.actions import SHIFTED
+from littlelib.midi.mapper.core.clips import EMPTY, Clipboard
 from littlelib.midi.mapper.core.layers import layerCount
 from littlelib.midi.mapper.core.pages import composed
 from littlelib.midi.mapper.core.paging import Pages
 from littlelib.midi.mapper.core.params import ACTION
 from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
+from littlelib.midi.mapper.core.writes import acted
 from mapper_helpers import Host, binding, lcxl3
 from preset_world import World
 

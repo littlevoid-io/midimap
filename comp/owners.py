@@ -62,8 +62,21 @@ class NetworkOwners:
         root = self._targets.root()
         return frozenset(address(root, par) for par in cast("OP", owner).pars("*"))
 
+    def drivable(self, owner: object) -> bool:
+        return bool(offered(self._comp, cast("OP", owner)))
+
     def inside(self, handle: object) -> bool:
         return within(self._comp, cast("Par", handle).owner)
 
+    def own(self, handle: object) -> str | None:
+        par = cast("Par", handle)
+        return par.name if par.owner == self._comp else None
+
     def order(self, handle: object) -> Order:
         return dialogOrder(cast("Par", handle))
+
+    def open(self, handles: list[object]) -> None:
+        """A floating parameter dialog per operator (`openParameters`)."""
+        pars = [cast("Par", handle) for handle in handles]
+        for owner in {par.owner.path: par.owner for par in pars}.values():
+            owner.openParameters()

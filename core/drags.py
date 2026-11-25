@@ -1,33 +1,31 @@
-"""Items of TouchDesigner dragged over the panel COMP and dropped on it. The page finds the control at
+"""Items dragged over the panel and dropped on it, as handles of the ports (`Dropped`). The page finds the control at
 a point (`locate`, answered by `hit`) and marks what a drop there does (`hover`, `leave`)."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
-
-from littlelib.midi.mapper.panel.drops import Dropped, dropped, refusal
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.drops import Dropped
     from littlelib.midi.mapper.core.protocol import Drop, Hit, ToPage
-    from littlelib.midi.mapper.mapper import MapperExt
 
 
 class Drags:
-    """`send` hands a message to the page of the panel (its geometry answers); `mapper` returns the extension of the mapper."""
+    """`send` hands a message to the page of the panel (its geometry answers); `refusal` tells why a drop binds
+    nothing (`drops.refusal`)."""
 
-    def __init__(self, send: Callable[[ToPage], None], mapper: Callable[[], MapperExt]):
+    def __init__(self, send: Callable[[ToPage], None], refusal: Callable[[Dropped], str]):
         self._send = send
-        self._mapper = mapper
+        self._refusal = refusal
         # What was dropped last, by the id of its hit test.
         self._drops: dict[int, Dropped] = {}
         self._drop = 0
         # What is dragged over the panel.
         self.hovered: Dropped | None = None
 
-    def drop(self, items: list[Any], u: float, v: float) -> None:
+    def drop(self, found: Dropped | None, u: float, v: float) -> None:
         """Asks the page for the control at (u, v) of the panel; its `hit` answer binds the dropped pars and maps the
-        dropped operators there (`landed`)."""
-        found = dropped(items)
+        dropped operators there (`landed`). Nothing for None: no pars or operators were dropped."""
         if found is None:
             return
         self._drop += 1
@@ -39,9 +37,10 @@ class Drags:
         drop: Drop = {"type": "drop", "control": hit["control"], "insert": hit["insert"]}
         return drop, self._drops.pop(hit["id"], None)
 
-    def hover(self, items: list[Any] | None) -> bool:
-        """Items are dragged over the panel (None: no longer). True when a drop of them does something."""
-        self.hovered = None if items is None else dropped(items)
+    def hover(self, found: Dropped | None) -> bool:
+        """Items are dragged over the panel (None: no longer, or no pars or operators). True when a drop of them does
+        something."""
+        self.hovered = found
         if self.hovered is None:
             self._send({"type": "leave"})
         return self.hovered is not None
@@ -51,5 +50,5 @@ class Drags:
         drop that is refused (`refusal`) do not."""
         if self.hovered is None:
             return
-        insert = not self.hovered.sources and not refusal(self._mapper(), self.hovered)
+        insert = not self.hovered.sources and not self._refusal(self.hovered)
         self._send({"type": "hover", "u": u, "v": v, "insert": insert})
