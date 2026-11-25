@@ -7,9 +7,9 @@ from collections.abc import Iterable
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.captures import capture
 from littlelib.midi.mapper.comp.recalls import Recalls
 from littlelib.midi.mapper.core.actions import presetName
+from littlelib.midi.mapper.core.captures import capture
 from littlelib.midi.mapper.core.display import LIVE as LIVE_LABEL
 from littlelib.midi.mapper.core.names import LIVE, stepped
 from littlelib.midi.mapper.core.pages import pageCount

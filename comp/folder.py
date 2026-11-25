@@ -5,8 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.captures import capture
 from littlelib.midi.mapper.core.actions import isAction
+from littlelib.midi.mapper.core.captures import capture
 from littlelib.midi.mapper.core.names import LIVE, listed, taken
 from littlelib.midi.mapper.core.presets import cellsText, valueCells
 from littlelib.midi.mapper.core.rows import toCells

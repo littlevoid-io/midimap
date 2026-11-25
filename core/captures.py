@@ -1,4 +1,4 @@
-"""Target values of the `mapper` COMP as a preset holds them, read from the target pars (`docs/presets.md`)."""
+"""Target values as a preset holds them, read through the `Targets` port (`docs/presets.md`)."""
 from __future__ import annotations
 
 from collections.abc import Iterable

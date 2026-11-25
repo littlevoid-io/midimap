@@ -1,6 +1,7 @@
-"""Marks of the current preset on the `mapper` COMP (`docs/presets.md`): values that differ from it, a map that
-differs, recall warnings and lit preset buttons. A flush reads target values only, no file. The par `Changemarks` off hides
-the change marks (`changed`, `differs`, lit `preset.save` and `preset.reset`); recall warnings stay."""
+"""Marks of the current preset on the ports (`docs/presets.md`): values that differ from it, a map that differs,
+recall warnings and lit preset buttons. A flush reads target values only, no file. The toggle `Changemarks` off hides
+the change marks (`changed`, `differs`, lit `preset.save` and `preset.reset`); recall warnings stay. The rules:
+`marks.py`."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

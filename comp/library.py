@@ -6,8 +6,8 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.comp.folder import Folder
-from littlelib.midi.mapper.comp.marks import Marks
 from littlelib.midi.mapper.core.names import LIVE, copyName, freeName, nameNote
+from littlelib.midi.mapper.core.presetmarks import Marks
 from littlelib.midi.mapper.core.texts import parsedPreset
 
 if TYPE_CHECKING:
