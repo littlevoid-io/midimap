@@ -77,6 +77,7 @@ flowchart TD
 - `Undo` checks `History.live()` before applying a step.
 - `writes.applied(results, found, targets, act)` writes through `Targets`.
 - State and bindings messages come from `Host.cells` and `Host.table`, not from tables.
+- `CompSurface` tells the pages at the first fill of each table by a new host, also without a change.
 
 ## Files by step
 

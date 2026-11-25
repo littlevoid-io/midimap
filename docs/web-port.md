@@ -48,7 +48,7 @@ flowchart TD
 
 ## Shared steps (either route)
 
-1. Move plan, page, edit, group, pin and preset logic from `comp/` into `core`, behind ports: `Store` (rows), `Targets` (find, read, write, describe), `Files` (preset texts), `History` (undo).
+1. Move plan, page, edit, group, pin and preset logic from `comp/` into `core`, behind ports: `Store` (rows), `Targets` (find, read, write, describe), `Files` (preset texts), `History` (undo). Done 2026-11-24: seven ports, one `core/host.py` ([ports](ports.md)), checked in TouchDesigner.
 2. Move `ACTIONS`, styles and the curve name table (with the little-dialkit names) into `spec/` as data.
 3. Conformance suite: vectors split by kind, event traces recorded from Python (`spec/record.py`), a check that fails on stale traces, stale `protocol.ts` or a stale `panel.html`.
 4. One `panel.html` for both hosts: WebSocket in TouchDesigner, `postMessage` for the local host (iframe or popup).
