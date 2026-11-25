@@ -73,9 +73,9 @@ Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` move into `core` ([PLAN](../
 |---|---|---|
 | `comp/edits`, `groups`, `joins` | 2A | `Mapping`, `Targets`, `Owners` |
 | `comp/pages`, `pins` | 2A | `Mapping` (`Store` through it) |
-| `comp/presets`, `library`, `folder` | 2B | `Mapping`, `Store.preset`, `Files` |
-| `comp/recalls` | 2B | `Mapping`, `Files` |
-| `comp/captures`, `marks` | 2B | `Mapping.found`, `Targets`, `Store.flag` |
+| `core/presetplans` (was `comp/presets`), `library`, `folder` | 2B, moved | `Mapping`, `Store.preset`, `Files` |
+| `core/recalls` | 2B, moved | `Mapping`, `Files` |
+| `core/captures`, `presetmarks` (was `comp/marks`) | 2B, moved | `Mapping.found`, `Targets`, `Store.flag` |
 | `comp/clipboard`, `writes` | 3 | `Mapping`, `Targets` |
 | `comp/binder` (live path: `Apply`, `Drive`, `Flush`, `Poll`) | 3 | `Mapping`, `Targets`, `Hardware` |
 | `panel/edits`, `presets`, `clipboard`, `notes`, `pins`, `sorts`, `restores`, `messages` | 3 | `MapperExt` members, `Owners.key` |
