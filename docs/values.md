@@ -50,7 +50,7 @@ flowchart TD
 
 - Message `{type: 'drive', control, value}` (typed dict `Drive`): a control input from the page.
 - `value`: a position 0..1; a button sends 1 on press, 0 on release.
-- `PanelExt` -> `MapperExt.Drive(control, value)` -> `Session.drive` -> `Apply`; no device needed.
+- A page `drive` -> `Host.drive(control, value)` -> `Session.drive` -> `Apply`; no device needed.
 - Handled like device input, through every binding of the control (`core/drive.py`, shared with `input`).
 - `Session.drive` records no hardware position (`_physical`) and skips soft takeover.
 - The device position stays known: a far fader then waits for pickup.

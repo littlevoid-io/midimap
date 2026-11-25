@@ -10,11 +10,11 @@ What is stored where, what a project save writes, and how the toxes are saved.
 | Data | Written by | Stored in | Changes between saves |
 |---|---|---|---|
 | `Status` | `Device._status`, `Load` errors | Parent, `mapper.tox` | Per machine and device |
-| `Unbound`, `Followedoperator`, `Pages` | `Binder._report`, `Mapping.paged` | Parent, `mapper.tox` | Follow targets, selection, map |
+| `Unbound`, `Followedoperator`, `Pages` | `CompSurface._report`, `Mapping.paged` | Parent, `mapper.tox` | Follow targets, selection, map |
 | `Page` | Device page actions, `Undo._show`, user | Parent, `mapper.tox` | Every page change |
 | Page `Controls`: `bindExpr`, `label`, `normMin`, `normMax`, `mode` | `bindControls` on `Bind` | Parent, `mapper.tox` | Owner ids and paths, every edit or page |
 | Control par set, headers | `buildControls` on `Load` | Parent, `mapper.tox` | With the profile only |
-| `opexec_targets.par.op` | `Binder._report` (absolute paths) | `mapper.tox` | When the target owners change |
+| `opexec_targets.par.op` | `CompSurface._report` (absolute paths) | `mapper.tox` | When the target owners change |
 | `table_map` rows | Edits, `retarget`, default rows | `mapper.tox`, `Mapfile` | Every edit |
 | `table_bindings`, `table_state` | `Bind`, `Flush` | `mapper.tox` | Every bind, every value change |
 | `table_device` | `Ports.write`, `Ports.close` | `mapper.tox` | Empty during a reconnect |

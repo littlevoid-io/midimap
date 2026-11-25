@@ -45,8 +45,17 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `presetplans` | `Presets(Recalls)`: `recall`, `reset`, `revert`, `remove`, `act`, `pick` as plans |
 | `names` | Preset names: `LIVE`, `listed`, `taken`, `nameNote`, `numberedName`, `freeName`, `copyName`, `stepped` |
 | `clipboard` | `Clip`, `copied`, `offsets`, `landing`, `landed`, `pasted`: copy and paste of rows |
-| `ports` | `Store`, `Targets`, `Owners`, `Files`, `History`: what `core` needs of its host ([ports.md](ports.md)) |
-| `memory`, `registry` | In-memory ports: `MemoryStore`, `MemoryFiles`, `MemoryHistory`; `Registry` (Targets, Owners) |
+| `ports`, `storage` | `Targets`, `Owners`, `Ports`; `Store`, `Files`, `History` ([ports.md](ports.md)) |
+| `device`, `surface` | Ports `Device` (with `Driver`) and `Surface`: the MIDI device, the tables and pages |
+| `memory`, `registry` | In-memory ports: `MemoryStore`, `MemoryFiles`, `MemoryHistory`, `MemoryDevice`, `MemorySurface`; `Registry` |
+| `host` | `Host(ports)`: the parts, `bind`, `input`, `drive`, `apply`, `poll`, `flush`, `sendState` |
+| `feedback` | `Feedback`: states, positions and title sent to the device when changed; `forget` |
+| `writes` | `applied`: the write loop of `Host.apply`; `acted`: an action's plan; a layer step has none |
+| `messages` | `receive`: page messages (`ToHost`) applied to the host; `stateOf`, `bindingsOf` |
+| `requests`, `presetrequests` | Protocol edits `act` and `update` as plans; preset recalls, file actions, preset fields of `state` |
+| `drops`, `drags` | `Dropped` items as plans, a preview's answer, `refusal`; `Drags`: hover, drop, `hit` |
+| `clips` | `Clipboard`: the copy in memory; `paste` as a plan with values, refused in `perform` |
+| `hints`, `notes` | `unsorted`, `restorable`, `unpinnable`; footer notes of a drop and of refusals |
 | `state` | `Rows`, base of `Mapping`: map rows (`all`), rows of the layer shown (`rows`, `merged`), auto group, `state`, `apply`, `unchanged`, `page`, `current`, `layer`, `shifted`, `pick`, `step`, `layers` |
 | `mapping` | `Mapping(Rows)`: found targets (`found`), `retarget`, `moved`, `resolve`, `paged`, `poll` |
 | `followed` | `Followed`: the auto group of the operator `Owners.current` returns |
@@ -68,19 +77,17 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 | Module | Content |
 |---|---|
-| `binder` | `Binder`, base of `MapperExt`: the parts; `Bind`, `Receive`, `Drive`, `Apply`, `Poll`, `Flush` |
-| `hardware` | `Hardware`: profile, page `Controls`, `Session`, `Device`; `read`, `take`, `decode`, `show` |
+| `binder` | `Binder`, base of `MapperExt`: `Host` on the TouchDesigner ports; `Receive`; the rest delegates |
+| `surface` | `CompSurface`: `table_bindings`, `table_state`, page `Controls`, `PanelExt.Link` |
 | `help` | Help texts of the pars |
-| `clipboard` | `Clipboard`: the copy in memory; `paste` as a plan with values |
-| `device` | `Device`: start, readiness, `reconnect`, feedback |
+| `device` | `Device`: start, readiness, `reconnect`, `send`; the Device port |
 | `driver` | `Driver`: the driver of `Driver` or of `in_driver`; `settings`, `configure`, `relative`, `current` |
 | `ports` | `Ports`: `table_device`, whether the MIDI operators opened the ports |
 | `targets` | `find`, `address`, `describe`, `read`, `write`; `ParTargets`: the Targets port |
 | `owners` | `NetworkOwners`: the Owners port; `offered` pars, `COMMON` |
-| `store` | `ParStore`: the Store port on `table_map`, `Page`, `Pages`, `Layer`, `Preset` and the toggles |
+| `store` | `ParStore`: the Store port on `table_map`, `Page`, `Pages`, `Layer`, `Preset`, `Panelmode`, `Selected` |
 | `tables` | `cells`, `fill` of a table DAT |
 | `undo` | `UndoStack`: the History port on the undo stack of TouchDesigner |
-| `writes` | `applied`: the write loop of `Apply`; returns the skipped targets. `acted`: an action's plan; a layer step has none |
 | `pars` | Page `Mapper`: sections, enable expressions; page `Actions` with `Actionshead`; `PAGES` order |
 | `panelpars` | Section `Panel` of page `Mapper` (`startPanel`), page `Panel`; `MODES` of `Panelmode`, `PANEL_URL` |
 | `pagepars` | Pages `Map` (`buildMap`) and `Device` (`buildDevice`); `LED_PARS` |
@@ -94,24 +101,18 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 - An edit writes `table_map` and binds at once: one bind per edit and per recall.
 - `Apply`: the one write entry of values and actions ([values.md](values.md#write-path)).
 - `Drive`: a control input from the page; `PanelExt` calls it in `perform`, in `edit` with `Paneldriveinedit`.
-- `MapperExt` members: `Map`, `Edits`, `Groups`, `Pages`, `Pins`, `Presets`, `Undo`, `Clipboard`.
+- `MapperExt` members: `Host`; its parts as `Map`, `Edits`, `Groups`, `Pages`, `Pins`, `Presets`, `Undo`, `Clipboard`.
 - `*_callbacks.py`, `*exec_*.py`, `execute_devices.py`, `execute_save.py`: callbacks of the COMP.
 
 ## panel/ (panel COMP)
 
 | Module | Content |
 |---|---|
-| `panel.py` | `PanelExt`; its sockets through `Link` (`utils/weblink`) |
-| `messages.py` | `Messages`: page messages (`ToHost`) applied to the mapper; `selected` |
+| `panel.py` | `PanelExt`: sockets through `Link` (`utils/weblink`); messages to and from the host (`core/messages`) |
 | `access.py` | No TouchDesigner: the HTTP answer, the key check |
-| `drags.py` | `Drags`: TouchDesigner items dragged over the panel and dropped |
 | `mouse.py` | `Mouse`: mouse and wheel of the panel COMP for the page; `pointer` while held |
-| `drops.py` | Dropped items as plans, the answer to a preview; `refusal` of a drop |
-| `edits.py` | Protocol edits `act` and `update` as plans |
-| `dialogs.py`, `sorts.py`, `restores.py`, `pins.py` | `openParameters`, `unsorted`, `restorable`, `unpinnable` |
-| `presets.py` | Preset recall, reset, delete and file actions of the page; preset fields of `state` |
-| `clipboard.py` | `copied` (the `copy` of the page), `pasted`: a paste as a plan, refused in `perform` |
-| `notes.py`, `qr.py`, `rebuild.py` | Footer notes of a drop and of refusals, `qrImage`, `Rebuildpanel` |
+| `drops.py` | `dropped`: TouchDesigner drag items as core `Dropped` |
+| `qr.py`, `rebuild.py` | `qrImage`, `Rebuildpanel` |
 | `share.py` | `Share`: `window_qr` of `Panelurl`, its link and copy |
 | `view.py` | `View`: held frame while the size changes, looks until the live page is back ([size](panel.md#size)) |
 | `size.py` | `Resize`: the page at the pixel size of the panel, paced (`Pace`, `clamp`) |

@@ -23,9 +23,9 @@ Messages of page and host, the panel server and panel input.
 | `pointer` | The cursor of a held drag, also beyond the panel; to the panel's page only |
 | `building` | `Rebuildpanel` runs |
 
-- `unsorted`: groups a sort would change (`panel/sorts.py`).
-- `restorable`: controls a restore would change, from `Edits.restore` plans (`panel/restores.py`).
-- `unpinnable`: groups of the map whose pin does not fit, from `Pins.group` plans (`panel/pins.py`).
+- `unsorted`: groups a sort would change (`core/hints.py`).
+- `restorable`: controls a restore would change, from `Edits.restore` plans (`core/hints.py`).
+- `unpinnable`: groups of the map whose pin does not fit, from `Pins.group` plans (`core/hints.py`).
 - `pinned` of a control in `state` marks a pinned binding.
 - `changed`, `warning` of a control in `state`: preset marks of the page shown.
 - In `state` (every `Flush`): what changes with values, a recall (an `Apply`) or a par of `mapper`.
@@ -36,7 +36,7 @@ Messages of page and host, the panel server and panel input.
 - `status`: the device status only; `note`: the last preset note (empty: none).
 - The host sends `state` after each preset file action and after a project save.
 - Also after device input, a page `drive` or a poll that changed `presets`, `preset`, `differs` or `note`.
-- `mode`: par `Panelmode` of `mapper`. Preset fields: `panel/presets.py`.
+- `mode`: par `Panelmode` of `mapper`. Preset fields: `core/presetrequests.py`.
 - `editDrive`: par `Paneldriveinedit` of `mapper`; the page shows its `Edit` hit areas only while on.
 - `positions`: par `Panelhardwarepositions` of `mapper`; encoders and faders show device position and pickup travel.
 - `draft`: the page shown is past the last page with rows; pinned rows do not count.
@@ -72,7 +72,7 @@ Messages of page and host, the panel server and panel input.
 - `reset` of the preset: map and values; of a control, selection, group or auto group: values only.
 - `update` properties: `color`, `group` (new name), `pin`, `curve`, `name` (new preset name).
 - `pin` true pins; false moves rows onto the page shown.
-- `switch` sets `Panelmode`; `drive` reaches `MapperExt.Drive` in `perform`, in `edit` only with `Paneldriveinedit` on.
+- `switch` sets `Panelmode`; `drive` reaches `Host.drive` in `perform`, in `edit` only with `Paneldriveinedit` on.
 
 ## Targets
 
