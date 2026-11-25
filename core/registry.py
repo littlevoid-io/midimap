@@ -1,0 +1,118 @@
+"""Targets and their operators in memory (`ports.py`: `Targets`, `Owners`), for the tests and for a host without
+TouchDesigner: a handle is a `Parameter`, an operator an `Owner`. The other ports: `memory.py`."""
+from __future__ import annotations
+
+from collections.abc import Iterable
+from typing import cast
+
+from littlelib.midi.mapper.core.actions import PARAMETER
+from littlelib.midi.mapper.core.params import Param
+from littlelib.midi.mapper.core.ports import Order
+
+# How the mapping sees a par by default: a float over 0..1.
+FLOAT = Param("", "", "float")
+
+
+class Owner:
+    """An operator: its owner path below the root (`.`: the root itself) and its pars in dialog order. `inside`: part
+    of the mapper, whose pars no drop binds."""
+
+    def __init__(self, path: str, values: dict[str, float] | None = None, inside: bool = False):
+        self.path, self.inside = path, inside
+        self.pars = {name: Parameter(self, name, value) for name, value in (values or {}).items()}
+
+
+class Parameter:
+    """A par: its value in par units and how the mapping sees it (`shape`, its target aside; None: a par without a
+    number). `offered`: a control can drive it (Follow, a group); `driven`: an expression drives it."""
+
+    def __init__(self, owner: Owner, name: str, value: float = 0.0, shape: Param | None = FLOAT):
+        self.owner, self.name, self.value, self.shape = owner, name, value, shape
+        self.offered, self.driven = True, False
+
+
+class Registry:
+    """`owners`: the operators that exist; a par is gone with its owner or once its owner lost it. `selected`: the
+    operator the selection follows."""
+
+    def __init__(self) -> None:
+        self.owners: list[Owner] = []
+        self.selected: Owner | None = None
+
+    def add(self, path: str, values: dict[str, float] | None = None, inside: bool = False) -> Owner:
+        owner = Owner(path, values, inside)
+        self.owners.append(owner)
+        return owner
+
+    def find(self, names: Iterable[str]) -> dict[str, object]:
+        owners = {owner.path: owner for owner in self.owners}
+        found: dict[str, object] = {}
+        for name in names:
+            path, _, par = name.rpartition(PARAMETER)
+            owner = owners.get(path)
+            if owner is not None and par in owner.pars:
+                found[name] = owner.pars[par]
+        return found
+
+    def valid(self, handle: object) -> bool:
+        par = cast("Parameter", handle)
+        return par.owner in self.owners and par.owner.pars.get(par.name) is par
+
+    def names(self, handles: Iterable[object]) -> list[str | None]:
+        return [_name(handle) if self.valid(handle) else None for handle in handles]
+
+    def describe(self, name: str, handle: object) -> Param | None:
+        par = cast("Parameter", handle)
+        return None if par.shape is None else par.shape._replace(target=name, label=par.shape.label or par.name)
+
+    def read(self, handle: object) -> float:
+        return cast("Parameter", handle).value
+
+    def write(self, handle: object, value: float) -> bool:
+        """As TouchDesigner sets a par: a menu index and an int truncated, a toggle 0 or 1; a pulse keeps no value."""
+        par = cast("Parameter", handle)
+        if par.driven:
+            return False
+        style = "float" if par.shape is None else par.shape.style
+        if style != "pulse":
+            par.value = _stored(style, value)
+        return True
+
+    def writable(self, handle: object) -> bool:
+        return not cast("Parameter", handle).driven
+
+    def current(self) -> object | None:
+        return self.selected
+
+    def key(self, owner: object) -> str | None:
+        return owner.path if isinstance(owner, Owner) and owner in self.owners else None
+
+    def owner(self, key: str) -> object | None:
+        return next((owner for owner in self.owners if owner.path == key and not owner.inside), None)
+
+    def offers(self, owner: object) -> dict[str, object]:
+        source = cast("Owner", owner)
+        if source.inside:
+            return {}
+        return {_name(par): par for par in source.pars.values() if par.offered and not par.driven}
+
+    def present(self, owner: object) -> frozenset[str]:
+        return frozenset(_name(par) for par in cast("Owner", owner).pars.values())
+
+    def inside(self, handle: object) -> bool:
+        return cast("Parameter", handle).owner.inside
+
+    def order(self, handle: object) -> Order:
+        par = cast("Parameter", handle)
+        return par.owner.path, False, 0, float(list(par.owner.pars).index(par.name)), 0
+
+
+def _stored(style: str, value: float) -> float:
+    if style in ("int", "menu"):
+        return float(int(value))
+    return float(bool(value)) if style in ("toggle", "momentary") else value
+
+
+def _name(handle: object) -> str:
+    par = cast("Parameter", handle)
+    return f"{par.owner.path}{PARAMETER}{par.name}"
