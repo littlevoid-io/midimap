@@ -6,6 +6,7 @@ import { BINDINGS, HOLD, LAYOUT, SHIFTS, type Binding } from './layout'
 import { byName } from './names'
 import { boundOf, pageAct, pages, turn } from './pages'
 import { presetAct, rename, reset, store } from './presets'
+import { numberText } from './text'
 
 const ITEMS = ['Sparse', 'Random', 'Harmonic', 'Simplex']
 const mapper = {
@@ -28,8 +29,8 @@ function textOf(binding: Binding, position: number): string {
   const index = indexOf(binding, position) ?? 0
   if (binding.type === 'menu') return ITEMS[index]
   if (binding.type === 'int') return String(index)
-  if (binding.type === 'float') return (binding.origin ? position * 2 - 1 : position).toFixed(2)
-  return position ? 'on' : 'off'
+  if (binding.type === 'float') return numberText(binding.origin ? position * 2 - 1 : position)
+  return position ? 'On' : 'Off'
 }
 
 function stateOf(control: ControlState): ControlState {

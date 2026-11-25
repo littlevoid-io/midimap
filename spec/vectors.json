@@ -61,6 +61,16 @@
     {"mode": "range", "low": 0, "high": 2, "stepped": true, "options": ["Sine", "Saw", "Square"], "value": 1, "text": "Saw"},
     {"mode": "toggle", "low": 0, "high": 1, "stepped": true, "options": [], "value": 1, "text": "On"},
     {"mode": "pulse", "low": 0, "high": 1, "stepped": true, "options": [], "value": 0, "text": "Off"},
+    {"mode": "range", "low": -1, "high": 2000, "stepped": false, "options": [], "value": 0.5, "text": "0.5"},
+    {"mode": "range", "low": -1, "high": 2000, "stepped": false, "options": [], "value": -0.25, "text": "-0.25"},
+    {"mode": "range", "low": -1, "high": 2000, "stepped": false, "options": [], "value": 0, "text": "0"},
+    {"mode": "range", "low": -1, "high": 2000, "stepped": false, "options": [], "value": 1.125, "text": "1.12"},
+    {"mode": "range", "low": -1, "high": 2000, "stepped": false, "options": [], "value": 1.135, "text": "1.14"},
+    {"mode": "range", "low": -1, "high": 2000, "stepped": false, "options": [], "value": 0.00012345, "text": "0.000123"},
+    {"mode": "range", "low": -1, "high": 2000, "stepped": false, "options": [], "value": 1e-05, "text": "0"},
+    {"mode": "range", "low": -1, "high": 2000, "stepped": false, "options": [], "value": 999.4, "text": "999"},
+    {"mode": "range", "low": -1, "high": 2000, "stepped": false, "options": [], "value": 999.6, "text": "1000"},
+    {"mode": "range", "low": -1, "high": 2000, "stepped": false, "options": [], "value": 12.345, "text": "12.3"},
     {"mode": "toggle", "low": 0.2, "high": 0.8, "stepped": false, "options": [], "value": 0.8, "text": "0.8"}
   ],
   "session": [

@@ -9,7 +9,7 @@ Status: spike built (`web/spike`), host not built. Plan: [PLAN.md](../PLAN.md#we
 - All three agree: the host logic in `comp/` must move into `core` first, on every route.
 - Split: run the Python files in the browser (Pyodide) or port them to TypeScript by hand.
 - Recommended: shared steps 1 and 2 below; the Pyodide spike passed (see [results](#spike-results)).
-- Drift exists today: `valueText` (`.3g`) and JS `toPrecision(3)` differ on ties and trailing zeros.
+- Value texts: Pyodide runs `valueText` itself; the fixture host matches it (`texts` of the vectors).
 
 ## Measured
 
