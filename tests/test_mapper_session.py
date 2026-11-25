@@ -9,10 +9,10 @@ from littlelib.midi.mapper.core.lights import Light
 from littlelib.midi.mapper.core.params import (
     ACTION,
     AUTO_COLOR,
-    LINEAR,
     MANUAL_COLOR,
     Binding,
 )
+from littlelib.midi.mapper.core.spec import LINEAR
 from mapper_helpers import Host, binding, lcxl3, vectors
 
 

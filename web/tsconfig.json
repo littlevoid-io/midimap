@@ -15,5 +15,5 @@
     "noEmit": true,
     "paths": { "partysocket/*": ["./node_modules/partysocket/*"], "vitest": ["./node_modules/vitest"] }
   },
-  "include": ["src", "tests", "vite.config.ts", "../../../utils/weblink/*.ts"]
+  "include": ["src", "tests", "scripts", "vite.config.ts", "../../../utils/weblink/*.ts"]
 }

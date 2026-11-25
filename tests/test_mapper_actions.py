@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.actions import ACTION_PARS, ACTIONS, presetName
+from littlelib.midi.mapper.core.actions import ACTION_PARS, presetName
 from littlelib.midi.mapper.core.drags import Drags
 from littlelib.midi.mapper.core.drops import Dropped, planned, refusal
 from littlelib.midi.mapper.core.events import State
@@ -16,6 +16,7 @@ from littlelib.midi.mapper.core.notes import BUTTONS, MAPPER_PARS, PERFORM
 from littlelib.midi.mapper.core.params import action
 from littlelib.midi.mapper.core.registry import Owner, Parameter
 from littlelib.midi.mapper.core.rows import Row, parseMap
+from littlelib.midi.mapper.core.spec import ACTIONS
 from mapper_helpers import lcxl3
 from preset_world import World
 

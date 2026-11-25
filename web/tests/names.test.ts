@@ -1,9 +1,9 @@
 // Preset names of the fixture host match the host's: the cases of the vectors.
 import { expect, test } from 'vitest'
-import vectors from '../../spec/vectors.json'
+import presetNames from '../../spec/vectors/presetNames.json'
 import { byName, copyName, freeName } from '../src/dev/names'
 
-const cases = vectors.presetNames as { free?: string[]; copy?: string; names?: string[]; name?: string }[]
+const cases = presetNames as { free?: string[]; copy?: string; names?: string[]; name?: string }[]
 
 test.each(cases.filter((item) => item.free))('the first free name beside $free', ({ free, name }) => {
   expect(freeName(free ?? [])).toBe(name)

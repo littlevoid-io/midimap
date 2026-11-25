@@ -1,0 +1,12 @@
+[
+  {"preset": "intro", "manual": [["pagedown", "page.next"], ["k1", "a:X", 1], ["k1", "a:Y", 3]], "page": 1,
+   "lines": ["intro", "Page 1 / 3", ""]},
+  {"preset": "", "manual": [["pagedown", "page.next"], ["k1", "a:X", 1], ["k1", "a:Y", 3]], "page": 2,
+   "lines": ["Live", "Page 2 / 3", "Empty"]},
+  {"preset": "intro", "manual": [["pagedown", "page.next"], ["k1", "a:X", 1], ["k1", "a:Y", 3]], "page": 4,
+   "lines": ["intro", "Page 4 / 4", "Draft"]},
+  {"preset": "", "manual": [], "page": 1, "lines": ["Live", "Page 1 / 1", "Empty"]},
+  {"preset": "outro", "manual": [["k1", "a:X"]], "page": 1, "lines": ["outro", "Page 1 / 1", ""]},
+  {"preset": "", "manual": [["k1", "a:X", 1]], "page": 1, "layer": 2, "lines": ["Live", "Page 1 / 1", "Layer 2"]},
+  {"preset": "", "manual": [["k1", "a:X", 1]], "page": 2, "layer": 2, "lines": ["Live", "Page 2 / 2", "Layer 2 Draft"]}
+]

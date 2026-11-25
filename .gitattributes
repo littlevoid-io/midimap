@@ -1,0 +1,5 @@
+# Generated files compared byte for byte by `npm run fresh` (web/scripts/fresh.ts): no line ending conversion.
+spec/traces/*.json text eol=lf
+spec/curves.json text eol=lf
+core/spec.py text eol=lf
+panel/panel.html -text

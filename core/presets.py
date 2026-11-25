@@ -8,11 +8,10 @@ from collections.abc import Iterable, Mapping
 from littlelib.midi.mapper.core.events import Write
 from littlelib.midi.mapper.core.params import Param
 from littlelib.midi.mapper.core.rows import parseMap, renamed, toCells
+from littlelib.midi.mapper.core.spec import CAPTURED
 from littlelib.midi.mapper.core.tables import DEFAULT, body
 
 VALUE_COLUMNS: tuple[str, ...] = ("target", "value")
-# Styles whose value a preset holds: a pulse or a momentary par has none to bring back.
-CAPTURED = ("float", "int", "menu", "toggle")
 # Whole values up to this size are written without a point.
 WHOLE = 1e15
 

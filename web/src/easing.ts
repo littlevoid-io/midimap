@@ -1,5 +1,8 @@
 // The easing curves of `utils/easing` (Penner, by tween.js name `<Family>.<In|Out|InOut|OutIn>`, and `Linear.None`),
-// ported. `curves` of `spec/vectors.json` holds their values from Python.
+// ported; the names and their order are those of `spec/curves.json`. `spec/vectors/curves.json` holds their values
+// from Python.
+import spec from '../../spec/curves.json'
+
 export type Curve = (t: number) => number
 type Family = { In: Curve; Out: Curve; InOut: Curve }
 
@@ -94,10 +97,15 @@ function outIn({ In, Out }: Family): Curve {
   return (t) => (t < 0.5 ? 0.5 * Out(2 * t) : 0.5 + 0.5 * In(2 * t - 1))
 }
 
-export const EASINGS: Record<string, Curve> = Object.fromEntries([
-  ['Linear.None', (t: number) => t],
-  ...Object.entries(FAMILIES).flatMap(([family, curves]) =>
-    Object.entries(curves).map(([kind, curve]) => [`${family}.${kind}`, curve]),
-  ),
-  ...Object.entries(FAMILIES).map(([family, curves]) => [`${family}.OutIn`, outIn(curves)]),
-])
+// The curve named `<Family>.<Kind>`; a name without a port throws.
+function curveOf(name: string): Curve {
+  if (name === spec.linear) return (t) => t
+  const [family, kind] = name.split('.')
+  const curves = FAMILIES[family]
+  if (!curves || !(kind === 'OutIn' || kind in curves)) throw new Error(`no curve ${name}`)
+  return kind === 'OutIn' ? outIn(curves) : curves[kind as keyof Family]
+}
+
+export const EASINGS: Record<string, Curve> = Object.fromEntries(
+  Object.keys(spec.curves).map((name) => [name, curveOf(name)]),
+)

@@ -1,0 +1,19 @@
+[
+  {
+    "cells": [
+      ["page", "control", "target", "label", "color", "group", "auto"],
+      ["1", "k1", "a:X", "Size", "ff8000", "a", ""],
+      ["2", "b1", "b:On", "Enable", "0050ff", "b", "1"]
+    ],
+    "message": {
+      "type": "bindings",
+      "bindings": [
+        {"page": 1, "control": "k1", "target": "a:X", "label": "Size", "color": "ff8000", "group": "a", "auto": false},
+        {"page": 2, "control": "b1", "target": "b:On", "label": "Enable", "color": "0050ff", "group": "b", "auto": true}
+      ],
+      "unsorted": [{"kind": "group", "name": "a"}],
+      "restorable": ["pageup"],
+      "unpinnable": [{"kind": "group", "name": "a"}]
+    }
+  }
+]

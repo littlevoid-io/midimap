@@ -1,5 +1,5 @@
 """Presets without TouchDesigner: the values file, the capture, differs, names, stepping, renames and the marks. The
-vectors (`midi/mapper/spec/vectors.json`) are shared with the web port."""
+vectors (`midi/mapper/spec/vectors`) are shared with the web port."""
 from __future__ import annotations
 
 from typing import Any

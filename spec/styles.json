@@ -1,0 +1,20 @@
+{
+  "$comments": {
+    "styles": "Styles of a parameter of the host: a TD custom par, a DialKit or lil-gui control. A binding of an action has the style `action`.",
+    "switches": "Styles a button drives by default, and their mode.",
+    "stepped": "Styles with whole-number values.",
+    "cycled": "Styles a button in `range` mode steps through: one value per press, from the last back to the first.",
+    "held": "Styles of a parameter that a press drives as a pulse: `max` while held.",
+    "captured": "Styles whose value a preset holds: a pulse or a momentary par has none to bring back."
+  },
+  "styles": ["float", "int", "toggle", "momentary", "pulse", "menu"],
+  "switches": {
+    "toggle": "toggle",
+    "momentary": "pulse",
+    "pulse": "pulse"
+  },
+  "stepped": ["int", "menu", "toggle", "momentary", "pulse"],
+  "cycled": ["int", "menu"],
+  "held": ["pulse", "momentary"],
+  "captured": ["float", "int", "menu", "toggle"]
+}

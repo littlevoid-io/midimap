@@ -1,0 +1,42 @@
+[
+  {
+    "before": [[["k1", "a:X", 1], false]],
+    "after": [[["k2", "a:X", 1], false]],
+    "changes": [
+      {"control": "k2", "kind": "moved", "target": "a:X", "color": "ffffff", "auto": false},
+      {"control": "k1", "kind": "removed", "target": "a:X", "color": "ffffff", "auto": false}
+    ]
+  },
+  {
+    "before": [[["k1", "a:X", 1], false], [["k2", "a:Y", 1], false]],
+    "after": [[["k2", "a:X", 1], false]],
+    "changes": [
+      {"control": "k2", "kind": "replaced", "target": "a:X", "color": "ffffff", "auto": false},
+      {"control": "k1", "kind": "removed", "target": "a:X", "color": "ffffff", "auto": false}
+    ]
+  },
+  {
+    "before": [],
+    "after": [[["k1", "a:X", 1, null, null, null, null, null, "ff8000"], false], [["b1", "a:On", 1], true]],
+    "changes": [
+      {"control": "k1", "kind": "added", "target": "a:X", "color": "ff8000", "auto": false},
+      {"control": "b1", "kind": "added", "target": "a:On", "color": "0050ff", "auto": true}
+    ]
+  },
+  {
+    "before": [[["k1", "a:X", 1], false], [["k1", "a:Y", 1], false]],
+    "after": [[["k1", "a:X", 1], false], [["k1", "a:Z", 1], false], [["k2", "a:Y", 1], false]],
+    "changes": [
+      {"control": "k2", "kind": "added", "target": "a:Y", "color": "ffffff", "auto": false}
+    ]
+  },
+  {
+    "before": [[["k1", "a:X", 1], false], [["k2", "a:Y", 1], false]],
+    "after": [[["k1", "a:Z", 1], false], [["k2", "a:X", 1], false], [["k3", "a:Y", 1], false]],
+    "changes": [
+      {"control": "k1", "kind": "added", "target": "a:Z", "color": "ffffff", "auto": false},
+      {"control": "k2", "kind": "moved", "target": "a:X", "color": "ffffff", "auto": false},
+      {"control": "k3", "kind": "moved", "target": "a:Y", "color": "ffffff", "auto": false}
+    ]
+  }
+]

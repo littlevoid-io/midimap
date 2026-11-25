@@ -5,12 +5,12 @@ import json
 from pathlib import Path
 from typing import Any
 
-from littlelib.midi.mapper.core.actions import STEPS
 from littlelib.midi.mapper.core.events import Action, Input, Result, State, Write
 from littlelib.midi.mapper.core.layers import stepped
-from littlelib.midi.mapper.core.params import LINEAR, Binding
+from littlelib.midi.mapper.core.params import Binding
 from littlelib.midi.mapper.core.profile import Control, bindable, parseProfile
 from littlelib.midi.mapper.core.session import Session
+from littlelib.midi.mapper.core.spec import LINEAR, STEPS
 
 MAPPER = Path(__file__).parents[1] / "midi" / "mapper"
 
@@ -24,8 +24,9 @@ def lcxl3() -> list[Control]:
     return bindable(parseProfile(table(MAPPER / "profiles" / "lcxl3.tsv")))
 
 
-def vectors(name: str) -> list[dict[str, Any]]:
-    return json.loads((MAPPER / "spec" / "vectors.json").read_text(encoding="utf-8"))[name]
+def vectors(kind: str) -> list[dict[str, Any]]:
+    """The cases of one kind (`spec/vectors/<kind>.json`), shared with the web port."""
+    return json.loads((MAPPER / "spec" / "vectors" / f"{kind}.json").read_text(encoding="utf-8"))
 
 
 def binding(control: str = "k1", target: str = "a:X", mode: str = "range", low: float = 0.0, high: float = 1.0,

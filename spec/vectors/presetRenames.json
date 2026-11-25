@@ -1,0 +1,22 @@
+[
+  {"name": "prefix and substring not matched", "pairs": {"geo1:Tx": "geo2:Tx"},
+   "map": "control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\tlayer\nk1\tgeo1:Tx\t-\t-\t-\t-\t-\t-\t-\tgeo1\nk2\tgeo1:Txy\nk3\tbgeo1:Tx\n",
+   "values": "target\tvalue\ngeo1:Tx\t0.50\ngeo1:Txy\t2\nbgeo1:Tx\t1\n",
+   "result": ["control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\tlayer\nk1\tgeo2:Tx\t-\t-\t-\t-\t-\t-\t-\tgeo2\nk2\tgeo1:Txy\nk3\tbgeo1:Tx\n",
+              "target\tvalue\ngeo2:Tx\t0.50\ngeo1:Txy\t2\nbgeo1:Tx\t1\n"]},
+  {"name": "swap", "pairs": {"a:X": "a:Y", "a:Y": "a:X"},
+   "map": "control\ttarget\nk1\ta:X\nk2\ta:Y\n", "values": "target\tvalue\na:X\t1\na:Y\t2\n",
+   "result": ["control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\tlayer\nk1\ta:Y\nk2\ta:X\n",
+              "target\tvalue\na:Y\t1\na:X\t2\n"]},
+  {"name": "no match keeps both texts", "pairs": {"a:X": "a:Y"},
+   "map": "control\ttarget\nk1\tb:Z\n", "values": "target\tvalue\nb:Z\t0.10\n",
+   "result": ["control\ttarget\nk1\tb:Z\n", "target\tvalue\nb:Z\t0.10\n"]},
+  {"name": "missing map file", "pairs": {"a:X": "b:X"}, "map": "", "values": "target\tvalue\na:X\t1\n",
+   "result": ["", "target\tvalue\nb:X\t1\n"]},
+  {"name": "collision", "pairs": {"a:X": "a:Y"}, "map": "control\ttarget\nk1\ta:X\nk2\ta:Y\n", "values": "",
+   "error": true},
+  {"name": "two targets to one", "pairs": {"a:X": "a:Z", "a:Y": "a:Z"}, "map": "",
+   "values": "target\tvalue\na:X\t1\na:Y\t2\n", "error": true},
+  {"name": "invalid file", "pairs": {"a:X": "a:Y"}, "map": "control\ttarget\nk1\ta:X\n",
+   "values": "target\tvalue\na:X\tabc\n", "error": true}
+]

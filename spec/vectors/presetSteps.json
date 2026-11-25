@@ -1,0 +1,9 @@
+[
+  {"names": ["b", "a", "C"], "current": "a", "step": 1, "result": "b"},
+  {"names": ["b", "a", "C"], "current": "C", "step": 1, "result": "a"},
+  {"names": ["b", "a", "C"], "current": "a", "step": -1, "result": "C"},
+  {"names": ["b", "a", "C"], "current": "", "step": 1, "result": "a"},
+  {"names": ["b", "a", "C"], "current": "gone", "step": -1, "result": "C"},
+  {"names": [], "current": "", "step": 1, "result": ""},
+  {"names": ["preset2", "preset10", "Preset01"], "current": "Preset01", "step": 1, "result": "preset10"}
+]

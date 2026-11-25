@@ -1,0 +1,11 @@
+[
+  {"sources": ["k1", "k3"], "start": "k9", "pins": [], "landing": {"k1": "k9", "k3": "k11"}},
+  {"sources": ["k1", "k3"], "start": "", "pins": [], "landing": {"k1": "k1", "k3": "k3"}},
+  {"sources": ["k2", "k3"], "start": "k23", "pins": [], "landing": {"k2": "k23", "k3": "k24"}},
+  {"sources": ["k2", "k4"], "start": "k24", "pins": [], "landing": {"k2": "k24"}},
+  {"sources": ["k1", "k2", "s1", "b1"], "start": "k5", "pins": [], "landing": {"k1": "k5", "k2": "k6", "s1": "k7", "b1": "k8"}},
+  {"sources": ["k1", "k2", "k3"], "start": "k5", "pins": ["k6"], "landing": {"k1": "k5", "k2": "k7", "k3": "k8"}},
+  {"sources": ["k1", "k2"], "start": "", "pins": ["k2"], "landing": {"k1": "k1"}},
+  {"sources": ["k1"], "start": "k5", "pins": ["k5"], "landing": {}},
+  {"sources": ["s1", "s3"], "start": "s7", "pins": [], "landing": {"s1": "s7"}}
+]

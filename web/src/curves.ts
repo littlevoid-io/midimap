@@ -1,8 +1,10 @@
 // The mapping curves the tab bar offers, and how it draws and names them.
+import curves from '../../spec/curves.json'
+import styles from '../../spec/styles.json'
 import { EASINGS } from './easing'
 import type { ControlState } from './protocol'
 
-export const LINEAR = 'Linear.None'
+export const LINEAR = curves.linear
 // The families of the picker: those that rise from 0 to 1 without turning back. Back, Elastic and Bounce leave 0..1
 // or bounce, so a value has several positions (`core/values.py`); a map file can still name them.
 const FAMILIES = ['Quadratic', 'Cubic', 'Quartic', 'Quintic', 'Sinusoidal', 'Exponential', 'Circular']
@@ -11,8 +13,8 @@ const VARIANTS = ['In', 'Out', 'InOut', 'OutIn']
 // variants down.
 export const CHOICES = FAMILIES.flatMap((family) => VARIANTS.map((variant) => `${family}.${variant}`))
 export const ROWS = VARIANTS.length
-// Light types whose value a curve shapes: the others switch.
-const SHAPED = new Set(['float', 'int', 'menu'])
+// Light types whose value a curve shapes: the styles a button does not switch (`float`, `int`, `menu`).
+const SHAPED = new Set(styles.styles.filter((style) => !(style in styles.switches)))
 const BOX = 24
 const INSET = 3
 const SEGMENTS = 32

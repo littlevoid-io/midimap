@@ -1,0 +1,47 @@
+[
+  {
+    "rows": [["pagedown", "page.next"], ["k1", "a:X"], ["k2", "a:Y", 1], ["k3", "a:Z", 2]],
+    "assign": {"control": "k2", "targets": ["a:W"], "page": 1},
+    "result": [["pagedown", "page.next"], ["k1", "a:X"], ["k3", "a:Z", 2], ["k2", "a:W", 1]]
+  },
+  {
+    "rows": [["k1", "a:X"], ["k5", "a:G", 2], ["s1", "a:R", 2]],
+    "assign": {"control": "k23", "targets": ["a:R", "a:G", "a:B"], "page": 2},
+    "result": [["k1", "a:X"], ["k23", "a:R", 2], ["k24", "a:G", 2]]
+  },
+  {
+    "rows": [["k1", "a:X"]],
+    "assign": {"control": "ghost", "targets": ["a:Y"], "page": 1},
+    "result": [["k1", "a:X"]]
+  },
+  {
+    "rows": [["k1", "a:X"], ["k1", "a:Y", 2], ["k1", "a:Z", 2], ["k2", "a:W", 2]],
+    "clear": {"control": "k1", "page": 2},
+    "result": [["k1", "a:X"], ["k2", "a:W", 2]]
+  },
+  {
+    "rows": [["k1", "a:X"], ["k2", "a:W", 2]],
+    "clear": {"control": "k1", "page": 2},
+    "result": [["k2", "a:W", 2]]
+  },
+  {
+    "rows": [["k1", "a:X"], ["k1", "a:Y", 2], ["k2", "a:W", 2]],
+    "color": {"control": "k1", "page": 2, "color": "ff8000"},
+    "result": [["k1", "a:X"], ["k1", "a:Y", 2, null, null, null, null, null, "ff8000"], ["k2", "a:W", 2]]
+  },
+  {
+    "rows": [["k1", "a:X", null, null, null, null, null, null, "ff8000"], ["k2", "a:W", 2]],
+    "color": {"control": "k1", "page": 2, "color": ""},
+    "result": [["k1", "a:X"], ["k2", "a:W", 2]]
+  },
+  {
+    "rows": [["k1", "a:X"], ["k1", "a:Y", 2], ["k1", "page.next", 2], ["k2", "a:W", 2]],
+    "curve": {"control": "k1", "page": 2, "curve": "Cubic.OutIn"},
+    "result": [["k1", "a:X"], ["k1", "a:Y", 2, null, null, null, "Cubic.OutIn"], ["k1", "page.next", 2], ["k2", "a:W", 2]]
+  },
+  {
+    "rows": [["k1", "a:X", null, null, null, null, "Quadratic.In"], ["k2", "a:W", 2]],
+    "curve": {"control": "k1", "page": 2, "curve": "Linear.None"},
+    "result": [["k1", "a:X"], ["k2", "a:W", 2]]
+  }
+]

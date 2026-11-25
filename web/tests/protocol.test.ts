@@ -2,12 +2,12 @@
 import Ajv2020 from 'ajv/dist/2020'
 import { expect, test } from 'vitest'
 import schema from '../../spec/protocol.json'
-import vectors from '../../spec/vectors.json'
+import messages from '../../spec/vectors/messages.json'
 
 const ajv = new Ajv2020().addSchema(schema, 'protocol')
 const DIRECTIONS = { page: 'ToPage', host: 'ToHost' }
 
-test.each(vectors.messages)('a message to the $to is valid: $message.type', ({ to, message }) => {
+test.each(messages)('a message to the $to is valid: $message.type', ({ to, message }) => {
   const validate = ajv.getSchema(`protocol#/$defs/${DIRECTIONS[to as keyof typeof DIRECTIONS]}`)
   expect(validate?.(message), JSON.stringify(validate?.errors)).toBe(true)
 })

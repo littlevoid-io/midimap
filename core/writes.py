@@ -5,8 +5,9 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.actions import PRESET, STEPS
+from littlelib.midi.mapper.core.actions import PRESET
 from littlelib.midi.mapper.core.events import Action, Result
+from littlelib.midi.mapper.core.spec import STEPS
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.mapping import Mapping

@@ -5,15 +5,8 @@ from typing import NamedTuple
 
 from littlelib.midi.mapper.core.actions import actionLabel
 from littlelib.midi.mapper.core.rows import Row
+from littlelib.midi.mapper.core.spec import LINEAR, STEPPED, SWITCHES
 
-LINEAR = "Linear.None"
-STYLES = ("float", "int", "toggle", "momentary", "pulse", "menu")
-# Styles a button drives by default, and their mode.
-SWITCHES = {"toggle": "toggle", "momentary": "pulse", "pulse": "pulse"}
-# Styles with whole-number values.
-STEPPED = ("int", "menu", "toggle", "momentary", "pulse")
-# Styles a button in `range` mode steps through: one value per press, from the last back to the first.
-CYCLED = ("int", "menu")
 ACTION = "action"
 # Colors of a binding without a color of its own: a row of the map, a row of the auto group.
 MANUAL_COLOR = "ffffff"
@@ -52,7 +45,7 @@ class Binding(NamedTuple):
     auto: bool
     # True for a pinned row.
     pinned: bool = False
-    # The style of the parameter (`STYLES`); `action` for an action.
+    # The style of the parameter (`STYLES` of `core/spec.py`); `action` for an action.
     style: str = "float"
     # The layer of the row; 1: the base layer.
     layer: int = 1

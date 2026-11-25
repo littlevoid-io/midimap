@@ -7,10 +7,8 @@ from collections.abc import Iterable
 from littlelib.midi.mapper.core.pages import onPage
 from littlelib.midi.mapper.core.profile import Control
 from littlelib.midi.mapper.core.rows import Row
+from littlelib.midi.mapper.core.spec import PALETTE
 
-# The colors a row can get (`rrggbb`), by hue. `spec/palette.json` holds the same list for the map UI.
-PALETTE: tuple[str, ...] = ("ff0000", "ff8000", "ffc000", "ffff00", "80ff00", "00ff00", "00ff80", "00ffff", "0080ff",
-                            "0000ff", "8000ff", "ff00ff", "ff0080")
 # The palette in the order colors are tried: each one far from the one before it.
 STRIDE = 5
 SPREAD = tuple(PALETTE[index * STRIDE % len(PALETTE)] for index in range(len(PALETTE)))

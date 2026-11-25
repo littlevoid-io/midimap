@@ -1,5 +1,6 @@
 // The mapper of the fixture host: mode, page, selection; layers: `layers.ts`; values and presets: `presets.ts`.
 // `answer` applies a message of the page; the rules are rough stand-ins for those of the host.
+import { LINEAR } from '../curves'
 import type { Act, Bindings, ControlState, Snapshot, ToHost } from '../protocol'
 import { holdLayer, layerCount, pickLayer, shifted, shownLayer, stepLayer } from './layers'
 import { BINDINGS, HOLD, LAYOUT, SHIFTS, type Binding } from './layout'
@@ -40,7 +41,7 @@ function stateOf(control: ControlState): ControlState {
   const saved = store.presets.get(store.preset)?.get(control.control)
   const changed = store.preset !== '' && saved !== undefined && Math.abs(saved - position) > 1e-6
   const values = { text: textOf(binding, position), position, index: indexOf(binding, position), changed }
-  return { ...control, target: `geo1:${binding.label}`, curve: 'Linear.None', ...values, ...binding }
+  return { ...control, target: `geo1:${binding.label}`, curve: LINEAR, ...values, ...binding }
 }
 
 export function snapshotOf(): Snapshot {

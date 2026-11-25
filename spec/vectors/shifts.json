@@ -1,0 +1,7 @@
+[
+  {"bound": ["k1", "k2", "k4"], "start": "k1", "count": 1, "moves": {"k1": "k2", "k2": "k3"}},
+  {"bound": ["k1", "k2", "k4"], "start": "k2", "count": 2, "moves": {"k2": "k4", "k4": "k5"}},
+  {"bound": ["k2"], "start": "k1", "count": 1, "moves": {}},
+  {"bound": ["k23", "k24", "s1"], "start": "k23", "count": 1, "moves": null},
+  {"bound": ["k1"], "start": "ghost", "count": 1, "moves": {}}
+]

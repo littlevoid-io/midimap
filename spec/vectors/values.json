@@ -1,0 +1,12 @@
+[
+  {"low": 0, "high": 1, "curve": "Linear.None", "stepped": false, "position": 0.25, "value": 0.25},
+  {"low": 0.1, "high": 0.6, "curve": "Quadratic.In", "stepped": false, "position": 0.5, "value": 0.225},
+  {"low": -1, "high": 1, "curve": "Cubic.Out", "stepped": false, "position": 0.5, "value": 0.75},
+  {"low": 0, "high": 10, "curve": "Sinusoidal.InOut", "stepped": false, "position": 0.5, "value": 5},
+  {"low": 1, "high": 0, "curve": "Linear.None", "stepped": false, "position": 0.25, "value": 0.75},
+  {"low": 0, "high": 3, "curve": "Linear.None", "stepped": true, "position": 0.4, "value": 1},
+  {"low": 0, "high": 3, "curve": "Linear.None", "stepped": true, "position": 0.5, "value": 2},
+  {"low": 0, "high": 5, "curve": "Linear.None", "stepped": true, "position": 0.5, "value": 3},
+  {"low": 0, "high": 1, "curve": "Linear.None", "stepped": false, "position": 1.5, "value": 1},
+  {"low": 0, "high": 1, "curve": "Linear.None", "stepped": false, "position": -0.5, "value": 0}
+]

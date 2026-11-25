@@ -8,6 +8,7 @@
     "dev": "npm run types && vite",
     "build": "npm run types && vue-tsc --noEmit && vite build",
     "test": "vitest run",
+    "fresh": "node scripts/fresh.ts",
     "lint": "eslint . && cd ../../../utils/weblink && eslint --config ../../midi/mapper/web/eslint.config.js .",
     "format": "prettier --write . && prettier --config .prettierrc.json --write ../../../utils/weblink"
   },

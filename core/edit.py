@@ -7,10 +7,9 @@ from itertools import count
 
 from littlelib.midi.mapper.core.actions import isAction
 from littlelib.midi.mapper.core.pages import onPage
-from littlelib.midi.mapper.core.params import LINEAR
 from littlelib.midi.mapper.core.profile import Control
 from littlelib.midi.mapper.core.rows import COLOR, Row, pinned
-from littlelib.utils.easing.easing import EASINGS
+from littlelib.midi.mapper.core.spec import CURVES, LINEAR
 
 
 def span(controls: list[Control], start: str, count: int, pins: Collection[str] = ()) -> list[str]:
@@ -56,10 +55,10 @@ def colored(rows: list[Row], picked: list[Row], color: str) -> list[Row]:
 
 
 def curved(rows: list[Row], picked: list[Row], curve: str) -> list[Row]:
-    """`rows` with the curve of the parameter rows of `picked` set to `curve` (a name of `EASINGS`; `Linear.None`:
+    """`rows` with the curve of the parameter rows of `picked` set to `curve` (a name of `CURVES`; `Linear.None`:
     the default, an empty cell). Action rows have no curve. Raises ValueError on another name."""
-    if curve not in EASINGS:
-        raise ValueError(f"curve {curve!r} is not one of {tuple(EASINGS)}")
+    if curve not in CURVES:
+        raise ValueError(f"curve {curve!r} is not one of {tuple(CURVES)}")
     cell = None if curve == LINEAR else curve
     return [row._replace(curve=cell) if row in picked and not isAction(row.target) else row for row in rows]
 

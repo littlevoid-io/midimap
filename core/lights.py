@@ -5,10 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from littlelib.midi.mapper.core.params import ACTION, Binding
+from littlelib.midi.mapper.core.spec import HELD
 from littlelib.midi.mapper.core.values import nearest, toPosition
-
-# Styles of a parameter that a press drives as a pulse: `max` while held.
-HELD = ("pulse", "momentary")
 
 
 @dataclass(frozen=True)

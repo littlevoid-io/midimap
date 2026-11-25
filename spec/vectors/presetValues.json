@@ -1,0 +1,15 @@
+[
+  {"name": "round trip keeps each text", "text": "target\tvalue\nnoise1:Amp\t0.50\ngeo1:Shape\t2\nbox:On\t1e-3\n",
+   "values": {"noise1:Amp": "0.50", "geo1:Shape": "2", "box:On": "1e-3"}},
+  {"name": "header only", "text": "target\tvalue\n", "values": {}},
+  {"name": "wrong header", "text": "target\tval\na:X\t1\n", "error": true},
+  {"name": "no value", "text": "target\tvalue\na:X\n", "error": true},
+  {"name": "not a number", "text": "target\tvalue\na:X\tabc\n", "error": true},
+  {"name": "not finite", "text": "target\tvalue\na:X\tnan\n", "error": true},
+  {"name": "target twice", "text": "target\tvalue\na:X\t1\na:X\t2\n", "error": true},
+  {"name": "format", "formatted": [[0.5, "0.5"], [2.0, "2"], [-3.0, "-3"], [-0.0, "0"], [1234.5678, "1234.5678"],
+                                   [0.30000000000000004, "0.30000000000000004"], [0.001, "0.001"]]},
+  {"name": "capture keeps a stored text that reads as the value", "targets": ["a:X", "a:Y", "a:X", "a:Z", "a:W"],
+   "current": {"a:X": 0.5, "a:Y": 3.0, "a:Z": 0.25}, "stored": {"a:X": "0.50", "a:Z": "0.3"},
+   "values": {"a:X": "0.50", "a:Y": "3", "a:Z": "0.25"}}
+]

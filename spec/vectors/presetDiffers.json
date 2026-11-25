@@ -1,0 +1,14 @@
+[
+  {"param": {"style": "float", "low": 0, "high": 1}, "value": 0.5, "stored": 0.5000005, "differs": false},
+  {"param": {"style": "float", "low": 0, "high": 1}, "value": 0.5, "stored": 0.500002, "differs": true},
+  {"param": {"style": "float", "low": 0, "high": 100}, "value": 50, "stored": 50.00005, "differs": false},
+  {"param": {"style": "float", "low": 0, "high": 100}, "value": 50, "stored": 50.001, "differs": true},
+  {"param": {"style": "float", "low": 1, "high": 1}, "value": 1, "stored": 1.000002, "differs": true},
+  {"param": {"style": "int", "low": 0, "high": 10}, "value": 2.4, "stored": 2, "differs": false},
+  {"param": {"style": "int", "low": 0, "high": 10}, "value": 2.6, "stored": 2, "differs": true},
+  {"param": {"style": "menu", "low": 0, "high": 3}, "value": 1, "stored": 1, "differs": false},
+  {"param": {"style": "toggle", "low": 0, "high": 1}, "value": 1, "stored": 0, "differs": true},
+  {"rows": [["k1", "a:X"], ["k2", "a:Y", 2]], "other": [["k2", "a:Y", 2], ["k1", "a:X"]], "same": true},
+  {"rows": [["k1", "a:X"], ["k2", "a:Y", 2]], "other": [["k1", "a:X"], ["k2", "a:Y", 3]], "same": false},
+  {"rows": [["k1", "a:X"]], "other": [["k1", "a:X"], ["k1", "a:X"]], "same": false}
+]

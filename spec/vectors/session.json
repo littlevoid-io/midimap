@@ -1,0 +1,187 @@
+[
+  {
+    "name": "absolute encoder writes the curved range; an unbound control writes nothing",
+    "bindings": [{"control": "k1", "target": "a:X", "low": 0.1, "high": 0.6, "curve": "Quadratic.In"}],
+    "values": {"a:X": 0.1},
+    "steps": [
+      {"input": ["k1", 0.5, false], "results": [["a:X", 0.225]]},
+      {"input": ["k9", 0.5, false], "results": []}
+    ]
+  },
+  {
+    "name": "absolute encoder drives every bound target",
+    "bindings": [{"control": "k1", "target": "a:X"}, {"control": "k1", "target": "a:Y", "low": 10, "high": 20}],
+    "values": {"a:X": 0, "a:Y": 10},
+    "steps": [{"input": ["k1", 1, false], "results": [["a:X", 1], ["a:Y", 20]]}]
+  },
+  {
+    "name": "relative encoder steps from the parameter and stops at the range",
+    "bindings": [{"control": "k1", "target": "a:X", "low": 0, "high": 127}],
+    "values": {"a:X": 64},
+    "steps": [
+      {"input": ["k1", 3, true], "results": [["a:X", 67]]},
+      {"set": {"a:X": 10}, "input": ["k1", -1, true], "results": [["a:X", 9]]},
+      {"input": ["k1", -50, true], "results": [["a:X", 0]]}
+    ]
+  },
+  {
+    "name": "soft takeover: a fader writes once it reaches or crosses the value",
+    "bindings": [{"control": "s1", "target": "a:X"}],
+    "values": {"a:X": 0.5},
+    "steps": [
+      {"input": ["s1", 0.1, false], "results": []},
+      {"input": ["s1", 0.3, false], "results": []},
+      {"input": ["s1", 0.49, false], "results": [["a:X", 0.49]]},
+      {"input": ["s1", 0.9, false], "results": [["a:X", 0.9]]},
+      {"set": {"a:X": 0.2}, "input": ["s1", 0.8, false], "results": []},
+      {"input": ["s1", 0.1, false], "results": [["a:X", 0.1]]}
+    ]
+  },
+  {
+    "name": "pickup: the state of a fader away from its value waits",
+    "bindings": [{"control": "s1", "target": "a:X"}, {"control": "k1", "target": "a:Y"}],
+    "values": {"a:X": 0.5, "a:Y": 0},
+    "steps": [
+      {"input": ["s1", 0.1, false], "results": [], "pickup": ["s1"]},
+      {"input": ["k1", 0.9, false], "results": [["a:Y", 0.9]], "pickup": ["s1"]},
+      {"input": ["s1", 0.51, false], "results": [["a:X", 0.51]], "pickup": []}
+    ]
+  },
+  {
+    "name": "toggle flips on a press; pulse follows the button",
+    "bindings": [
+      {"control": "b1", "target": "a:On", "mode": "toggle", "stepped": true, "style": "toggle"},
+      {"control": "b2", "target": "a:Fire", "mode": "pulse", "stepped": true, "style": "pulse"}
+    ],
+    "values": {"a:On": 0, "a:Fire": 0},
+    "steps": [
+      {"input": ["b1", 1, false], "results": [["a:On", 1]]},
+      {"input": ["b1", 0, false], "results": []},
+      {"input": ["b1", 1, false], "results": [["a:On", 0]]},
+      {"input": ["b2", 1, false], "results": [["a:Fire", 1]]},
+      {"input": ["b2", 0, false], "results": [["a:Fire", 0]]}
+    ]
+  },
+  {
+    "name": "button steps a menu once per press and wraps",
+    "bindings": [{"control": "b1", "target": "a:Shape", "low": 0, "high": 2, "stepped": true, "options": ["Sine", "Saw", "Square"], "style": "menu"}],
+    "values": {"a:Shape": 0},
+    "steps": [
+      {"input": ["b1", 1, false], "results": [["a:Shape", 1]]},
+      {"input": ["b1", 0, false], "results": []},
+      {"input": ["b1", 1, false], "results": [["a:Shape", 2]]},
+      {"input": ["b1", 1, false], "results": [["a:Shape", 0]]}
+    ]
+  },
+  {
+    "name": "button steps an int either way round; from outside the range to its start",
+    "bindings": [{"control": "b1", "target": "a:N", "low": 3, "high": 1, "stepped": true, "style": "int"}],
+    "values": {"a:N": 2},
+    "steps": [
+      {"input": ["b1", 1, false], "results": [["a:N", 3]]},
+      {"input": ["b1", 1, false], "results": [["a:N", 1]]},
+      {"set": {"a:N": 7}, "input": ["b1", 1, false], "results": [["a:N", 1]]}
+    ]
+  },
+  {
+    "name": "action runs on a press; a layer hold shows its layer while held, the last press wins",
+    "bindings": [
+      {"control": "pagedown", "target": "page.next", "mode": "action", "stepped": true, "style": "action"},
+      {"control": "shift", "target": "layer.2", "mode": "action", "stepped": true, "style": "action"},
+      {"control": "solo", "target": "layer.3", "mode": "action", "stepped": true, "style": "action"}
+    ],
+    "values": {},
+    "steps": [
+      {"input": ["pagedown", 1, false], "results": [["page.next"]], "shown": 1},
+      {"input": ["pagedown", 0, false], "results": []},
+      {"input": ["shift", 1, false], "results": [], "shown": 2},
+      {"input": ["solo", 1, false], "results": [], "shown": 3},
+      {"input": ["solo", 0, false], "results": [], "shown": 2},
+      {"input": ["shift", 0, false], "results": [], "shown": 1}
+    ]
+  },
+  {
+    "name": "Shift Layer shows the layer above the current one; a layer step moves the current layer, from 1 to one past the last",
+    "bindings": [
+      {"control": "shift", "target": "layer.shift", "mode": "action", "stepped": true, "style": "action"},
+      {"control": "trackleft", "target": "layer.previous", "mode": "action", "stepped": true, "style": "action"},
+      {"control": "trackright", "target": "layer.next", "mode": "action", "stepped": true, "style": "action"}
+    ],
+    "values": {},
+    "steps": [
+      {"input": ["shift", 1, false], "results": [], "shown": 2},
+      {"input": ["trackright", 1, false], "results": [["layer.next"]], "shown": 3},
+      {"input": ["trackright", 0, false], "results": []},
+      {"input": ["trackright", 1, false], "results": [["layer.next"]], "shown": 3},
+      {"input": ["trackright", 0, false], "results": []},
+      {"input": ["shift", 0, false], "results": [], "shown": 3},
+      {"input": ["trackleft", 1, false], "results": [["layer.previous"]], "shown": 2},
+      {"input": ["trackleft", 0, false], "results": []},
+      {"input": ["trackleft", 1, false], "results": [["layer.previous"]], "shown": 1},
+      {"input": ["trackleft", 0, false], "results": []},
+      {"input": ["trackleft", 1, false], "results": [["layer.previous"]], "shown": 1}
+    ]
+  },
+  {
+    "name": "drive: a fader away from the value writes at once; the device fader then waits for pickup",
+    "bindings": [{"control": "s1", "target": "a:X"}],
+    "values": {"a:X": 0.5},
+    "steps": [
+      {"input": ["s1", 0.1, false], "results": [], "pickup": ["s1"]},
+      {"drive": ["s1", 0.3], "results": [["a:X", 0.3]], "pickup": ["s1"]},
+      {"input": ["s1", 0.2, false], "results": [], "pickup": ["s1"]},
+      {"input": ["s1", 0.35, false], "results": [["a:X", 0.35]], "pickup": []},
+      {"drive": ["s1", 0.9], "results": [["a:X", 0.9]], "pickup": ["s1"]}
+    ]
+  },
+  {
+    "name": "drive: an encoder writes its position; device ticks go on from there; an unbound control writes nothing",
+    "bindings": [{"control": "k1", "target": "a:X", "low": 0, "high": 127}],
+    "values": {"a:X": 64},
+    "steps": [
+      {"drive": ["k1", 0.5], "results": [["a:X", 63.5]]},
+      {"input": ["k1", 1, true], "results": [["a:X", 64.5]]},
+      {"input": ["k1", 0.25, false], "results": [["a:X", 31.75]]},
+      {"drive": ["k9", 0.5], "results": []}
+    ]
+  },
+  {
+    "name": "drive: a toggle flips on a press; a momentary follows the button",
+    "bindings": [
+      {"control": "b1", "target": "a:On", "mode": "toggle", "stepped": true, "style": "toggle"},
+      {"control": "b2", "target": "a:Hold", "mode": "pulse", "stepped": true, "style": "momentary"}
+    ],
+    "values": {"a:On": 0, "a:Hold": 0},
+    "steps": [
+      {"drive": ["b1", 1], "results": [["a:On", 1]]},
+      {"drive": ["b1", 0], "results": []},
+      {"drive": ["b1", 1], "results": [["a:On", 0]]},
+      {"drive": ["b2", 1], "results": [["a:Hold", 1]]},
+      {"drive": ["b2", 0], "results": [["a:Hold", 0]]}
+    ]
+  },
+  {
+    "name": "drive: a button steps a menu once per press",
+    "bindings": [{"control": "b1", "target": "a:Shape", "low": 0, "high": 2, "stepped": true, "options": ["Sine", "Saw", "Square"], "style": "menu"}],
+    "values": {"a:Shape": 1},
+    "steps": [
+      {"drive": ["b1", 1], "results": [["a:Shape", 2]]},
+      {"drive": ["b1", 0], "results": []},
+      {"drive": ["b1", 1], "results": [["a:Shape", 0]]}
+    ]
+  },
+  {
+    "name": "drive: an action runs on a press; a page press of a layer hold shows its layer until its release",
+    "bindings": [
+      {"control": "pagedown", "target": "page.last", "mode": "action", "stepped": true, "style": "action"},
+      {"control": "shift", "target": "layer.2", "mode": "action", "stepped": true, "style": "action"}
+    ],
+    "values": {},
+    "steps": [
+      {"drive": ["pagedown", 1], "results": [["page.last"]]},
+      {"drive": ["pagedown", 0], "results": []},
+      {"drive": ["shift", 1], "results": [], "shown": 2},
+      {"drive": ["shift", 0], "results": [], "shown": 1}
+    ]
+  }
+]

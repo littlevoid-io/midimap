@@ -15,7 +15,7 @@ export default defineConfig({
   plugins: [symbols(), vue(), tailwindcss(), viteSingleFile()],
   build: { outDir: '../panel', emptyOutDir: false, modulePreload: false, rolldownOptions: { input: 'panel.html' } },
   resolve: { dedupe: ['partysocket'] },
-  // `fs.allow`: the page imports `../spec/palette.json` and the web link.
+  // `fs.allow`: the page imports the tables of `../spec` and the web link.
   server: {
     port: 5183,
     strictPort: true,

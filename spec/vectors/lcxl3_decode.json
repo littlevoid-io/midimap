@@ -1,0 +1,19 @@
+[
+  {"bytes": [191, 13, 127], "input": ["k1", 1, false]},
+  {"bytes": [191, 36, 0], "input": ["k24", 0, false]},
+  {"bytes": [191, 5, 127], "input": ["s1", 1, false]},
+  {"bytes": [176, 37, 127], "input": ["b1", 1, false]},
+  {"bytes": [176, 37, 0], "input": ["b1", 0, false]},
+  {"bytes": [176, 52, 127], "input": ["b16", 1, false]},
+  {"bytes": [176, 106, 127], "input": ["pageup", 1, false]},
+  {"bytes": [176, 66, 127], "input": ["mute", 1, false]},
+  {"bytes": [182, 63, 127], "input": ["shift", 1, false]},
+  {"bytes": [191, 85, 65], "input": ["k9", 1, true]},
+  {"bytes": [191, 85, 63], "input": ["k9", -1, true]},
+  {"bytes": [191, 77, 67], "input": ["k1", 3, true]},
+  {"bytes": [182, 30, 2], "report": ["mode", 2]},
+  {"bytes": [159, 12, 127], "report": ["daw", 127]},
+  {"bytes": [182, 31, 2]},
+  {"bytes": [190, 13, 127]},
+  {"bytes": [176, 1, 64]}
+]

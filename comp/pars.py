@@ -20,7 +20,8 @@ from littlelib.midi.mapper.comp.panelpars import (
     buildPanel,
     startPanel,
 )
-from littlelib.midi.mapper.core.actions import ACTION_PARS, ACTIONS, LAYER, PRESET
+from littlelib.midi.mapper.core.actions import ACTION_PARS, LAYER, PRESET
+from littlelib.midi.mapper.core.spec import ACTIONS
 from littlelib.midi.mapper.drivers.catalog import DEFAULT, RELATIVE, SUPPORTS, lit
 from littlelib.utils.params.params import (
     orderPages,

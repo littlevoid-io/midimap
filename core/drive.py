@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from littlelib.midi.mapper.core.events import Action, Input, Write
-from littlelib.midi.mapper.core.params import CYCLED, Binding
+from littlelib.midi.mapper.core.params import Binding
+from littlelib.midi.mapper.core.spec import CYCLED
 from littlelib.midi.mapper.core.values import clamp, isOn, nextStep, toValue
 
 Read = Callable[[str], float]

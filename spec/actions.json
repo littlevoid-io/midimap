@@ -1,0 +1,27 @@
+{
+  "$comments": {
+    "actions": "Action and its default label. Any other `preset.<name>` recalls the preset `name`, labeled with it. The holds (`layer.shift`, `layer.<n>`) are actions too (`docs/layers.md`).",
+    "holds": "Holds without a number: while pressed, Shift Layer shows the layer above the current one. `layer.<n>` holds layer `n` (from 1).",
+    "steps": "The layer step of an action: it moves the current layer (`Layer`)."
+  },
+  "actions": {
+    "page.next": "Next page",
+    "page.previous": "Previous page",
+    "page.first": "First page",
+    "page.last": "Last page",
+    "layer.previous": "Previous layer",
+    "layer.next": "Next layer",
+    "preset.next": "Next preset",
+    "preset.previous": "Previous preset",
+    "preset.new": "New preset",
+    "preset.save": "Save preset",
+    "preset.reset": "Reset preset"
+  },
+  "holds": {
+    "layer.shift": "Shift Layer"
+  },
+  "steps": {
+    "layer.previous": -1,
+    "layer.next": 1
+  }
+}

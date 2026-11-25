@@ -6,8 +6,6 @@ from collections.abc import Iterable
 from typing import NamedTuple
 
 from littlelib.midi.mapper.core.actions import (
-    ACTIONS,
-    HOLDS,
     LAYER,
     PARAMETER,
     PRESET,
@@ -16,8 +14,8 @@ from littlelib.midi.mapper.core.actions import (
     actionLabel,
     isAction,
 )
+from littlelib.midi.mapper.core.spec import ACTIONS, CURVES, HOLDS
 from littlelib.midi.mapper.core.tables import DEFAULT, body, number, trimmed
-from littlelib.utils.easing.easing import EASINGS
 
 MAP_COLUMNS: tuple[str, ...] = ("control", "target", "page", "mode", "min", "max", "curve", "label", "color",
                                  "group", "pin", "layer")
@@ -113,8 +111,8 @@ def _row(lineNumber: int, line: list[str]) -> Row:
         raise ValueError(f"map line {lineNumber}: target {target!r} is neither a parameter (owner:name) nor one of {actions}")
     if mode and mode not in MODES:
         raise ValueError(f"map line {lineNumber}: mode {mode!r} is not one of {MODES}")
-    if curve and curve not in EASINGS:
-        raise ValueError(f"map line {lineNumber}: curve {curve!r} is not one of {tuple(EASINGS)}")
+    if curve and curve not in CURVES:
+        raise ValueError(f"map line {lineNumber}: curve {curve!r} is not one of {tuple(CURVES)}")
     if color and not COLOR.match(color):
         raise ValueError(f"map line {lineNumber}: color {color!r} is not rrggbb")
     if pin not in (None, PINNED) or (pin and page):

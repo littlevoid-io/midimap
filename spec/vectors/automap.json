@@ -1,0 +1,41 @@
+[
+  {
+    "params": [["a:X", "float"], ["a:On", "toggle"], ["a:Shape", "menu"], ["a:Fire", "pulse"], ["b:W", "float"]],
+    "manual": [["k1", "b:W"], ["b1", "page.next"]],
+    "rows": [["k2", "a:X", 1], ["k3", "a:Shape", 1], ["b2", "a:On", 1], ["b3", "a:Fire", 1]]
+  },
+  {
+    "params": [["a:X", "float"], ["a:Y", "float"], ["a:On", "toggle"]],
+    "manual": [["k18", "b:W", 2]],
+    "start": "k17", "page": 2,
+    "rows": [["k17", "a:X", 2], ["k19", "a:Y", 2], ["b1", "a:On", 2]]
+  },
+  {
+    "params": [["a:X", "float"], ["a:Y", "float"], ["a:Z", "float"]],
+    "manual": [],
+    "start": "s7",
+    "rows": [["s7", "a:X", 1], ["s8", "a:Y", 1], ["k1", "a:Z", 2]]
+  },
+  {
+    "params": [["a:X", "float"], ["a:Y", "float"], ["a:Z", "float"], ["a:New", "float"]],
+    "manual": [["k9", "a:Y"]],
+    "before": [["k1", "a:X", 1], ["k2", "a:Y", 1], ["k4", "a:Gone", 1]],
+    "cleared": ["a:Z"],
+    "rows": [["k1", "a:X", 1], ["k2", "a:Y", 1], ["k3", "a:New", 1]]
+  },
+  {
+    "params": [["a:X", "float"], ["a:Y", "float"], ["a:Z", "float"], ["a:New", "float"]],
+    "manual": [["k9", "a:Y"]],
+    "before": [["k1", "a:X", 1], ["k2", "a:Y", 1], ["k4", "a:Gone", 1]],
+    "cleared": ["a:Z"],
+    "start": "k5", "compact": true,
+    "rows": [["k5", "a:X", 1], ["k6", "a:New", 1]]
+  },
+  {
+    "params": [["a:X", "float"], ["a:Y", "float"], ["a:Z", "float"], ["a:New", "float"], ["a:On", "toggle"]],
+    "manual": [],
+    "before": [["k3", "a:X", 1], ["k1", "a:Y", 1], ["s2", "a:Z", 1], ["b4", "a:On", 1]],
+    "start": "k9", "page": 2, "compact": true,
+    "rows": [["k9", "a:X", 2], ["k10", "a:Y", 2], ["k11", "a:Z", 2], ["k12", "a:New", 2], ["b1", "a:On", 2]]
+  }
+]

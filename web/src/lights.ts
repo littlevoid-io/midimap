@@ -1,11 +1,13 @@
 // The light of a control, by the type of its binding. One vocabulary on every kind: a float is continuous (from its
 // origin when its range crosses zero), an int fills segments up to its value, a menu lights one segment, a toggle is
 // solid when on and dim when off, a pulse, a momentary and an action are hollow at rest and solid while on.
+import styles from '../../spec/styles.json'
 import type { ControlState } from './protocol'
 
 // Segments a kind draws at most: more steps draw an int as a float and a menu as a window that follows its item.
 export const LIMITS: Record<string, number> = { encoder: 8, fader: 16, button: 5 }
-const HELD = ['pulse', 'momentary', 'action']
+// Light types drawn hollow at rest: the held styles (`pulse`, `momentary`) and an action.
+const HELD = [...styles.held, 'action']
 // A position from here on is on.
 export const ON = 0.5
 

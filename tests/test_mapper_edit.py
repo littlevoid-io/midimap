@@ -1,13 +1,11 @@
-"""Mapper map edits and the state snapshot. The vectors (`midi/mapper/spec/vectors.json`) are shared with the web
+"""Mapper map edits and the state snapshot. The vectors (`midi/mapper/spec/vectors`) are shared with the web
 port."""
 from __future__ import annotations
 
-import json
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
 from littlelib.midi.mapper.core.colors import (
-    PALETTE,
     SPREAD,
     fresh,
     loosened,
@@ -29,7 +27,8 @@ from littlelib.midi.mapper.core.edit import (
 )
 from littlelib.midi.mapper.core.rows import Row
 from littlelib.midi.mapper.core.snapshot import snapshot
-from mapper_helpers import MAPPER, lcxl3, vectors
+from littlelib.midi.mapper.core.spec import PALETTE
+from mapper_helpers import lcxl3, vectors
 
 CONTROLS = lcxl3()
 
@@ -86,8 +85,7 @@ def test_snapshot_types_the_state_cells(case: dict[str, Any]) -> None:
     assert snapshot(case["cells"], **case["info"]) == case["message"]
 
 
-def test_the_palette_is_the_one_of_the_spec() -> None:
-    assert list(PALETTE) == json.loads((MAPPER / "spec" / "palette.json").read_text(encoding="utf-8"))
+def test_the_spread_holds_every_color_of_the_palette() -> None:
     assert sorted(SPREAD) == sorted(PALETTE)
 
 

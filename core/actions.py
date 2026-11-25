@@ -3,15 +3,11 @@ from __future__ import annotations
 
 import re
 
-# A target with `:` is a parameter (`<owner>:<parameter>`); every other target is one of the actions.
+from littlelib.midi.mapper.core.spec import ACTIONS, HOLDS
+
+# A target with `:` is a parameter (`<owner>:<parameter>`); every other target is one of the actions (`ACTIONS`,
+# `HOLDS` of `core/spec.py`).
 PARAMETER = ":"
-# Action and its default label. Any other `preset.<name>` recalls the preset `name`, labeled with it. The holds
-# (`HOLDS`, `layer.<n>`) are actions too (`docs/layers.md`).
-ACTIONS = {"page.next": "Next page", "page.previous": "Previous page", "page.first": "First page",
-           "page.last": "Last page", "layer.previous": "Previous layer", "layer.next": "Next layer",
-           "preset.next": "Next preset",
-           "preset.previous": "Previous preset", "preset.new": "New preset", "preset.save": "Save preset",
-           "preset.reset": "Reset preset"}
 # The pulse par of each action on the page `Actions` of the mapper COMP (`Pagenext`): a pulse runs the action, a
 # drop of the par on a button binds it.
 ACTION_PARS = {action.replace(".", "").capitalize(): action for action in ACTIONS}
@@ -23,11 +19,6 @@ NUMBER = re.compile(r"[1-9][0-9]*$")
 # above the current layer.
 SHIFTED = 0
 SHIFT = "shift"
-# The layer step of an action: it moves the current layer (`Layer`).
-STEPS = {"layer.previous": -1, "layer.next": 1}
-# Holds without a number: while pressed, Shift Layer shows the layer above the current one. `layer.<n>` holds layer
-# `n` (from 1).
-HOLDS = {f"{LAYER}{SHIFT}": "Shift Layer"}
 
 
 def isAction(target: str) -> bool:

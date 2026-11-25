@@ -1,4 +1,5 @@
 // The controls of the fixture host: the Launch Control XL 3 as `profiles/lcxl3.tsv` lays it out, some of them bound.
+import actions from '../../../spec/actions.json'
 import type { ControlState } from '../protocol'
 
 type Layout = Pick<ControlState, 'kind' | 'row' | 'column'> & Partial<ControlState>
@@ -62,12 +63,18 @@ export const BINDINGS: Record<string, Binding> = {
   b2: { label: 'Flash', type: 'momentary', color: 'ff4060' },
   b3: { label: 'Reset', type: 'pulse', color: 'ff4060' },
   b11: { label: 'Active', ...SPLIT, type: 'toggle' },
-  shift: { label: 'Shift Layer', type: 'action', target: HOLD, color: 'ffffff' },
+  shift: { label: actions.holds[HOLD], type: 'action', target: HOLD, color: 'ffffff' },
 }
+
+// A Shift binding of the fixture to `target`, labeled as the host labels the action.
+function shiftBinding(target: keyof typeof actions.actions): Binding {
+  return { label: actions.actions[target], type: 'action', target, layer: 0, color: 'ffffff' }
+}
+
 // The Shift bindings of the fixture, live while Shift Layer is held (layer 0), as the defaults of the profile.
 export const SHIFTS: Record<string, Binding> = {
-  pageup: { label: 'First page', type: 'action', target: 'page.first', layer: 0, color: 'ffffff' },
-  pagedown: { label: 'Last page', type: 'action', target: 'page.last', layer: 0, color: 'ffffff' },
-  trackleft: { label: 'Previous layer', type: 'action', target: 'layer.previous', layer: 0, color: 'ffffff' },
-  trackright: { label: 'Next layer', type: 'action', target: 'layer.next', layer: 0, color: 'ffffff' },
+  pageup: shiftBinding('page.first'),
+  pagedown: shiftBinding('page.last'),
+  trackleft: shiftBinding('layer.previous'),
+  trackright: shiftBinding('layer.next'),
 }

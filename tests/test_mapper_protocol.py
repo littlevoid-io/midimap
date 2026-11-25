@@ -1,5 +1,5 @@
 """Protocol of the map UI: the typed dicts against `midi/mapper/spec/protocol.json`, edit previews and the bindings
-table. The vectors (`midi/mapper/spec/vectors.json`) are shared with the web port."""
+table. The vectors (`midi/mapper/spec/vectors`) are shared with the web port."""
 from __future__ import annotations
 
 import json
