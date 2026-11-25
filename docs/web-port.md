@@ -67,7 +67,7 @@ flowchart TD
 | Flush per animation frame (states, feedback) | median 1.3 / 1.4 ms, p99 2.1 ms | - |
 | `file://` | Fails: module script and `fetch` blocked from origin `null` | Server needed |
 | pytest inside Pyodide (Node) | 638 of 638 pass, same ids as CPython | Pass |
-| Web MIDI with SysEx | Path checked with a stand-in `MIDIAccess`; no real device | Owner |
+| Web MIDI with SysEx | Works on the XL3, also with TouchDesigner open: both receive input, the last sender sets the device (owner, 2026-11-24) | Pass |
 
 - Python 3.14.2 in Pyodide: `core`, `drivers` and the tests needed no change.
 - Start time is the runtime (1.95 s); sources unpack in 16 ms, host in 70 ms.
@@ -109,6 +109,6 @@ In `web/spike/`:
 
 ## Not covered by any route
 
-- Web MIDI timing, permissions and Windows port sharing with TouchDesigner (not tested).
+- Web MIDI timing and permissions (not tested).
 - Adapter behaviour: step rounding, change events on a programmatic set, lil-gui ranges from private fields.
 - TouchDesigner-only behaviour: `bindExpr`, the undo stack, renames, the 4 Hz poll.
