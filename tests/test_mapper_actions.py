@@ -7,8 +7,8 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.comp.edits import Edits
 from littlelib.midi.mapper.core.actions import ACTION_PARS, ACTIONS, presetName
+from littlelib.midi.mapper.core.editing import Edits
 from littlelib.midi.mapper.core.events import State
 from littlelib.midi.mapper.core.lights import Light
 from littlelib.midi.mapper.core.marks import lighted

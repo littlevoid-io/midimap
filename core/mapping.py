@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 class Mapping(Rows):
     """Binds the rows and the auto group: `paged` finds the targets and returns the bindings of every page. Edits:
-    `comp/edits.py`."""
+    `editing.py`."""
 
     def __init__(self, store: Store, targets: Targets, owners: Owners, changed: Callable[[], None],
                  holds: Callable[[], Holds]):

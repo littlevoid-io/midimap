@@ -7,7 +7,6 @@ from typing import cast
 import littlelib.td as td
 from littlelib.midi.mapper.comp.clipboard import Clipboard
 from littlelib.midi.mapper.comp.controls import bindControls
-from littlelib.midi.mapper.comp.edits import Edits
 from littlelib.midi.mapper.comp.files import FolderFiles, presetFolder
 from littlelib.midi.mapper.comp.hardware import Hardware
 from littlelib.midi.mapper.comp.owners import NetworkOwners
@@ -18,6 +17,7 @@ from littlelib.midi.mapper.comp.targets import ParTargets
 from littlelib.midi.mapper.comp.undo import UndoStack
 from littlelib.midi.mapper.comp.writes import acted, applied
 from littlelib.midi.mapper.core.display import titleLines
+from littlelib.midi.mapper.core.editing import Edits
 from littlelib.midi.mapper.core.events import Input, Result
 from littlelib.midi.mapper.core.groups import Groups
 from littlelib.midi.mapper.core.joins import Joins

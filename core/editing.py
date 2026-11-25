@@ -1,5 +1,5 @@
-"""Edits of the bindings of the map of the `mapper` COMP, on the current page: planned first, then applied as a step
-on the undo stack of TouchDesigner (`comp/undo.py`), or only previewed. Edits of groups: `comp/groups.py`."""
+"""Edits of the bindings of the map, on the current page: planned first, then applied as a step on the undo stack of
+the host (`undo.py`), or only previewed. Edits of groups: `groups.py`; the rules on the rows: `edit.py`."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

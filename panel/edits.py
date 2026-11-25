@@ -9,7 +9,7 @@ from littlelib.midi.mapper.panel.clipboard import pasted
 from littlelib.midi.mapper.panel.presets import recalled
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.edits import Edits
+    from littlelib.midi.mapper.core.editing import Edits
     from littlelib.midi.mapper.core.groups import Groups
     from littlelib.midi.mapper.core.plans import Plan
     from littlelib.midi.mapper.core.protocol import Act, Update
