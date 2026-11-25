@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from littlelib.midi.mapper.comp.binder import Binder
+from littlelib.midi.mapper.comp.files import collapse
 from littlelib.midi.mapper.comp.pars import buildPages
 from littlelib.midi.mapper.core.profile import bindable
 from littlelib.utils.params.params import setIfChanged
@@ -15,9 +16,9 @@ class MapperExt(Binder):
     and `Flush`: `comp/binder.py`; the profile, the session and the device: `comp/hardware.py`."""
 
     def onInitTD(self) -> None:
-        self.Map.collapse()
+        collapse(self.ownerComp.par.Mapfile)
         self.Load()
-        self.Presets.start()
+        self.StartPresets()
 
     def Build(self) -> None:
         self.ownerComp.currentPage = buildPages(self._params)
@@ -59,6 +60,12 @@ class MapperExt(Binder):
     def Reconnect(self) -> None:
         """A device was connected or disconnected (`execute_devices`): the device starts again, keeping the map."""
         self._hardware.device.reconnect(self.Load)
+
+    def StartPresets(self) -> None:
+        """At start and when `Presetfolder` changes: the folder is stored relative to the project folder and listed,
+        the files of the stored `Preset` read (`Presets.start`)."""
+        collapse(self.ownerComp.par.Presetfolder)
+        self.Presets.start()
 
     def Save(self) -> None:
         """The project is saved (`execute_save`): the files of the current preset, or of the live state, are written

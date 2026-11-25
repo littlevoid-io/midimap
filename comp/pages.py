@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.plans import Plan, whole
 from littlelib.midi.mapper.core.pages import shownAfterRemoval
+from littlelib.midi.mapper.core.plans import Plan, whole
 from littlelib.midi.mapper.core.rows import renumbered, withoutPage, withPageMoved
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.core.mapping import Mapping
 
 
 class Pages:

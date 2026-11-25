@@ -1,0 +1,69 @@
+"""TouchDesigner side of the operators that own map targets (`Owners` of `core/ports.py`): the pars an operator offers,
+the operator the network editor shows, owner paths below `Root`. An operator handle is the `OP`."""
+from __future__ import annotations
+
+from typing import cast
+
+import littlelib.td as td
+from littlelib.midi.mapper.comp.targets import (
+    ROOT,
+    ParTargets,
+    address,
+    dialogOrder,
+    ownerPath,
+    within,
+)
+from littlelib.midi.mapper.core.ports import Order
+
+# Built-in pages every operator of a family has (SOPs have none): their pars are not offered.
+COMMON = {"COMP": ("Extensions", "Common"), "CHOP": ("Common",), "TOP": ("Common",), "POP": ("Common",),
+          "DAT": ("Common",), "MAT": ("Common",)}
+
+
+def offered(comp: COMP, source: OP) -> list[Par]:
+    """Pars of `source` a control can drive (enabled, writable, constant), in `dialogOrder`: its custom pars, and
+    with `Builtinpars` of `comp` on then its built-in pars off the pages of `COMMON`."""
+    common = COMMON.get(source.family, ())
+    pars = source.pars("*") if comp.par.Builtinpars.eval() else source.customPars
+    usable = [par for par in pars if par.enable and not par.readOnly and par.mode == td.ParMode.CONSTANT
+              and par.page is not None and (par.isCustom or par.page.name not in common)]
+    return sorted(usable, key=dialogOrder)
+
+
+class NetworkOwners:
+    """`Owners` on the operators below the root of `targets`; the mapper and what is inside it offer nothing."""
+
+    def __init__(self, ownerComp: COMP, targets: ParTargets):
+        self._comp = ownerComp
+        self._targets = targets
+
+    def current(self) -> object | None:
+        """The current operator of the network editor."""
+        pane = td.ui.panes.current
+        return pane.owner.currentChild if pane is not None and pane.type == td.PaneType.NETWORKEDITOR else None
+
+    def key(self, owner: object) -> str | None:
+        source = cast("OP", owner)
+        return ownerPath(self._targets.root(), source) if source.valid else None
+
+    def owner(self, key: str) -> object | None:
+        root = self._targets.root()
+        found = root if key == ROOT else root.op(key)
+        return None if found is None or within(self._comp, found) else found
+
+    def offers(self, owner: object) -> dict[str, object]:
+        source = cast("OP", owner)
+        if within(self._comp, source):
+            return {}
+        root = self._targets.root()
+        return {address(root, par): par for par in offered(self._comp, source)}
+
+    def present(self, owner: object) -> frozenset[str]:
+        root = self._targets.root()
+        return frozenset(address(root, par) for par in cast("OP", owner).pars("*"))
+
+    def inside(self, handle: object) -> bool:
+        return within(self._comp, cast("Par", handle).owner)
+
+    def order(self, handle: object) -> Order:
+        return dialogOrder(cast("Par", handle))

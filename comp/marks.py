@@ -5,7 +5,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.targets import read, writable
 from littlelib.midi.mapper.core.marks import (
     changedTargets,
     kept,
@@ -17,8 +16,8 @@ from littlelib.midi.mapper.core.marks import (
 from littlelib.midi.mapper.core.snapshot import stateCells
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.mapping import Mapping
     from littlelib.midi.mapper.core.events import State
+    from littlelib.midi.mapper.core.mapping import Mapping
     from littlelib.midi.mapper.core.marks import Missed
     from littlelib.midi.mapper.core.profile import Control
     from littlelib.midi.mapper.core.rows import Row
@@ -28,8 +27,8 @@ class Marks:
     """Compares the map and the target values with the files of the current preset that `Presets` holds in memory
     (`set`)."""
 
-    def __init__(self, ownerComp: COMP, mapping: Mapping):
-        self._comp, self._map = ownerComp, mapping
+    def __init__(self, mapping: Mapping):
+        self._map = mapping
         self.current = ""
         # The current preset's map rows (None: no map file) and value texts by target.
         self._rows: list[Row] | None = None
@@ -53,7 +52,7 @@ class Marks:
 
     def recalled(self, skipped: list[str]) -> None:
         """The warnings of a recall, in place of those before: the targets whose value it could not apply."""
-        self._misses = missed(skipped, self._map.targets, self._map.all)
+        self._misses = missed(skipped, self._map.found, self._map.all)
 
     def lit(self, states: list[State]) -> list[State]:
         """Compares the values with the preset (while `Changemarks` is on) and sets `differs`, then lights the preset
@@ -74,7 +73,7 @@ class Marks:
 
     def _shown(self) -> bool:
         """True while a preset is current and `Changemarks` is on."""
-        return bool(self.current) and bool(self._comp.par.Changemarks.eval())
+        return bool(self.current) and self._map.store.flag("Changemarks")
 
     def _differing(self) -> frozenset[str]:
         """The targets of every page whose value differs from the preset; none while the marks are hidden."""
@@ -82,8 +81,9 @@ class Marks:
 
     def _reads(self) -> dict[str, float]:
         """The values of the preset's targets that the map binds."""
-        targets = self._map.targets
-        return {target: read(par) for target in self._values if (par := targets.get(target)) is not None and par.valid}
+        found, targets = self._map.found, self._map.targets
+        return {target: targets.read(handle) for target in self._values
+                if (handle := found.get(target)) is not None and targets.valid(handle)}
 
     def _warnings(self) -> dict[str, str]:
         """The warning of each control of the page shown. A warning clears once its target can be written or the rows
@@ -92,5 +92,5 @@ class Marks:
         return warned(self._misses, self._map.onLayer(self._map.page())) if self._misses else {}
 
     def _usable(self, target: str) -> bool:
-        par = self._map.targets.get(target)
-        return par is not None and par.valid and writable(par)
+        handle, targets = self._map.found.get(target), self._map.targets
+        return handle is not None and targets.valid(handle) and targets.writable(handle)

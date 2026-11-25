@@ -6,12 +6,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.comp.captures import capture
-from littlelib.midi.mapper.comp.plans import Plan, plan, refused
 from littlelib.midi.mapper.core.clipboard import Clip, copied, landed, pasted
+from littlelib.midi.mapper.core.plans import Plan, plan, refused
 from littlelib.midi.mapper.core.rows import pinned
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.core.mapping import Mapping
 
 # The note of a paste before any copy.
 EMPTY = "Nothing copied yet"

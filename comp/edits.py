@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.plans import Plan, plan
-from littlelib.midi.mapper.comp.targets import address, describe, within
 from littlelib.midi.mapper.core.colors import fresh, loosened, tinted
 from littlelib.midi.mapper.core.defaults import restored
 from littlelib.midi.mapper.core.edit import (
@@ -20,10 +18,13 @@ from littlelib.midi.mapper.core.edit import (
     shifted,
     unused,
 )
+from littlelib.midi.mapper.core.plans import Plan, plan
 from littlelib.midi.mapper.core.rows import pinned
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.mapping import Mapping
+    from collections.abc import Sequence
+
+    from littlelib.midi.mapper.core.mapping import Mapping
     from littlelib.midi.mapper.core.rows import Row
 
 
@@ -31,16 +32,17 @@ class Edits:
     """Every edit method returns its plan and changes nothing (None: the edit does nothing). `Undo.commit` applies a
     plan; `plans.changed` tells what one would change on a page."""
 
-    def __init__(self, ownerComp: COMP, mapping: Mapping):
-        self._comp = ownerComp
+    def __init__(self, mapping: Mapping):
         self._map = mapping
 
-    def assign(self, start: str, pars: list[Par], insert: bool = False) -> Plan | None:
-        """Binds the targets of `pars` from `start` on (`place`). Pars without a number and pars of the mapper are
-        left out."""
-        root = self._map.root()
-        outside = [par for par in pars if not within(self._comp, par.owner)]
-        return self.place(start, [address(root, par) for par in outside if describe("", par) is not None], insert)
+    def assign(self, start: str, pars: Sequence[object], insert: bool = False) -> Plan | None:
+        """Binds the targets of `pars` (`Targets` handles) from `start` on (`place`). Pars without a number and pars of
+        the mapper are left out."""
+        targets = self._map.targets
+        outside = [par for par in pars if not self._map.owners.inside(par)]
+        named = [name for name, par in zip(targets.names(outside), outside, strict=True)
+                 if name is not None and targets.describe("", par) is not None]
+        return self.place(start, named, insert)
 
     def place(self, start: str, targets: list[str], insert: bool = False, name: str = "Map parameter") -> Plan | None:
         """Binds `targets` (parameters or actions) to `start` and the controls of its kind after it, in place of what

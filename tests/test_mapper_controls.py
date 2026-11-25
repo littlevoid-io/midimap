@@ -5,8 +5,12 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.comp.controls import Listed, controlLayout, laidOut
-from littlelib.midi.mapper.comp.targets import bindControls
+from littlelib.midi.mapper.comp.controls import (
+    Listed,
+    bindControls,
+    controlLayout,
+    laidOut,
+)
 from littlelib.midi.mapper.core.profile import Control
 from mapper_helpers import binding
 from stand_ins import ParMode, Value

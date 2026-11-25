@@ -1,19 +1,16 @@
 """Files of the `mapper` COMP: file pars stored relative to the project folder, texts written through a temporary
-file, and the two files of a preset (`<name>.map.tsv`, `<name>.values.tsv`)."""
+file, and the preset files of a folder (`Files` of `core/ports.py`: `<name>.map.tsv`, `<name>.values.tsv`)."""
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 import littlelib.td as td
 from littlelib.midi.mapper.core.names import SUFFIXES
 from littlelib.midi.mapper.core.paths import collapsed
-from littlelib.midi.mapper.core.presets import parseValues, renamedPreset, textCells
-from littlelib.midi.mapper.core.rows import Row, parseMap
+from littlelib.midi.mapper.core.ports import Texts
 from littlelib.utils.params.params import setIfChanged
-
-# The texts of the map and the values file of a preset; None: no such file.
-Texts = tuple[str | None, str | None]
 
 
 def collapse(par: Par) -> None:
@@ -41,64 +38,40 @@ def writeText(path: Path, text: str) -> bool:
     return True
 
 
-def presetPaths(folder: Path, name: str) -> list[Path]:
-    return [folder / f"{name}{suffix}" for suffix in SUFFIXES]
+class FolderFiles:
+    """`Files` in the folder `folder` returns, read at each call: of `Presetfolder` in the mapper (`presetFolder`)."""
+
+    def __init__(self, folder: Callable[[], Path]):
+        self._folder = folder
+
+    def names(self) -> list[str]:
+        folder = self._folder()
+        return os.listdir(folder) if folder.is_dir() else []
+
+    def read(self, name: str) -> Texts:
+        mapText, valuesText = (readText(path) for path in self._paths(name))
+        return mapText, valuesText
+
+    def write(self, name: str, texts: Texts) -> None:
+        self._folder().mkdir(parents=True, exist_ok=True)
+        for path, text in zip(self._paths(name), texts, strict=True):
+            if text is not None:
+                writeText(path, text)
+
+    def remove(self, name: str) -> None:
+        for path in self._paths(name):
+            path.unlink(missing_ok=True)
+
+    def move(self, name: str, new: str) -> None:
+        for path, target in zip(self._paths(name), self._paths(new), strict=True):
+            if path.exists():
+                os.replace(path, target)
+
+    def _paths(self, name: str) -> list[Path]:
+        folder = self._folder()
+        return [folder / f"{name}{suffix}" for suffix in SUFFIXES]
 
 
-def readPreset(folder: Path, name: str) -> Texts:
-    mapText, valuesText = (readText(path) for path in presetPaths(folder, name))
-    return mapText, valuesText
-
-
-def parsedPreset(folder: Path, name: str) -> tuple[list[Row] | None, dict[str, str]]:
-    """The map rows (None: no map file) and the value texts of the preset `name`. Raises OSError, ValueError on a
-    file that cannot be read or is invalid."""
-    mapText, valuesText = readPreset(folder, name)
-    return (None if mapText is None else parseMap(textCells(mapText)),
-            {} if valuesText is None else parseValues(valuesText))
-
-
-def writePreset(folder: Path, name: str, texts: Texts) -> None:
-    """Writes the files of `texts` that are not None and differ; creates the folder."""
-    folder.mkdir(parents=True, exist_ok=True)
-    for path, text in zip(presetPaths(folder, name), texts, strict=True):
-        if text is not None:
-            writeText(path, text)
-
-
-def removePreset(folder: Path, name: str) -> None:
-    for path in presetPaths(folder, name):
-        path.unlink(missing_ok=True)
-
-
-def movePreset(folder: Path, name: str, new: str) -> None:
-    """Renames the files of the preset `name` that exist to `new`."""
-    for path, target in zip(presetPaths(folder, name), presetPaths(folder, new), strict=True):
-        if path.exists():
-            os.replace(path, target)
-
-
-def renamePreset(folder: Path, name: str, pairs: dict[str, str]) -> bool:
-    """Renames the targets of `pairs` (old to new) in both files of the preset `name` (`renamedPreset`) and writes the
-    files that change; True when one was written. Raises ValueError on an invalid file or a collision: nothing is
-    written then."""
-    texts = readPreset(folder, name)
-    renamed = renamedPreset(texts[0] or "", texts[1] or "", pairs)
-    changed = [(path, text) for path, text, old in zip(presetPaths(folder, name), renamed, texts, strict=True)
-               if old is not None and text != old]
-    for path, text in changed:
-        writeText(path, text)
-    return bool(changed)
-
-
-def renamePresets(folder: Path, names: list[str], pairs: dict[str, str]) -> tuple[list[str], list[str]]:
-    """`renamePreset` on each of `names`: the presets written, and those skipped (an invalid file, a collision or a
-    write error)."""
-    changed, skipped = [], []
-    for name in names:
-        try:
-            if renamePreset(folder, name, pairs):
-                changed.append(name)
-        except (OSError, ValueError):
-            skipped.append(name)
-    return changed, skipped
+def presetFolder(comp: COMP) -> Path:
+    """The folder of `Presetfolder`, from the project folder when relative; empty: the project folder."""
+    return Path(td.project.folder, comp.par.Presetfolder.eval())

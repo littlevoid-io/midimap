@@ -1,4 +1,4 @@
-"""Recall and reset on stand-ins for the TD objects (`preset_world.py`): the map is bound before the values are
+"""Recall and reset on the ports in memory (`preset_world.py`): the map is bound before the values are
 applied, one undo step brings map, values and the current preset back; marks, warnings and device actions."""
 from __future__ import annotations
 
@@ -9,8 +9,7 @@ from littlelib.midi.mapper.core.events import State
 from littlelib.midi.mapper.core.lights import Light
 from littlelib.midi.mapper.core.rows import Row
 from mapper_helpers import lcxl3
-from preset_world import World, built
-from stand_ins import ParMode
+from preset_world import World
 
 ROWS = [Row("k1", "noise1:Amp"), Row("k2", "noise1:Seed")]
 INTRO = [Row("k1", "noise1:Amp"), Row("k3", "geo1:Tx")]
@@ -18,8 +17,8 @@ PROFILE = lcxl3()
 
 
 @pytest.fixture
-def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> World:
-    world = built(tmp_path, monkeypatch, ROWS)
+def world(tmp_path: Path) -> World:
+    world = World(tmp_path, ROWS)
     world.write("intro", INTRO, {"noise1:Amp": "0.2", "geo1:Tx": "0.7"})
     return world
 
@@ -31,21 +30,21 @@ def marks(world: World, states: list[State] | None = None) -> dict[str, list[str
 
 
 def values(world: World) -> tuple[float, float, float]:
-    return world.noise.par.Amp.val, world.noise.par.Seed.val, world.geo.par.Tx.val
+    return world.noise.pars["Amp"].value, world.noise.pars["Seed"].value, world.geo.pars["Tx"].value
 
 
 def test_a_recall_binds_the_map_then_applies_the_values_and_undo_brings_all_back(world: World) -> None:
-    world.mapper.par.Page.val = 2
+    world.store.page = 2
     world.undo.commit(world.presets.recall("intro"))
     assert (world.map.rows, values(world)) == (INTRO, (0.2, 1.0, 0.7))
-    assert (world.presets.current, world.mapper.par.Preset.val, world.mapper.par.Page.val) == ("intro", "intro", 1)
-    world.steps.undo()
+    assert (world.presets.current, world.store.preset, world.store.page) == ("intro", "intro", 1)
+    world.history.undo()
     assert (world.map.rows, values(world)) == (ROWS, (0.5, 1.0, 0.0))
-    assert (world.presets.current, world.mapper.par.Preset.val, world.mapper.par.Page.val) == ("", "", 2)
+    assert (world.presets.current, world.store.preset, world.store.page) == ("", "", 2)
 
 
 def test_a_recall_and_its_undo_bind_once_each_and_leave_the_table_unchanged(world: World) -> None:
-    for step in (lambda: world.undo.commit(world.presets.recall("intro")), world.steps.undo, world.steps.redo):
+    for step in (lambda: world.undo.commit(world.presets.recall("intro")), world.history.undo, world.history.redo):
         binds = world.binds
         step()
         assert (world.binds - binds, world.map.unchanged()) == (1, True)
@@ -56,22 +55,22 @@ def test_a_recall_and_its_undo_bind_once_each_and_leave_the_table_unchanged(worl
 
 
 def test_a_table_edited_by_hand_or_invalid_is_not_unchanged(world: World) -> None:
-    world.mapper.table.replaceRow(1, ["k1", "geo1:Tx"])
+    world.store.table[1] = ["k1", "geo1:Tx"]
     assert not world.map.unchanged()
-    world.mapper.table.replaceRow(1, ["k1", "geo1:Tx", "x"])
+    world.store.table[1] = ["k1", "geo1:Tx", "x"]
     assert not world.map.unchanged()
-    world.mapper.table.lines = []
+    world.store.table = []
     assert not world.map.unchanged()
 
 
 def test_a_recall_warns_of_the_values_it_could_not_apply_until_they_can_be(world: World) -> None:
     rows = [*ROWS, Row("k4", "gone1:X")]
     world.write("intro", rows, {"noise1:Amp": "0.2", "noise1:Seed": "3", "gone1:X": "1"})
-    world.noise.par.Seed.mode = ParMode.EXPRESSION
+    world.noise.pars["Seed"].driven = True
     world.undo.commit(world.presets.recall("intro"))
     assert world.presets.note == "Preset intro: skipped noise1:Seed gone1:X"
     assert [marks(world)[name] for name in ("k1", "k2", "k4")] == [["", ""], ["", "driven"], ["", "missing"]]
-    world.noise.par.Seed.mode = ParMode.CONSTANT
+    world.noise.pars["Seed"].driven = False
     assert [marks(world)[name] for name in ("k2", "k4")] == [["", ""], ["", "missing"]]
     world.map.all = [*ROWS, Row("k5", "gone1:X")]
     assert marks(world)["k5"] == ["", ""]
@@ -81,9 +80,9 @@ def test_a_value_or_the_map_that_differs_is_marked(world: World) -> None:
     world.undo.commit(world.presets.recall("intro"))
     first = [State("k1", "Amp", "", 0.2, "ffffff", "", "noise1:Amp", light=Light("float"))]
     assert (marks(world, first)["k1"], world.presets.marks.differs) == (["", ""], False)
-    world.noise.par.Amp.val = 0.9
+    world.noise.pars["Amp"].value = 0.9
     assert (marks(world, first)["k1"], world.presets.marks.differs) == (["1", ""], True)
-    world.noise.par.Amp.val = 0.2
+    world.noise.pars["Amp"].value = 0.2
     world.map.all = [INTRO[1], INTRO[0]]
     world.bind()
     assert (marks(world, first)["k1"], world.presets.marks.differs) == (["", ""], False)
@@ -94,12 +93,12 @@ def test_a_value_or_the_map_that_differs_is_marked(world: World) -> None:
 
 def test_a_reset_of_controls_brings_back_their_preset_values_as_one_undo_step(world: World) -> None:
     world.undo.commit(world.presets.recall("intro"))
-    world.noise.par.Amp.val = 0.9
+    world.noise.pars["Amp"].value = 0.9
     planned = world.presets.revert(["noise1:Amp", "noise1:Seed"])
     assert planned is not None and planned.values == ({"noise1:Amp": "0.9"}, {"noise1:Amp": "0.2"})
     world.undo.commit(planned)
     assert (values(world)[0], world.presets.current) == (0.2, "intro")
-    world.steps.undo()
+    world.history.undo()
     assert (values(world)[0], world.presets.current) == (0.9, "intro")
     assert world.presets.revert(["noise1:Seed"]) is None
 
@@ -107,7 +106,7 @@ def test_a_reset_of_controls_brings_back_their_preset_values_as_one_undo_step(wo
 def test_reset_recalls_the_current_preset(world: World) -> None:
     assert world.presets.reset() is None
     world.undo.commit(world.presets.recall("intro"))
-    world.geo.par.Tx.val = 0.1
+    world.geo.pars["Tx"].value = 0.1
     world.undo.commit(world.presets.reset())
     assert values(world)[2] == 0.7
 

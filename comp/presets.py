@@ -8,13 +8,13 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.comp.captures import capture
-from littlelib.midi.mapper.comp.files import collapse, parsedPreset, readPreset
-from littlelib.midi.mapper.comp.plans import Plan
 from littlelib.midi.mapper.comp.recalls import Recalls
 from littlelib.midi.mapper.core.actions import presetName
 from littlelib.midi.mapper.core.display import LIVE as LIVE_LABEL
 from littlelib.midi.mapper.core.names import LIVE, stepped
 from littlelib.midi.mapper.core.pages import pageCount
+from littlelib.midi.mapper.core.plans import Plan
+from littlelib.midi.mapper.core.texts import parsedPreset
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.rows import Row
@@ -35,9 +35,8 @@ class Presets(Recalls):
     def start(self) -> None:
         """Lists the folder and reads the files of the stored `Preset`; nothing is recalled. The note before is
         cleared."""
-        collapse(self._comp.par.Presetfolder)
         self.note = ""
-        self._load(self._comp.par.Preset.eval())
+        self._load(self._map.store.preset)
         self._flush()
 
     def pick(self, name: str) -> Plan | None:
@@ -66,7 +65,7 @@ class Presets(Recalls):
             self.note = f"No preset {name}"
             return None
         try:
-            rows, values = parsedPreset(self.path(), name or LIVE)
+            rows, values = parsedPreset(self._files, name or LIVE)
         except (OSError, ValueError) as error:
             self.note = f"Preset {name or LIVE_LABEL}: {error}"
             return None
@@ -94,7 +93,7 @@ class Presets(Recalls):
         self.scan()
         if name not in self.names:
             return None
-        removed = (name, readPreset(self.path(), name))
+        removed = (name, self._files.read(name))
         if name != self.current:
             state = self._map.state()
             return Plan("Delete preset", state, state, removed=removed)

@@ -7,6 +7,7 @@ from littlelib.midi.mapper.comp.writes import applied
 from littlelib.midi.mapper.core.actions import SHIFTED
 from littlelib.midi.mapper.core.events import Write
 from littlelib.midi.mapper.core.params import Binding
+from littlelib.midi.mapper.core.registry import Registry
 from mapper_helpers import Host, binding
 
 FIRE = binding("b1", "a:Fire", "pulse", stepped=True)
@@ -31,7 +32,7 @@ def test_a_momentary_press_is_released_on_the_binding_it_was_pressed_on(rebinds:
 
 def test_the_release_of_a_target_removed_from_the_map_is_skipped() -> None:
     """The session still releases the removed target; the mapper has no par for it and skips the write."""
-    assert applied([Write("a:Fire", 0.0)], {}, lambda name: None) == ["a:Fire"]
+    assert applied([Write("a:Fire", 0.0)], {}, Registry(), lambda name: None) == ["a:Fire"]
 
 
 def test_the_new_binding_acts_from_its_first_press() -> None:

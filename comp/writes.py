@@ -5,27 +5,28 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.targets import write
 from littlelib.midi.mapper.core.actions import PRESET, STEPS
 from littlelib.midi.mapper.core.events import Action, Result
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.mapping import Mapping
     from littlelib.midi.mapper.comp.pages import Pages
-    from littlelib.midi.mapper.comp.plans import Plan
     from littlelib.midi.mapper.comp.presets import Presets
+    from littlelib.midi.mapper.core.mapping import Mapping
+    from littlelib.midi.mapper.core.plans import Plan
+    from littlelib.midi.mapper.core.ports import Targets
 
 
-def applied(results: list[Result], targets: dict[str, Par], act: Callable[[str], None]) -> list[str]:
-    """Writes each value to its par of `targets` and passes each action name to `act`, in order. Returns the targets
-    skipped, in order: not in `targets`, no longer valid, or driven by an expression or an export."""
+def applied(results: list[Result], found: dict[str, object], targets: Targets, act: Callable[[str], None]) -> list[str]:
+    """Writes each value to its target of `found` (handles of `targets`) and passes each action name to `act`, in
+    order. Returns the targets skipped, in order: not in `found`, no longer valid, or driven by an expression or an
+    export."""
     skipped = []
     for result in results:
         if isinstance(result, Action):
             act(result.name)
             continue
-        par = targets.get(result.target)
-        if par is None or not par.valid or not write(par, result.value):
+        handle = found.get(result.target)
+        if handle is None or not targets.valid(handle) or not targets.write(handle, result.value):
             skipped.append(result.target)
     return skipped
 

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.targets import ownerPath
 from littlelib.midi.mapper.core.pins import pinnedGroups
 from littlelib.midi.mapper.core.rows import pinned
 
@@ -27,20 +26,20 @@ NO_PARS = "No custom parameters to map (built-in ones: turn on Built-in Pars)"
 
 def noted(mapper: MapperExt, items: Dropped | None) -> str:
     """The groups of the map that a drop of `items` moves: those of the operators among them; empty for none."""
-    root = mapper.Map.root()
-    groups = {row.group for row in mapper.Map.rows}
-    names = [name for source in (items.sources if items else []) if (name := ownerPath(root, source)) in groups]
+    groups, owners = {row.group for row in mapper.Map.rows}, mapper.Map.owners
+    keys = [owners.key(source) for source in (items.sources if items else [])]
+    names = [key for key in keys if key is not None and key in groups]
     return f"Already on the map, its group moves here: {', '.join(names)}" if names else ""
 
 
 def fixed(mapper: MapperExt, edit: Edit, items: Dropped | None) -> bool:
     """True for a drop on a pinned control or of an operator whose group is pinned, and for a move onto a pinned
     control or of a pinned binding or group."""
-    rows, root = mapper.Map.rows, mapper.Map.root()
+    rows, owners = mapper.Map.rows, mapper.Map.owners
     pins, groups = pinned(rows), pinnedGroups(rows)
     if edit["type"] == "drop":
         sources = items.sources if items else []
-        return edit["control"] in pins or any(ownerPath(root, source) in groups for source in sources)
+        return edit["control"] in pins or any(owners.key(source) in groups for source in sources)
     if edit["type"] != "act" or edit["action"] != "move":
         return False
     kind, name = edit["target"]["kind"], edit["target"]["name"]

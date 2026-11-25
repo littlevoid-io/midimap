@@ -5,10 +5,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 import littlelib.td as td
-from littlelib.midi.mapper.comp.followed import offered
-from littlelib.midi.mapper.comp.plans import changed, refused
+from littlelib.midi.mapper.comp.owners import offered
 from littlelib.midi.mapper.comp.targets import within
 from littlelib.midi.mapper.core.actions import ACTION_PARS
+from littlelib.midi.mapper.core.plans import changed, refused
 from littlelib.midi.mapper.panel.edits import acted, updated
 from littlelib.midi.mapper.panel.notes import (
     BUTTONS,
@@ -21,7 +21,7 @@ from littlelib.midi.mapper.panel.notes import (
 )
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.plans import Plan
+    from littlelib.midi.mapper.core.plans import Plan
     from littlelib.midi.mapper.core.protocol import Changes, Edit, Preview
     from littlelib.midi.mapper.mapper import MapperExt
 

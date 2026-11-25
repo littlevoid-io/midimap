@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.plans import Plan
+    from littlelib.midi.mapper.core.plans import Plan
     from littlelib.midi.mapper.core.protocol import Act, Snapshot, ToHost
     from littlelib.midi.mapper.mapper import MapperExt
 

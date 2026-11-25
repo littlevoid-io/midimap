@@ -24,7 +24,7 @@ from littlelib.midi.mapper.panel.edits import acted
 from mapper_helpers import vectors
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.core.mapping import Mapping
     from littlelib.midi.mapper.core.protocol import Act
     from littlelib.midi.mapper.mapper import MapperExt
 

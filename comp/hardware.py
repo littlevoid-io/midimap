@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import littlelib.td as td
 from littlelib.midi.mapper.comp.controls import buildControls
 from littlelib.midi.mapper.comp.device import Device
-from littlelib.midi.mapper.comp.targets import cells
+from littlelib.midi.mapper.comp.tables import cells
 from littlelib.midi.mapper.core.profile import Control, parseProfile
 from littlelib.midi.mapper.core.session import Session
 from littlelib.midi.mapper.drivers.generic import bySource

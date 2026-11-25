@@ -14,7 +14,7 @@ from littlelib.midi.mapper.core.pages import composed
 from littlelib.midi.mapper.core.params import ACTION
 from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
 from mapper_helpers import Host, binding, lcxl3
-from preset_world import World, built
+from preset_world import World
 
 BASE, SHIFTS = Row("pageup", "page.previous"), Row("pageup", "page.first", layer=SHIFTED)
 STEP, OWN = Row("trackleft", "layer.previous", layer=SHIFTED), Row("pageup", "a:X", layer=2)
@@ -46,8 +46,8 @@ def test_a_release_ends_the_hold_whatever_the_button_is_bound_to_now() -> None:
 
 
 @pytest.fixture
-def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> World:
-    world = built(tmp_path, monkeypatch, [AMP, SEED, BASE, SHIFTS])
+def world(tmp_path: Path) -> World:
+    world = World(tmp_path, [AMP, SEED, BASE, SHIFTS])
     world.map.controls = lcxl3()
     return world
 
@@ -59,16 +59,16 @@ def test_shift_layer_shows_the_layer_above_the_current_one_until_a_pick(world: W
     world.map.pick(1)
     assert (world.map.layer(), world.map.shifted()) == (1, False)
     world.holds.release("shift")
-    assert (world.map.layer(), world.mapper.par.Layer.val) == (1, 1)
+    assert (world.map.layer(), world.store.layer) == (1, 1)
 
 
 def test_a_layer_step_moves_the_current_layer_without_an_undo_step(world: World) -> None:
     pages = Pages(world.map)
     assert {acted("layer.next", pages, world.presets, world.map) for _ in range(3)} == {None}
-    assert (world.mapper.par.Layer.val, world.steps.callbacks) == (3, [])
+    assert (world.store.layer, world.history.steps) == (3, [])
     for _ in range(3):
         acted("layer.previous", pages, world.presets, world.map)
-    assert world.mapper.par.Layer.val == 1
+    assert world.store.layer == 1
 
 
 def test_a_copy_takes_the_rows_of_the_layer_shown_and_a_paste_writes_on_the_layer_shown(world: World) -> None:

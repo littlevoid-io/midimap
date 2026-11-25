@@ -2,60 +2,82 @@
 Loading and the device lifecycle: `mapper.py`."""
 from __future__ import annotations
 
+from typing import cast
+
 import littlelib.td as td
 from littlelib.midi.mapper.comp.clipboard import Clipboard
+from littlelib.midi.mapper.comp.controls import bindControls
 from littlelib.midi.mapper.comp.edits import Edits
+from littlelib.midi.mapper.comp.files import FolderFiles, presetFolder
 from littlelib.midi.mapper.comp.groups import Groups
 from littlelib.midi.mapper.comp.hardware import Hardware
 from littlelib.midi.mapper.comp.joins import Joins
-from littlelib.midi.mapper.comp.mapping import Mapping
+from littlelib.midi.mapper.comp.owners import NetworkOwners
 from littlelib.midi.mapper.comp.pages import Pages
 from littlelib.midi.mapper.comp.pins import Pins
 from littlelib.midi.mapper.comp.presets import Presets
-from littlelib.midi.mapper.comp.targets import bindControls, fill, read
-from littlelib.midi.mapper.comp.undo import Undo
+from littlelib.midi.mapper.comp.store import ParStore
+from littlelib.midi.mapper.comp.tables import fill
+from littlelib.midi.mapper.comp.targets import ParTargets
+from littlelib.midi.mapper.comp.undo import UndoStack
 from littlelib.midi.mapper.comp.writes import acted, applied
 from littlelib.midi.mapper.core.display import titleLines
 from littlelib.midi.mapper.core.events import Input, Result
+from littlelib.midi.mapper.core.mapping import Mapping
+from littlelib.midi.mapper.core.pages import missing
 from littlelib.midi.mapper.core.snapshot import bindingCells
+from littlelib.midi.mapper.core.undo import Undo
 from littlelib.midi.mapper.drivers.generic import Message, Report
 from littlelib.utils.extensions.little_ext import LittleExt
+from littlelib.utils.params.params import setIfChanged
 
 
 class Binder(LittleExt):
     """`Bind` makes one page live and fills `table_bindings`, `Apply` writes values and runs actions, `Flush` sends
     feedback and fills `table_state`. `Map` holds the map; `Edits`, `Groups`, `Pages`, `Pins` and `Clipboard` plan
-    edits, `Undo` commits them."""
+    edits, `Undo` commits them. The ports of `core` (`docs/ports.md`) on this COMP: `ParStore`, `ParTargets`,
+    `NetworkOwners`, `FolderFiles`, `UndoStack`."""
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
         self._hardware = Hardware(ownerComp, self._params)
-        self.Map = Mapping(ownerComp, self.Bind, lambda: self._hardware.session.holds)
+        targets = ParTargets(ownerComp)
+        self.Map = Mapping(ParStore(ownerComp), targets, NetworkOwners(ownerComp, targets), self.Bind,
+                           lambda: self._hardware.session.holds)
         # The layer shown at the last bind, and whether the Shift bindings were live.
         self._lens = (1, False)
         # The pars of the targets of held buttons: a release writes there, also once the map dropped the target.
-        self._pressed: dict[str, Par] = {}
-        self.Edits = Edits(ownerComp, self.Map)
-        self.Groups = Groups(ownerComp, self.Map)
+        self._pressed: dict[str, object] = {}
+        self.Edits = Edits(self.Map)
+        self.Groups = Groups(self.Map)
         self.Pages = Pages(self.Map)
         self.Pins = Pins(self.Map, self.Groups)
-        self.Presets = Presets(ownerComp, self.Map, self.Apply, self.Flush)
-        self.Undo = Undo(ownerComp, self.Map, self.Presets.settle, self._send)
+        self.Presets = Presets(self.Map, FolderFiles(lambda: presetFolder(ownerComp)), self.Apply, self.Flush)
+        self.Undo = Undo(self.Map, UndoStack(ownerComp, self), self.Presets.settle, self._send)
         self.Clipboard = Clipboard(self.Map)
-        self._joins = Joins(ownerComp, self.Map)
+        self._joins = Joins(self.Map)
 
     def Bind(self) -> None:
         """Makes the page of `Page` live on the layer shown: session bindings, control pars, then a flush. Fills
         `table_bindings`."""
-        known = self._pressed | self.Map.targets
+        known = self._pressed | self.Map.found
         self._pressed = {name: known[name] for name in self._hardware.session.down() if name in known}
         paged, page = self.Map.paged(), self.Map.page()
+        self._report()
         self._lens = (self.Map.layer(), self.Map.shifted())
         self.Presets.bound()
         fill(self.ownerComp.opex("table_bindings").asType(td.tableDAT), bindingCells(paged))
         self._hardware.session.bind(paged[page - 1])
-        bindControls(self.ownerComp, self._hardware.controls, paged[page - 1], self.Map.targets)
+        bindControls(self.ownerComp, self._hardware.controls, paged[page - 1], cast("dict[str, Par]", self.Map.found))
         self._show()
+
+    def _report(self) -> None:
+        """Watches the owners of the targets (`opexec_targets`); fills `Unbound` and `Followedoperator`."""
+        mapping, pars = self.Map, self.ownerComp.par
+        owners = " ".join(sorted({cast("Par", par).owner.path for par in mapping.found.values()}))
+        setIfChanged(self.ownerComp.opex("opexec_targets").asType(td.opexecuteDAT).par.op, "val", owners)
+        setIfChanged(pars.Unbound, "val", " ".join(missing(mapping.all, mapping.params, mapping.controls)))
+        setIfChanged(pars.Followedoperator, "val", " ".join(group.key for group in mapping.followed.groups()))
 
     def Receive(self, message: Message) -> None:
         """One device message (`midiin`): a report that changes readiness binds again; input applies while ready."""
@@ -76,13 +98,13 @@ class Binder(LittleExt):
         """The one write entry: values in par units to the targets of the current map, actions through `Undo.commit`
         (`docs/values.md`). No undo step for the values and the layer steps; works without a device. Returns the
         targets skipped."""
-        skipped = applied(results, self._pressed | self.Map.targets, self._act)
+        skipped = applied(results, self._pressed | self.Map.found, self.Map.targets, self._act)
         self.Flush()
         return skipped
 
     def Poll(self) -> None:
         """A tick of `lfo_poll`: follows the selection, binds a changed operator, joins new pars, flushes stale marks."""
-        self.Map.poll()
+        self.Map.poll(self.ownerComp.opex("panel").par.Selected.eval().split())
         self.Undo.commit(self._joins.check())
         if self.Presets.marks.stale():
             self.Flush()
@@ -121,4 +143,4 @@ class Binder(LittleExt):
         getattr(self.ownerComp.opex("panel").ext, "PanelExt").Send()
 
     def _read(self, target: str) -> float:
-        return read(self.Map.targets[target])
+        return self.Map.targets.read(self.Map.found[target])

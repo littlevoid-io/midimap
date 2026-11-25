@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.plans import refused
+from littlelib.midi.mapper.core.plans import refused
 from littlelib.midi.mapper.core.rows import pinned
 from littlelib.midi.mapper.panel.notes import PINNED
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.plans import Plan
+    from littlelib.midi.mapper.core.plans import Plan
     from littlelib.midi.mapper.core.protocol import Act, Update
     from littlelib.midi.mapper.mapper import MapperExt
 

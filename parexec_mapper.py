@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from littlelib.midi.mapper.comp.files import collapse
 from littlelib.midi.mapper.comp.pagepars import LED_PARS
 from littlelib.midi.mapper.comp.pars import CONTROLS_PAGE
 from littlelib.midi.mapper.core.actions import ACTION_PARS
@@ -38,7 +39,7 @@ def onValueChange(par: Par, prev) -> None:
     elif par.name in LED_PARS.values():
         mapper.Relight()
     elif par.name == "Mapfile":
-        mapper.Map.collapse()
+        collapse(par)
     elif par.name == "Preset":
         mapper.Undo.commit(mapper.Presets.pick(par.eval()))
     elif par.name in SHOWN:
@@ -54,7 +55,7 @@ def _show(par: Par, mapper: MapperExt) -> None:
     state."""
     panel = requireExtension(par.owner.opex("panel"), PanelExt)
     if par.name == "Presetfolder":
-        mapper.Presets.start()
+        mapper.StartPresets()
     elif par.name == "Changemarks":
         mapper.Flush()
     elif par.name == "Layer":

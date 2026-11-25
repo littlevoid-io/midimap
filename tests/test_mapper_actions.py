@@ -1,4 +1,4 @@
-"""The actions of page `Actions`: their pars, names and lights; on stand-ins for the TD objects (`preset_world.py`)
+"""The actions of page `Actions`: their pars, names and lights; on the ports in memory (`preset_world.py`)
 `preset.new`, `preset.save` and `preset.reset` through `Presets.act`, and a drop of an action par of the mapper."""
 from __future__ import annotations
 
@@ -14,16 +14,17 @@ from littlelib.midi.mapper.core.lights import Light
 from littlelib.midi.mapper.core.marks import lighted
 from littlelib.midi.mapper.core.names import RESERVED
 from littlelib.midi.mapper.core.params import action
+from littlelib.midi.mapper.core.registry import Owner, Parameter
 from littlelib.midi.mapper.core.rows import Row, parseMap
 from littlelib.midi.mapper.panel.drags import Drags
 from littlelib.midi.mapper.panel.drops import Dropped, planned
 from littlelib.midi.mapper.panel.notes import BUTTONS, MAPPER_PARS, PERFORM
 from mapper_helpers import lcxl3
-from preset_world import World, built
-from stand_ins import Operator, Parameter, Value
+from preset_world import World
+from stand_ins import Value
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.plans import Plan
+    from littlelib.midi.mapper.core.plans import Plan
     from littlelib.midi.mapper.core.protocol import Drop
     from littlelib.midi.mapper.mapper import MapperExt
 
@@ -31,21 +32,29 @@ ROWS = [Row("k1", "noise1:Amp"), Row("k2", "noise1:Seed")]
 
 
 @pytest.fixture
-def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> World:
-    world = built(tmp_path, monkeypatch, ROWS)
+def world(tmp_path: Path) -> World:
+    world = World(tmp_path, ROWS)
     world.write("intro", ROWS, {"noise1:Amp": "0.2", "noise1:Seed": "1"})
     return world
 
 
-def dropping(world: World, name: str, control: str, owner: Operator | None = None, mode: str = "edit") -> Plan | None:
+class Mapper(Owner):
+    """The mapper COMP as the owner of some of its pars, with the `Panelmode` the panel reads."""
+
+    def __init__(self, mode: str):
+        super().__init__("mapper", {"Presetnext": 0.0, "Presetsave": 0.0, "Page": 1.0}, inside=True)
+        self.par = SimpleNamespace(Panelmode=Value(mode))
+
+
+def dropping(world: World, name: str, control: str, owner: Owner | None = None, mode: str = "edit") -> Plan | None:
     """The plan of a drop of the par `name` of `owner` (default: the mapper) on `control` of page 1, in `mode`."""
     world.map.load(lcxl3())
-    world.mapper.par.Panelmode = Value(mode)
-    edits = Edits(cast("COMP", world.mapper), world.map)
-    mapper = SimpleNamespace(ownerComp=world.mapper, Map=world.map, Edits=edits)
-    par = Parameter(owner or world.mapper, name, 0.0)
+    comp = Mapper(mode)
+    world.registry.owners.append(comp)
+    mapper = SimpleNamespace(ownerComp=comp, Map=world.map, Edits=Edits(world.map))
     drop: Drop = {"type": "drop", "control": control, "insert": False}
-    return planned(cast("MapperExt", mapper), drop, Dropped(cast("list[Par]", [par]), []), [])
+    dropped = Dropped(cast("list[Par]", [(owner or comp).pars[name]]), [])
+    return planned(cast("MapperExt", mapper), drop, dropped, [])
 
 
 def test_new_save_and_reset_are_actions_with_pars_and_reserved_names() -> None:
@@ -69,9 +78,9 @@ def test_save_and_reset_buttons_light_while_the_mapper_differs() -> None:
 
 
 def test_new_saves_the_mapper_as_a_preset_that_becomes_current(world: World) -> None:
-    world.noise.par.Amp.val = 0.3
+    world.noise.pars["Amp"].value = 0.3
     assert world.presets.act("preset.new") is None
-    assert (world.presets.current, world.mapper.par.Preset.val, world.presets.names) == ("preset01", "preset01",
+    assert (world.presets.current, world.store.preset, world.presets.names) == ("preset01", "preset01",
                                                                                          ["intro", "preset01"])
     assert "noise1:Amp\t0.3\n" in world.text("preset01.values.tsv")
     assert "noise1:Amp\t0.3\n" in world.text("_live.values.tsv")
@@ -81,7 +90,7 @@ def test_save_writes_the_current_preset_and_does_nothing_in_the_live_state(world
     assert world.presets.act("preset.save") is None
     assert sorted(file.name for file in world.folder.iterdir()) == ["intro.map.tsv", "intro.values.tsv"]
     world.undo.commit(world.presets.recall("intro"))
-    world.noise.par.Amp.val = 0.6
+    world.noise.pars["Amp"].value = 0.6
     assert world.presets.act("preset.save") is None
     assert "noise1:Amp\t0.6\n" in world.text("intro.values.tsv")
 
@@ -89,11 +98,11 @@ def test_save_writes_the_current_preset_and_does_nothing_in_the_live_state(world
 def test_reset_recalls_the_current_preset_as_one_undo_step(world: World) -> None:
     assert world.presets.act("preset.reset") is None
     world.undo.commit(world.presets.recall("intro"))
-    world.noise.par.Amp.val = 0.6
+    world.noise.pars["Amp"].value = 0.6
     world.undo.commit(world.presets.act("preset.reset"))
-    assert (world.noise.par.Amp.val, world.presets.current) == (0.2, "intro")
-    world.steps.undo()
-    assert world.noise.par.Amp.val == 0.6
+    assert (world.noise.pars["Amp"].value, world.presets.current) == (0.2, "intro")
+    world.history.undo()
+    assert world.noise.pars["Amp"].value == 0.6
 
 
 def test_a_dropped_action_par_binds_its_action_on_a_button(world: World) -> None:
@@ -124,10 +133,11 @@ def test_a_drop_in_perform_is_refused_with_a_note(world: World, name: str, contr
 
 def test_a_drag_of_pars_marks_an_insert_unless_its_drop_is_refused(world: World) -> None:
     sent: list[dict[str, object]] = []
+    comp = Mapper("edit")
     drags = Drags(lambda message: sent.append(dict(message)), lambda: cast("MapperExt", SimpleNamespace(
-        ownerComp=world.mapper)))
-    for owner, mode in ((world.geo, "edit"), (world.mapper, "edit"), (world.geo, "perform")):
-        world.mapper.par.Panelmode = Value(mode)
-        drags.hovered = Dropped(cast("list[Par]", [Parameter(owner, "Tx", 0.0)]), [])
+        ownerComp=comp)))
+    for owner, mode in ((world.geo, "edit"), (comp, "edit"), (world.geo, "perform")):
+        comp.par.Panelmode = Value(mode)
+        drags.hovered = Dropped(cast("list[Par]", [Parameter(owner, "Tx")]), [])
         drags.point(0.5, 0.5)
     assert [message["insert"] for message in sent] == [True, False, False]

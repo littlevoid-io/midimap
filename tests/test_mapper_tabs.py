@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections import Counter
 from typing import Literal
 
-from littlelib.midi.mapper.comp.plans import Plan
 from littlelib.midi.mapper.core.automap import Group, gathered, lay
 from littlelib.midi.mapper.core.owners import driven
 from littlelib.midi.mapper.core.params import Param
+from littlelib.midi.mapper.core.plans import Plan
 from littlelib.midi.mapper.core.protocol import Target
 from littlelib.midi.mapper.core.rows import Row
 from littlelib.midi.mapper.panel.sorts import alters

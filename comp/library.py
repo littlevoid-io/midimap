@@ -5,19 +5,14 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.files import (
-    movePreset,
-    parsedPreset,
-    readPreset,
-    writePreset,
-)
 from littlelib.midi.mapper.comp.folder import Folder
 from littlelib.midi.mapper.comp.marks import Marks
 from littlelib.midi.mapper.core.names import LIVE, copyName, freeName, nameNote
-from littlelib.utils.params.params import setIfChanged
+from littlelib.midi.mapper.core.texts import parsedPreset
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.core.mapping import Mapping
+    from littlelib.midi.mapper.core.ports import Files
     from littlelib.midi.mapper.core.rows import Row
 
 # The preset fields of the `state` message: `presets`, `preset`, `differs`, `note`.
@@ -29,10 +24,10 @@ class Library(Folder):
     current preset's files are read into memory at start, recall, new and save; `marks` compares the mapper with
     them. The files of the live state (stem `LIVE`) are written when the mapper leaves it and on a project save."""
 
-    def __init__(self, ownerComp: COMP, mapping: Mapping, flush: Callable[[], None]):
-        super().__init__(ownerComp, mapping)
+    def __init__(self, mapping: Mapping, files: Files, flush: Callable[[], None]):
+        super().__init__(mapping, files)
         self._flush = flush
-        self.marks = Marks(ownerComp, mapping)
+        self.marks = Marks(mapping)
         self.current = ""
         self._values: dict[str, str] = {}
         # The preset fields of the last `state` message (`panel/presets.py`); None before the first.
@@ -66,9 +61,8 @@ class Library(Folder):
         if name not in self.names:
             self.note = f"No preset {name}"
             return
-        folder, self.note = self.path(), ""
-        self._attempt(f"Preset {name} not copied", writePreset, folder, copyName(name, self.taken),
-                      readPreset(folder, name))
+        self.note = ""
+        self._attempt(f"Preset {name} not copied", self._files.write, copyName(name, self.taken), self._files.read(name))
         self.scan()
 
     def save(self) -> None:
@@ -94,8 +88,7 @@ class Library(Folder):
         if not self.current:
             return
         self.note = self.nameNote(name)
-        if not self.note and self._attempt(f"Preset {self.current} not renamed", movePreset, self.path(), self.current,
-                                           name):
+        if not self.note and self._attempt(f"Preset {self.current} not renamed", self._files.move, self.current, name):
             self._choose(name)
 
     def _keep(self, name: str, stored: dict[str, str]) -> None:
@@ -112,7 +105,7 @@ class Library(Folder):
         self._values = {}
         if self.current:
             try:
-                rows, self._values = parsedPreset(self.path(), name)
+                rows, self._values = parsedPreset(self._files, name)
             except (OSError, ValueError) as error:
                 self.note = f"Preset {name}: {error}"
         self.marks.set(self.current, rows, self._values)
@@ -120,5 +113,5 @@ class Library(Folder):
     def _choose(self, name: str) -> None:
         """`_load`; `Preset` shows the current preset, the state table its marks."""
         self._load(name)
-        setIfChanged(self._comp.par.Preset, "val", self.current)
+        self._map.store.preset = self.current
         self._flush()

@@ -3,7 +3,7 @@ the device changes that close them."""
 from __future__ import annotations
 
 import littlelib.td as td
-from littlelib.midi.mapper.comp.targets import fill
+from littlelib.midi.mapper.comp.tables import fill
 
 DEVICE_HEADER = ("id", "indevice", "outdevice", "definition", "channel")
 

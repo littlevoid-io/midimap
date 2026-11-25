@@ -1,6 +1,7 @@
 """The ports of the mapper (`docs/ports.md`): what `core` needs of the host it runs in, TouchDesigner or a browser. A
-handle of a target or of an operator is opaque to `core`: it only passes back what a port returned. Handles are never
-tested for truth or compared by value: a par of TouchDesigner is truthy and equal by its value."""
+handle of a target or of an operator is opaque to `core`: it only passes back what a port returned. A target handle is
+never tested for truth or compared: a par of TouchDesigner is truthy and equal by its value. Operator handles are equal
+when they are the same operator."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
@@ -19,10 +20,25 @@ class Store(Protocol):
     """The state of the mapper the host keeps: the map table, the page shown (`Page`, not limited), the page count
     (`Pages`), the current layer (`Layer`, not limited), the current preset (`Preset`) and its toggles."""
 
-    page: int
-    pages: int
-    layer: int
-    preset: str
+    @property
+    def page(self) -> int: ...
+    @page.setter
+    def page(self, page: int) -> None: ...
+
+    @property
+    def pages(self) -> int: ...
+    @pages.setter
+    def pages(self, pages: int) -> None: ...
+
+    @property
+    def layer(self) -> int: ...
+    @layer.setter
+    def layer(self, layer: int) -> None: ...
+
+    @property
+    def preset(self) -> str: ...
+    @preset.setter
+    def preset(self, name: str) -> None: ...
 
     def cells(self) -> list[list[str]]:
         """The map table: a header and a line per row; empty for a new map."""

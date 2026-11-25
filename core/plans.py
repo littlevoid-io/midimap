@@ -1,4 +1,4 @@
-"""Plans: edits of the map of the `mapper` COMP that are not applied."""
+"""Plans: edits of the map that are not applied (`undo.py` applies one)."""
 from __future__ import annotations
 
 from collections import Counter
@@ -8,11 +8,11 @@ from littlelib.midi.mapper.core.pages import composed
 from littlelib.midi.mapper.core.preview import Live, changes
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.files import Texts
-    from littlelib.midi.mapper.comp.mapping import Mapping
-    from littlelib.midi.mapper.comp.rows import State
+    from littlelib.midi.mapper.core.mapping import Mapping
+    from littlelib.midi.mapper.core.ports import Texts
     from littlelib.midi.mapper.core.protocol import Change
     from littlelib.midi.mapper.core.rows import Row
+    from littlelib.midi.mapper.core.state import State
 
 
 class Plan(NamedTuple):

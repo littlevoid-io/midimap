@@ -1,17 +1,13 @@
-"""TouchDesigner side of map targets: finding a target's par, describing, reading and writing it, and binding the
-control pars of the `mapper` COMP to their targets."""
+"""TouchDesigner side of map targets (`Targets` of `core/ports.py`): finding a target's par below `Root` of the `mapper`
+COMP, naming, describing, reading and writing it. A handle is the `Par`. Their operators: `owners.py`."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Iterable
+from typing import cast
 
 import littlelib.td as td
-from littlelib.midi.mapper.comp.controls import bindExpression, controlPar
 from littlelib.midi.mapper.core.actions import PARAMETER
-from littlelib.midi.mapper.core.params import ACTION, Binding, Param
-from littlelib.utils.params.params import requirePar, setIfChanged
-
-if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.profile import Control
+from littlelib.midi.mapper.core.params import Param
 
 # Owner path of a target on the root COMP itself.
 ROOT = "."
@@ -91,53 +87,35 @@ def write(par: Par, value: float) -> bool:
     return True
 
 
-def bindControls(comp: COMP, controls: list[Control], bindings: list[Binding], targets: dict[str, Par]) -> None:
-    """Binds each control par of `comp` to the target of its first binding, so edits of the target reach the
-    Parameter Execute DAT of the controls. Unbound controls, actions and pulses become constant 0, without a bind
-    expression."""
-    first: dict[str, Binding] = {}
-    for binding in bindings:
-        first.setdefault(binding.control, binding)
-    for control in controls:
-        par = requirePar(comp, controlPar(control.name))
-        binding = first.get(control.name)
-        target = targets.get(binding.target) if binding is not None and binding.mode != ACTION else None
-        if binding is None or target is None or target.isPulse:
-            _release(par, control.name if binding is None else f"{control.name}: {binding.label}")
-        else:
-            _bind(par, binding, target, control.name)
+class ParTargets:
+    """`Targets` on the pars below `Root` (empty: the parent of the mapper)."""
 
+    def __init__(self, ownerComp: COMP):
+        self._comp = ownerComp
 
-def _bind(par: Par, binding: Binding, target: Par, control: str) -> None:
-    setIfChanged(par, "bindExpr", bindExpression(target.owner.id, target.owner.path, target.name))
-    setIfChanged(par, "mode", td.ParMode.BIND)
-    setIfChanged(par, "label", f"{control}: {binding.label}")
-    setIfChanged(par, "normMin", min(binding.low, binding.high))
-    setIfChanged(par, "normMax", max(binding.low, binding.high))
+    def root(self) -> COMP:
+        root = self._comp.par.Root.eval()
+        return (self._comp.parent() if root is None else root).asType(td.COMP)
 
+    def find(self, names: Iterable[str]) -> dict[str, object]:
+        root = self.root()
+        return {name: par for name in names if (par := find(root, name)) is not None}
 
-def _release(par: Par, label: str) -> None:
-    setIfChanged(par, "mode", td.ParMode.CONSTANT)
-    setIfChanged(par, "bindExpr", "")
-    setIfChanged(par, "val", 0.0)
-    setIfChanged(par, "label", label)
+    def valid(self, handle: object) -> bool:
+        return cast("Par", handle).valid
 
+    def names(self, handles: Iterable[object]) -> list[str | None]:
+        root, pars = self.root(), [cast("Par", handle) for handle in handles]
+        return [address(root, par) if par.valid else None for par in pars]
 
-def cells(table: DAT) -> list[list[str]]:
-    return [[cell.val for cell in row] for row in table.rows()]
+    def describe(self, name: str, handle: object) -> Param | None:
+        return describe(name, cast("Par", handle))
 
+    def read(self, handle: object) -> float:
+        return read(cast("Par", handle))
 
-def fill(table: tableDAT, rows: list[list[str]]) -> bool:
-    """Writes `rows` into a table when they differ: the changed rows, or the whole table when its shape changed.
-    True when written."""
-    current = cells(table)
-    if current == rows:
-        return False
-    if [len(row) for row in current] != [len(row) for row in rows]:
-        table.clear()
-        table.appendRows(rows)
-        return True
-    for index, row in enumerate(rows):
-        if current[index] != row:
-            table.replaceRow(index, row)
-    return True
+    def write(self, handle: object, value: float) -> bool:
+        return write(cast("Par", handle), value)
+
+    def writable(self, handle: object) -> bool:
+        return writable(cast("Par", handle))

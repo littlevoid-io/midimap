@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 import littlelib.td as td
 import TDFunctions as tdf
-from littlelib.midi.mapper.comp.targets import cells
+from littlelib.midi.mapper.comp.tables import cells
 from littlelib.midi.mapper.core.snapshot import bound, snapshot
 from littlelib.midi.mapper.mapper import MapperExt
 from littlelib.midi.mapper.panel.access import answer, keyed, respond, socketKey

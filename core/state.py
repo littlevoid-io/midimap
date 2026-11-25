@@ -1,21 +1,19 @@
-"""The state of the map of the `mapper` COMP: the rows of `table_map` and the auto group, the page shown, and the
-current and the shown layer. Binding them: `mapping.py`."""
+"""The state of the map on a `Store` (`docs/ports.md`): its rows and the auto group, the page shown, and the current
+and the shown layer. Binding them: `mapping.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-import littlelib.td as td
-from littlelib.midi.mapper.comp.followed import Followed, Saved
-from littlelib.midi.mapper.comp.targets import cells, fill
 from littlelib.midi.mapper.core.defaults import defaults
+from littlelib.midi.mapper.core.followed import Followed, Saved
 from littlelib.midi.mapper.core.layers import joined, layerCount, stepped, within
 from littlelib.midi.mapper.core.pages import pageCount
 from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
-from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.holds import Holds
+    from littlelib.midi.mapper.core.ports import Owners, Store
     from littlelib.midi.mapper.core.profile import Control
 
 # The rows of the map and the auto group: what an edit changes and an undo brings back.
@@ -23,21 +21,21 @@ State = tuple[list[Row], Saved]
 
 
 class Rows:
-    """`all` are the rows of `table_map`, read back after each write: an edit writes them and binds at once
-    (`changed`), and `datexec_tables` then finds the table `unchanged`. An edit sees `rows` and `auto`: those of the
-    layer shown (`docs/layers.md`)."""
+    """`all` are the rows of the map table, read back after each write: an edit writes them and binds at once
+    (`changed`), and a load then finds the table `unchanged`. An edit sees `rows` and `auto`: those of the layer
+    shown (`docs/layers.md`)."""
 
-    def __init__(self, ownerComp: COMP, changed: Callable[[], None], holds: Callable[[], Holds]):
+    def __init__(self, store: Store, owners: Owners, changed: Callable[[], None], holds: Callable[[], Holds]):
         """`holds`: the layer holds of the device session (`Session.holds`)."""
-        self._comp = ownerComp
+        self.store = store
         self._changed = changed
         self._holds = holds
         # Every row of the map, of every layer.
         self.all: list[Row] = []
         # The auto group, on the base layer.
-        self.followed = Followed(ownerComp)
+        self.followed = Followed(owners)
         # The auto group an edit on another layer sees: none.
-        self._none = Followed(ownerComp)
+        self._none = Followed(owners)
         self.controls: list[Control] = []
 
     @property
@@ -65,35 +63,34 @@ class Rows:
 
     def current(self) -> int:
         """`Layer`, from 1: a pick on the panel and a layer step set it."""
-        return max(int(self._comp.par.Layer.eval()), 1)
+        return max(self.store.layer, 1)
 
     def pick(self, layer: int) -> None:
         """A pick on the panel: `layer` is current and shown at once, also while a hold is held (`Holds.pick`)."""
         self._holds().pick()
-        setIfChanged(self._comp.par.Layer, "val", layer)
+        self.store.layer = layer
 
     def step(self, step: int) -> None:
         """A layer step (`layer.next`, `layer.previous`): the current layer moves, from 1 to the new layer after the
         last one."""
-        setIfChanged(self._comp.par.Layer, "val", stepped(self.current(), step, self.layers()))
+        self.store.layer = stepped(self.current(), step, self.layers())
 
     def layers(self) -> int:
         return layerCount(self.all)
 
     def load(self, controls: list[Control]) -> None:
-        """Reads `table_map`; raises ValueError on an invalid table. An empty table (a new map: no header either) gets
-        the default rows of the profile first."""
-        table = self._table()
-        if not table.numRows:
-            fill(table, toCells(defaults(controls)))
-        self.all = parseMap(cells(table))
+        """Reads the map table; raises ValueError on an invalid table. An empty table (a new map: no header either)
+        gets the default rows of the profile first."""
+        if not self.store.cells():
+            self.store.fill(toCells(defaults(controls)))
+        self.all = parseMap(self.store.cells())
         self.controls = controls
 
     def unchanged(self) -> bool:
-        """True when `table_map` holds `rows`: what an edit wrote and bound."""
-        table = self._table()
+        """True when the map table holds `all`: what an edit wrote and bound."""
+        cells = self.store.cells()
         try:
-            return bool(table.numRows) and parseMap(cells(table)) == self.all
+            return bool(cells) and parseMap(cells) == self.all
         except ValueError:
             return False
 
@@ -101,31 +98,21 @@ class Rows:
         return list(self.all), self.followed.save()
 
     def apply(self, state: State) -> None:
-        """Makes `state` the map and binds it. Nothing happens on a map that is not `live` (an old undo step)."""
-        if not self.live():
-            return
+        """Makes `state` the map and binds it."""
         rows, saved = state
         self.followed.restore(saved)
         if rows != self.all:
             self._write(rows)
         self._changed()
 
-    def live(self) -> bool:
-        """False on a map whose extension was replaced."""
-        return any(getattr(extension, "Map", None) is self for extension in self._comp.extensions)
-
     def pages(self) -> int:
         return pageCount(self.all + [row for group in self.followed.groups() for row in group.rows])
 
     def page(self) -> int:
         """`Page`, from 1 to the empty page after the last one."""
-        return min(max(int(self._comp.par.Page.eval()), 1), self.pages() + 1)
+        return min(max(self.store.page, 1), self.pages() + 1)
 
     def _write(self, rows: list[Row]) -> None:
-        """Writes `rows` (every layer) to `table_map` and reads them back."""
-        table = self._table()
-        fill(table, toCells(rows))
-        self.all = parseMap(cells(table))
-
-    def _table(self) -> tableDAT:
-        return self._comp.opex("table_map").asType(td.tableDAT)
+        """Writes `rows` (every layer) to the map table and reads them back."""
+        self.store.fill(toCells(rows))
+        self.all = parseMap(self.store.cells())

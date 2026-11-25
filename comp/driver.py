@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import littlelib.td as td
-from littlelib.midi.mapper.comp.targets import cells
+from littlelib.midi.mapper.comp.tables import cells
 from littlelib.midi.mapper.drivers.catalog import DRIVERS
 from littlelib.midi.mapper.drivers.generic import Generic
 from littlelib.midi.mapper.drivers.settings import ABSOLUTE, Settings, parseSettings

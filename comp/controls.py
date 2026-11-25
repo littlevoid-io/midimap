@@ -1,12 +1,16 @@
-"""Page `Controls` of the `mapper` COMP: one par per control of the profile, in sections by kind and row."""
+"""Page `Controls` of the `mapper` COMP: one par per control of the profile, in sections by kind and row, each bound to
+the target of its binding."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import littlelib.td as td
 from littlelib.midi.mapper.comp.pars import CONTROLS_PAGE, sortMapperPages
-from littlelib.utils.params.params import sortPage
+from littlelib.midi.mapper.core.params import ACTION
+from littlelib.utils.params.params import requirePar, setIfChanged, sortPage
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.params import Binding
     from littlelib.midi.mapper.core.profile import Control
     from littlelib.utils.params.params import ParamManager
 
@@ -76,3 +80,35 @@ def controlLayout(controls: list[Control]) -> Layout:
         layout[controlPar(control.name)] = (None, previous is not None and section(previous) != section(control))
         previous = control
     return layout
+
+
+def bindControls(comp: COMP, controls: list[Control], bindings: list[Binding], targets: dict[str, Par]) -> None:
+    """Binds each control par of `comp` to the target of its first binding, so edits of the target reach the
+    Parameter Execute DAT of the controls. Unbound controls, actions and pulses become constant 0, without a bind
+    expression."""
+    first: dict[str, Binding] = {}
+    for binding in bindings:
+        first.setdefault(binding.control, binding)
+    for control in controls:
+        par = requirePar(comp, controlPar(control.name))
+        binding = first.get(control.name)
+        target = targets.get(binding.target) if binding is not None and binding.mode != ACTION else None
+        if binding is None or target is None or target.isPulse:
+            _release(par, control.name if binding is None else f"{control.name}: {binding.label}")
+        else:
+            _bind(par, binding, target, control.name)
+
+
+def _bind(par: Par, binding: Binding, target: Par, control: str) -> None:
+    setIfChanged(par, "bindExpr", bindExpression(target.owner.id, target.owner.path, target.name))
+    setIfChanged(par, "mode", td.ParMode.BIND)
+    setIfChanged(par, "label", f"{control}: {binding.label}")
+    setIfChanged(par, "normMin", min(binding.low, binding.high))
+    setIfChanged(par, "normMax", max(binding.low, binding.high))
+
+
+def _release(par: Par, label: str) -> None:
+    setIfChanged(par, "mode", td.ParMode.CONSTANT)
+    setIfChanged(par, "bindExpr", "")
+    setIfChanged(par, "val", 0.0)
+    setIfChanged(par, "label", label)

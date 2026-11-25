@@ -4,23 +4,16 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.followed import offered
-from littlelib.midi.mapper.comp.plans import Plan, plan
-from littlelib.midi.mapper.comp.targets import (
-    address,
-    describe,
-    dialogOrder,
-    find,
-    ownerPath,
-    within,
-)
 from littlelib.midi.mapper.core.automap import Group, gathered, settled
 from littlelib.midi.mapper.core.colors import loosened, tinted
 from littlelib.midi.mapper.core.edit import colored, grouped
 from littlelib.midi.mapper.core.pages import shown
+from littlelib.midi.mapper.core.plans import Plan, plan
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.mapping import Mapping
+    from collections.abc import Sequence
+
+    from littlelib.midi.mapper.core.mapping import Mapping
     from littlelib.midi.mapper.core.params import Param
     from littlelib.midi.mapper.core.rows import Row
 
@@ -29,23 +22,23 @@ class Groups:
     """A group of the map is named by the `group` cell of its rows. The auto group lives in memory: `restart`,
     `resort` and `release`."""
 
-    def __init__(self, ownerComp: COMP, mapping: Mapping):
-        self._comp = ownerComp
+    def __init__(self, mapping: Mapping):
         self._map = mapping
 
-    def add(self, sources: list[OP], start: str = "") -> Plan:
-        """Writes the pars each of `sources` offers (`offered`) to the map from `start` on, as a group named by the
-        owner path of the operator, in the order of its pars. Rows the map has for these pars move there too. Rows of
-        the group without a color get the color of the group (`colors`). The content of the mapper is left out. With
-        no row of these groups on the page shown, the plan shows the first page they have."""
-        before, root, page = self._map.state(), self._map.root(), self._map.page()
+    def add(self, sources: Sequence[object], start: str = "") -> Plan:
+        """Writes the pars each of `sources` (`Owners` handles) offers to the map from `start` on, as a group named by
+        the owner path of the operator, in the order of its pars. Rows the map has for these pars move there too. Rows
+        of the group without a color get the color of the group (`colors`). The content of the mapper is left out.
+        With no row of these groups on the page shown, the plan shows the first page they have."""
+        before, page, owners = self._map.state(), self._map.page(), self._map.owners
+        keyed = [(key, source) for source in sources if (key := owners.key(source)) is not None]
         rows = self._map.rows
-        for source in sources:
-            pars = [] if within(self._comp, source) else offered(self._comp, source)
-            params = [param for par in pars if (param := describe(address(root, par), par)) is not None]
-            rows = settled(rows, Group(ownerPath(root, source), start, page), params, self._map.controls)
-            rows = self._tinted(rows, ownerPath(root, source), page)
-        names = {ownerPath(root, source) for source in sources}
+        for key, source in keyed:
+            offers = owners.offers(source).items()
+            params = [param for name, par in offers if (param := self._map.targets.describe(name, par)) is not None]
+            rows = settled(rows, Group(key, start, page), params, self._map.controls)
+            rows = self._tinted(rows, key, page)
+        names = {key for key, _ in keyed}
         pages = {row.page or page for row in rows if row.group in names}
         return plan(self._map, "Map operator", before, rows, None if page in pages or not pages else min(pages))
 
@@ -118,8 +111,7 @@ class Groups:
 
     def params(self, name: str) -> list[Param]:
         """The parameters of the rows of the group `name` whose par is found, by owner, then in dialog order."""
-        root = self._map.root()
-        targets = {row.target for row in self._map.rows if row.group == name}
-        found = [(target, par) for target in targets if (par := find(root, target)) is not None]
-        found.sort(key=lambda item: dialogOrder(item[1]))
-        return [param for target, par in found if (param := describe(target, par)) is not None]
+        targets, owners = self._map.targets, self._map.owners
+        found = list(targets.find({row.target for row in self._map.rows if row.group == name}).items())
+        found.sort(key=lambda item: owners.order(item[1]))
+        return [param for target, par in found if (param := targets.describe(target, par)) is not None]

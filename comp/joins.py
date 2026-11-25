@@ -3,14 +3,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.followed import offered
-from littlelib.midi.mapper.comp.plans import Plan, plan
-from littlelib.midi.mapper.comp.targets import ROOT, address, describe, within
 from littlelib.midi.mapper.core.actions import PARAMETER
 from littlelib.midi.mapper.core.joins import Known, Source, grown
+from littlelib.midi.mapper.core.plans import Plan, plan
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.mapping import Mapping
+    from littlelib.midi.mapper.core.mapping import Mapping
 
 
 class Joins:
@@ -18,8 +16,7 @@ class Joins:
     when the operator did not have it at the check before (`core/joins.py`); a par cleared from the group by hand
     stays out. Checked 4 times a second: TouchDesigner has no event for a new par."""
 
-    def __init__(self, ownerComp: COMP, mapping: Mapping):
-        self._comp = ownerComp
+    def __init__(self, mapping: Mapping):
         self._map = mapping
         self._known: Known = {}
 
@@ -30,16 +27,16 @@ class Joins:
         rows, self._known = grown(self._map.rows, self._known, sources, self._map.controls, self._map.page())
         return None if rows == self._map.rows else plan(self._map, "Add parameter to group", before, rows)
 
-    def _source(self, source: OP) -> Source:
-        root = self._map.root()
-        offers = [param for par in offered(self._comp, source) if (param := describe(address(root, par), par)) is not None]
-        return Source(frozenset(address(root, par) for par in source.pars("*")), offers)
+    def _source(self, source: object) -> Source:
+        owners, targets = self._map.owners, self._map.targets
+        offers = [param for name, par in owners.offers(source).items() if (param := targets.describe(name, par)) is not None]
+        return Source(owners.present(source), offers)
 
-    def _sources(self) -> dict[str, OP]:
-        """The operators with a group, by its name. The content of the mapper is left out."""
-        root, owners = self._map.root(), dict[str, set[str]]()
+    def _sources(self) -> dict[str, object]:
+        """The operators with a group (`Owners` handles), by its name. The content of the mapper is left out."""
+        owners = dict[str, set[str]]()
         for row in self._map.rows:
             if row.group:
                 owners.setdefault(row.group, set()).add(row.target.rpartition(PARAMETER)[0])
-        found = {name: root if name == ROOT else root.op(name) for name, held in owners.items() if held == {name}}
-        return {name: source for name, source in found.items() if source is not None and not within(self._comp, source)}
+        found = {name: self._map.owners.owner(name) for name, held in owners.items() if held == {name}}
+        return {name: source for name, source in found.items() if source is not None}

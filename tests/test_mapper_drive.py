@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from typing import cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.comp.targets import read
+from littlelib.midi.mapper.comp.targets import ParTargets, read
 from littlelib.midi.mapper.comp.writes import applied
 from littlelib.midi.mapper.core.events import Input
 from littlelib.midi.mapper.core.params import ACTION
@@ -60,8 +60,8 @@ def test_page_drives_reach_the_target_pars(monkeypatch: pytest.MonkeyPatch) -> N
                   binding("pagedown", "page.next", ACTION), binding("trackright", "layer.next", ACTION)])
     actions: list[str] = []
     for control, value in (("s1", 0.7), ("b1", 1.0), ("b1", 0.0), ("k1", 0.4), ("pagedown", 1.0), ("trackright", 1.0)):
-        skipped = applied(session.drive(Input(control, value), lambda target: read(targets[target])), targets,
-                          actions.append)
+        skipped = applied(session.drive(Input(control, value), lambda target: read(targets[target])), dict(targets),
+                          ParTargets(cast("COMP", None)), actions.append)
         assert skipped == (["a:E"] if control == "k1" else [])
     assert (pars["a:X"].val, pars["a:On"].val, pars["a:E"].val) == (pytest.approx(0.7), True, 0.0)
     assert actions == ["page.next", "layer.next"]

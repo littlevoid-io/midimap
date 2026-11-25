@@ -11,10 +11,11 @@ from littlelib.midi.mapper.core.names import LIVE
 from littlelib.midi.mapper.core.presets import writes
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.mapping import Mapping
-    from littlelib.midi.mapper.comp.plans import Plan
-    from littlelib.midi.mapper.comp.rows import State
     from littlelib.midi.mapper.core.events import Result
+    from littlelib.midi.mapper.core.mapping import Mapping
+    from littlelib.midi.mapper.core.plans import Plan
+    from littlelib.midi.mapper.core.ports import Files
+    from littlelib.midi.mapper.core.state import State
 
 Apply = Callable[[list["Result"]], list[str]]
 
@@ -22,14 +23,12 @@ Apply = Callable[[list["Result"]], list[str]]
 class Recalls(Library):
     """`settle` applies a plan of `Presets` forward or back, for `Undo.commit`; `bound` follows a bind."""
 
-    def __init__(self, ownerComp: COMP, mapping: Mapping, apply: Apply, flush: Callable[[], None]):
-        super().__init__(ownerComp, mapping, flush)
+    def __init__(self, mapping: Mapping, files: Files, apply: Apply, flush: Callable[[], None]):
+        super().__init__(mapping, files, flush)
         self._apply = apply
 
     def settle(self, planned: Plan, forward: bool) -> None:
         """Applies a plan with values or a deleted preset, or its undo (`forward` False): files first, then values."""
-        if not self._map.live():
-            return
         if planned.removed is not None:
             self._drop(planned.removed, restore=not forward)
         if planned.values is None:
