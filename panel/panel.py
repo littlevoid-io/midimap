@@ -61,10 +61,13 @@ class PanelExt(LittleExt):
         self._params.ensureParameter(page, "Selected", "String", "", help=HELP["Selected"])
 
     def Serve(self, request: dict[str, Any], response: dict[str, Any]) -> dict[str, Any]:
-        """The HTTP response (`access.py`): the page (`text_page`, the file built from `web`) for a GET of `/` with the
-        key of the mapper, an error page with its status otherwise."""
-        page = self.ownerComp.opex("text_page").asType(textDAT).text
+        """The HTTP response (`access.py`): the page (`text_page`, the file built from `web`; the loading page while it
+        is built, `rebuild.py`) for a GET of `/` with the key of the mapper, an error page with its status otherwise."""
+        page = self._rebuild.loading.page() or self._page()
         return respond(response, answer(request, self._key(), page))
+
+    def _page(self) -> str:
+        return self.ownerComp.opex("text_page").asType(textDAT).text
 
     def _key(self) -> str | None:
         """The key a socket needs (`Panelkey` of the mapper); None while `Panelkeyrequired` is off."""
@@ -103,9 +106,11 @@ class PanelExt(LittleExt):
         render.sendKey(key, char=character, shift=shift)
 
     def Show(self) -> None:
-        """Opens the window of the panel where it was (`place.py`)."""
+        """Opens the window of the panel where it was (`place.py`). Without a built page it shows the loading page
+        while the page is built (`rebuild.py`)."""
         self.View.open()
+        self._rebuild.opened(bool(self._page()))
 
     def Rebuild(self) -> None:
         """Builds the page again and loads it into a new browser (`rebuild.py`)."""
-        self._rebuild.start()
+        self._rebuild.requested()
