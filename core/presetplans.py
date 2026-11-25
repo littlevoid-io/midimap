@@ -1,19 +1,19 @@
-"""Presets of the `mapper` COMP (`docs/presets.md`): recall, reset and delete as plans, device actions and the pick
-of `Preset`. Their application: `recalls.py`; the current preset and the file actions: `library.py`; the folder:
-`folder.py`."""
+"""Presets on the ports (`docs/presets.md`): recall, reset and delete as plans, device actions and the pick of
+`Preset`. Their application: `recalls.py`; the current preset and the file actions: `library.py`; the folder:
+`folder.py`; the file texts: `presets.py`, `texts.py`."""
 from __future__ import annotations
 
 from collections.abc import Iterable
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.recalls import Recalls
 from littlelib.midi.mapper.core.actions import presetName
 from littlelib.midi.mapper.core.captures import capture
 from littlelib.midi.mapper.core.display import LIVE as LIVE_LABEL
 from littlelib.midi.mapper.core.names import LIVE, stepped
 from littlelib.midi.mapper.core.pages import pageCount
 from littlelib.midi.mapper.core.plans import Plan
+from littlelib.midi.mapper.core.recalls import Recalls
 from littlelib.midi.mapper.core.texts import parsedPreset
 
 if TYPE_CHECKING:

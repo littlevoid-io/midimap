@@ -1,5 +1,5 @@
-"""The preset folder of the `mapper` COMP (`docs/presets.md`) on the `Files` port: its listing, the files written
-from the mapper, the live state's files, deleted files and the rename pass. The current preset: `library.py`."""
+"""The preset folder on the `Files` port (`docs/presets.md`): its listing, the files written from the mapper, the live
+state's files, deleted files and the rename pass. The current preset: `library.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable

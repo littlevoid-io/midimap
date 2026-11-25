@@ -10,10 +10,10 @@ from littlelib.midi.mapper.core.events import Action, Result
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.comp.pages import Pages
-    from littlelib.midi.mapper.comp.presets import Presets
     from littlelib.midi.mapper.core.mapping import Mapping
     from littlelib.midi.mapper.core.plans import Plan
     from littlelib.midi.mapper.core.ports import Targets
+    from littlelib.midi.mapper.core.presetplans import Presets
 
 
 def applied(results: list[Result], found: dict[str, object], targets: Targets, act: Callable[[str], None]) -> list[str]:
