@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, cast
 import littlelib.td as td
 from littlelib.midi.mapper.comp.controls import bindControls
 from littlelib.midi.mapper.comp.tables import fill
+from littlelib.midi.mapper.core.messages import bindingsOf, stateOf
 from littlelib.midi.mapper.core.pages import missing
 from littlelib.utils.params.params import setIfChanged
 
@@ -17,13 +18,18 @@ if TYPE_CHECKING:
     from littlelib.midi.mapper.core.protocol import ToPage
     from littlelib.utils.weblink.link import WebLink
 
+BINDINGS, STATE = "table_bindings", "table_state"
+
 
 class CompSurface:
-    """`host` returns the host this COMP runs (`MapperExt.Host`)."""
+    """`host` returns the host this COMP runs (`MapperExt.Host`). A change of `table_bindings` or `table_state` tells
+    the pages (`panel/datexec_state.py`); the first fill of each by this host tells them also without a change: a page
+    welcomed before it got the empty tables of a new host."""
 
     def __init__(self, ownerComp: COMP, host: Callable[[], Host]):
         self._comp = ownerComp
         self._host = host
+        self._unfilled = {BINDINGS, STATE}
 
     def bound(self, pages: list[list[Binding]], page: int) -> None:
         """Watches the owners of the targets and fills `Unbound`, `Followedoperator` and `table_bindings`; the control
@@ -31,7 +37,8 @@ class CompSurface:
         host = self._host()
         found = cast("dict[str, Par]", host.map.found)
         self._report(host, found)
-        fill(self._comp.opex("table_bindings").asType(td.tableDAT), host.table)
+        if self._unchanged(BINDINGS, host.table):
+            self.send(bindingsOf(host))
         bindControls(self._comp, host.controls, pages[page - 1], found)
 
     def _report(self, host: Host, found: dict[str, Par]) -> None:
@@ -43,7 +50,14 @@ class CompSurface:
         setIfChanged(pars.Followedoperator, "val", " ".join(group.key for group in mapping.followed.groups()))
 
     def shown(self, cells: list[list[str]]) -> None:
-        fill(self._comp.opex("table_state").asType(td.tableDAT), cells)
+        if self._unchanged(STATE, cells):
+            self.send(stateOf(self._host()))
+
+    def _unchanged(self, name: str, cells: list[list[str]]) -> bool:
+        """Fills the table `name`; True when this first fill of it by this host left it as it was."""
+        first = name in self._unfilled
+        self._unfilled.discard(name)
+        return not fill(self._comp.opex(name).asType(td.tableDAT), cells) and first
 
     def send(self, message: ToPage) -> None:
         self._link().send(message)
