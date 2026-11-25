@@ -59,6 +59,7 @@ Page, in `web/`:
 
 - [Architecture](docs/architecture.md): layers, flows, data, constraints.
 - [Code map](docs/code.md).
+- [Ports](docs/ports.md): what `core` needs of its host, implementations, remaining files.
 - [Component](docs/component.md): pars, inputs, targets.
 - [Formats](docs/formats.md): profile, map, driver table.
 - [Device](docs/device.md): value math, start, reconnect, drivers.

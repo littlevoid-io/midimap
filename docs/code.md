@@ -35,6 +35,14 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `marks` | `differs`, `changedTargets`, `sameRows`, recall warnings (`missed`, `kept`, `warned`), `lighted` |
 | `names` | Preset names: `LIVE`, `listed`, `taken`, `nameNote`, `numberedName`, `freeName`, `copyName`, `stepped` |
 | `clipboard` | `Clip`, `copied`, `offsets`, `landing`, `landed`, `pasted`: copy and paste of rows |
+| `ports` | `Store`, `Targets`, `Owners`, `Files`, `History`: what `core` needs of its host ([ports.md](ports.md)) |
+| `memory`, `registry` | In-memory ports: `MemoryStore`, `MemoryFiles`, `MemoryHistory`; `Registry` (Targets, Owners) |
+| `state` | `Rows`, base of `Mapping`: map rows (`all`), rows of the layer shown (`rows`, `merged`), auto group, `state`, `apply`, `unchanged`, `page`, `current`, `layer`, `shifted`, `pick`, `step`, `layers` |
+| `mapping` | `Mapping(Rows)`: found targets (`found`), `retarget`, `moved`, `resolve`, `paged`, `poll` |
+| `followed` | `Followed`: the auto group of the operator `Owners.current` returns |
+| `plans` | `Plan`, `plan` (rows of the layer shown), `whole` (every row), `changed`; a plan can show a page |
+| `undo` | `Undo.commit`: a plan as a `History` step; after an undo or redo the state goes to the panel while unsent |
+| `texts` | Preset texts on `Files`: `parsedPreset`, `renamePreset`, `renamePresets` |
 
 ## drivers/ (no TouchDesigner)
 
@@ -53,30 +61,29 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `binder` | `Binder`, base of `MapperExt`: the parts; `Bind`, `Receive`, `Drive`, `Apply`, `Poll`, `Flush` |
 | `hardware` | `Hardware`: profile, page `Controls`, `Session`, `Device`; `read`, `take`, `decode`, `show` |
 | `help` | Help texts of the pars |
-| `rows` | `Rows`, base of `Mapping`: `table_map` rows (`all`) read back after a write, rows of the layer shown (`rows`, `merged`), auto group, `state`, `apply`, `unchanged`, `page`, `current`, `layer` (shown), `shifted`, `pick`, `step`, `layers` |
-| `mapping` | `Mapping(Rows)`: target pars, `retarget`, `moved`, `resolve`, `paged`, `poll` |
 | `edits` | `Edits`: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen`, `restore` as plans |
 | `groups` | `Groups`: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; auto group `restart`, `resort`, `release` |
-| `plans` | `Plan`, `plan` (rows of the layer shown), `whole` (every row), `changed`; a plan can show a page |
-| `undo` | `Undo.commit`: a plan as an undo step; after an undo or redo the state goes to the panel while unsent |
 | `pages` | `Pages`: `turn`, `move`, `remove`, `act` (`page.next`, `previous`, `first`, `last`) as plans |
 | `pins` | `Pins`: `bindings`, `group`; a refused pin is a plan with a `note` |
 | `clipboard` | `Clipboard`: the copy in memory; `paste` as a plan with values |
 | `joins` | `Joins`: new pars of operators with a group |
-| `followed` | `Followed`: the auto group, `offered` pars |
 | `device` | `Device`: start, readiness, `reconnect`, feedback |
 | `driver` | `Driver`: the driver of `Driver` or of `in_driver`; `settings`, `configure`, `relative`, `current` |
 | `ports` | `Ports`: `table_device`, whether the MIDI operators opened the ports |
-| `targets` | `find`, `address`, `describe`, `read`, `write`, `bindControls`, `fill` |
+| `targets` | `find`, `address`, `describe`, `read`, `write`; `ParTargets`: the Targets port |
+| `owners` | `NetworkOwners`: the Owners port; `offered` pars, `COMMON` |
+| `store` | `ParStore`: the Store port on `table_map`, `Page`, `Pages`, `Layer`, `Preset` and the toggles |
+| `tables` | `cells`, `fill` of a table DAT |
+| `undo` | `UndoStack`: the History port on the undo stack of TouchDesigner |
 | `writes` | `applied`: the write loop of `Apply`; returns the skipped targets. `acted`: an action's plan; a layer step has none |
 | `pars` | Page `Mapper`: sections, enable expressions; page `Actions` with `Actionshead`; `PAGES` order |
 | `panelpars` | Section `Panel` of page `Mapper` (`startPanel`), page `Panel`; `MODES` of `Panelmode`, `PANEL_URL` |
 | `pagepars` | Pages `Map` (`buildMap`) and `Device` (`buildDevice`); `LED_PARS` |
-| `controls` | Page `Controls`: one par per control, `controlPar`, `bindExpression`, `controlLayout`; `laidOut` skips a rebuild |
-| `files` | Preset files: `readPreset`, `writePreset` (atomic), `removePreset`, `movePreset`, `renamePreset`, `renamePresets` |
+| `controls` | Page `Controls`: one par per control, `controlPar`, `bindExpression`, `controlLayout`, `bindControls`; `laidOut` skips a rebuild |
+| `files` | `FolderFiles`: the Files port on the preset folder (atomic writes); `presetFolder`, `collapse` |
 | `captures` | `capture`: the values of found, writable, capturable targets |
 | `marks` | `Marks`: `changed` cells, `differs` (par `Changemarks`), `stale`, recall warnings, lit `preset.<name>` buttons |
-| `folder` | `Folder`: path, listing (`scan`), `keepLive`, file writes, deleted files, `retarget` |
+| `folder` | `Folder`: listing (`scan`), `keepLive`, file writes, deleted files, `retarget` |
 | `library` | `Library(Folder)`: current preset in memory, `create`, `duplicate`, `save`, `saveProject`, `rename`, `unsent` |
 | `recalls` | `Recalls(Library)`: `settle` applies a preset plan; `bound` |
 | `presets` | `Presets(Recalls)`: `recall`, `reset`, `revert`, `remove`, `act`, `pick` as plans |
