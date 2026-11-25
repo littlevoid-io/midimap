@@ -2,8 +2,6 @@
 and the shown layer of the mapper, layer steps without an undo step, and copy and paste on a layer."""
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 from littlelib.midi.mapper.comp.clipboard import EMPTY, Clipboard
 from littlelib.midi.mapper.comp.pages import Pages
@@ -46,8 +44,8 @@ def test_a_release_ends_the_hold_whatever_the_button_is_bound_to_now() -> None:
 
 
 @pytest.fixture
-def world(tmp_path: Path) -> World:
-    world = World(tmp_path, [AMP, SEED, BASE, SHIFTS])
+def world() -> World:
+    world = World([AMP, SEED, BASE, SHIFTS])
     world.map.controls = lcxl3()
     return world
 

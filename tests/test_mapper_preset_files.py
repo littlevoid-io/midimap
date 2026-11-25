@@ -1,11 +1,8 @@
 """The preset folder on the ports in memory (`preset_world.py`): file writes, new, save, rename, delete of
-another preset and its undo, the project save and the rename pass."""
+another preset and its undo, the project save, the rename pass and file errors."""
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.comp.files import readText, writeText
 from littlelib.midi.mapper.core.rows import Row
 from preset_world import World
 
@@ -14,15 +11,41 @@ MAP = "control\ttarget\tpage\tmode\tmin\tmax\tcurve\tlabel\tcolor\tgroup\tpin\tl
 
 
 @pytest.fixture
-def world(tmp_path: Path) -> World:
-    return World(tmp_path, ROWS)
+def world() -> World:
+    return World(ROWS)
 
 
-def test_a_text_is_written_through_a_temporary_file_only_when_it_changed(tmp_path: Path) -> None:
-    path = tmp_path / "a.tsv"
-    assert readText(path) is None
-    assert (writeText(path, "x\n"), writeText(path, "x\n"), readText(path)) == (True, False, "x\n")
-    assert [file.name for file in tmp_path.iterdir()] == ["a.tsv"]
+def refuse(*arguments: object) -> None:
+    raise OSError("disk full")
+
+
+def test_a_file_error_goes_to_the_note_and_the_current_preset_stays(world: World,
+                                                                     monkeypatch: pytest.MonkeyPatch) -> None:
+    world.write("intro", ROWS, {})
+    world.store.preset = "intro"
+    world.presets.start()
+    for method in ("write", "move", "remove"):
+        monkeypatch.setattr(world.files, method, refuse)
+    world.presets.save()
+    assert world.presets.note == "Preset intro not saved: disk full"
+    world.presets.rename("verse")
+    assert (world.presets.current, world.presets.note) == ("intro", "Preset intro not renamed: disk full")
+    world.presets.create()
+    assert (world.presets.current, world.presets.note) == ("intro", "Preset preset01 not saved: disk full")
+    world.presets.duplicate("intro")
+    assert (world.presets.names, world.presets.note) == (["intro"], "Preset intro not copied: disk full")
+
+
+def test_a_delete_that_fails_keeps_the_preset_and_a_recall_that_cannot_read_is_refused(
+        world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    world.write("intro", ROWS, {})
+    world.write("outro", ROWS, {})
+    monkeypatch.setattr(world.files, "remove", refuse)
+    world.undo.commit(world.presets.remove("intro"))
+    assert (world.presets.names, world.presets.note) == (["intro", "outro"], "Preset intro not deleted: disk full")
+    monkeypatch.setattr(world.files, "read", refuse)
+    assert world.presets.recall("outro") is None
+    assert (world.presets.current, world.presets.note) == ("", "Preset outro: disk full")
 
 
 def test_new_saves_the_mapper_as_the_first_free_preset(world: World) -> None:
@@ -62,12 +85,6 @@ def test_a_project_save_writes_the_current_preset(world: World) -> None:
     assert world.text("intro.values.tsv") == "target\tvalue\nnoise1:Amp\t0.75\nnoise1:Seed\t1\n"
 
 
-def test_an_empty_preset_folder_is_the_project_folder(world: World, tmp_path: Path) -> None:
-    world.presetfolder = ""
-    world.presets.saveProject()
-    assert (world.folder.exists(), (tmp_path / "_live.map.tsv").read_text(encoding="utf-8")) == (False, MAP)
-
-
 def test_rename_moves_both_files_and_refuses_a_taken_name(world: World) -> None:
     world.write("intro", ROWS, {})
     world.write("outro", ROWS, {})
@@ -78,7 +95,7 @@ def test_rename_moves_both_files_and_refuses_a_taken_name(world: World) -> None:
     world.presets.rename("verse")
     assert (world.presets.current, world.presets.names, world.store.preset) == ("verse", ["outro", "verse"],
                                                                                           "verse")
-    assert sorted(file.name for file in world.folder.iterdir())[-2:] == ["verse.map.tsv", "verse.values.tsv"]
+    assert world.listed()[-2:] == ["verse.map.tsv", "verse.values.tsv"]
 
 
 def test_delete_of_another_preset_is_one_undo_step_that_writes_both_files_back(world: World) -> None:

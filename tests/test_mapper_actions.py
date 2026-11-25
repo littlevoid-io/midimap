@@ -2,7 +2,6 @@
 `preset.new`, `preset.save` and `preset.reset` through `Presets.act`, and a drop of an action par of the mapper."""
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
@@ -32,8 +31,8 @@ ROWS = [Row("k1", "noise1:Amp"), Row("k2", "noise1:Seed")]
 
 
 @pytest.fixture
-def world(tmp_path: Path) -> World:
-    world = World(tmp_path, ROWS)
+def world() -> World:
+    world = World(ROWS)
     world.write("intro", ROWS, {"noise1:Amp": "0.2", "noise1:Seed": "1"})
     return world
 
@@ -88,7 +87,7 @@ def test_new_saves_the_mapper_as_a_preset_that_becomes_current(world: World) -> 
 
 def test_save_writes_the_current_preset_and_does_nothing_in_the_live_state(world: World) -> None:
     assert world.presets.act("preset.save") is None
-    assert sorted(file.name for file in world.folder.iterdir()) == ["intro.map.tsv", "intro.values.tsv"]
+    assert world.listed() == ["intro.map.tsv", "intro.values.tsv"]
     world.undo.commit(world.presets.recall("intro"))
     world.noise.pars["Amp"].value = 0.6
     assert world.presets.act("preset.save") is None

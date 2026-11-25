@@ -2,7 +2,6 @@
 its recall; delete back to it; duplicate; the `Preset` menu; the `Changemarks` toggle; and the state the page gets."""
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
@@ -24,8 +23,8 @@ FIRST = [State("k1", "Amp", "", 0.2, "ffffff", "", "noise1:Amp", light=Light("fl
 
 
 @pytest.fixture
-def world(tmp_path: Path) -> World:
-    world = World(tmp_path, ROWS)
+def world() -> World:
+    world = World(ROWS)
     world.write("intro", INTRO, {"noise1:Amp": "0.2", "geo1:Tx": "0.7"})
     return world
 
@@ -58,7 +57,7 @@ def test_the_live_state_has_no_marks_nothing_to_save_or_reset(world: World) -> N
     world.presets.marks.lit(FIRST)
     assert (world.presets.marks.differs, world.presets.reset(), world.presets.pick("")) == (False, None, None)
     world.presets.save()
-    assert sorted(file.name for file in world.folder.iterdir()) == ["intro.map.tsv", "intro.values.tsv"]
+    assert world.listed() == ["intro.map.tsv", "intro.values.tsv"]
 
 
 def test_deleting_the_current_preset_returns_to_the_live_state_in_one_undo_step(world: World) -> None:
@@ -66,7 +65,7 @@ def test_deleting_the_current_preset_returns_to_the_live_state_in_one_undo_step(
     world.noise.pars["Amp"].value = 0.6
     world.undo.commit(world.presets.remove("intro"))
     assert (world.map.rows, amp(world), shown(world)) == (ROWS, 0.5, ("", [], ""))
-    assert not (world.folder / "intro.map.tsv").exists()
+    assert "intro.map.tsv" not in world.files.texts
     world.history.undo()
     assert (world.map.rows, amp(world), shown(world)) == (INTRO, 0.6, ("intro", ["intro"], "intro"))
     assert world.text("intro.values.tsv") == "target\tvalue\nnoise1:Amp\t0.2\ngeo1:Tx\t0.7\n"
@@ -116,7 +115,7 @@ def test_new_after_undo_to_the_live_state_is_current_and_shown(world: World) -> 
     world.history.undo()
     assert shown(world) == ("", ["intro", "preset01", "preset1", "preset2"], "")
     world.presets.saveProject()
-    assert (world.presets.names, (world.folder / "_live.map.tsv").exists()) == (["intro", "preset01", "preset1",
+    assert (world.presets.names, "_live.map.tsv" in world.files.texts) == (["intro", "preset01", "preset1",
                                                                                  "preset2"], True)
     world.presets.create()
     assert shown(world) == ("preset02", ["intro", "preset01", "preset02", "preset1", "preset2"], "preset02")
