@@ -1,37 +1,52 @@
-"""Spike host without TouchDesigner: the Launch Control XL 3 driver and a `Session` on a generated map. `receive` takes
-one device message (as `Binder.Receive`); `flush` returns the feedback bytes of what changed (as `Binder.Flush`, once per
-animation frame). Targets are values in memory; actions are counted, not run."""
+"""Spike host without TouchDesigner: the core host (`core/host.py`) on the ports in memory, with the Launch Control XL 3
+driver and a generated map. `receive` takes one device message (as `Binder.Receive`); `flush` returns the feedback bytes
+of what changed (as `Binder.Flush`, once per animation frame). Targets are pars in memory (`core/registry.py`)."""
 from __future__ import annotations
 
 import gc
 import time
 from pathlib import Path
 
+import littlelib.midi.mapper.core.host as core
 import littlelib.midi.mapper.drivers.lcxl3 as lcxl3
 from littlelib.midi.mapper.core.defaults import defaults
-from littlelib.midi.mapper.core.display import Lines, titleLines
-from littlelib.midi.mapper.core.events import Action, Input, State
-from littlelib.midi.mapper.core.pages import bindings
+from littlelib.midi.mapper.core.events import Input
+from littlelib.midi.mapper.core.memory import (
+    MemoryDevice,
+    MemoryFiles,
+    MemoryHistory,
+    MemoryStore,
+    MemorySurface,
+)
 from littlelib.midi.mapper.core.params import Param
+from littlelib.midi.mapper.core.ports import Ports
 from littlelib.midi.mapper.core.presets import textCells
 from littlelib.midi.mapper.core.profile import Control, bindable, parseProfile
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.core.session import Session
-from littlelib.midi.mapper.drivers.generic import bySource
+from littlelib.midi.mapper.core.registry import Registry
+from littlelib.midi.mapper.core.rows import Row, toCells
 
 PROFILE = Path(__file__).parent / "littlelib/midi/mapper/profiles/lcxl3.tsv"
 # One color per row of the device, as groups of a map would have.
 COLORS = ("ff0000", "00ff00", "8000ff", "ffaa00")
+# The operator of each target: `spike/<control>`, with the par `Value`.
+VALUE = "Value"
+
+
+def owner(control: Control) -> str:
+    return f"spike/{control.name}"
 
 
 def target(control: Control) -> str:
-    return f"spike/{control.name}:Value"
+    return f"{owner(control)}:{VALUE}"
 
 
-def params(controls: list[Control]) -> dict[str, Param]:
-    """One parameter per control: a toggle per button, else a float over 0..1."""
-    return {target(control): Param(target(control), control.name, "toggle" if control.kind == "button" else "float")
-            for control in controls}
+def registry(controls: list[Control]) -> Registry:
+    """One operator per control with one par: a toggle per button, else a float over 0..1."""
+    found = Registry()
+    for control in controls:
+        par = found.add(owner(control), {VALUE: 0.0}).pars[VALUE]
+        par.shape = Param("", "", "toggle" if control.kind == "button" else "float")
+    return found
 
 
 def rows(controls: list[Control]) -> list[Row]:
@@ -48,55 +63,48 @@ def flat(messages: list[tuple[int, ...]]) -> list[int]:
 
 class Host:
     def __init__(self):
-        self.controls = bindable(parseProfile(textCells(PROFILE.read_text())))
-        self._byName = {control.name: control for control in self.controls}
-        self._sources = bySource(self.controls)
-        self._rows = rows(self.controls)
-        self.values = dict.fromkeys(params(self.controls), 0.0)
-        self.session = Session(self.controls)
-        self.session.bind(bindings(self._rows, [], 1, params(self.controls), self.controls))
-        self._sent: dict[str, State] = {}
-        self._title: Lines | None = None
-        # Targets written since the last `changes`, the actions run, Python GC pauses in ms.
-        self._changed: dict[str, float] = {}
-        self.actions = 0
+        profile = parseProfile(textCells(PROFILE.read_text()))
+        controls = bindable(profile)
+        self.registry = registry(controls)
+        self.device = MemoryDevice(lcxl3)
+        ports = Ports(MemoryStore(toCells(rows(controls))), self.registry, self.registry, MemoryFiles(),
+                      MemoryHistory(), self.device, MemorySurface())
+        self.core = core.Host(ports)
+        self.core.map.load(controls)
+        self.core.take(profile, controls)
+        self.core.bind()
+        self.device.sent.clear()
+        self.core.forget()
+        # The values at the last `changes`, Python GC pauses in ms.
+        self._seen = self._values()
         self._pauses: list[float] = []
         self._collecting = 0.0
         gc.callbacks.append(self._collected)
 
     def start(self) -> list[int]:
         """The bytes that put the device in DAW mode with absolute encoders."""
-        return flat(lcxl3.start(self.controls))
+        return flat(lcxl3.start(self.core.controls))
 
     def receive(self, *message: int) -> None:
-        event = lcxl3.decode(self._sources, message)
-        if not isinstance(event, Input):
-            return
-        for result in self.session.input(event, self.read):
-            if isinstance(result, Action):
-                self.actions += 1
-            else:
-                self.values[result.target] = self._changed[result.target] = result.value
+        event = self.core.decode(message)
+        if isinstance(event, Input):
+            self.core.input(event)
 
     def flush(self) -> list[int]:
         """The feedback bytes of the states, encoder positions and title that changed since the last flush."""
-        states = self.session.states(self.read)
-        messages = lcxl3.feedback(self.controls, self._sent, states)
-        for name, position in self.session.syncs(states):
-            messages += lcxl3.position(self._byName[name], position)
-        title = titleLines("", self._rows, [], 1)
-        if title != self._title:
-            messages += lcxl3.title(*title)
-        self._sent, self._title = {state.control: state for state in states}, title
-        return flat(messages)
+        self.core.flush()
+        sent, self.device.sent = self.device.sent, []
+        return flat(sent)
 
     def forget(self) -> None:
-        """The next flush sends every state and the title again (`Device.forget`)."""
-        self._sent, self._title = {}, None
+        """The next flush sends every state and the title again (`Host.forget`)."""
+        self.core.forget()
 
     def changes(self) -> dict[str, float]:
         """The targets written since the last call, with their values."""
-        changed, self._changed = self._changed, {}
+        values = self._values()
+        changed = {name: value for name, value in values.items() if self._seen.get(name) != value}
+        self._seen = values
         return changed
 
     def pauses(self) -> list[float]:
@@ -104,8 +112,9 @@ class Host:
         pauses, self._pauses = self._pauses, []
         return pauses
 
-    def read(self, name: str) -> float:
-        return self.values[name]
+    def _values(self) -> dict[str, float]:
+        pars = [par for owner in self.registry.owners for par in owner.pars.values()]
+        return {name: par.value for name, par in zip(self.registry.names(pars), pars, strict=True) if name}
 
     def _collected(self, phase: str, _info: dict[str, int]) -> None:
         if phase == "start":
