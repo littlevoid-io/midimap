@@ -9,10 +9,8 @@ from littlelib.midi.mapper.comp.clipboard import Clipboard
 from littlelib.midi.mapper.comp.controls import bindControls
 from littlelib.midi.mapper.comp.edits import Edits
 from littlelib.midi.mapper.comp.files import FolderFiles, presetFolder
-from littlelib.midi.mapper.comp.groups import Groups
 from littlelib.midi.mapper.comp.hardware import Hardware
 from littlelib.midi.mapper.comp.owners import NetworkOwners
-from littlelib.midi.mapper.comp.pins import Pins
 from littlelib.midi.mapper.comp.presets import Presets
 from littlelib.midi.mapper.comp.store import ParStore
 from littlelib.midi.mapper.comp.tables import fill
@@ -21,10 +19,12 @@ from littlelib.midi.mapper.comp.undo import UndoStack
 from littlelib.midi.mapper.comp.writes import acted, applied
 from littlelib.midi.mapper.core.display import titleLines
 from littlelib.midi.mapper.core.events import Input, Result
+from littlelib.midi.mapper.core.groups import Groups
 from littlelib.midi.mapper.core.joins import Joins
 from littlelib.midi.mapper.core.mapping import Mapping
 from littlelib.midi.mapper.core.pages import missing
 from littlelib.midi.mapper.core.paging import Pages
+from littlelib.midi.mapper.core.pinning import Pins
 from littlelib.midi.mapper.core.snapshot import bindingCells
 from littlelib.midi.mapper.core.undo import Undo
 from littlelib.midi.mapper.drivers.generic import Message, Report

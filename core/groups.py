@@ -1,5 +1,4 @@
-"""Edits of the groups of the map of the `mapper` COMP and of its auto group, as plans (`Edits.commit` applies
-one)."""
+"""Edits of the groups of the map and of its auto group, as plans (`Undo.commit` applies one)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

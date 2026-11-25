@@ -1,5 +1,5 @@
-"""Pins of the map of the `mapper` COMP, as plans (`Edits.commit` applies one): pinned rows keep their controls on
-every page (`core/pins.py`)."""
+"""Pins of the map, as plans (`Undo.commit` applies one): pinned rows keep their controls on every page
+(`pins.py`)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -9,7 +9,7 @@ from littlelib.midi.mapper.core.pins import pin, unpinned
 from littlelib.midi.mapper.core.plans import Plan, plan, refused
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.comp.groups import Groups
+    from littlelib.midi.mapper.core.groups import Groups
     from littlelib.midi.mapper.core.mapping import Mapping
     from littlelib.midi.mapper.core.rows import Row
 
@@ -36,7 +36,7 @@ class Pins:
         return self._planned("Pin group" if on else "Unpin group", picked, order, on)
 
     def _planned(self, name: str, picked: list[Row], order: list[str], on: bool) -> Plan:
-        """The rows in the way move (`core/pins.py`); auto rows where they land are cleared, as by a drop."""
+        """The rows in the way move (`pins.py`); auto rows where they land are cleared, as by a drop."""
         before, page = self._map.state(), self._map.page()
         if not on:
             return plan(self._map, name, before, unpinned(self._map.rows, picked, page))
