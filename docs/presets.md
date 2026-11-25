@@ -80,7 +80,7 @@ flowchart TD
 - Unpadded names such as `preset1` stay as they are and only count as taken.
 - Order of the list, the `Preset` menu and `preset.next`: plain characters, case ignored.
 - No natural sort: zero padding keeps numbered names in numeric order.
-- Rules: `core/names.py` (`numberedName`, `freeName`, `copyName`); cases in `spec/vectors.json` (`presetNames`).
+- Rules: `core/names.py` (`numberedName`, `freeName`, `copyName`); cases in `spec/vectors/presetNames.json`.
 
 | Source | Folder also holds | Duplicate |
 |---|---|---|
@@ -155,7 +155,7 @@ flowchart TD
 - `Library` (`core/library.py`): current preset, `create`, `duplicate`, `save`, `saveProject`, `rename`.
 - `Library.shown`, `sent`, `unsent`: the preset fields of `state`, as last sent.
 - `Folder` (`core/folder.py`): path, listing (`scan`: `names`, `taken`), `keepLive`, file writes, `retarget`.
-- No TouchDesigner: `core/presets.py`, `core/marks.py`, `core/names.py`; cases in `spec/vectors.json`.
+- No TouchDesigner: `core/presets.py`, `core/marks.py`, `core/names.py`; cases in `spec/vectors/preset*.json`.
 - Protocol: `state` carries `presets` and `preset` (empty: live); `act` `recall`, `reset`, `add`, `save`, `remove`.
 - Files: [formats.md](formats.md#map), [formats.md](formats.md#values).
 

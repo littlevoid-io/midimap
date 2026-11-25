@@ -1,0 +1,452 @@
+<title>Mapper Data Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* Layout: one column; each figure keeps the same geometry (Host centre, device left, panel right, targets above,
+     storage below) so the two hosts compare box by box. */
+  :root {
+    --bg: #f5f7f9; --surface: #ffffff; --fg: #1a2330; --muted: #5a6676; --line: #c5cdd8;
+    --core: #0c6a86; --core-bg: #e4f2f6; --plan: #a84a08;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11151b; --surface: #1a2029; --fg: #e3e8ef; --muted: #98a4b4; --line: #3a4553;
+      --core: #62c6e2; --core-bg: #14303a; --plan: #f0a45c; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #11151b; --surface: #1a2029; --fg: #e3e8ef; --muted: #98a4b4; --line: #3a4553;
+    --core: #62c6e2; --core-bg: #14303a; --plan: #f0a45c; color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+  main {
+    max-width: 1180px; margin: 0 auto; padding-block: 32px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 40px;
+  }
+  h1 { font-size: 26px; font-weight: 600; margin: 0 0 6px; text-wrap: balance; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; text-wrap: balance; }
+  p { margin: 0; max-width: 68ch; color: var(--muted); }
+  code { font-family: var(--mono); font-size: 0.9em; }
+  section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .scroll svg { display: block; width: 100%; min-width: 980px; height: auto; color: var(--fg); font-family: var(--sans); }
+  figcaption { color: var(--muted); font-size: 13.5px; max-width: 80ch; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .key { width: 26px; height: 14px; border-radius: 3px; border: 1.5px solid var(--fg); background: var(--surface); }
+  .key.core { border: 2px solid var(--core); background: var(--core-bg); }
+  .key.plan { border: 1.5px dashed var(--plan); }
+  .key.zone { border: 1.5px dotted var(--muted); background: none; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  td.planned { color: var(--plan); }
+  ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 78ch; }
+
+  /* Drawing */
+  svg text { fill: var(--fg); }
+  .box { fill: var(--surface); stroke: currentColor; stroke-width: 1.2; }
+  .host { fill: var(--core-bg); stroke: var(--core); stroke-width: 2; }
+  .zone { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 5; }
+  .flow { stroke: currentColor; stroke-width: 1.3; fill: none; }
+  .plan { color: var(--plan); }
+  .plan .box, .plan .flow { stroke-dasharray: 5 4; }
+  .t { font-size: 13px; font-weight: 600; }
+  .big { font-size: 17px; font-weight: 600; fill: var(--core); }
+  svg .s { font-size: 11px; fill: var(--muted); }
+  svg .m { font-size: 11px; font-family: var(--mono); fill: var(--muted); }
+  svg .p { font-size: 10px; letter-spacing: 0.08em; fill: var(--muted); }
+  .l { font-size: 11px; }
+  .plan .l, .plan .t { fill: var(--plan); }
+  svg .z { font-size: 11px; font-weight: 500; fill: var(--muted); }
+</style>
+
+<main>
+  <header>
+    <h1>Mapper data flow</h1>
+    <p>How a knob move reaches a parameter and the panel today, and how the same rules will run in a browser. Both
+      figures use one layout, so each box of the second figure replaces the box at the same place in the first.</p>
+  </header>
+
+  <div class="legend" aria-label="Legend">
+    <span><i class="key core"></i>Host: the shared Python rules</span>
+    <span><i class="key"></i>Built</span>
+    <span><i class="key plan"></i>Planned</span>
+    <span><i class="key zone"></i>Process or thread boundary</span>
+  </div>
+
+  <section>
+    <h2>Today: TouchDesigner</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1200 520" role="img" aria-label="In TouchDesigner the Host sits between MIDI DATs, operator parameters, the map table, the preset folder and the web link to the panel page.">
+          <defs>
+            <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+          </defs>
+          <rect class="zone" x="200" y="20" width="800" height="480" rx="12"/>
+          <text class="z" x="216" y="42">TouchDesigner process</text>
+
+          <rect class="box" x="20" y="210" width="110" height="100" rx="6"/>
+          <text class="t" x="75" y="256" text-anchor="middle">XL3</text>
+          <text class="s" x="75" y="274" text-anchor="middle">controller</text>
+
+          <rect class="box" x="220" y="210" width="140" height="100" rx="6"/>
+          <text class="p" x="290" y="233" text-anchor="middle">DEVICE</text>
+          <text class="t" x="290" y="260" text-anchor="middle">MIDI DATs</text>
+          <text class="m" x="290" y="279" text-anchor="middle">midiin, midiout</text>
+
+          <rect class="host" x="450" y="190" width="300" height="140" rx="8"/>
+          <text class="big" x="600" y="232" text-anchor="middle">Host</text>
+          <text class="m" x="600" y="254" text-anchor="middle">core/ · Python</text>
+          <text class="s" x="600" y="284" text-anchor="middle">session · map · edits · presets · clipboard</text>
+          <text class="s" x="600" y="302" text-anchor="middle">panel protocol</text>
+
+          <rect class="box" x="840" y="210" width="140" height="100" rx="6"/>
+          <text class="p" x="910" y="233" text-anchor="middle">SURFACE</text>
+          <text class="t" x="910" y="260" text-anchor="middle">WebLink</text>
+          <text class="s" x="910" y="279" text-anchor="middle">Web Server DAT</text>
+
+          <rect class="box" x="1070" y="210" width="110" height="100" rx="6"/>
+          <text class="t" x="1125" y="250" text-anchor="middle">Panel page</text>
+          <text class="m" x="1125" y="268" text-anchor="middle">panel.html</text>
+          <text class="s" x="1125" y="287" text-anchor="middle">TOP or browser</text>
+
+          <rect class="box" x="450" y="40" width="300" height="70" rx="6"/>
+          <text class="p" x="600" y="63" text-anchor="middle">TARGETS · OWNERS</text>
+          <text class="t" x="600" y="88" text-anchor="middle">Parameters of operators below Root</text>
+
+          <rect class="box" x="450" y="410" width="93" height="70" rx="6"/>
+          <text class="p" x="496.5" y="431" text-anchor="middle">STORE</text>
+          <text class="m" x="496.5" y="452" text-anchor="middle">table_map</text>
+          <text class="s" x="496.5" y="468" text-anchor="middle">custom pars</text>
+          <rect class="box" x="553" y="410" width="94" height="70" rx="6"/>
+          <text class="p" x="600" y="431" text-anchor="middle">FILES</text>
+          <text class="s" x="600" y="452" text-anchor="middle">preset folder</text>
+          <text class="s" x="600" y="468" text-anchor="middle">on disk</text>
+          <rect class="box" x="657" y="410" width="93" height="70" rx="6"/>
+          <text class="p" x="703.5" y="431" text-anchor="middle">HISTORY</text>
+          <text class="m" x="703.5" y="452" text-anchor="middle">ui.undo</text>
+
+          <line class="flow" x1="130" y1="245" x2="214" y2="245" marker-end="url(#a1)"/>
+          <text class="l" x="175" y="237" text-anchor="middle">MIDI in</text>
+          <line class="flow" x1="220" y1="275" x2="136" y2="275" marker-end="url(#a1)"/>
+          <text class="l" x="175" y="293" text-anchor="middle">LEDs, text</text>
+
+          <line class="flow" x1="360" y1="245" x2="444" y2="245" marker-end="url(#a1)"/>
+          <text class="l" x="405" y="237" text-anchor="middle">events</text>
+          <line class="flow" x1="450" y1="275" x2="366" y2="275" marker-end="url(#a1)"/>
+          <text class="l" x="405" y="293" text-anchor="middle">feedback</text>
+
+          <line class="flow" x1="750" y1="245" x2="834" y2="245" marker-end="url(#a1)"/>
+          <text class="l" x="795" y="237" text-anchor="middle">state, bindings</text>
+          <line class="flow" x1="840" y1="275" x2="756" y2="275" marker-end="url(#a1)"/>
+          <text class="l" x="795" y="293" text-anchor="middle">act, drive, select</text>
+
+          <line class="flow" x1="980" y1="245" x2="1064" y2="245" marker-end="url(#a1)"/>
+          <line class="flow" x1="1070" y1="275" x2="986" y2="275" marker-end="url(#a1)"/>
+          <text class="l" x="1025" y="237" text-anchor="middle">WebSocket</text>
+          <text class="l" x="1025" y="293" text-anchor="middle">127.0.0.1, key</text>
+
+          <line class="flow" x1="520" y1="190" x2="520" y2="116" marker-end="url(#a1)"/>
+          <text class="l" x="512" y="155" text-anchor="end">write value</text>
+          <line class="flow" x1="680" y1="110" x2="680" y2="184" marker-end="url(#a1)"/>
+          <text class="l" x="688" y="155">read, describe</text>
+
+          <line class="flow" x1="496.5" y1="336" x2="496.5" y2="404" marker-start="url(#a1)" marker-end="url(#a1)"/>
+          <text class="l" x="504" y="374">map rows</text>
+          <line class="flow" x1="600" y1="336" x2="600" y2="404" marker-start="url(#a1)" marker-end="url(#a1)"/>
+          <text class="l" x="608" y="374">texts</text>
+          <line class="flow" x1="703.5" y1="336" x2="703.5" y2="404" marker-start="url(#a1)" marker-end="url(#a1)"/>
+          <text class="l" x="711" y="374">undo steps</text>
+        </svg>
+      </div>
+      <figcaption>Everything except the panel page runs inside TouchDesigner. The Host decides; the seven boxes around
+        it only move data. Feedback and state go out once per frame, and only when something changed. The panel page
+        is the same file whether a Web Render TOP or an outside browser shows it.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Planned: browser</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1200 520" role="img" aria-label="In the browser the same Host runs in a Pyodide worker; Web MIDI replaces the MIDI DATs, panel-library adapters replace operator parameters, localStorage replaces the table and the preset folder.">
+          <defs>
+            <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+            <g class="plan"><marker id="a2p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></g>
+          </defs>
+          <rect class="zone" x="200" y="20" width="990" height="480" rx="12"/>
+          <text class="z" x="216" y="42">Browser tab · page thread</text>
+          <rect class="zone" x="432" y="166" width="336" height="188" rx="10"/>
+          <text class="z" x="444" y="182">Web Worker · Pyodide</text>
+
+          <rect class="box" x="20" y="210" width="110" height="100" rx="6"/>
+          <text class="t" x="75" y="256" text-anchor="middle">XL3</text>
+          <text class="s" x="75" y="274" text-anchor="middle">controller</text>
+
+          <rect class="box" x="220" y="210" width="140" height="100" rx="6"/>
+          <text class="p" x="290" y="233" text-anchor="middle">DEVICE</text>
+          <text class="t" x="290" y="260" text-anchor="middle">Web MIDI</text>
+          <text class="s" x="290" y="279" text-anchor="middle">with SysEx</text>
+
+          <rect class="host" x="450" y="190" width="300" height="140" rx="8"/>
+          <text class="big" x="600" y="232" text-anchor="middle">Host</text>
+          <text class="m" x="600" y="254" text-anchor="middle">core/ · same files, as mapper.zip</text>
+          <text class="s" x="600" y="284" text-anchor="middle">session · map · edits · presets · clipboard</text>
+          <text class="s" x="600" y="302" text-anchor="middle">panel protocol</text>
+
+          <rect class="box" x="1070" y="210" width="110" height="100" rx="6"/>
+          <text class="t" x="1125" y="250" text-anchor="middle">Panel UI</text>
+          <text class="s" x="1125" y="268" text-anchor="middle">same source</text>
+          <text class="s" x="1125" y="287" text-anchor="middle">in the page</text>
+
+          <rect class="box" x="657" y="410" width="93" height="70" rx="6"/>
+          <text class="p" x="703.5" y="431" text-anchor="middle">HISTORY</text>
+          <text class="s" x="703.5" y="452" text-anchor="middle">in memory</text>
+
+          <line class="flow" x1="130" y1="245" x2="214" y2="245" marker-end="url(#a2)"/>
+          <text class="l" x="175" y="237" text-anchor="middle">MIDI in</text>
+          <line class="flow" x1="220" y1="275" x2="136" y2="275" marker-end="url(#a2)"/>
+          <text class="l" x="175" y="293" text-anchor="middle">LEDs, text</text>
+          <line class="flow" x1="360" y1="245" x2="444" y2="245" marker-end="url(#a2)"/>
+          <text class="l" x="405" y="237" text-anchor="middle">postMessage</text>
+          <line class="flow" x1="450" y1="275" x2="366" y2="275" marker-end="url(#a2)"/>
+          <text class="l" x="405" y="293" text-anchor="middle">feedback</text>
+          <line class="flow" x1="703.5" y1="336" x2="703.5" y2="404" marker-start="url(#a2)" marker-end="url(#a2)"/>
+          <text class="l" x="711" y="374">undo steps</text>
+
+          <g class="plan">
+            <rect class="box" x="840" y="210" width="140" height="100" rx="6"/>
+            <text class="p" x="910" y="233" text-anchor="middle">SURFACE</text>
+            <text class="t" x="910" y="260" text-anchor="middle">In-page transport</text>
+            <text class="s" x="910" y="279" text-anchor="middle">no socket</text>
+
+            <rect class="box" x="450" y="40" width="300" height="70" rx="6"/>
+            <text class="p" x="600" y="63" text-anchor="middle">TARGETS · OWNERS</text>
+            <text class="t" x="600" y="88" text-anchor="middle">Adapters: little-dialkit, lil-gui</text>
+
+            <rect class="box" x="450" y="410" width="93" height="70" rx="6"/>
+            <text class="p" x="496.5" y="431" text-anchor="middle">STORE</text>
+            <text class="s" x="496.5" y="452" text-anchor="middle">Zustand store</text>
+            <text class="s" x="496.5" y="468" text-anchor="middle">map tsv</text>
+            <rect class="box" x="553" y="410" width="94" height="70" rx="6"/>
+            <text class="p" x="600" y="431" text-anchor="middle">FILES</text>
+            <text class="s" x="600" y="452" text-anchor="middle">Zustand store</text>
+            <text class="s" x="600" y="468" text-anchor="middle">preset tsv</text>
+            <text class="l" x="548" y="496" text-anchor="middle">persisted to localStorage; the app can swap the storage</text>
+
+            <polyline class="flow" points="750,75 1125,75 1125,204" marker-end="url(#a2p)"/>
+            <text class="l" x="940" y="67" text-anchor="middle">drag a row · assign()</text>
+            <text class="l" x="940" y="93" text-anchor="middle">active folder to Follow</text>
+
+            <line class="flow" x1="750" y1="245" x2="834" y2="245" marker-end="url(#a2p)"/>
+            <text class="l" x="795" y="237" text-anchor="middle">state, bindings</text>
+            <line class="flow" x1="840" y1="275" x2="756" y2="275" marker-end="url(#a2p)"/>
+            <text class="l" x="795" y="293" text-anchor="middle">act, drive, select</text>
+            <line class="flow" x1="980" y1="245" x2="1064" y2="245" marker-end="url(#a2p)"/>
+            <line class="flow" x1="1070" y1="275" x2="986" y2="275" marker-end="url(#a2p)"/>
+            <text class="l" x="1025" y="237" text-anchor="middle">same protocol</text>
+
+            <line class="flow" x1="520" y1="190" x2="520" y2="116" marker-end="url(#a2p)"/>
+            <text class="l" x="512" y="150" text-anchor="end">write value</text>
+            <line class="flow" x1="680" y1="110" x2="680" y2="184" marker-end="url(#a2p)"/>
+            <text class="l" x="688" y="150">read, watch</text>
+            <line class="flow" x1="496.5" y1="336" x2="496.5" y2="404" marker-start="url(#a2p)" marker-end="url(#a2p)"/>
+            <text class="l" x="504" y="374">map rows</text>
+            <line class="flow" x1="600" y1="336" x2="600" y2="404" marker-start="url(#a2p)" marker-end="url(#a2p)"/>
+            <text class="l" x="608" y="374">texts</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>The Host box is unchanged: the same Python files, packed at build time. Only it runs in the worker;
+        every arrow that crosses the worker boundary is a <code>postMessage</code>, because Web MIDI, storage and the
+        panel live on the page thread. The spike built the worker, Web MIDI and the in-memory ports. Presets stay the
+        mapper's own; little-dialkit is a target the mapper drives. A parameter reaches a control three ways: a row
+        dragged from the panel library onto the mapper panel, Follow on the active folder, or a call on the adapter.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>One source for both hosts</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1200 250" role="img" aria-label="The spec folder feeds the Python core and the panel UI; both hosts consume both; a planned CI run checks them on every push.">
+          <defs>
+            <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+            <g class="plan"><marker id="a3p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></g>
+          </defs>
+          <rect class="box" x="20" y="30" width="190" height="190" rx="6"/>
+          <text class="t" x="115" y="62" text-anchor="middle">spec/</text>
+          <text class="m" x="115" y="92" text-anchor="middle">protocol.json</text>
+          <text class="m" x="115" y="112" text-anchor="middle">vectors/, traces/</text>
+          <text class="m" x="115" y="132" text-anchor="middle">palette.json</text>
+          <text class="m" x="115" y="152" text-anchor="middle">actions, styles,</text>
+          <text class="m" x="115" y="172" text-anchor="middle">curves .json</text>
+
+          <rect class="host" x="340" y="30" width="220" height="70" rx="8"/>
+          <text class="big" x="450" y="60" text-anchor="middle">core/</text>
+          <text class="s" x="450" y="82" text-anchor="middle">Python rules, Host, ports</text>
+          <rect class="box" x="340" y="150" width="220" height="70" rx="6"/>
+          <text class="t" x="450" y="180" text-anchor="middle">Panel UI</text>
+          <text class="s" x="450" y="200" text-anchor="middle">TypeScript, Vue</text>
+
+          <rect class="box" x="690" y="30" width="230" height="70" rx="6"/>
+          <text class="t" x="805" y="60" text-anchor="middle">TouchDesigner host</text>
+          <text class="s" x="805" y="80" text-anchor="middle">imports core, serves panel.html</text>
+          <rect class="box" x="690" y="150" width="230" height="70" rx="6"/>
+          <text class="t" x="805" y="180" text-anchor="middle">Browser host</text>
+          <text class="s" x="805" y="200" text-anchor="middle">core in Pyodide, panel in the page</text>
+
+          <line class="flow" x1="210" y1="65" x2="334" y2="65" marker-end="url(#a3)"/>
+          <text class="l" x="272" y="57" text-anchor="middle">tables, vectors</text>
+          <line class="flow" x1="210" y1="185" x2="334" y2="185" marker-end="url(#a3)"/>
+          <text class="l" x="272" y="177" text-anchor="middle">protocol types</text>
+
+          <line class="flow" x1="560" y1="55" x2="684" y2="55" marker-end="url(#a3)"/>
+          <text class="l" x="622" y="47" text-anchor="middle">files on disk</text>
+          <line class="flow" x1="560" y1="195" x2="684" y2="195" marker-end="url(#a3)"/>
+          <text class="l" x="622" y="213" text-anchor="middle">bundled</text>
+          <line class="flow" x1="560" y1="82" x2="684" y2="168" marker-end="url(#a3)"/>
+          <line class="flow" x1="560" y1="168" x2="684" y2="82" marker-end="url(#a3)"/>
+
+          <g class="plan">
+            <rect class="box" x="1010" y="30" width="170" height="190" rx="6"/>
+            <text class="t" x="1095" y="62" text-anchor="middle">CI</text>
+            <text class="s" x="1095" y="92" text-anchor="middle">pytest on CPython</text>
+            <text class="s" x="1095" y="112" text-anchor="middle">pytest in Pyodide</text>
+            <text class="s" x="1095" y="132" text-anchor="middle">web tests, lint</text>
+            <text class="s" x="1095" y="152" text-anchor="middle">stale protocol.ts</text>
+            <text class="s" x="1095" y="172" text-anchor="middle">stale panel.html</text>
+            <line class="flow" x1="920" y1="65" x2="1004" y2="65" marker-end="url(#a3p)"/>
+            <line class="flow" x1="920" y1="185" x2="1004" y2="185" marker-end="url(#a3p)"/>
+            <text class="l" x="962" y="57" text-anchor="middle">every push</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Each host consumes both the core and the panel UI (the crossing arrows). Nothing is ported by hand:
+        the browser runs the Python files, and the panel reads its message types from the spec. The checks exist as
+        local commands today; CI would run them on every push and fail on a stale build.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Planned: build and packaging</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1200 250" role="img" aria-label="One build of the sources produces the panel.html shell for TouchDesigner and an npm package for web apps; a Vite plugin copies the Python runtime into the app build.">
+          <defs>
+            <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+            <g class="plan"><marker id="a4p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></g>
+          </defs>
+          <rect class="box" x="20" y="30" width="190" height="190" rx="6"/>
+          <text class="t" x="115" y="62" text-anchor="middle">Sources</text>
+          <text class="m" x="115" y="92" text-anchor="middle">core/, drivers/</text>
+          <text class="m" x="115" y="112" text-anchor="middle">spec/</text>
+          <text class="m" x="115" y="132" text-anchor="middle">web/src</text>
+          <text class="s" x="115" y="166" text-anchor="middle">td-littlelib repo</text>
+
+          <rect class="box" x="340" y="30" width="220" height="70" rx="6"/>
+          <text class="t" x="450" y="60" text-anchor="middle">Panel component</text>
+          <text class="m" x="450" y="80" text-anchor="middle">mountPanel(element, transport)</text>
+
+          <rect class="box" x="690" y="30" width="230" height="70" rx="6"/>
+          <text class="t" x="805" y="60" text-anchor="middle">panel.html shell</text>
+          <text class="s" x="805" y="80" text-anchor="middle">single file, WebSocket transport</text>
+          <rect class="box" x="1010" y="30" width="170" height="70" rx="6"/>
+          <text class="t" x="1095" y="60" text-anchor="middle">TouchDesigner</text>
+          <text class="s" x="1095" y="80" text-anchor="middle">Web Render TOP, browser</text>
+
+          <line class="flow" x1="210" y1="65" x2="334" y2="65" marker-end="url(#a4)"/>
+          <line class="flow" x1="560" y1="65" x2="684" y2="65" marker-end="url(#a4)"/>
+          <text class="l" x="622" y="57" text-anchor="middle">Vite build</text>
+          <line class="flow" x1="920" y1="65" x2="1004" y2="65" marker-end="url(#a4)"/>
+          <text class="l" x="962" y="57" text-anchor="middle">committed</text>
+
+          <g class="plan">
+            <rect class="box" x="340" y="150" width="220" height="70" rx="6"/>
+            <text class="t" x="450" y="180" text-anchor="middle">Host runtime</text>
+            <text class="s" x="450" y="200" text-anchor="middle">worker, mapper.zip, Pyodide from npm</text>
+            <rect class="box" x="690" y="150" width="230" height="70" rx="6"/>
+            <text class="t" x="805" y="174" text-anchor="middle">npm package</text>
+            <text class="m" x="805" y="192" text-anchor="middle">createMapper · mountPanel</text>
+            <text class="m" x="805" y="208" text-anchor="middle">adapters · Vite plugin</text>
+            <rect class="box" x="1010" y="150" width="170" height="70" rx="6"/>
+            <text class="t" x="1095" y="180" text-anchor="middle">Web app</text>
+            <text class="s" x="1095" y="200" text-anchor="middle">React, Vue or plain</text>
+
+            <line class="flow" x1="210" y1="185" x2="334" y2="185" marker-end="url(#a4p)"/>
+            <text class="l" x="272" y="177" text-anchor="middle">packed</text>
+            <line class="flow" x1="560" y1="185" x2="684" y2="185" marker-end="url(#a4p)"/>
+            <text class="l" x="622" y="177" text-anchor="middle">built in CI</text>
+            <line class="flow" x1="560" y1="88" x2="684" y2="162" marker-end="url(#a4p)"/>
+            <line class="flow" x1="920" y1="185" x2="1004" y2="185" marker-end="url(#a4p)"/>
+            <text class="l" x="962" y="177" text-anchor="middle">npm install</text>
+            <text class="l" x="962" y="237" text-anchor="middle">plugin copies the runtime into the app build</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>The panel is one component with two shells. TouchDesigner keeps its single <code>panel.html</code>;
+        a web app installs one package and mounts the panel in its own page. Pyodide is a dependency of the package,
+        never committed. Adapters are subpath exports with their panel library as an optional peer. The package is
+        <code>@littlevoid/midimap</code>. A standalone tox for TouchDesigner can embed the same <code>mapper.zip</code>.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Port by port</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Port</th><th>Carries</th><th>TouchDesigner</th><th>Browser</th></tr></thead>
+        <tbody>
+          <tr><td><code>Device</code></td><td>MIDI bytes out, readiness</td><td>MIDI In and Out DATs</td><td>Web MIDI on the page (built in the spike)</td></tr>
+          <tr><td><code>Targets</code>, <code>Owners</code></td><td>Find, read, write a parameter</td><td>Operator parameters below <code>Root</code></td><td class="planned">Adapters for little-dialkit and lil-gui (planned)</td></tr>
+          <tr><td><code>Store</code></td><td>Map rows, page, layer, mode</td><td><code>table_map</code>, custom pars</td><td class="planned">Zustand vanilla store, persisted (planned); in memory today</td></tr>
+          <tr><td><code>Files</code></td><td>Preset and map texts</td><td>Preset folder on disk</td><td class="planned">Zustand vanilla store, persisted (planned); in memory today</td></tr>
+          <tr><td><code>History</code></td><td>Undo steps</td><td><code>ui.undo</code></td><td>In memory, in Python: steps are restore closures</td></tr>
+          <tr><td><code>Surface</code></td><td>State and bindings to the panel</td><td>WebLink over a WebSocket</td><td class="planned">In-page transport to the mounted panel (planned)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>What the planned boxes are</h2>
+    <ol>
+      <li><strong>Spec as data (done).</strong> Actions, styles and the curve name table move into <code>spec/</code>, read by Python and TypeScript.</li>
+      <li><strong>CI (done, not yet run on GitHub).</strong> The checks run on every push, plus <code>npm run fresh</code>, which fails on a stale trace, <code>core/spec.py</code>, <code>protocol.ts</code> or <code>panel.html</code>.</li>
+      <li><strong>Panel component.</strong> <code>mountPanel(element, transport)</code>: a web app mounts it with an in-page transport to the worker; <code>panel.html</code> is a shell that mounts it with the WebSocket transport.</li>
+      <li><strong>Adapters.</strong> One per panel library: list parameters, read, write, watch; draggable rows, the active folder for Follow, and assignment by call.</li>
+      <li><strong>Storage.</strong> Map and presets as the same tsv texts in a Zustand vanilla store with <code>persist</code>; localStorage by default, the app can swap the storage.</li>
+      <li><strong>Package.</strong> One npm package built in CI; a Vite plugin copies the Python runtime into the app build.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Decisions</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Question</th><th>Decision</th><th>Date</th></tr></thead>
+        <tbody>
+          <tr><td>Route</td><td>Pyodide: the Python files run in the browser</td><td>2026-11-24</td></tr>
+          <tr><td>Values on the web</td><td>The mapper's own presets; little-dialkit is a target it drives</td><td>2026-11-24</td></tr>
+          <tr><td>Checks</td><td>CI</td><td>2026-11-24</td></tr>
+          <tr><td>Panel form</td><td>One component, thin shells per host</td><td>2026-11-25</td></tr>
+          <tr><td>Stores</td><td>Zustand vanilla with <code>persist</code>; undo stays in Python</td><td>2026-11-25</td></tr>
+          <tr><td>Packaging</td><td>npm package with a Vite plugin; nothing committed</td><td>2026-11-25</td></tr>
+          <tr><td>Assigning a parameter</td><td>Drag a row, Follow the active folder, call on the adapter</td><td>2026-11-25</td></tr>
+          <tr><td>Package name</td><td><code>midimap</code>, published as <code>@littlevoid/midimap</code></td><td>2026-11-25</td></tr>
+          <tr><td>Home</td><td>Local for now; an own repo later, outside td-littlelib</td><td>2026-11-25</td></tr>
+          <tr><td>Two hosts on one device</td><td>Warn in the status bar; the last sender still wins</td><td>2026-11-25</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Spiked on 2026-11-25: a tox can carry the Python package as a zip in its virtual file system, imported through
+      a small importer; the XL3 answers a MIDI identity request, which a host can use to notice a second host.</p>
+    <p>Open: whether the identity reply reaches a second client on the same port, and the layout of the own repo.</p>
+  </section>
+</main>

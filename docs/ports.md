@@ -1,6 +1,6 @@
 # Ports
 
-What `core` needs of its host (`core/ports.py`, `storage.py`, `device.py`, `surface.py`). Plan: [PLAN.md](../PLAN.md#core-ports-shared-step-1-of-the-web-port).
+What `core` needs of its host (`core/ports.py`, `storage.py`, `device.py`, `surface.py`). Plan: [PLAN.md](history.md#core-ports-shared-step-1-of-the-web-port).
 
 ```mermaid
 flowchart TD
@@ -81,7 +81,7 @@ flowchart TD
 
 ## Files by step
 
-Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` moved into `core` ([PLAN](../PLAN.md#core-ports-shared-step-1-of-the-web-port)).
+Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` moved into `core` ([PLAN](history.md#core-ports-shared-step-1-of-the-web-port)).
 
 | Files | Step | Seam |
 |---|---|---|

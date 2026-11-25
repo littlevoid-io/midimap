@@ -24,7 +24,9 @@ Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curv
 ## Key commands
 
 - Python checks: root [README](../../../../README.md#key-commands).
-- Python tests: `modules/littlelib/tests/test_mapper_*.py`.
+- Python tests: `modules/littlelib/tests/test_mapper_*.py`; cases shared with the web port in `spec/vectors/<kind>.json`.
+- Event traces: `uv run --no-project python modules/littlelib/midi/mapper/spec/record.py` writes `spec/traces` from `spec/scenarios.py`.
+- Spec tables: `uv run --no-project python modules/littlelib/midi/mapper/spec/generate.py` writes `core/spec.py` and the names of `spec/curves.json`.
 - Reload after a Python change: [saving](docs/saving.md#reload-after-a-python-change).
 - Save the toxes: [saving](docs/saving.md#saving-the-toxes).
 
@@ -37,9 +39,11 @@ Page, in `web/`:
 | `npm run dev` | Dev server on port 5183; socket passed on to `Panelport` (9981) |
 | `npm run test` | vitest: vector messages against the schema, drag edits, the web link (`utils/weblink`) |
 | `npm run lint`, `npm run format` | ESLint, Prettier |
+| `npm run fresh` | Fails when the traces, `core/spec.py`, `spec/curves.json`, `src/protocol.ts` or `panel/panel.html` differ from a fresh build; CI: workflow `mapper.yml` |
 
 - Dev server page: `http://localhost:5183/panel.html?key=<Panelkey>`.
 - `Rebuildpanel` (page `Panel` of `mapper`) runs the build and reloads the page (needs Node).
+- Opening the panel without a built page starts the build and shows a loading page; a failed build shows its output there.
 
 ## Troubleshooting
 

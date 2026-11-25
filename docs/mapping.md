@@ -38,7 +38,7 @@ Rules of drops, groups, the auto group, pins, pages, copy and paste, and undo. P
 - Weight: 1 per map row with that color, 3 more per row on a neighbor control.
 - Ties: colors tried in an order that keeps each far from the one before.
 - Pars of one drop share a color; a group with a color keeps it.
-- A saved auto group gets a color. Palette: `core/colors.py`, `spec/palette.json`.
+- A saved auto group gets a color. Palette: `spec/palette.json` (`PALETTE` of `core/spec.py`).
 
 ## Groups
 
@@ -125,7 +125,7 @@ Rules of drops, groups, the auto group, pins, pages, copy and paste, and undo. P
 - A copied pin is pinned again; rows in its way move ([pins](#pins)).
 - The values of the rows that land are written; undo writes the values before.
 - Refused with a footer note: in `Perform`, before any copy, a pin that does not fit.
-- Layout rule: `core/clipboard.py` (`landing`); cases in `spec/vectors.json` (`paste`).
+- Layout rule: `core/clipboard.py` (`landing`); cases in `spec/vectors/paste.json`.
 
 ## Undo
 

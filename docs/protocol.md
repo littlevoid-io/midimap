@@ -7,7 +7,7 @@ Messages of page and host, the panel server and panel input.
 - [spec/protocol.json](../spec/protocol.json) (JSON Schema, draft 2020-12) defines every message.
 - `core/protocol.py` holds the same shapes as typed dicts; a test compares the two.
 - The page generates its types from the schema (`src/protocol.ts`).
-- Examples: `messages` in [spec/vectors.json](../spec/vectors.json).
+- Examples: [spec/vectors/messages.json](../spec/vectors/messages.json).
 - A new action is a value of `action`, a new property a key of `properties`.
 
 ## To the page

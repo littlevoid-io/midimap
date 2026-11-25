@@ -1,6 +1,6 @@
 # Web port: options
 
-Status: spike built (`web/spike`), host not built. Plan: [PLAN.md](../PLAN.md#web). Digest of three independent reports (2026-11-24).
+Status: spike built (`web/spike`), host not built. Plan: [PLAN.md](../PLAN.md#web-port). Digest of three independent reports (2026-11-24).
 
 ## Summary
 
@@ -18,7 +18,7 @@ Status: spike built (`web/spike`), host not built. Plan: [PLAN.md](../PLAN.md#we
 | `core` + `drivers` | 35 files, 2849 lines; stdlib only (`re`, `math`, `collections`, `dataclasses`) |
 | Host logic in `comp/` + `panel/` | about 4000 lines; plans, pages, edits, groups, pins, presets need TouchDesigner only through `Mapping` and `targets` |
 | Tests | 637 mapper tests cover 99% of `core`; they also pass on CPython 3.14 (the Pyodide version) |
-| `spec/vectors.json` | 20 keys, 251 cases, hand-written; they reach 54% of `core`; TypeScript reads 3 keys |
+| `spec/vectors/` | 20 files, 261 cases, hand-written; they reach 54% of `core`; TypeScript reads 3 kinds |
 | Already in TypeScript | `easing.ts`, fixture host `src/dev` (about 300 lines of stand-in rules) |
 | Cost per MIDI event (CPython) | input 3 µs; with states and feedback 214 µs |
 | Freshness | `panel.html` rebuilds byte-identical; nothing enforces it; no CI, no hooks |
@@ -49,11 +49,15 @@ flowchart TD
 ## Shared steps (either route)
 
 1. Move plan, page, edit, group, pin and preset logic from `comp/` into `core`, behind ports: `Store` (rows), `Targets` (find, read, write, describe), `Files` (preset texts), `History` (undo). Done 2026-11-24: seven ports, one `core/host.py` ([ports](ports.md)), checked in TouchDesigner.
-2. Move `ACTIONS`, styles and the curve name table (with the little-dialkit names) into `spec/` as data.
-3. Conformance suite: vectors split by kind, event traces recorded from Python (`spec/record.py`), a check that fails on stale traces, stale `protocol.ts` or a stale `panel.html`.
-4. One `panel.html` for both hosts: WebSocket in TouchDesigner, `postMessage` for the local host (iframe or popup).
+2. Move `ACTIONS`, styles and the curve name table (with the little-dialkit names) into `spec/` as data. Done 2026-11-25: `spec/*.json`, generated into `core/spec.py` by `spec/generate.py`; TypeScript imports the JSON; curve names come from `utils/easing`.
+3. Conformance suite: vectors split by kind, event traces recorded from Python (`spec/record.py`), a check that fails on stale traces, stale `protocol.ts` or a stale `panel.html`. Done 2026-11-25: `spec/vectors/`, `spec/traces/`, `npm run fresh`, workflow `mapper.yml` (not run on GitHub yet).
+4. Panel as one component, `mountPanel(element, transport)`: `panel.html` is a shell with the WebSocket transport; a web app mounts it in its page with a transport to the worker.
 5. Adapter per panel library: `params()`, `read(target)`, `write(target, value)`, `watch(changed)`; target `<panelId>:<path>`.
-6. Map and presets as the same tsv texts, kept in localStorage; the app decides where files go.
+   - Assigning: draggable rows dropped on the panel, the active folder as the followed owner, a call on the adapter.
+6. Map and presets as the same tsv texts in a Zustand vanilla store with `persist`: localStorage by default, the app swaps the storage.
+7. One npm package built in CI: `createMapper`, `mountPanel`, adapters as subpath exports, a Vite plugin that copies Pyodide and `mapper.zip`.
+
+Diagram of both hosts and the build: [data-flow.html](data-flow.html).
 
 ## Spike results
 
@@ -94,9 +98,36 @@ In `web/spike/`:
 | Pyodide files in git | Commit (10+ MB per upgrade); build on install | Build on install (owner); the spike does |
 | Who uses the web build | Own projects; public npm users | Own projects first: runtime size matters less |
 | Repo for `web/` (Q12) | Stay; split | Stay: core, spec and web change in one commit |
-| Values on the web | Mapper presets; little-dialkit versions | Open |
+| Values on the web | Mapper presets; little-dialkit versions | Mapper presets; little-dialkit is a target (owner, 2026-11-24) |
 | Binding curve and DialKit slider curve | Independent; linked | Independent: 24 mapper curves have no DialKit name |
-| CI or pre-commit for the checks | None today | A cross-platform pre-commit script, CI in the library repo |
+| CI or pre-commit for the checks | None today | CI (owner, 2026-11-24) |
+| Panel form | Component with shells; separate document; both | Component with shells (owner, 2026-11-25) |
+| Stores on the web | Zustand vanilla; Pinia; none | Zustand vanilla with `persist`; undo stays in Python (owner, 2026-11-25) |
+| Packaging | npm package with Vite plugin; static bundle; git dependency | npm package with Vite plugin (owner, 2026-11-25) |
+| Package name | `midimap`; `midibind`; `little-midimap` | `midimap`, as `@littlevoid/midimap`; free on npm (scoped) and PyPI (owner, 2026-11-25) |
+| Home | td-littlelib; own repo | Local for now; own repo later (owner, 2026-11-25) |
+| Tox without external files | Unsynced DATs; zip in the tox | Zip in the VFS of the COMP with an importer ([spikes](#spikes-2026-11-25)) |
+| Two hosts on one device | Ignore; warn; arbitrate | Warn in the status bar (owner, 2026-11-25) |
+| Standalone tox build | By hand; export script run in TouchDesigner | Export script, later: bakes `midimap` and the used littlelib modules into a copy (owner, 2026-11-25) |
+
+## Spikes (2026-11-25)
+
+TouchDesigner 2025.33230; temporary operators, removed afterwards.
+
+| Question | Result |
+|---|---|
+| Import a package from a zip in `COMP.vfs` | Works through a `sys.meta_path` finder over the zip bytes; 20 ms setup and first import |
+| `zipimport` on a `vfs:` path | Fails: not accepted as a file |
+| Package imports from unsynced Text DATs | Fail (`ModuleNotFoundError`); only flat DAT names import |
+| Zip survives `save` and `loadTox` | Yes; import works from the loaded copy |
+| Size | `core` + `drivers` zip to 103 KB; tox with it 100 KB |
+| XL3 answers the identity request `F0 7E 7F 06 01 F7` | Yes, one frame later on MIDI In; the driver ignores it |
+
+- Put the finder first in `sys.meta_path`: behind `PathFinder` it leaves `None` entries in `sys.path_importer_cache`.
+- Disk references of `mapper` today: 2 `externaltox`, 19 synced DATs (18 `.py`, `panel.html`), `table_map`, `table_profile`, `error.html` read by `access.py`.
+- For a tox without files: sync off, HTML and profile embedded, package from the zip; presets stay on disk.
+- Identity requests carry no nonce: a host tracks its own requests and treats any other reply as a second host.
+- Not verified: the reply reaching a second client on the same port (hand check with the browser).
 
 ## Rejected
 

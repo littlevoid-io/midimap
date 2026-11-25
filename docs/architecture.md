@@ -21,7 +21,7 @@ flowchart TD
 | Panel | `panel/` | Page server, selection, key check |
 | Page | `web/` | Layout, geometry, gestures; receives state, sends intents |
 
-- `spec/vectors.json` holds the cases a TypeScript port of Core must pass (not built).
+- `spec/vectors/` and `spec/traces/` hold the cases and event traces every host of Core must pass.
 - Only `web/src/state/host.ts` talks to the host; a browser host replaces it.
 - Messages between page and host: [protocol.md](protocol.md).
 
@@ -95,7 +95,7 @@ MapperExt.Bind ── table_bindings ── panel (in_bindings ── datexec_st
 
 ## Constraints
 
-- One standard for TouchDesigner and web: tsv formats, `spec/protocol.json`, `spec/vectors.json`.
+- One standard for TouchDesigner and web: tsv formats, `spec/protocol.json`, `spec/vectors/`, `spec/traces/`.
 - The parameter owns the value; nothing is added to target COMPs.
 - The mapper reads no operator outside its network; outside data enters through inputs.
 - `core` and `drivers` import no TouchDesigner.

@@ -112,7 +112,8 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `access.py` | No TouchDesigner: the HTTP answer, the key check |
 | `mouse.py` | `Mouse`: mouse and wheel of the panel COMP for the page; `pointer` while held |
 | `drops.py` | `dropped`: TouchDesigner drag items as core `Dropped` |
-| `qr.py`, `rebuild.py` | `qrImage`, `Rebuildpanel` |
+| `qr.py`, `rebuild.py` | `qrImage`, `Rebuildpanel` (build as a ThreadManager task) |
+| `loading.py`, `loading.html` | No TouchDesigner: the page served while the build runs or after it failed |
 | `share.py` | `Share`: `window_qr` of `Panelurl`, its link and copy |
 | `view.py` | `View`: held frame while the size changes, looks until the live page is back ([size](panel.md#size)) |
 | `size.py` | `Resize`: the page at the pixel size of the panel, paced (`Pace`, `clamp`) |
@@ -139,8 +140,11 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 ## Shared and tests
 
 - `profiles/`: device profiles. `spec/protocol.json`: messages.
-- `spec/palette.json`: colors of `core/colors.py`, compared by a test.
-- `spec/vectors.json`: cases shared with the web port.
+- `spec/actions.json`, `styles.json`, `curves.json`, `palette.json`: tables; `spec/generate.py` writes them into `core/spec.py`.
+- Curve names of `curves.json` come from `utils/easing` (written by `generate.py`); the little-dialkit names are hand-kept.
+- `spec/vectors/<kind>.json`: cases shared with the web port.
+- `spec/traces/<scenario>.json`: event traces recorded by `spec/record.py` from `spec/scenarios.py` (`spec/trace.py`).
+- `web/scripts/fresh.ts` (`npm run fresh`): fails on a stale generated file.
 - Vector keys: values, curves, texts, session, XL3 bytes, titles, auto-map, shifts, paste, edits, snapshot, bindings, preview, messages.
 - Preset keys: `presetValues`, `presetDiffers`, `presetNames`, `presetSteps`, `presetRenames`.
 - `session`: a case has `bindings`, `values` and `steps`; a binding lists only cells unlike `binding()` of `tests/mapper_helpers.py`.
