@@ -1,12 +1,12 @@
-"""Applies the preset plans of the `mapper` COMP (`docs/presets.md#recall-order`): files, values and map of a recall,
-reset or delete, and its undo. The plans: `presets.py`; the current preset and the file actions: `library.py`."""
+"""Applies the preset plans on the ports (`docs/presets.md#recall-order`): files, values and map of a recall, reset or
+delete, and its undo. The plans: `presetplans.py`; the current preset and the file actions: `library.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.library import Library
 from littlelib.midi.mapper.core.display import LIVE as LIVE_LABEL
+from littlelib.midi.mapper.core.library import Library
 from littlelib.midi.mapper.core.names import LIVE
 from littlelib.midi.mapper.core.presets import writes
 

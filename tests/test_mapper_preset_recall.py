@@ -2,8 +2,6 @@
 applied, one undo step brings map, values and the current preset back; marks, warnings and device actions."""
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest  # type: ignore[import-not-found]
 from littlelib.midi.mapper.core.events import State
 from littlelib.midi.mapper.core.lights import Light
@@ -17,8 +15,8 @@ PROFILE = lcxl3()
 
 
 @pytest.fixture
-def world(tmp_path: Path) -> World:
-    world = World(tmp_path, ROWS)
+def world() -> World:
+    world = World(ROWS)
     world.write("intro", INTRO, {"noise1:Amp": "0.2", "geo1:Tx": "0.7"})
     return world
 

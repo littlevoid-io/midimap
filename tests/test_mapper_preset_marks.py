@@ -2,7 +2,6 @@
 a save that leaves the state unsent, the folder listed with each state, and the note at start."""
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
@@ -21,8 +20,8 @@ ROWS = [Row("k1", "noise1:Amp", 1), Row("k1", "geo1:Tx", 2), Row("b1", "preset.s
 
 
 @pytest.fixture
-def world(tmp_path: Path) -> World:
-    world = World(tmp_path, ROWS)
+def world() -> World:
+    world = World(ROWS)
     world.write("intro", ROWS, {"noise1:Amp": "0.5", "geo1:Tx": "0"})
     world.store.preset = "intro"
     world.presets.start()
@@ -65,6 +64,6 @@ def test_each_state_lists_the_folder_and_a_preset_needs_both_files(world: World)
 
 def test_start_clears_the_note_before(world: World) -> None:
     world.presets.recall("missing")
-    world.presetfolder = "elsewhere"
+    world.files.texts.clear()
     world.presets.start()
     assert (world.presets.note, world.presets.current, state(world)["presets"]) == ("", "", [])

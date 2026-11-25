@@ -2,7 +2,6 @@
 and the clipboard on the ports in memory (`preset_world.py`) across a preset recall, with its undo step."""
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
@@ -43,8 +42,8 @@ def test_a_pasted_pin_is_pinned_again_and_moves_the_rows_in_its_way() -> None:
 
 
 @pytest.fixture
-def world(tmp_path: Path) -> World:
-    world = World(tmp_path, ROWS)
+def world() -> World:
+    world = World(ROWS)
     world.map.controls = CONTROLS
     world.write("intro", INTRO, {"geo1:Tx": "0.7"})
     return world

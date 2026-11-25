@@ -150,11 +150,11 @@ flowchart TD
 
 - Pars: `Presetfolder` (page `Mapper`); `Preset`, `Changemarks` (page `Map`).
 - `Preset` menu: `_live` labelled `Live (no preset)`, then the names.
-- `Presets` (`comp/presets.py`): `recall`, `reset`, `revert`, `remove`, `act`, `pick` return a `Plan`.
-- `Recalls` (`comp/recalls.py`): `settle` applies one; `bound` follows a bind.
-- `Library` (`comp/library.py`): current preset, `create`, `duplicate`, `save`, `saveProject`, `rename`.
+- `Presets` (`core/presetplans.py`): `recall`, `reset`, `revert`, `remove`, `act`, `pick` return a `Plan`.
+- `Recalls` (`core/recalls.py`): `settle` applies one; `bound` follows a bind.
+- `Library` (`core/library.py`): current preset, `create`, `duplicate`, `save`, `saveProject`, `rename`.
 - `Library.shown`, `sent`, `unsent`: the preset fields of `state`, as last sent.
-- `Folder` (`comp/folder.py`): path, listing (`scan`: `names`, `taken`), `keepLive`, file writes, `retarget`.
+- `Folder` (`core/folder.py`): path, listing (`scan`: `names`, `taken`), `keepLive`, file writes, `retarget`.
 - No TouchDesigner: `core/presets.py`, `core/marks.py`, `core/names.py`; cases in `spec/vectors.json`.
 - Protocol: `state` carries `presets` and `preset` (empty: live); `act` `recall`, `reset`, `add`, `save`, `remove`.
 - Files: [formats.md](formats.md#map), [formats.md](formats.md#values).

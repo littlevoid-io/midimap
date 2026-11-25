@@ -37,6 +37,12 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `paths` | `collapsed`: a path relative to the project folder |
 | `presets` | Values file: `parseValues`, `valueCells`, `formatted`, `captured`, `writes`, `renamedPreset` |
 | `marks` | `differs`, `changedTargets`, `sameRows`, recall warnings (`missed`, `kept`, `warned`), `lighted` |
+| `captures` | `capture`: the values of found, writable, capturable targets |
+| `presetmarks` | `Marks`: `changed` cells, `differs` (toggle `Changemarks`), `stale`, recall warnings, lit `preset.<name>` buttons |
+| `folder` | `Folder`: listing (`scan`), `keepLive`, file writes, deleted files, `retarget` |
+| `library` | `Library(Folder)`: current preset in memory, `create`, `duplicate`, `save`, `saveProject`, `rename`, `unsent` |
+| `recalls` | `Recalls(Library)`: `settle` applies a preset plan; `bound` |
+| `presetplans` | `Presets(Recalls)`: `recall`, `reset`, `revert`, `remove`, `act`, `pick` as plans |
 | `names` | Preset names: `LIVE`, `listed`, `taken`, `nameNote`, `numberedName`, `freeName`, `copyName`, `stepped` |
 | `clipboard` | `Clip`, `copied`, `offsets`, `landing`, `landed`, `pasted`: copy and paste of rows |
 | `ports` | `Store`, `Targets`, `Owners`, `Files`, `History`: what `core` needs of its host ([ports.md](ports.md)) |
@@ -80,12 +86,6 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `pagepars` | Pages `Map` (`buildMap`) and `Device` (`buildDevice`); `LED_PARS` |
 | `controls` | Page `Controls`: one par per control, `controlPar`, `bindExpression`, `controlLayout`, `bindControls`; `laidOut` skips a rebuild |
 | `files` | `FolderFiles`: the Files port on the preset folder (atomic writes); `presetFolder`, `collapse` |
-| `captures` | `capture`: the values of found, writable, capturable targets |
-| `marks` | `Marks`: `changed` cells, `differs` (par `Changemarks`), `stale`, recall warnings, lit `preset.<name>` buttons |
-| `folder` | `Folder`: listing (`scan`), `keepLive`, file writes, deleted files, `retarget` |
-| `library` | `Library(Folder)`: current preset in memory, `create`, `duplicate`, `save`, `saveProject`, `rename`, `unsent` |
-| `recalls` | `Recalls(Library)`: `settle` applies a preset plan; `bound` |
-| `presets` | `Presets(Recalls)`: `recall`, `reset`, `revert`, `remove`, `act`, `pick` as plans |
 
 ## Root of the folder
 

@@ -1,13 +1,13 @@
-"""The current preset of the `mapper` COMP (`docs/presets.md`) with its files in memory, and the file actions new,
-duplicate, save and rename. The folder: `folder.py`; recall, reset and delete: `presets.py`."""
+"""The current preset on the ports (`docs/presets.md`) with its files in memory, and the file actions new, duplicate,
+save and rename. The folder: `folder.py`; recall, reset and delete: `presetplans.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.comp.folder import Folder
-from littlelib.midi.mapper.comp.marks import Marks
+from littlelib.midi.mapper.core.folder import Folder
 from littlelib.midi.mapper.core.names import LIVE, copyName, freeName, nameNote
+from littlelib.midi.mapper.core.presetmarks import Marks
 from littlelib.midi.mapper.core.texts import parsedPreset
 
 if TYPE_CHECKING:
