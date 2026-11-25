@@ -15,14 +15,18 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `events` | `Input`, `Write`, `Action`, `Result`, `State` |
 | `params`, `values` | `Param`, `Binding`; value math |
 | `pages` | `bindings`, `binds` (actions on buttons only), `missing`, `layered`, `composed` (a layer over the base), `shown`, `pageNote`, `shownAfterRemoval` |
+| `paging` | `Pages`: `turn`, `move`, `remove`, `act` (`page.next`, `previous`, `first`, `last`) as plans |
 | `display` | `titleLines`: resting text of the device display; `LIVE` |
 | `automap` | `Group`, `lay`, `settled`, `gathered`, `joined` |
+| `groups` | `Groups`: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; auto group `restart`, `resort`, `release` |
 | `edit` | `assign`, `clear`, `colored`, `grouped`, `packed`, `shifted`, `remapped` |
+| `editing` | `Edits`: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen`, `restore` as plans |
 | `colors` | `PALETTE`, `fresh`, `tinted` |
 | `defaults` | `defaults` (rows of a new map), `restored` |
 | `lights` | `Light`: type, steps, index, origin of a binding |
 | `pins` | `pin`, `unpinned`, `consolidated`, `displaced`, `pinnedGroups` |
-| `joins` | New pars of operators with a group |
+| `pinning` | `Pins`: `bindings`, `group`; a refused pin is a plan with a `note` |
+| `joins` | New pars of operators with a group: `grown`; `Joins.check` as a plan |
 | `session` | `Session`: bindings, control positions, states, encoder sync; `input` (device), `drive` (page) |
 | `presses` | `Presses`: the bindings each button press reached (`take`) |
 | `drive` | What one binding does with an input: `acted`, `pressed`, `moved`, `written`, soft takeover |
@@ -61,12 +65,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `binder` | `Binder`, base of `MapperExt`: the parts; `Bind`, `Receive`, `Drive`, `Apply`, `Poll`, `Flush` |
 | `hardware` | `Hardware`: profile, page `Controls`, `Session`, `Device`; `read`, `take`, `decode`, `show` |
 | `help` | Help texts of the pars |
-| `edits` | `Edits`: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen`, `restore` as plans |
-| `groups` | `Groups`: `add`, `move`, `sort`, `remove`, `ungroup`, `color`; auto group `restart`, `resort`, `release` |
-| `pages` | `Pages`: `turn`, `move`, `remove`, `act` (`page.next`, `previous`, `first`, `last`) as plans |
-| `pins` | `Pins`: `bindings`, `group`; a refused pin is a plan with a `note` |
 | `clipboard` | `Clipboard`: the copy in memory; `paste` as a plan with values |
-| `joins` | `Joins`: new pars of operators with a group |
 | `device` | `Device`: start, readiness, `reconnect`, feedback |
 | `driver` | `Driver`: the driver of `Driver` or of `in_driver`; `settings`, `configure`, `relative`, `current` |
 | `ports` | `Ports`: `table_device`, whether the MIDI operators opened the ports |

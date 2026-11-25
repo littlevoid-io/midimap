@@ -71,8 +71,8 @@ Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` move into `core` ([PLAN](../
 
 | Files | Step | Seam |
 |---|---|---|
-| `comp/edits`, `groups`, `joins` | 2A | `Mapping`, `Targets`, `Owners` |
-| `comp/pages`, `pins` | 2A | `Mapping` (`Store` through it) |
+| `core/editing`, `groups`, `joins` (`Joins`) | 2A, done | `Mapping`, `Targets`, `Owners` |
+| `core/paging`, `pinning` | 2A, done | `Mapping` (`Store` through it) |
 | `comp/presets`, `library`, `folder` | 2B | `Mapping`, `Store.preset`, `Files` |
 | `comp/recalls` | 2B | `Mapping`, `Files` |
 | `comp/captures`, `marks` | 2B | `Mapping.found`, `Targets`, `Store.flag` |
