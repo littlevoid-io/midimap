@@ -1,9 +1,10 @@
-"""Mapper joins: the pars an operator gets after it has a group join that group; pars it had do not. An auto group
-from a start control."""
+"""Mapper joins: the pars an operator gets after it has a group join that group; pars it had do not. `Joins` on the
+ports in memory (`edit_world.py`). An auto group from a start control."""
 from __future__ import annotations
 
+from edit_world import Desk
 from littlelib.midi.mapper.core.automap import Group, joined, lay
-from littlelib.midi.mapper.core.joins import Source, grown
+from littlelib.midi.mapper.core.joins import Joins, Source, grown
 from littlelib.midi.mapper.core.params import Param
 from littlelib.midi.mapper.core.rows import Row
 from mapper_helpers import lcxl3
@@ -39,6 +40,30 @@ def test_an_operator_new_to_the_check_adds_none() -> None:
     rows, known = grown(MANUAL, {}, {"a": Source(frozenset({"a:X", "a:Period"}), [X, PERIOD])}, lcxl3(), 1)
     assert rows == MANUAL
     assert known == {"a": frozenset({"a:X", "a:Period"})}
+
+
+def test_a_check_adds_a_new_par_of_a_grouped_operator_as_one_undo_step() -> None:
+    desk = Desk([Row("k1", "noise1:Amp", 1, group="noise1")], noise1={"Amp": 0.5})
+    joins = Joins(desk.map)
+    assert joins.check() is None
+    desk.grow("noise1", "Seed")
+    desk.undo.commit(joins.check())
+    assert desk.targets() == [("k1", "noise1:Amp", 1, "noise1"), ("k2", "noise1:Seed", 1, "noise1")]
+    assert ([name for name, _ in desk.history.steps], joins.check()) == (["Add parameter to group"], None)
+    desk.history.undo()
+    assert desk.targets() == [("k1", "noise1:Amp", 1, "noise1")]
+
+
+def test_a_group_of_two_operators_or_of_the_mapper_gets_no_new_par() -> None:
+    rows = [Row("k1", "noise1:Amp", 1, group="noise1"), Row("k2", "geo1:Tx", 1, group="noise1"),
+            Row("k3", "mapper:Page", 1, group="mapper")]
+    desk = Desk(rows, noise1={"Amp": 0.5}, geo1={"Tx": 0.0})
+    desk.registry.add("mapper", {"Page": 1.0}, inside=True)
+    joins = Joins(desk.map)
+    joins.check()
+    desk.grow("noise1", "Seed")
+    desk.grow("mapper", "Pagenext")
+    assert joins.check() is None
 
 
 def test_an_auto_group_from_a_bound_control_starts_at_the_next_free_one() -> None:
