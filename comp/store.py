@@ -1,4 +1,4 @@
-"""TouchDesigner side of the state of the `mapper` COMP (`Store` of `core/ports.py`): `table_map` and the pars `Page`,
+"""TouchDesigner side of the state of the `mapper` COMP (`Store` of `core/storage.py`): `table_map` and the pars `Page`,
 `Pages`, `Layer`, `Preset` and its toggles. Writes set a par only when its value changes."""
 from __future__ import annotations
 

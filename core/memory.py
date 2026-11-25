@@ -1,11 +1,11 @@
-"""Ports in memory (`ports.py`): the state of the mapper, the preset files and the undo stack, for the tests and for a
+"""Ports in memory (`storage.py`): the state of the mapper, the preset files and the undo stack, for the tests and for a
 host without TouchDesigner. Targets and operators: `registry.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable
 
 from littlelib.midi.mapper.core.names import SUFFIXES
-from littlelib.midi.mapper.core.ports import Texts
+from littlelib.midi.mapper.core.storage import Texts
 
 
 class MemoryStore:

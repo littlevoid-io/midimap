@@ -9,7 +9,7 @@ from littlelib.midi.mapper.comp.files import FolderFiles, readText, writeText
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from littlelib.midi.mapper.core.ports import Files
+    from littlelib.midi.mapper.core.storage import Files
 
 
 def test_a_text_is_written_through_a_temporary_file_only_when_it_changed(tmp_path: Path) -> None:

@@ -14,7 +14,7 @@ from littlelib.midi.mapper.core.texts import renamePresets
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.ports import Files, Texts
+    from littlelib.midi.mapper.core.storage import Files, Texts
 
 
 class Folder:

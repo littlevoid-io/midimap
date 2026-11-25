@@ -13,8 +13,9 @@ from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.holds import Holds
-    from littlelib.midi.mapper.core.ports import Owners, Store
+    from littlelib.midi.mapper.core.ports import Owners
     from littlelib.midi.mapper.core.profile import Control
+    from littlelib.midi.mapper.core.storage import Store
 
 # The rows of the map and the auto group: what an edit changes and an undo brings back.
 State = tuple[list[Row], Saved]

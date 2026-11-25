@@ -14,8 +14,8 @@ if TYPE_CHECKING:
     from littlelib.midi.mapper.core.events import Result
     from littlelib.midi.mapper.core.mapping import Mapping
     from littlelib.midi.mapper.core.plans import Plan
-    from littlelib.midi.mapper.core.ports import Files
     from littlelib.midi.mapper.core.state import State
+    from littlelib.midi.mapper.core.storage import Files
 
 Apply = Callable[[list["Result"]], list[str]]
 

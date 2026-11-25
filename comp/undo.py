@@ -1,4 +1,4 @@
-"""The undo stack of TouchDesigner as the `History` of the `mapper` COMP (`core/ports.py`); `core/undo.py` commits the
+"""The undo stack of TouchDesigner as the `History` of the `mapper` COMP (`core/storage.py`); `core/undo.py` commits the
 plans onto it."""
 from __future__ import annotations
 

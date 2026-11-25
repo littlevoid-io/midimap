@@ -9,7 +9,8 @@ from littlelib.midi.mapper.core.params import Param
 from littlelib.midi.mapper.core.registry import Registry
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.ports import Files, History, Owners, Store, Targets
+    from littlelib.midi.mapper.core.ports import Owners, Targets
+    from littlelib.midi.mapper.core.storage import Files, History, Store
 
 
 def test_the_store_keeps_a_copy_of_the_map_table_and_its_toggles_are_off_by_default() -> None:

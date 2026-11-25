@@ -15,8 +15,9 @@ if TYPE_CHECKING:
 
     from littlelib.midi.mapper.core.holds import Holds
     from littlelib.midi.mapper.core.params import Binding, Param
-    from littlelib.midi.mapper.core.ports import Owners, Store, Targets
+    from littlelib.midi.mapper.core.ports import Owners, Targets
     from littlelib.midi.mapper.core.rows import Row
+    from littlelib.midi.mapper.core.storage import Store
 
 
 class Mapping(Rows):

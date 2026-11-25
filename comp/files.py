@@ -1,5 +1,5 @@
 """Files of the `mapper` COMP: file pars stored relative to the project folder, texts written through a temporary
-file, and the preset files of a folder (`Files` of `core/ports.py`: `<name>.map.tsv`, `<name>.values.tsv`)."""
+file, and the preset files of a folder (`Files` of `core/storage.py`: `<name>.map.tsv`, `<name>.values.tsv`)."""
 from __future__ import annotations
 
 import os
@@ -9,7 +9,7 @@ from pathlib import Path
 import littlelib.td as td
 from littlelib.midi.mapper.core.names import SUFFIXES
 from littlelib.midi.mapper.core.paths import collapsed
-from littlelib.midi.mapper.core.ports import Texts
+from littlelib.midi.mapper.core.storage import Texts
 from littlelib.utils.params.params import setIfChanged
 
 

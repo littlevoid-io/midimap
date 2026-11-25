@@ -12,8 +12,8 @@ from littlelib.midi.mapper.core.texts import parsedPreset
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.ports import Files
     from littlelib.midi.mapper.core.rows import Row
+    from littlelib.midi.mapper.core.storage import Files
 
 # The preset fields of the `state` message: `presets`, `preset`, `differs`, `note`.
 Shown = tuple[tuple[str, ...], str, bool, str]

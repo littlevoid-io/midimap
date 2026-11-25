@@ -7,7 +7,7 @@ from littlelib.midi.mapper.core.presets import parseValues, renamedPreset, textC
 from littlelib.midi.mapper.core.rows import Row, parseMap
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.ports import Files
+    from littlelib.midi.mapper.core.storage import Files
 
 
 def parsedPreset(files: Files, name: str) -> tuple[list[Row] | None, dict[str, str]]:

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.mapping import Mapping
     from littlelib.midi.mapper.core.plans import Plan
-    from littlelib.midi.mapper.core.ports import History
+    from littlelib.midi.mapper.core.storage import History
 
 # Applies a plan with values or a deleted preset, forward (True) or back (`Presets.settle`).
 Settle = Callable[["Plan", bool], None]

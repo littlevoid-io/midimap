@@ -9,10 +9,10 @@ from littlelib.midi.mapper.core.preview import Live, changes
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.ports import Texts
     from littlelib.midi.mapper.core.protocol import Change
     from littlelib.midi.mapper.core.rows import Row
     from littlelib.midi.mapper.core.state import State
+    from littlelib.midi.mapper.core.storage import Texts
 
 
 class Plan(NamedTuple):
