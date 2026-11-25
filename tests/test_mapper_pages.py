@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.comp.pages import Pages
+from edit_world import Desk
 from littlelib.midi.mapper.core.automap import (
     Group,
     groupWithoutPage,
@@ -13,6 +13,7 @@ from littlelib.midi.mapper.core.automap import (
 )
 from littlelib.midi.mapper.core.display import titleLines
 from littlelib.midi.mapper.core.pages import pageNote, shownAfterRemoval
+from littlelib.midi.mapper.core.paging import Pages
 from littlelib.midi.mapper.core.rows import (
     Row,
     parseMap,
@@ -98,6 +99,17 @@ def moving(shown: int, moves: list[tuple[int, int]]) -> Pages:
                            restore=lambda saved: None)
     mapping = SimpleNamespace(state=lambda: (ROWS, None), page=lambda: shown, pages=lambda: 3, all=ROWS, followed=auto)
     return Pages(cast("Mapping", mapping))
+
+
+def test_a_turn_reaches_the_draft_only_with_extend_and_an_undone_removal_shows_its_page_again() -> None:
+    desk = Desk([Row("k1", "noise1:Amp", 1), Row("k1", "noise1:Seed", 2)], noise1={"Amp": 0.5, "Seed": 1.0})
+    desk.store.page = 2
+    pages = Pages(desk.map)
+    assert [pages.turn(1).page, pages.turn(1, extend=True).page, pages.turn(-1).page] == [2, 3, 1]
+    desk.undo.commit(pages.remove(1))
+    assert (desk.targets(), desk.store.page) == ([("k1", "noise1:Seed", 1, None)], 1)
+    desk.history.undo()
+    assert (len(desk.map.all), desk.store.page) == (2, 2)
 
 
 @pytest.mark.parametrize(("shown", "after"), [(1, 3), (2, 1), (3, 2), (4, 4)])

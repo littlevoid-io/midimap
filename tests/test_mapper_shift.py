@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 from littlelib.midi.mapper.comp.clipboard import EMPTY, Clipboard
-from littlelib.midi.mapper.comp.pages import Pages
 from littlelib.midi.mapper.comp.writes import acted
 from littlelib.midi.mapper.core.actions import SHIFTED
 from littlelib.midi.mapper.core.layers import layerCount
 from littlelib.midi.mapper.core.pages import composed
+from littlelib.midi.mapper.core.paging import Pages
 from littlelib.midi.mapper.core.params import ACTION
 from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
 from mapper_helpers import Host, binding, lcxl3

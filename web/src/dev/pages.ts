@@ -1,4 +1,4 @@
-// The pages of the fixture host, rough stand-ins for `comp/pages.py`: the pages with rows (`?pages=<n>`, default 2)
+// The pages of the fixture host, rough stand-ins for `core/paging.py`: the pages with rows (`?pages=<n>`, default 2)
 // and the page shown, up to the draft after the last one. Page `n` of the start binds the first `n` encoders in a
 // color of its own, so a move shows in the overview. A new page is the draft, reached by a turn.
 import type { Act, Bound } from '../protocol'

@@ -1,5 +1,5 @@
-"""Pages of the map of the `mapper` COMP: turning the page, moving and removing pages, as plans (`Edits.commit`
-applies one and shows its page). A new page is the draft after the last one, reached by a turn."""
+"""Pages of the map: turning the page, moving and removing pages, as plans (`Undo.commit` applies one and shows its
+page). A new page is the draft after the last one, reached by a turn. Which rows are live on a page: `pages.py`."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
