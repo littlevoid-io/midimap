@@ -19,7 +19,7 @@ Rules of drops, actions, groups, the auto group, pins, pages, copy and paste, an
 - An `Actions` par of the mapper dropped on a button binds its action (`preset.next`), not the par.
 - Header `Actionshead` of page `Actions` says so: `Drag onto a panel button to map`.
 - So the map stays portable: an action target does not depend on where the mapper sits.
-- On an encoder or fader an action par binds nothing: footer `Actions go on buttons`.
+- On an encoder or fader an action par binds nothing: footer `Actions can only be assigned to buttons`.
 - A drop with an action par binds only the actions among its pars; other mapper pars bind nothing.
 - The action row carries the current page, as any drop; pin it to keep it on every page.
 - A pinned button refuses it: footer `Pinned: unpin to change`.
@@ -37,15 +37,19 @@ Rules of drops, actions, groups, the auto group, pins, pages, copy and paste, an
 - A button's menu (right click in `edit`) binds an action: `update` with `action` (`core/menu.py`).
 - Sections: `Pages`, `Layers` (steps, Shift Layer, `Hold layer <n>`), `Presets`, then one per source.
 - Sources: the flagged pulses (`Param.action`), `<owner>:<name>`, listed by `Owners.actions`.
-- TouchDesigner: the custom pulses of the COMPs of `Actionowners` (page `Actions`); source: the COMP name.
+- TouchDesigner: the pulses of the operators of `Actionowners` (page `Actions`); source: the operator name.
+- A COMP lists its custom pulses; any other operator its built-in pulses too.
 - Browser: `Adapter.actions`; source: the action's `group` (little-dialkit: `Versions`).
 - A pick binds every page of the layer shown, in place of that control's rows there; one undo step.
-- `With Shift`: the same on the Shift layer; its `Clear` removes the Shift row.
+- `With Shift`: the same on the Shift layer; its `Clear` removes the Shift row, disabled without one.
 - `Clear`: `remove` of the binding of the layer shown.
 - Heading `Actions` on top, on buttons only.
 - Encoders and faders: one disabled item, `Actions can only be assigned to buttons`; a pinned button: `Pinned: unpin to change`.
-- The action of the button is checked; the Shift actions are not (the state has no Shift rows).
-- A flagged pulse dropped on an encoder or fader is refused: `Actions go on buttons`.
+- An item shows the action's label; its tooltip the action's name (`target` after the last `:`).
+- The action of the button on the layer shown is checked, with its source.
+- The Shift action (`state.shifts`) is checked in `With Shift`, with its source and `With Shift`.
+- `state.shifts`: the target of the control's row on every page of the Shift layer.
+- A flagged pulse dropped on an encoder or fader is refused: `Actions can only be assigned to buttons`.
 - A flagged pulse on an encoder or fader in the map does not bind (`pages.binds`).
 - A dropped operator lays its flagged pulses on buttons, as any pulse.
 - Unflagged pulses keep the rule of encoders and faders: crossing 0.5 fires.

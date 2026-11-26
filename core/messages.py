@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from littlelib.midi.mapper.core.actions import available
 from littlelib.midi.mapper.core.drops import answered, planned
 from littlelib.midi.mapper.core.hints import restorable, unpinnable, unsorted
+from littlelib.midi.mapper.core.menu import shifts
 from littlelib.midi.mapper.core.owners import driven
 from littlelib.midi.mapper.core.presetrequests import performed, stated
 from littlelib.midi.mapper.core.snapshot import bound, snapshot
@@ -81,7 +82,8 @@ def opened(host: Host, target: Target) -> None:
 
 def stateOf(host: Live) -> Snapshot:
     """The `state` message: the state table of the last flush, the page shown, the selection, the device, the mode
-    and its toggles, the layers, the preset fields (`stated`) and the actions a button can take (`available`)."""
+    and its toggles, the layers, the preset fields (`stated`), the actions a button can take (`available`) and the
+    Shift action of each control (`shifts`)."""
     mapping, store, name = host.map, host.map.store, host.ports.device.current().NAME
     draft = mapping.page() > mapping.pages()
     found = snapshot(host.cells, store.page, store.pages, store.selected, host.connection.status, name,
@@ -90,6 +92,7 @@ def stateOf(host: Live) -> Snapshot:
     found = stated(host.presets, found)
     listed = available(found["presets"], mapping.layers(), mapping.owners.actions())
     found["actions"] = [{"target": item.target, "label": item.label, "source": item.source} for item in listed]
+    found["shifts"] = shifts(mapping.all)
     return found
 
 

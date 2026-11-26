@@ -28,6 +28,7 @@ const STATE: Snapshot = {
   layer: 1,
   layers: 1,
   actions: [],
+  shifts: {},
 }
 const INTRO = { kind: 'preset', name: 'intro' }
 

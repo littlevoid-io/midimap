@@ -67,7 +67,8 @@ class Snapshot(TypedDict):
     base layer): the layer of the active hold (Shift Layer: the one above the current layer), else the current layer
     (`Layer`). `layers`: the number of layers, the highest layer a row is on. `actions`: the actions a button can take,
     for its menu: the built-in ones (sources `Pages`, `Layers`, `Presets`), then the flagged actions of the sources
-    (a panel's own functions), in their order."""
+    (a panel's own functions), in their order. `shifts`: the Shift action of a button by control, the target of its
+    row on every page of the Shift layer (left out: none)."""
 
     type: Literal["state"]
     controls: list[ControlState]
@@ -87,6 +88,7 @@ class Snapshot(TypedDict):
     layer: int
     layers: int
     actions: list[Assignable]
+    shifts: dict[str, str]
 
 
 class Assignable(TypedDict):
@@ -261,8 +263,8 @@ class Properties(TypedDict, total=False):
     group has it. `pin`: pinned on every page on their controls, or unpinned onto the page shown; the auto group
     has none. `curve`: the mapping curve of the parameter rows, a name of `utils/easing` (`Linear.None`: the
     default). `name`: the new name of a preset, a file stem; only a preset has it. `action`: the action a button
-    takes, one row on every page of the layer shown in place of its rows there (only a control has it; `Actions go on
-    buttons` for another kind); with `shift` on the Shift layer instead, where an empty `action` removes its row."""
+    takes, one row on every page of the layer shown in place of its rows there (only a control has it; `Actions can
+    only be assigned to buttons` for another kind); with `shift` on the Shift layer instead, where an empty `action` removes its row."""
 
     color: str
     group: str

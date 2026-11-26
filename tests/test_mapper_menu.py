@@ -1,5 +1,5 @@
-"""The actions of the menu of a button (`core/actions.py` `available`, `core/menu.py`): what `state.actions` lists, and an
-`update` with `action` that binds one on every page of the layer shown, or of the Shift layer. The actions of a source
+"""The actions of the menu of a button (`core/actions.py` `available`, `core/menu.py`): what `state.actions` lists, an
+`update` with `action` that binds one on every page of the layer shown, or of the Shift layer, and `state.shifts`. The actions of a source
 (`Param.action`): Follow leaves them out, a drop binds them on buttons only."""
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import pytest  # type: ignore[import-not-found]
 from edit_world import Desk
 from littlelib.midi.mapper.core.actions import SHIFTED, Listed, available
 from littlelib.midi.mapper.core.drops import Dropped, planned
+from littlelib.midi.mapper.core.menu import shifts
 from littlelib.midi.mapper.core.messages import receive, stateOf
 from littlelib.midi.mapper.core.notes import BUTTONS, PINNED
 from littlelib.midi.mapper.core.params import Param
@@ -69,6 +70,18 @@ def test_an_action_on_the_shift_layer_and_its_removal(desk: Desk) -> None:
     assert Row("b2", "noise1:Kick", page=2) in desk.map.all
     update(desk, "b2", action="", shift=True)
     assert all(row.layer != SHIFTED or row.control != "b2" for row in desk.map.all)
+
+
+def test_the_state_tells_the_shift_action_of_each_button(desk: Desk) -> None:
+    assert stateOf(desk.host)["shifts"] == {}
+    update(desk, "b2", action="layer.2", shift=True)
+    assert stateOf(desk.host)["shifts"] == {"b2": "layer.2"}
+
+
+def test_a_shift_action_is_the_row_on_every_page_of_the_shift_layer() -> None:
+    rows = [Row("b1", "page.next", layer=SHIFTED), Row("b2", "noise1:Kick", page=2, layer=SHIFTED),
+            Row("b3", "page.next")]
+    assert shifts(rows) == {"b1": "page.next"}
 
 
 def test_an_encoder_a_pinned_button_and_an_unknown_action_refuse(desk: Desk) -> None:

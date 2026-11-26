@@ -44,24 +44,28 @@ function clear(): void {
         <ContextMenuLabel v-if="control.kind === 'button'" :class="HEADING">Actions</ContextMenuLabel>
         <ContextMenuItem v-if="menu.refusal" disabled :class="ITEM">{{ menu.refusal }}</ContextMenuItem>
         <template v-else>
-          <ActionSections :control="control.control" :sections="menu.sections" />
+          <ActionSections :control="control.control" :sections="menu.shown.sections" />
           <ContextMenuSeparator :class="SEPARATOR" />
           <ContextMenuSub>
             <ContextMenuSubTrigger :class="ITEM">
-              <i class="size-4 shrink-0" />
+              <SymbolIcon name="check" :size="16" :class="{ invisible: !menu.shift.checked }" />
               <span class="grow">With Shift</span>
               <SymbolIcon name="submenu" :size="16" class="text-ink-3" />
             </ContextMenuSubTrigger>
             <ContextMenuSubContent :side-offset="4" :collision-padding="4" :class="PLATE">
-              <ActionSections :control="control.control" :sections="menu.shift" shift />
+              <ActionSections :control="control.control" :sections="menu.shift.sections" shift />
               <ContextMenuSeparator :class="SEPARATOR" />
-              <ContextMenuItem :class="ITEM" @select="assign(control.control, '', true)">
+              <ContextMenuItem
+                :disabled="!menu.shift.clearable"
+                :class="ITEM"
+                @select="assign(control.control, '', true)"
+              >
                 <i class="size-4 shrink-0" />Clear
               </ContextMenuItem>
             </ContextMenuSubContent>
           </ContextMenuSub>
           <ContextMenuSeparator :class="SEPARATOR" />
-          <ContextMenuItem :disabled="!menu.clearable" :class="ITEM" @select="clear">
+          <ContextMenuItem :disabled="!menu.shown.clearable" :class="ITEM" @select="clear">
             <i class="size-4 shrink-0" />Clear
           </ContextMenuItem>
         </template>

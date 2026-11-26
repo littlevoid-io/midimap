@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 # The note of an edit of something pinned.
 PINNED = "Pinned: unpin to change"
 # The note of a drop of an action par on a control other than a button.
-BUTTONS = "Actions go on buttons"
+BUTTONS = "Actions can only be assigned to buttons"
 # The note of a drop in the mode `perform`.
 PERFORM = "Perform: switch to Edit to map"
 # The note of a drop of pars of the mapper none of which is an action.

@@ -9,6 +9,7 @@ from littlelib.midi.mapper.comp.targets import (
     ROOT,
     ParTargets,
     actionOwners,
+    actionPar,
     address,
     dialogOrder,
     label,
@@ -65,10 +66,10 @@ class NetworkOwners:
         return []
 
     def actions(self) -> list[Listed]:
-        """The custom pulse pars of the COMPs of `Actionowners`, each COMP a source by its name."""
+        """The pulses of the operators of `Actionowners` (`actionPar`), each operator a source by its name."""
         root = self._targets.root()
         return [Listed(address(root, par), label(par), owner.name) for owner in actionOwners(self._comp)
-                for par in sorted(owner.customPars, key=dialogOrder) if par.isPulse]
+                for par in sorted(filter(actionPar, owner.pars("*")), key=dialogOrder)]
 
     def present(self, owner: object) -> frozenset[str]:
         root = self._targets.root()

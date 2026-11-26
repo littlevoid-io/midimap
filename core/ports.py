@@ -85,7 +85,7 @@ class Owners(Protocol):
 
     def actions(self) -> list[Listed]:
         """The flagged pulses of the sources (`Param.action`), as actions a button can take, in their order. In
-        TouchDesigner the pulse pars of the COMPs of `Actionowners`."""
+        TouchDesigner the pulse pars of the operators of `Actionowners`."""
         ...
 
     def nested(self, owner: object) -> list[object]:

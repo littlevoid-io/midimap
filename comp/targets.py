@@ -40,15 +40,21 @@ def within(comp: COMP, owner: OP) -> bool:
     return owner == comp or owner.path.startswith(comp.path + "/")
 
 
-def actionOwners(comp: COMP) -> list[COMP]:
-    """The COMPs of `Actionowners` of the mapper `comp`, outside it: their custom pulse pars are actions."""
-    found = comp.par.Actionowners.evalOPs()
-    return [owner.asType(td.COMP) for owner in found if owner.isCOMP and not within(comp, owner)]
+def actionOwners(comp: COMP) -> list[OP]:
+    """The operators of `Actionowners` of the mapper `comp`, outside it: their pulses are actions (`actionPar`)."""
+    return [owner for owner in comp.par.Actionowners.evalOPs() if not within(comp, owner)]
+
+
+def actionPar(par: Par) -> bool:
+    """True for a pulse an action owner lists: a custom one; on an operator other than a COMP a built-in one too."""
+    return par.isPulse and par.page is not None and (par.isCustom or not par.owner.isCOMP)
 
 
 def label(par: Par) -> str:
-    """Label of a par; a par of a group is named with its component (`Tint Red`)."""
-    return par.label if par.subLabel in ("", par.label) else f"{par.label} {par.subLabel}"
+    """Label of a par; a par of a group is named with its component (`Tint Red`). A built-in par alone in its group
+    has its name as component: left out."""
+    alone = len(par.tuplet) < 2 or par.subLabel in ("", par.label)
+    return par.label if alone else f"{par.label} {par.subLabel}"
 
 
 def describe(target: str, par: Par) -> Param | None:
@@ -115,10 +121,10 @@ class ParTargets:
         return [address(root, par) if par.valid else None for par in pars]
 
     def describe(self, name: str, handle: object) -> Param | None:
-        """`describe`; a custom pulse of a COMP of `Actionowners` is an action (`Param.action`)."""
+        """`describe`; a pulse of an operator of `Actionowners` is an action (`actionPar`, `Param.action`)."""
         par = cast("Par", handle)
         found = describe(name, par)
-        if found is None or not (par.isPulse and par.isCustom and par.owner in actionOwners(self._comp)):
+        if found is None or not (actionPar(par) and par.owner in actionOwners(self._comp)):
             return found
         return found._replace(action=True)
 

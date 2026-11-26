@@ -119,7 +119,7 @@ actions start a section. Last, in a section: `Actionowners`.
 | `Presetnew` | New Preset | `preset.new` |
 | `Presetsave` | Save Preset | `preset.save` |
 | `Presetreset` | Reset Preset | `preset.reset` |
-| `Actionowners` | Action Owners | OP list: COMPs whose custom pulses are actions |
+| `Actionowners` | Action Owners | OP list: operators whose pulses are actions |
 
 - Names, labels, order: `ACTION_PARS` from `ACTIONS` (`core/actions.py`); `Build` adds the page.
 - Holds (`layer.shift`, `layer.<n>`) have no par: type them as a map target, or set them as a profile default.
@@ -131,7 +131,8 @@ actions start a section. Last, in a section: `Actionowners`.
 - A pulse from a script runs its action after that script, not inside it.
 - A drop of one of these pars on a button binds its action ([mapping.md](mapping.md#drops)).
 - Every action also sits on the menu of a panel button (right click in `edit`).
-- `Actionowners`: their custom pulses are on that menu under the COMP name, bind to buttons only, and Follow skips them ([mapping.md](mapping.md#actions)).
+- `Actionowners`: their pulses are on that menu under the operator name, bind to buttons only, and Follow skips them ([mapping.md](mapping.md#actions)).
+- A COMP lists its custom pulses; any other operator its built-in pulses too (`actionPar`).
 
 ## Presets
 

@@ -75,6 +75,7 @@ export function snapshotOf(): Snapshot {
     layer: shownLayer(),
     layers: layerCount(),
     actions: ACTIONS,
+    shifts: Object.fromEntries(Object.entries(SHIFTS).map(([name, binding]) => [name, binding.target ?? ''])),
   }
 }
 

@@ -1,5 +1,6 @@
 """An action a button takes from its menu on the panel (`update` with `action`, `docs/mapping.md#actions`): one row on
-every page of the layer shown, or of the Shift layer, in place of the rows of that control there."""
+every page of the layer shown, or of the Shift layer, in place of the rows of that control there; and the Shift
+action of each control (`state.shifts`)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -40,3 +41,9 @@ def assigned(host: Host, control: str, target: str, shift: bool) -> Plan | None:
         mapping.auto.clear(control, None)
     added = [Row(control, target, layer=layer)] if target else []
     return whole(mapping, "Map action" if target else "Clear Shift action", before, rows + added)
+
+
+def shifts(rows: list[Row]) -> dict[str, str]:
+    """The Shift action of each control, for its menu: the target of its row on every page of the Shift layer (the
+    row `assigned` with `shift` adds). Controls without one are left out."""
+    return {row.control: row.target for row in reversed(rows) if row.layer == SHIFTED and row.page is None}

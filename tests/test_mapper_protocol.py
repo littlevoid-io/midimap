@@ -28,6 +28,8 @@ def schema(kind: Any, named: bool = True) -> dict[str, Any]:
         return {"const": args[0]} if len(args) == 1 else {"enum": list(args)}
     if origin is list:
         return {"type": "array", "items": schema(args[0])}
+    if origin is dict:
+        return {"type": "object", "additionalProperties": schema(args[1])}
     if origin is UnionType and NoneType in args:
         return {"type": [PLAIN[next(arg for arg in args if arg is not NoneType)], "null"]}
     if origin is UnionType:
