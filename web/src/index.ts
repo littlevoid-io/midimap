@@ -7,6 +7,6 @@ export type { Fields, Flag, Flags, Ports, Stored, Times } from './host/messages.
 export type { StoredView } from './host/store.ts'
 export type { Adapter, Change, Param, Style } from './host/adapter.ts'
 export { ObjectAdapter, type Field } from './host/objects.ts'
-export { endDrag, startDrag } from './host/drags.ts'
+export { dragged, endDrag, startDrag, type Dragged } from './host/drags.ts'
 export { mountPanel } from './panel.ts'
 export type { Panel, PanelOptions, ToHost, ToPage, Transport, TransportEvents } from './panel.ts'

@@ -106,7 +106,7 @@ def test_states_describe_every_control() -> None:
     assert len(host.session.states(host.read)) == len(lcxl3())
     assert host.state("k1") == ("k1", "a:X", "2.5", pytest.approx(0.25), "ff8000", "a", "a:X", False, False,
                                 Light("float"), LINEAR, None, False, 1)
-    assert host.state("b1") == State("b1", "a:On", "On", 1.0, AUTO_COLOR, "g", "a:On", True, light=Light("toggle"),
+    assert host.state("b1") == State("b1", "a:On", "On", 1.0, AUTO_COLOR, "g", "a:On", True, light=Light("toggle", index=1),
                                        curve=LINEAR)
     assert host.state("pagedown") == State("pagedown", "page.next", "", None, MANUAL_COLOR, "", "page.next",
                                            light=Light(ACTION))

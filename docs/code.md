@@ -23,13 +23,14 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `editing` | `Edits`: `assign`, `move`, `pack`, `clear`, `color`, `gather`, `loosen`, `restore` as plans |
 | `colors` | `PALETTE`, `fresh`, `tinted` |
 | `defaults` | `defaults` (rows of a new map), `restored` |
-| `lights` | `Light`: type, steps, index, origin of a binding |
+| `lights` | `Light`: type, steps, index (a switch: on), origin of a binding; `level`: how lit its LED is |
 | `pins` | `pin`, `unpinned`, `consolidated`, `displaced`, `pinnedGroups` |
 | `pinning` | `Pins`: `bindings`, `group`; a refused pin is a plan with a `note` |
 | `joins` | New pars of operators with a group: `grown`; `Joins.check` as a plan |
 | `session` | `Session`: bindings, control positions, states, encoder sync (`syncs`, `forget`); `input` (device), `drive` (page) |
+| `flashes` | `Flashes`: pulses lit while held or read on, and for `FLASH` from a press or write (`fire`) |
 | `presses` | `Presses`: the bindings each button press reached (`take`) |
-| `drive` | What one binding does with an input: `acted`, `pressed`, `moved`, `written`, soft takeover |
+| `drive` | What one binding does with an input: `acted`, `pressed`, `moved`, `written`, `switched` (a switch on an encoder or fader), `based`, soft takeover |
 | `snapshot` | `stateCells`, `snapshot`, `bindingCells`, `bound` |
 | `preview` | `changes` |
 | `protocol` | The messages as typed dicts |
@@ -65,7 +66,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `hints`, `notes` | `unsorted`, `restorable`, `unpinnable`; footer notes of a drop and of refusals |
 | `state` | `Rows`, base of `Mapping`: map rows (`all`), rows of the layer shown (`rows`, `merged`), auto group, `state`, `apply`, `unchanged`, `page`, `current`, `layer`, `shifted`, `lens`, `pick`, `step`, `layers` |
 | `mapping` | `Mapping(Rows)`: found targets (`found`), `retarget`, `moved`, `resolve`, `paged`, `poll` |
-| `followed` | `Followed`: the auto group of the operator `Owners.current` returns |
+| `followed` | `Followed`: the auto group of the operator `Owners.current` returns, with the operators nested in it (`Owners.nested`) |
 | `plans` | `Plan`, `plan` (rows of the layer shown), `whole` (every row), `changed`; a plan can show a page |
 | `undo` | `Undo.commit`: a plan as a `History` step; a page it shows is set, then flushed; after an undo or redo the state goes to the panel while unsent |
 | `texts` | Preset texts on `Files`: `parsedPreset`, `renamePreset`, `renamePresets` |
@@ -155,7 +156,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 - Curve names of `curves.json` come from `utils/easing` (written by `generate.py`); the little-dialkit names are hand-kept.
 - `spec/vectors/<kind>.json`: cases shared with the web port.
 - `spec/traces/<scenario>.json`: event traces recorded by `spec/record.py` from `spec/scenarios.py` (`spec/trace.py`, `spec/observer.py`).
-- 10 scenarios; input kinds `midi`, `panel`, `drop`, `history`, `follow`, `field`, `act`, `relight`, `wait`, `load`, `reconnect`.
+- 13 scenarios; input kinds `midi`, `panel`, `drop`, `history`, `follow`, `field`, `act`, `relight`, `wait`, `load`, `reconnect`.
 - `web/scripts/fresh.ts` (`npm run fresh`): fails on a stale generated file.
 - Vector keys: values, curves, texts, session, XL3 bytes, titles, auto-map, shifts, paste, edits, snapshot, bindings, preview, messages.
 - Preset keys: `presetValues`, `presetDiffers`, `presetNames`, `presetSteps`, `presetRenames`.

@@ -1,13 +1,13 @@
 """The scenarios of the event traces (`trace.py`): a setup and the inputs played on it, `{kind: value}` each. Kinds:
-`midi` (device bytes), `panel` (a `ToHost` message), `drop` (pars dropped on the panel), `history` (`undo`, `redo`),
-`follow` (an operator selected in the network), `field` (`[name, value]`: a field of the store set by the program of the
-host and reported, `core/fields.py`), `act` (an action the program of the host runs: a par of page `Actions`),
-`relight` (the LED floors changed; value unused), `wait` (seconds on the clock of the device), `reconnect` (a device
-was connected or disconnected; value unused), `load` (the tables read again; value: `restart`). Each setup lists the
-MIDI ports the host sees, sets none (the host finds them by name) and starts the device; its `answer` comes one frame
-later. XL3 bytes: encoders `k1`.. on channel 16 from CC 13 (0xBF), faders `s1`..
-from CC 5, page buttons CC 106 and 107 on channel 1 (0xB0), the DAW mode answer note 12 on channel 16 (0x9F), identity
-requests and answers in universal SysEx (`F0 7E`)."""
+`midi` (device bytes), `panel` (a `ToHost` message), `drop` (pars and operators dropped on the panel), `history`
+(`undo`, `redo`), `follow` (an operator selected in the network), `field` (`[name, value]`: a field of the store set by
+the program of the host and reported, `core/fields.py`), `act` (an action the program of the host runs: a par of page
+`Actions`), `relight` (the LED floors changed; value unused), `wait` (seconds on the clock of the device), `reconnect`
+(a device was connected or disconnected; value unused), `load` (the tables read again; value: `restart`). Each setup
+lists the MIDI ports the host sees, sets none (the host finds them by name) and starts the device; its `answer` comes
+one frame later. XL3 bytes: encoders `k1`.. on channel 16 from CC 13 (0xBF), faders `s1`.. from CC 5, page buttons CC
+106 and 107 on channel 1 (0xB0), the DAW mode answer note 12 on channel 16 (0x9F), identity requests and answers in
+universal SysEx (`F0 7E`)."""
 from __future__ import annotations
 
 from typing import Any
@@ -65,9 +65,18 @@ SCENARIOS: dict[str, dict[str, Any]] = {
         "about": "A par dropped on the panel binds to the control the page hit, which then moves it",
         "setup": setup([row("k1", "noise1:Amp")]),
         "steps": [
-            {"drop": {"pars": ["noise1:Seed"], "u": 0.5, "v": 0.5}},
+            {"drop": {"pars": ["noise1:Seed"], "owners": [], "u": 0.5, "v": 0.5}},
             {"panel": {"type": "hit", "id": 1, "control": "k2", "insert": False}},
             {"midi": [ENCODER, 14, 100]},
+        ],
+    },
+    "groups": {
+        "about": "Two operators dropped on the panel: one group each, in their order, from the control the page hit on",
+        "setup": setup([row("k1", "noise1:Amp")]),
+        "steps": [
+            {"drop": {"pars": [], "owners": ["geo1", "noise1"], "u": 0.3, "v": 0.5}},
+            {"panel": {"type": "hit", "id": 1, "control": "k2", "insert": False}},
+            {"history": "undo"},
         ],
     },
     "follow": {

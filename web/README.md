@@ -35,18 +35,21 @@ gui.add(params, 'mode', ['orbit', 'fly'])
 const mapper = createMapper() // asks for Web MIDI with SysEx
 mapper.add(lilGuiAdapter(gui))
 mountPanel(document.getElementById('panel')!, mapper.transport)
-mapper.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto the panel: its handle, or Alt
+mapper.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto the panel: its tab, or Alt
 ```
 
 ## Entries
 
-| Import                        | Content                                                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `@littlevoid/midimap`         | `createMapper`, `mountPanel`, `ObjectAdapter`, `startDrag`, `endDrag`; types `Adapter`, `Transport`, `Mapper` |
-| `@littlevoid/midimap/lil-gui` | `lilGuiAdapter(gui, name?)`; peer `lil-gui` 0.21                                                              |
-| `@littlevoid/midimap/dialkit` | `dialkitAdapter(panel)`; peers `@littlevoid/little-dialkit` 0.2, `dialkit` 2.2                                |
-| `@littlevoid/midimap/vite`    | Vite plugin `midimap()`                                                                                       |
-| `@littlevoid/midimap/testing` | `FakeXl3`: a device stand-in for tests and demos (`createMapper({ midi: async () => xl3.access() })`)         |
+| Import                        | Content                                                                                                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@littlevoid/midimap`         | `createMapper`, `mountPanel`, `ObjectAdapter`, `startDrag(event, targets, owners?)`, `endDrag`, `dragged`; types `Adapter`, `Transport`, `Mapper`, `Dragged` |
+| `@littlevoid/midimap/lil-gui` | `lilGuiAdapter(gui, name?)`; peer `lil-gui` 0.21                                                                                                             |
+| `@littlevoid/midimap/dialkit` | `dialkitAdapter(panel)`; peers `@littlevoid/little-dialkit` 0.2, `dialkit` 2.2                                                                               |
+| `@littlevoid/midimap/vite`    | Vite plugin `midimap()`                                                                                                                                      |
+| `@littlevoid/midimap/testing` | `FakeXl3`: a device stand-in for tests and demos (`createMapper({ midi: async () => xl3.access() })`)                                                        |
+
+- `dragged()` returns what the current drag carries (`{ targets, owners }`, null without one), for an own drop zone:
+  `zone.ondrop = (event) => { const items = dragged(); if (items) mapper.drop(items, u, v) }`
 
 ## Vite plugin
 
@@ -62,5 +65,9 @@ mapper.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto t
 - A secure context (`https:` or `localhost`) and the Web MIDI permission with SysEx.
 - One panel per page: a second `mountPanel` throws.
 - The panel renders in a shadow root; no Vue or Tailwind setup in the app.
-- A watched adapter adds `<midimap-grip>` (drag handle) to `<body>` and a document sheet for `[data-midimap-drag]`.
+- A watched adapter adds `<midimap-drag>` (outline and drag tab) to `<body>` and a document sheet for `[data-midimap-drag]`.
+- A folder dragged onto the panel maps as one group per folder in it, the folder's own params included.
+- Follow maps the active folder and the folders in it, one after another, as one auto group.
+- little-dialkit: the panel's own controls map too, under `<id>/versions`: `version` (menu), `save`, `duplicate`, `reset`, `previous`, `next`.
+- Edits when the mapper switches versions or resets: `dialkitAdapter(panel, { unsaved: 'discard' | 'save' | 'confirm' })`; default `discard`, no prompt.
 - The store keeps the map and presets in `localStorage` (key `midimap`; option `storage`).

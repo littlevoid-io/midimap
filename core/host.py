@@ -8,7 +8,7 @@ from littlelib.midi.mapper.core.clips import Clipboard
 from littlelib.midi.mapper.core.drags import Drags
 from littlelib.midi.mapper.core.drops import refusal
 from littlelib.midi.mapper.core.editing import Edits
-from littlelib.midi.mapper.core.events import Action, Input
+from littlelib.midi.mapper.core.events import Action, Input, Write
 from littlelib.midi.mapper.core.groups import Groups
 from littlelib.midi.mapper.core.joins import Joins
 from littlelib.midi.mapper.core.live import Live
@@ -105,6 +105,7 @@ class Host(Live):
         """The one write entry (`docs/values.md`): values in par units to the targets of the current map, actions
         through `Undo.commit`; no undo step for values and layer steps. Returns the targets skipped."""
         skipped = applied(results, self._pressed | self.map.found, self.map.targets, self._act)
+        self.flashes.fire(result.target for result in results if isinstance(result, Write) and result.value > 0)
         self.flush()
         return skipped
 

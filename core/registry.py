@@ -99,6 +99,9 @@ class Registry:
             return {}
         return {_name(par): par for par in source.pars.values() if par.offered and not par.driven}
 
+    def nested(self, owner: object) -> list[object]:
+        return []
+
     def present(self, owner: object) -> frozenset[str]:
         return frozenset(_name(par) for par in cast("Owner", owner).pars.values())
 

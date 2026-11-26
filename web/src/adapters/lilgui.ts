@@ -6,10 +6,10 @@
 import { GUI } from 'lil-gui'
 import type { Adapter, Change, Param } from '../host/adapter.ts'
 import { controllersOf, entryOf, foldersOf, numberOf, titleOf, write, type Entry } from './lilgui/controllers.ts'
-import { folderTargets, RowListener, type Row } from './rows.ts'
+import { folderRow, RowListener, type Row, type Rows } from './rows.ts'
 import { Tracker } from './tracker.ts'
 
-class LilGuiAdapter implements Adapter {
+class LilGuiAdapter implements Adapter, Rows {
   private readonly gui: GUI
   private readonly name: string
   private readonly tracker: Tracker
@@ -26,7 +26,7 @@ class LilGuiAdapter implements Adapter {
   }
 
   read(target: string): number {
-    return numberOf(this.entry(target).controller)
+    return this.tracker.held(target) ? 1 : numberOf(this.entry(target).controller)
   }
 
   write(target: string, value: number): void {
@@ -69,8 +69,7 @@ class LilGuiAdapter implements Adapter {
 
   private start(): () => void {
     this.tick()
-    const rows = { row: (element: Element) => this.row(element), owner: (element: Element) => this.owner(element) }
-    const listener = new RowListener(this.gui.domElement, rows, (owner) => this.tracker.activate(owner))
+    const listener = new RowListener(this.gui.domElement, this, this.tracker)
     return () => {
       cancelAnimationFrame(this.frame)
       listener.destroy()
@@ -82,22 +81,22 @@ class LilGuiAdapter implements Adapter {
     this.frame = requestAnimationFrame(() => this.tick())
   }
 
-  private row(element: Element): Row | null {
+  // The rows of the panel (`Rows`).
+  row(element: Element): Row | null {
     const title = element.closest<HTMLElement>('.lil-title')
     if (title) return this.folder(title)
     const row = element.closest<HTMLElement>('.lil-controller')
     const found = this.entries().find((entry) => entry.controller.domElement === row)
-    return row && found ? { element: row, bar: row, targets: [found.param.id] } : null
+    return row && found ? { element: row, bar: row, targets: [found.param.id], owners: [] } : null
   }
 
   private folder(title: HTMLElement): Row | null {
     const gui = this.guis().find((candidate) => candidate.$title === title)
-    const targets = gui ? folderTargets(this.params(), this.ownerOf(gui)) : []
-    return gui && targets.length > 0 ? { element: gui.domElement, bar: title, targets } : null
+    return gui ? folderRow(this.params(), this.ownerOf(gui), gui.domElement, title) : null
   }
 
   // The innermost folder at `element`: a controller is in its folder, a title in its own.
-  private owner(element: Element): string | null {
+  owner(element: Element): string | null {
     const folder = element.closest('.lil-gui')
     const gui = this.guis().find((candidate) => candidate.domElement === folder)
     return gui ? this.ownerOf(gui) : null

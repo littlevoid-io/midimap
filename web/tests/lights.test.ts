@@ -44,22 +44,27 @@ test('an int at its minimum lights its first segment', () => {
   ])
 })
 
-test('a toggle on an encoder or a fader is a switch', () => {
-  for (const kind of ['encoder', 'fader'])
-    expect(lightOf(control('k1', { kind, target: 'a:T', type: 'toggle', position: 0 }))).toEqual({
-      shape: 'switch',
-      on: false,
-      hollow: false,
-    })
+test('a toggle on an encoder or a fader is a switch, on by its value, not by the position of the control', () => {
+  for (const kind of ['encoder', 'fader']) {
+    const toggle = control('k1', { kind, target: 'a:T', type: 'toggle', position: 0.8, index: 0 })
+    expect(lightOf(toggle)).toEqual({ shape: 'switch', on: false, hollow: false })
+    expect(lightOf({ ...toggle, position: 0.2, index: 1 })).toEqual({ shape: 'switch', on: true, hollow: false })
+  }
+})
+
+test('a pulse on an encoder above its middle is off; it is on while it flashes', () => {
+  const pulse = control('k1', { target: 'a:F', type: 'pulse', position: 0.8, index: 0 })
+  expect(lightOf(pulse)).toEqual({ shape: 'switch', on: false, hollow: true })
+  expect(lightOf({ ...pulse, index: 1 })).toEqual({ shape: 'switch', on: true, hollow: true })
 })
 
 test('a float runs from its origin; switches are solid or hollow', () => {
   const pan = lightOf(control('s1', { kind: 'fader', target: 'a:P', type: 'float', position: 0.3, origin: 0.5 }))
   expect(pan).toEqual({ shape: 'continuous', from: 0.5, to: 0.3, origin: 0.5 })
-  const toggle = control('b1', { kind: 'button', target: 'a:T', type: 'toggle', position: 1 })
+  const toggle = control('b1', { kind: 'button', target: 'a:T', type: 'toggle', position: 1, index: 1 })
   expect(lightOf(toggle)).toEqual({ shape: 'switch', on: true, hollow: false })
   for (const type of ['pulse', 'momentary', 'action'])
-    expect(lightOf({ ...toggle, type, position: 0 })).toEqual({ shape: 'switch', on: false, hollow: true })
+    expect(lightOf({ ...toggle, type, position: 0, index: 0 })).toEqual({ shape: 'switch', on: false, hollow: true })
   expect(lightOf(control('b1'))).toEqual({ shape: 'none' })
 })
 

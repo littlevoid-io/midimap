@@ -5,7 +5,7 @@ import { expect, test, vi } from 'vitest'
 import { internals } from '../../src/adapters/lilgui/controllers.ts'
 import { lilGuiAdapter } from '../../src/adapters/lilgui.ts'
 import type { Change } from '../../src/host/adapter.ts'
-import { draggedTargets } from '../../src/host/drags.ts'
+import { dragged } from '../../src/host/drags.ts'
 
 function create() {
   const object = { gain: 0.5, steps: 4, free: 1, on: true, shape: 'saw', color: '#ff0000', name: 'a', fire: vi.fn() }
@@ -79,9 +79,9 @@ test('a press in a folder makes it the active owner; Alt drags the row', () => {
   row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, altKey: true }))
   expect([adapter.active(), row.draggable]).toEqual(['synth/Tone', true])
   row.dispatchEvent(new DragEvent('dragstart', { bubbles: true }))
-  expect(draggedTargets()).toEqual(['synth/Tone:steps'])
+  expect(dragged()).toEqual({ targets: ['synth/Tone:steps'], owners: [] })
   row.dispatchEvent(new DragEvent('dragend', { bubbles: true }))
-  expect(draggedTargets()).toBe(null)
+  expect(dragged()).toBe(null)
 })
 
 test('an Alt press or click does not reach the controller', () => {
@@ -92,21 +92,34 @@ test('an Alt press or click does not reach the controller', () => {
   expect(object.on).toBe(true)
 })
 
-test('a folder title drags the own targets of its folder from its handle; Alt does not toggle it', () => {
+test('a folder title drags its owner and those inside it from its tab; Alt does not toggle it', () => {
   const { adapter, gui, tone } = create()
   const stop = adapter.watch(() => {})
   tone.$title.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }))
-  const handle = [...document.querySelectorAll<HTMLElement>('midimap-grip')].at(-1) as HTMLElement
-  handle.dispatchEvent(new PointerEvent('pointerenter'))
-  handle.dispatchEvent(new DragEvent('dragstart', { bubbles: true }))
-  expect([draggedTargets(), tone.domElement.getAttribute('data-midimap-drag')]).toEqual([['synth/Tone:steps'], 'line'])
-  handle.dispatchEvent(new DragEvent('dragend', { bubbles: true }))
+  const overlay = [...document.querySelectorAll<HTMLElement>('midimap-drag')].at(-1) as HTMLElement
+  const tab = overlay.shadowRoot?.querySelector('.tab') as HTMLElement
+  tab.dispatchEvent(new PointerEvent('pointerenter'))
+  tab.dispatchEvent(new DragEvent('dragstart', { bubbles: true }))
+  const owners = ['synth/Tone', 'synth/Tone/Env']
+  expect([dragged(), tone.domElement.getAttribute('data-midimap-drag')]).toEqual([{ targets: [], owners }, 'ghost'])
+  tab.dispatchEvent(new DragEvent('dragend', { bubbles: true }))
   gui.$title.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, altKey: true }))
   gui.$title.dispatchEvent(new MouseEvent('click', { bubbles: true, altKey: true }))
   gui.domElement.dispatchEvent(new DragEvent('dragstart', { bubbles: true }))
-  expect(draggedTargets()).toEqual(['synth:gain', 'synth:shape', 'synth:fire'])
+  expect(dragged()).toEqual({ targets: [], owners: ['synth', ...owners] })
   expect(gui.$title.getAttribute('aria-expanded')).toBe('true')
   gui.domElement.dispatchEvent(new DragEvent('dragend', { bubbles: true }))
+  stop()
+})
+
+test('a pressed button reads 1 until the press ends', () => {
+  const { adapter, gui } = create()
+  const stop = adapter.watch(() => {})
+  const fire = gui.controllers.find((controller) => controller.property === 'fire')?.domElement as HTMLElement
+  fire.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+  expect(adapter.read('synth:fire')).toBe(1)
+  window.dispatchEvent(new Event('blur'))
+  expect(adapter.read('synth:fire')).toBe(0)
   stop()
 })
 

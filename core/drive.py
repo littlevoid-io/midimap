@@ -6,12 +6,14 @@ from collections.abc import Callable
 
 from littlelib.midi.mapper.core.events import Action, Input, Write
 from littlelib.midi.mapper.core.params import Binding
-from littlelib.midi.mapper.core.spec import CYCLED
-from littlelib.midi.mapper.core.values import clamp, isOn, nextStep, toValue
+from littlelib.midi.mapper.core.spec import CYCLED, HELD
+from littlelib.midi.mapper.core.values import clamp, held, isOn, nextStep, toValue
 
 Read = Callable[[str], float]
 # Soft takeover: a fader within this distance of the parameter's position picks it up.
 PICKUP = 0.03
+# A switch on an encoder or a fader is on from this position up.
+MIDDLE = 0.5
 
 
 def acted(event: Input, binding: Binding) -> Action | None:
@@ -31,16 +33,32 @@ def pressed(event: Input, binding: Binding, read: Read) -> Write | None:
     return Write(binding.target, binding.low if isOn(read(binding.target), binding) else binding.high)
 
 
+def based(stored: float | None, value: float, binding: Binding) -> float:
+    """The position of a binding on an encoder or a fader: `stored` while it stands for `value` (`held`). A switch
+    of a held style (pulse, momentary) keeps the position of its control: its value tells nothing about it."""
+    if stored is not None and binding.mode != "range" and binding.style in HELD:
+        return stored
+    return held(stored, value, binding)
+
+
 def moved(event: Input, base: float, step: float) -> float:
     """The position after a move: ticks of `step` from `base` when relative, else the event's position."""
     return clamp(base + event.value * step) if event.relative else event.value
 
 
 def written(position: float, binding: Binding) -> Write:
-    """The write of a position; a binding other than a range switches at the middle."""
-    if binding.mode != "range":
-        position = 1.0 if position >= 0.5 else 0.0
+    """The write of a position of a `range` binding."""
     return Write(binding.target, toValue(position, binding))
+
+
+def switched(base: float, position: float, binding: Binding) -> Write | None:
+    """A switch binding (`toggle`, `pulse`) on an encoder or a fader: on from the middle up. It writes only when the
+    control crosses the middle from `base` to `position`: `high` on the way up (a pulse fires once), `low` on the way
+    down (a momentary lets go)."""
+    on = position >= MIDDLE
+    if on == (base >= MIDDLE):
+        return None
+    return Write(binding.target, binding.high if on else binding.low)
 
 
 def picked(value: float, base: float, previous: float | None) -> bool:

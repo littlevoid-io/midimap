@@ -68,23 +68,32 @@ def active(bridge: Bridge, message: Message) -> None:
     bridge.host.poll()
 
 
-def dropped(bridge: Bridge, targets: list[str] | None) -> Dropped | None:
-    """The params of `targets` that exist, as dragged items; None without any."""
-    found = bridge.targets.find(targets or [])
-    return Dropped([found[target] for target in targets or [] if target in found], []) if found else None
+def dropped(bridge: Bridge, targets: list[str], owners: list[str]) -> Dropped | None:
+    """The params of `targets` and the owners of `owners` (folders, as operators in TouchDesigner) that exist, in
+    their order, as dragged items; None without any."""
+    found = bridge.targets.find(targets)
+    pars = [found[target] for target in targets if target in found]
+    sources = [source for key in owners if (source := bridge.targets.owner(key)) is not None]
+    return Dropped(pars, sources) if pars or sources else None
+
+
+def items(bridge: Bridge, dragged: Message | None) -> Dropped | None:
+    """What the page drags (`Dragged` of `web/src/host/drags.ts`); None: nothing."""
+    return None if dragged is None else dropped(bridge, dragged["targets"], dragged["owners"])
 
 
 def drop(bridge: Bridge, message: Message) -> None:
-    """Params dropped on the panel at (`u`, `v`) from its bottom left; nothing is dragged over it anymore."""
+    """Params and owners dropped on the panel at (`u`, `v`) from its bottom left; nothing is dragged over it
+    anymore."""
     drags = bridge.host.drags
-    drags.drop(dropped(bridge, message["targets"]), message["u"], message["v"])
+    drags.drop(items(bridge, message["items"]), message["u"], message["v"])
     drags.hovered = None
 
 
 def bind(bridge: Bridge, message: Message) -> None:
     """Params bound to `control` by a call of the app: the edit of a drop there (the `hit` of `core/messages.py`)."""
     drop: Drop = {"type": "drop", "control": message["control"], "insert": False}
-    bridge.host.undo.commit(planned(bridge.host, drop, dropped(bridge, message["targets"]), []))
+    bridge.host.undo.commit(planned(bridge.host, drop, dropped(bridge, message["targets"], []), []))
 
 
 def history(bridge: Bridge, message: Message) -> None:
@@ -120,7 +129,7 @@ HANDLERS: dict[str, Callable[[Bridge, Message], object]] = {
     "params": params,
     "values": values,
     "active": active,
-    "drag": lambda bridge, message: bridge.host.drags.hover(dropped(bridge, message["targets"])),
+    "drag": lambda bridge, message: bridge.host.drags.hover(items(bridge, message["items"])),
     "point": lambda bridge, message: bridge.host.drags.point(message["u"], message["v"]),
     "drop": drop,
     "bind": bind,

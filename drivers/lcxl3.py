@@ -5,6 +5,7 @@ from collections.abc import Mapping
 
 import littlelib.midi.mapper.drivers.identity as identity
 from littlelib.midi.mapper.core.events import Input, State
+from littlelib.midi.mapper.core.lights import level
 from littlelib.midi.mapper.core.profile import Control
 from littlelib.midi.mapper.core.values import nearest
 from littlelib.midi.mapper.drivers.generic import FULL, Message, Report
@@ -125,14 +126,14 @@ def _changes(control: Control, before: State | None, state: State, floors: Floor
 
 
 def brightness(position: float | None, floor: float) -> float:
-    """Brightness of an LED: from `floor` at position 0 to 1 at position 1; full without a position (an action)."""
+    """Brightness of an LED: from `floor` at level 0 to 1 at level 1; full without a level (an action)."""
     return 1.0 if position is None else floor + (1 - floor) * position
 
 
 def lit(state: State, floor: float) -> tuple[int, ...]:
-    """LED color (0-127 per channel): the state's color at the brightness of its position (a button: off or on, an
-    encoder: its value); black when unbound."""
+    """LED color (0-127 per channel): the state's color at the brightness of its level (`core/lights.py` `level`: a
+    switch off or on, a step at its index, a float at its position); black when unbound."""
     if state.color is None:
         return (0, 0, 0)
-    level = brightness(state.position, floor)
-    return tuple(nearest(int(state.color[i:i + 2], 16) / 255 * FULL * level) for i in (0, 2, 4))
+    bright = brightness(level(state), floor)
+    return tuple(nearest(int(state.color[i:i + 2], 16) / 255 * FULL * bright) for i in (0, 2, 4))

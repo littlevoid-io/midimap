@@ -82,6 +82,11 @@ class Owners(Protocol):
         inside it."""
         ...
 
+    def nested(self, owner: object) -> list[object]:
+        """The operators Follow maps after `owner`, in panel order: the folders inside a folder of a page (browser). None
+        in TouchDesigner, whose Follow maps the selected operator alone."""
+        ...
+
     def present(self, owner: object) -> frozenset[str]:
         """The targets of every par of an operator, also of those it does not offer."""
         ...

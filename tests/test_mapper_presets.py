@@ -124,5 +124,5 @@ def test_a_preset_button_lights_while_its_preset_is_current() -> None:
     states = [State("b1", "intro", "", None, "ffffff", "", "preset.intro", light=Light("action")),
               State("b2", "Next preset", "", None, "ffffff", "", "preset.next", light=Light("action"))]
     on, other = lighted(states, "intro", True), lighted(states, "outro", False)
-    assert (on[0].position, on[0].light, other[0].position) == (1.0, Light("toggle"), 0.0)
+    assert (on[0].position, on[0].light, other[0].position) == (1.0, Light("toggle", index=1), 0.0)
     assert on[1] == states[1]

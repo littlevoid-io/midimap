@@ -80,7 +80,7 @@ def _lit(state: State, current: str, differs: bool) -> State:
     if not name and state.target not in CHANGES:
         return state
     on = name == current if name else differs
-    return state._replace(position=float(on), light=Light("toggle"))
+    return state._replace(position=float(on), light=Light("toggle", index=int(on)))
 
 
 def _naming(rows: list[Row], target: str) -> tuple[Row, ...]:

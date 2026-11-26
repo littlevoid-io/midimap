@@ -9,9 +9,11 @@ from littlelib.midi.mapper.core.actions import heldLayer
 from littlelib.midi.mapper.core.drive import (
     Read,
     acted,
+    based,
     moved,
     picked,
     pressed,
+    switched,
     waits,
     written,
 )
@@ -21,7 +23,7 @@ from littlelib.midi.mapper.core.lights import light
 from littlelib.midi.mapper.core.params import ACTION, Binding, tint
 from littlelib.midi.mapper.core.presses import Presses
 from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.values import held, isOn, nearest, valueText
+from littlelib.midi.mapper.core.values import isOn, nearest, valueText
 
 # Travel per relative tick, and the 7-bit resolution of a device position.
 STEP = 1 / 127
@@ -105,11 +107,12 @@ class Session:
         if self._kinds[event.control] == "button":
             return pressed(event, binding, read)
         key = (event.control, binding.target)
-        base = held(self._positions.get(key), read(binding.target), binding)
-        if takeover and self._waiting(event, base):
+        base = based(self._positions.get(key), read(binding.target), binding)
+        switch = binding.mode != "range"
+        if takeover and not switch and self._waiting(event, base):
             return None
         self._positions[key] = moved(event, base, self._step)
-        return written(self._positions[key], binding)
+        return switched(base, self._positions[key], binding) if switch else written(self._positions[key], binding)
 
     def _acted(self, event: Input, binding: Binding) -> Action | None:
         """The action of a press. A hold (`layer.<n>`, Shift Layer) holds its layer while the control is pressed
@@ -124,11 +127,7 @@ class Session:
     def _waiting(self, event: Input, base: float) -> bool:
         """True when an absolute move of a takeover control does not hold the parameter at `base` yet."""
         previous = self._physical.get(event.control)
-        return not event.relative and self._takes(event.control) and not picked(event.value, base, previous)
-
-    def _takes(self, control: str) -> bool:
-        """True when the control writes only after pickup."""
-        return self._kinds[control] in TAKEOVER
+        return not event.relative and self._kinds[event.control] in TAKEOVER and not picked(event.value, base, previous)
 
     def _state(self, control: str, read: Read) -> State:
         physical = self._physical.get(control)
@@ -141,9 +140,10 @@ class Session:
             return State(control, binding.label, "", None, color, binding.group, binding.target, False, binding.pinned,
                          light(binding, 0.0), physical=physical, layer=binding.layer)
         value = read(binding.target)
-        base = held(self._positions.get((control, binding.target)), value, binding)
-        position = base if binding.mode == "range" else 1.0 if isOn(value, binding) else 0.0
+        switch = binding.mode != "range"
+        base = based(self._positions.get((control, binding.target)), value, binding)
+        position = (1.0 if isOn(value, binding) else 0.0) if switch and self._kinds[control] == "button" else base
         text = valueText(value, binding)
-        pickup = self._takes(control) and waits(physical, base)
+        pickup = self._kinds[control] in TAKEOVER and not switch and waits(physical, base)
         return State(control, binding.label, text, position, color, binding.group, binding.target, binding.auto,
                      binding.pinned, light(binding, value), binding.curve, physical, pickup, binding.layer)

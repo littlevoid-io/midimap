@@ -8,12 +8,14 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 
 | Export | Source | Content |
 |---|---|---|
-| `.` | `src/index.ts` | `createMapper`, `FLAGS`, `mountPanel`, `ObjectAdapter`, `startDrag`, `endDrag`, types |
-| `./dialkit` | `src/adapters/dialkit.ts` | `dialkitAdapter` |
+| `.` | `src/index.ts` | `createMapper`, `FLAGS`, `mountPanel`, `ObjectAdapter`, `startDrag`, `endDrag`, `dragged`, types |
+| `./dialkit` | `src/adapters/dialkit.ts` | `dialkitAdapter(panel, { unsaved })`: controls, and the panel's version menu, save, duplicate, reset, previous, next ([browser](browser.md#little-dialkit-panel-controls)); types `DialKitOptions`, `Unsaved` |
 | `./lil-gui` | `src/adapters/lilgui.ts` | `lilGuiAdapter` |
 | `./testing` | `src/dev/xl3.ts` | `FakeXl3`, `PORTS`: no device, for tests and demos |
 | `./vite` | `build/vite.ts` | Vite plugin `midimap()` (Node) |
 
+- `dragged()`: what the drag in progress carries (`Dragged`: `targets`, `owners`), null without one; public.
+- For an own drop zone: `zone.ondrop = (event) => { const items = dragged(); if (items) mapper.drop(items, u, v) }`.
 - Entry list and externals: `build/entries.ts`.
 - One `.d.ts` per entry, shared types in `dist/adapter.d.ts`.
 - `sideEffects: false`; no install scripts (`prepare` removed: `npm run types` generates `src/protocol.ts`).
@@ -23,7 +25,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 | Command | Output |
 |---|---|
 | `npm run library` | `src/protocol.ts`, then both steps below, into `web/dist/` (not in git) |
-| `vite build --config vite.library.ts` | Browser entries as ES modules; shared chunks `adapter.js` (drag state), `tracker.js` (adapter code) |
+| `vite build --config vite.library.ts` | Browser entries as ES modules; shared chunks `plate.js` (drag state, outline geometry of the panel), `tracker.js` (adapter code) |
 | `rolldown -c rolldown.config.ts` | `runtime/worker.js`, `runtime/mapper.zip`, `vite.js`, every `.d.ts` |
 | `npm pack` | Runs `library` (`prepack`), writes `littlevoid-midimap-0.1.0.tgz` |
 
@@ -39,7 +41,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 | Vue, Reka UI, VueUse | Bundled into `index.js` | The panel is its own app in a shadow root; the app needs no Vue |
 | Panel CSS, Tailwind | Bundled as strings, adopted by the shadow root | The app needs no Tailwind or CSS import |
 | Fonts (IBM Plex, Material Symbols cut) | Data URLs in `index.js` | No font files to serve, no network |
-| Adapter drag styles | Strings in `tracker.js`: handle in its shadow root, outline sheet adopted by the document | No CSS import; selectors only `[data-midimap-drag]` |
+| Adapter drag styles | Strings in `tracker.js`: overlay and tab in a shadow root with the panel tokens, mark sheet adopted by the document | No CSS import; selectors only `[data-midimap-drag]` |
 | `zustand` | Dependency, external | `Mapper.store` and `storage` use its types |
 | `pyodide` | Dependency, never bundled | The plugin serves its files; one version for module and runtime |
 | `lil-gui`, `dialkit`, `@littlevoid/little-dialkit` | Optional peers, external | Adapters use the app's classes (`instanceof`) |

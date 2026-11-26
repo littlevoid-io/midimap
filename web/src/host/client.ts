@@ -2,6 +2,7 @@
 // panel its messages (`transport`), runs the MIDI ports (`midi.ts`), routes the writes of the host to the adapters
 // (`targets.ts`) and keeps what the host keeps (`store.ts`).
 import type { Adapter } from './adapter.ts'
+import type { Dragged } from './drags.ts'
 import { WorkerTransport } from './link.ts'
 import type { Config, Endpoint, Flag, FromWorker, Ports, Times, ToWorker } from './messages.ts'
 import type { Mapper, MapperEvents } from './mapper.ts'
@@ -83,16 +84,16 @@ export class Client implements Mapper {
     return this.targets.add(adapter)
   }
 
-  drag(targets: string[] | null): void {
-    this.post({ kind: 'drag', targets })
+  drag(items: Dragged | null): void {
+    this.post({ kind: 'drag', items })
   }
 
   point(u: number, v: number): void {
     this.post({ kind: 'point', u, v })
   }
 
-  drop(targets: string[], u: number, v: number): void {
-    this.post({ kind: 'drop', targets, u, v })
+  drop(items: Dragged, u: number, v: number): void {
+    this.post({ kind: 'drop', items, u, v })
   }
 
   bind(targets: string[], control: string): void {

@@ -69,7 +69,23 @@ def test_params_of_the_page_keep_their_handles_while_their_targets_stay() -> Non
     handle = host.targets.find(["synth/osc:pitch"])["synth/osc:pitch"]
     run(host, "params", params=[*PARAMS, {"id": "synth/fx:mix", "label": "Mix", "style": "float", "value": 0}])
     assert host.targets.find(["synth/osc:pitch"])["synth/osc:pitch"] is handle
-    assert [owner.path for owner in host.targets.owners] == ["synth/osc", "synth/fx"]
+    assert [owner.path for owner in host.targets.owners] == ["synth", "synth/osc", "synth/fx"]
+
+
+def test_follow_maps_the_active_folder_then_the_folders_inside_it_in_panel_order_as_one_group() -> None:
+    host = started()
+    folders = [{"id": f"synth/{name}", "label": name, "style": "float", "value": 0}
+               for name in ("fx:mix", "fx/delay:time", "osc/lfo:rate", "fx/delay/tape:wow")]
+    run(host, "flag", name="Followselection", value=True)
+    run(host, "params", params=[*PARAMS, *folders])
+    run(host, "active", owner="synth/fx")
+    group = host.host.map.followed.group
+    assert group is not None and group.key == "synth/fx"
+    assert [row.target for row in group.rows] == ["synth/fx:mix", "synth/fx/delay:time", "synth/fx/delay/tape:wow"]
+    run(host, "active", owner="synth")
+    assert list(host.host.map.followed.offers()) == ["synth/osc:pitch", "synth/osc:shape", "synth/fx:mix",
+                                                     "synth/fx/delay:time", "synth/osc/lfo:rate",
+                                                     "synth/fx/delay/tape:wow"]
 
 
 def test_a_param_of_an_unknown_style_is_refused() -> None:

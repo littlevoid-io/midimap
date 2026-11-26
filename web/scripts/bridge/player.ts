@@ -120,8 +120,8 @@ export class Player {
     await this.frame()
   }
 
-  private drop(drop: { pars: string[]; u: number; v: number }): void {
-    this.client.drop(drop.pars, drop.u, drop.v)
+  private drop(drop: { pars: string[]; owners: string[]; u: number; v: number }): void {
+    this.client.drop({ targets: drop.pars, owners: drop.owners }, drop.u, drop.v)
   }
 
   // The messages in flight arrive, then the frame ends: the host tells the panel what changed.

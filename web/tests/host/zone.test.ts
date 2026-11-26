@@ -33,9 +33,9 @@ test('a row dragged over the mounted panel marks, points and drops at (u, v) fro
   fire(element, 'drop', 200, 100)
   endDrag()
   expect(posted()).toEqual([
-    { kind: 'drag', targets: ['synth/osc:pitch'] },
+    { kind: 'drag', items: { targets: ['synth/osc:pitch'], owners: [] } },
     { kind: 'point', u: 0.25, v: 0.25 },
-    { kind: 'drop', targets: ['synth/osc:pitch'], u: 0.5, v: 0.5 },
+    { kind: 'drop', items: { targets: ['synth/osc:pitch'], owners: [] }, u: 0.5, v: 0.5 },
   ])
 })
 
@@ -47,4 +47,17 @@ test('another drag passes; after unmount nothing is taken', () => {
   fire(element, 'dragenter')
   endDrag()
   expect(posted()).toEqual([])
+})
+
+test('a folder drops its owners, one group each in the core', () => {
+  const { posted, element } = mounted()
+  startDrag({ dataTransfer: null } as DragEvent, [], ['synth/osc', 'synth/osc/env'])
+  fire(element, 'dragenter')
+  fire(element, 'drop', 100, 150)
+  endDrag()
+  const items = { targets: [], owners: ['synth/osc', 'synth/osc/env'] }
+  expect(posted()).toEqual([
+    { kind: 'drag', items },
+    { kind: 'drop', items, u: 0, v: 0 },
+  ])
 })

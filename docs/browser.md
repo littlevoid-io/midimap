@@ -100,31 +100,80 @@ interface Adapter {
 - `mapper.add(adapter)` returns its removal; two params with one `id` throw.
 - `ObjectAdapter` (`objects.ts`): a plain object, for demos and tests.
 - `dialkitAdapter(panel)`, `lilGuiAdapter(gui, name?)`: `web/src/adapters/`; owners by folder titles or keys.
+- [little-dialkit panel controls](#little-dialkit-panel-controls): versions, save, duplicate, reset.
 - Assigning: drag a row or folder of an adapter onto the panel; Follow on `active()`; `mapper.bind(targets, control)`.
 - A press or focus in a folder makes it the active owner; so does a press on its handle.
 
 ## Adapter drags
 
-- Hover a param row or folder header: a grip handle shows at its left edge.
-- Handle: one `<midimap-grip>` per adapter in `<body>`, placed over the row; never inside the library's rows.
-- Handle styles live in its shadow root.
-- On the handle: `grab` cursor, outline around the row, or the folder header and its open body.
-- A press on the handle starts the HTML drag (`startDrag`); the library never sees it.
-- Alt held: the same outline and `grab` cursor over the whole row or folder; a press anywhere on it drags.
-- Outline: attribute `data-midimap-drag` on the library element; a sheet adopted by the document styles it.
-- Ghost: the outlined element (`setDragImage`), held at the grab point; the outline stays until the drag ends.
-- A folder carries the targets Follow maps for its owner: its own params in panel order, not those of inner folders.
-- A folder without params of its own shows no handle.
-- The host binds several targets from the control hit on, to the controls of its kind (`Edits.place`).
-- Several targets bind as single rows: no group, unlike an operator drop in TouchDesigner.
-- A handle press that leaves the handle before the drag starts keeps it shown: Chrome starts no drag from a hidden source.
+- Hover a param row or folder header: the tab of its drag handle shows at its edge.
+- Hover area: the outline, the tab and the gap between them, also outside the panel (`Overlay.covers`).
+- The cursor on its way from the row to the tab keeps the tab; it hides elsewhere and when the cursor leaves the page.
+- While a mouse button is held the row stays: Chrome starts no drag from a tab hidden by the first move of a press.
+- Overlay: one `<midimap-drag>` per adapter in `<body>` (`overlay.ts`); never inside the library's rows.
+- Look of the panel: tokens of `styles.css` (ink-1, hair-2, glass, blur) carried in its shadow root.
+- At rest: the tab alone, glass with a hairline edge, grip glyph `drag_indicator` as inline SVG.
+- On the tab, with Alt, during a drag: a 2 px ink-1 outline, 2 px around the row, one shape with the tab.
+- Corners: 6 px outside, 4 px at the foot of the tab (`frame.ts`).
+- Tab placement: outside the left edge; past the viewport, outside the right edge; else inside the left edge.
+- Tab: 18 px wide, at most 24 px tall, centred on the row or folder header, within the outline.
+- Outline: cut to where the element shows (viewport and clipping ancestors); hidden when too little shows.
+- A press on the tab starts the HTML drag (`startDrag`); the library never sees it.
+- Alt held: outline, `grab` cursor over the whole row or folder; a press anywhere on it drags.
+- Marks: attribute `data-midimap-drag` (`grab`, `ghost`) on the library element; a sheet adopted by the document.
+- Ghost: the element with the outline (`setDragImage`), held at the grab point.
+- A param row carries its target; it binds as a single row, no group.
+- A folder (also the root) carries its owner and every folder below with params, in panel order of their first param.
+- Each owner maps as a group of its own (`Groups.add`), as operators dropped at once in TouchDesigner.
+- Groups lay out from the control hit on; each skips controls taken before; overflow goes to later pages.
+- Follow maps the active owner, then every folder below with params, in the same order as a folder drag.
+- Follow has one auto group, named by the active owner: the folders lay out one after another in it, no group each.
+- The page's folders around an owner of params are owners too (`BrowserTargets.update`): the root can be followed.
+- A folder without params in it or below shows no tab.
+- Several targets bind from the control hit on, to the controls of their kind (`Edits.place`).
 - Drop zone: the element of `mountPanel` (`WorkerTransport.mount`, `zone.ts`); no app code.
-- Own rows: `startDrag(event, targets)`, `endDrag()`; own drop zones: `mapper.drag`, `point`, `drop` at (u, v).
+- Own rows: `startDrag(event, targets, owners)`, `endDrag()`, `dragged()` ([package](package.md#entries)).
+- Own drop zones: `mapper.drag(items)`, `point`, `drop(items, u, v)`; `items` is `Dragged` (`targets`, `owners`).
+
+## little-dialkit panel controls
+
+- Owner `<id>/versions`, after the panel's controls; existing targets keep their ids. Code: `dialkit/versions.ts`.
+- A config folder named `versions` would clash: `mapper.add` throws on the duplicate id.
+
+| Target | Style | Does | API / DOM |
+|---|---|---|---|
+| `version` | menu over `versions.entries` (base first) | selects the version | `panel.versions.entries`, `active`, `select`; row `.little-version-button` |
+| `save` | pulse | saves the edits into the version | `panel.actions.save`; action row button titled `Save (` |
+| `duplicate` | pulse | saves as a new version | `panel.actions.saveAs`; titled `Save as new version` |
+| `reset` | pulse | discards the edits, after asking | `panel.actions.reset`; titled `Reset` |
+| `previous`, `next` | pulse | the version before or after, wrapping (keys `[`, `]`) | `versions.select`; no row |
+
+- `dialkitAdapter(panel, { unsaved })`: edits on the selected version when the mapper switches or resets (not the user's clicks).
+
+| `unsaved` | `version`, `previous`, `next` | `reset` |
+|---|---|---|
+| `discard` (default) | `versions.discard()`, then the switch: no prompt | `versions.discard()`: no prompt (`actions.onReset` still wins) |
+| `save` | `actions.save()` (calls `onSave`), then the switch | `actions.reset()`: asks |
+| `confirm` | `versions.select`: the panel's prompt | `actions.reset()`: asks |
+
+- `discard` makes two undo steps (discard, switch); the panel's own Discard in its prompt makes one.
+- A new, removed or renamed version changes the menu's options: a `params` change (`DialStore` commit, `kit.subscribe`).
+- Rows: the version button and the three action buttons; a press on a pulse holds it, as other pulse rows.
+- The toolbar and the action row around them are the row of the folder `<id>/versions`: its tab drags all six.
+- `previous`, `next`: from that toolbar tab, a root drag, Follow (a press in the toolbar makes the folder active) or `mapper.bind`.
+- DOM: not part of little-dialkit's API (0.2.0); the action buttons are found by their `title`.
+
+## Button presses
+
+- A press on a pulse row (lil-gui function, DialKit action) holds it until pointerup, pointercancel or blur.
+- While held, the adapter reads the pulse as 1 (`Tracker.hold`): a button bound to it lights.
+- A short click still lights it for the flash ([device](device.md#pulse-lights)).
+- A press with Alt drags; it holds nothing.
 
 ## Demo and tests
 
 - `npm run dev` in `web/`, then `http://localhost:5183/demo.html`: panel, plain-object targets, a little-dialkit panel, a lil-gui GUI, fake XL3.
-- Targets list: rows and folder titles drag whole, with the outline and ghost of `marks.ts`.
+- Targets list: rows and folder titles drag whole; outline and tab show under the cursor (`handles.ts`, on `Hover`).
 - `?midi=web`: Web MIDI and the real device. Store key `midimap-demo`; `Clear storage and reload` empties it.
 - Demo tabs share one fake XL3 (`FakeXl3.share`, a `BroadcastChannel`): each gets every identity answer.
 - So a second demo tab shows the note of another host in both ([device](device.md#another-host)).
@@ -132,7 +181,7 @@ interface Adapter {
 - The demo shows the ports in use under the status.
 - `npm test`: vitest, also `tests/host` (client, MIDI, runtime, store, targets, fake XL3).
 - `npm run test:python`: the mapper pytest suite in Pyodide under Node.
-- `npm run test:bridge`: 9 of the 12 traces through the browser host in Node; not `device`, `fields`, `program`.
+- `npm run test:bridge`: 10 of the 13 traces through the browser host in Node; not `device`, `fields`, `program`.
 - A trace `reconnect` step unplugs and plugs the fake XL3 (`detect`).
 - After the start, the page messages of each step must equal the trace exactly.
 - `tests/test_mapper_browser.py`: the bridge on CPython. CI: job `pyodide` of `mapper.yml`.
@@ -143,7 +192,7 @@ interface Adapter {
 |---|---|
 | `browser/` | `Bridge` (`bridge.py`), `HANDLERS` (`inputs.py`), `BrowserDevice`, `BrowserTargets`, `BrowserSurface`, `Mirror` |
 | `web/src/host/` | `createMapper` (`mapper.ts`), `Client`, `WorkerTransport` (`link.ts`), `DropZone` (`zone.ts`), `drags.ts`, `Midi`, store, `Targets`, `Adapter`, `ObjectAdapter`, messages |
-| `web/src/adapters/` | `dialkitAdapter`, `lilGuiAdapter`, `RowListener` (`rows.ts`: drag starts, active folder, `folderTargets`), `Hover`, `Grip`, `Marks`, `ghost`, `Tracker` |
+| `web/src/adapters/` | `dialkitAdapter` (`Versions`: the panel's own controls), `lilGuiAdapter`, `RowListener` (`rows.ts`: drag starts, active folder, `folderOwners`), `Hover`, `Overlay`, `frame`, `Marks`, `holdPresses`, `Tracker` |
 | `web/src/host/worker/` | `worker.ts`, `Server` (`serve.ts`), `Runtime` (`runtime.ts`), `bridgeOf` (`python.ts`) |
 | `web/build/sources.ts` | Files of `mapper.zip` (`core`, `drivers`, `browser`, littlelib modules they import, `profiles/lcxl3.tsv`); `archive()` |
 | `web/build/runtime.ts` | `runtimePlugin`: serves `midimap/` in dev, emits it on build; `pyodideFiles` |

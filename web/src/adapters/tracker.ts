@@ -1,5 +1,6 @@
-// What the adapters of panel libraries share: their listeners, the active owner, and the params and values last
-// reported, to find what changed where a library tells only that something did (DialKit) or nothing (lil-gui: polled).
+// What the adapters of panel libraries share: their listeners, the active owner, the pulse held, and the params and
+// values last reported, to find what changed where a library tells only that something did (DialKit) or nothing
+// (lil-gui: polled).
 import type { Change, Param } from '../host/adapter.ts'
 
 export interface Source {
@@ -17,6 +18,8 @@ export class Tracker {
   private shape = ''
   private readonly values = new Map<string, number>()
   private owner: string | null = null
+  // The pulse pressed in the panel of the library (`presses.ts`).
+  private pressed: string | null = null
 
   constructor(source: Source, start: () => () => void) {
     this.source = source
@@ -53,6 +56,18 @@ export class Tracker {
     if (owner === this.owner) return
     this.owner = owner
     this.emit({ kind: 'active' })
+  }
+
+  // `target` is held (a pulse pressed in the panel) until the next hold; null: none.
+  hold(target: string | null): void {
+    if (target === this.pressed) return
+    this.pressed = target
+    this.check()
+  }
+
+  // True while `target` is held: the adapter reads it as 1.
+  held(target: string): boolean {
+    return target === this.pressed
   }
 
   private seen(params: Param[]): void {

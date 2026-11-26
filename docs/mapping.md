@@ -55,10 +55,13 @@ Rules of drops, groups, the auto group, pins, pages, copy and paste, and undo. P
 - A par that is only enabled (a mode shows it) is not new.
 - Ungroup: rows stay, each with a color of its own; the first keeps the group color.
 - Several groups' rows sort by owner path, then by each parameter dialog.
+- Several operators dropped at once: one group each, in drop order, from the control hit on.
+- Each group skips the controls the groups before took; what finds no control goes to the pages after.
 
 ## Auto group
 
 - `Followselection` auto-maps the current operator of the network editor: the auto group.
+- Then the operators nested in it (`Owners.nested`): none in TouchDesigner; the folders below a folder in the browser.
 - Start: the selected control (first in profile order) on the page shown, or the next free.
 - No selection: where the auto group before started.
 - The next selection replaces it; operators without usable pars, the mapper and its content are skipped.

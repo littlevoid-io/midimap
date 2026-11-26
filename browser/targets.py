@@ -37,6 +37,16 @@ def split(target: str) -> tuple[str, str]:
     return owner, name
 
 
+def folders(paths: list[str]) -> list[str]:
+    """`paths` (owners `<panel>/<folder>`) with the folders around them, each before the first path inside it."""
+    found: dict[str, None] = {}
+    for path in paths:
+        parts = path.split("/")
+        for end in range(1, len(parts) + 1):
+            found.setdefault("/".join(parts[:end]))
+    return list(found)
+
+
 class BrowserTargets(Registry):
     """`written`: the values the host wrote since the bridge last took them, by target."""
 
@@ -45,8 +55,9 @@ class BrowserTargets(Registry):
         self.written: dict[str, float] = {}
 
     def update(self, params: list[Described]) -> None:
-        """Takes the params of the page, in its order: a par keeps its handle while its target stays; an owner without
-        params is gone, also as the active owner."""
+        """Takes the params of the page, in its order: a par keeps its handle while its target stays. Each folder around
+        an owner of params is an owner too, before the first one inside it (Follow maps it, `nested`); an owner with
+        neither params nor folders of params inside it is gone, also as the active owner."""
         previous = {owner.path: owner for owner in self.owners}
         pars: dict[str, dict[str, Parameter]] = {}
         for param in params:
@@ -55,9 +66,10 @@ class BrowserTargets(Registry):
             par = owner.pars.get(name) or Parameter(owner, name)
             par.shape, par.value = shape(param), float(param["value"])
             pars.setdefault(path, {})[name] = par
-        for path, owned in pars.items():
-            previous[path].pars = owned
-        self.owners = [previous[path] for path in pars]
+        paths = folders(list(pars))
+        for path in paths:
+            previous.setdefault(path, Owner(path)).pars = pars.get(path, {})
+        self.owners = [previous[path] for path in paths]
         if self.selected not in self.owners:
             self.selected = None
 
@@ -65,6 +77,12 @@ class BrowserTargets(Registry):
         """Values the page changed (its user or its program); not kept as `written`."""
         for name, handle in self.find(values).items():
             cast("Parameter", handle).value = float(values[name])
+
+    def nested(self, owner: object) -> list[object]:
+        """The folders inside the folder `owner`, in panel order, as a drag of it carries them (`folderOwners` of
+        `web/src/adapters/rows.ts`)."""
+        path = cast("Owner", owner).path
+        return [found for found in self.owners if found.path.startswith(f"{path}/")]
 
     def follow(self, key: str | None) -> None:
         """The active owner of the page (`Owners.current`); None or a missing one: none."""

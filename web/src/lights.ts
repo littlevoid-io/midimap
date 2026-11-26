@@ -1,6 +1,7 @@
 // The light of a control, by the type of its binding. One vocabulary on every kind: a float is continuous (from its
 // origin when its range crosses zero), an int fills segments up to its value, a menu lights one segment, a toggle is
-// solid when on and dim when off, a pulse, a momentary and an action are hollow at rest and solid while on.
+// solid when on and dim when off, a pulse, a momentary and an action are hollow at rest and solid while on. A switch is
+// on by the `index` of its value (1), not by the position of its control: an encoder on a pulse shows off at rest.
 import styles from '../../spec/styles.json'
 import type { ControlState } from './protocol'
 
@@ -45,7 +46,8 @@ function continuous(control: ControlState): Light {
 
 export function lightOf(control: ControlState): Light {
   if (!control.target) return { shape: 'none' }
-  const on = (control.position ?? 0) >= ON
+  // An action has no value: it is on by its position (a press).
+  const on = control.type === 'action' ? (control.position ?? 0) >= ON : control.index === 1
   if (control.type === 'toggle') return { shape: 'switch', on, hollow: false }
   if (HELD.includes(control.type)) return { shape: 'switch', on, hollow: true }
   const limit = LIMITS[control.kind] ?? 0

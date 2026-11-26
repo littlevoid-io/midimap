@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from littlelib.midi.mapper.core.connection import Connection
 from littlelib.midi.mapper.core.display import titleLines
 from littlelib.midi.mapper.core.feedback import Feedback, placed
+from littlelib.midi.mapper.core.flashes import Flashes
 from littlelib.midi.mapper.core.mapping import Mapping
 from littlelib.midi.mapper.core.session import Session
 from littlelib.midi.mapper.core.snapshot import bindingCells
@@ -43,6 +44,7 @@ class Live:
         self.table: list[list[str]] = []
         self.connection = Connection(ports.device, ports.store, self.sendState)
         self.feedback = Feedback(ports.device)
+        self.flashes = Flashes(ports.device, self.flush)
 
     def bind(self) -> None:
         """Makes the page of `Page` live on the layer shown: session bindings, the surface, then a flush."""
@@ -81,7 +83,9 @@ class Live:
         return self.map.targets.read(self.map.found[target])
 
     def _show(self) -> None:
-        states = self.presets.marks.lit(self.session.states(self.read))
+        buttons = {control.name for control in self.controls if control.kind == "button"}
+        states = self.flashes.lit(self.session.states(self.read), buttons, self.session.down())
+        states = self.presets.marks.lit(states)
         syncs = self._syncs(states)
         states = placed(states, syncs)
         self.cells = self.presets.marks.cells(self.profile, states)

@@ -65,8 +65,8 @@ def test_save_and_reset_buttons_light_while_the_mapper_differs() -> None:
     states = [State(f"b{index}", "", "", None, "ffffff", "", target, light=Light("action"))
               for index, target in enumerate(("preset.save", "preset.reset", "preset.new"))]
     on, off = lighted(states, "intro", True), lighted(states, "intro", False)
-    assert [(state.position, state.light) for state in on[:2]] == [(1.0, Light("toggle"))] * 2
-    assert [state.position for state in off[:2]] == [0.0, 0.0]
+    assert [(state.position, state.light) for state in on[:2]] == [(1.0, Light("toggle", index=1))] * 2
+    assert [(state.position, state.light) for state in off[:2]] == [(0.0, Light("toggle", index=0))] * 2
     assert (on[2], off[2]) == (states[2], states[2])
 
 

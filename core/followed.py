@@ -1,5 +1,5 @@
-"""The auto group (`docs/mapping.md`): the pars of the operator the selection follows (`Owners.current`), laid out on
-free controls."""
+"""The auto group (`docs/mapping.md`): the pars of the operator the selection follows (`Owners.current`), then those of
+the operators nested in it (`Owners.nested`: the folders inside a folder of a page), laid out on free controls."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -50,7 +50,7 @@ class Followed:
         control selected on the panel), or without one where the group before started. An operator without usable pars
         and the content of the mapper are skipped. True when the operator changed."""
         current = self._owners.current()
-        if current is None or current == self.source or not self._owners.offers(current):
+        if current is None or current == self.source or not self._offered(current):
             return False
         old = self.group or Group("", "", page)
         self.group, self.source = Group("", start, page) if start else Group("", old.start, old.page), current
@@ -85,7 +85,7 @@ class Followed:
             self.remove()
             self._offers = ()
             return {}
-        found = self._owners.offers(self.source)
+        found = self._offered(self.source)
         self.group = self.group._replace(key=key)
         self._offers = tuple(found)
         return found
@@ -94,7 +94,12 @@ class Followed:
         """True when the operator is gone or offers other pars than at the last bind."""
         if self.source is None:
             return False
-        return self._owners.key(self.source) is None or tuple(self._owners.offers(self.source)) != self._offers
+        return self._owners.key(self.source) is None or tuple(self._offered(self.source)) != self._offers
+
+    def _offered(self, source: object) -> dict[str, object]:
+        """The pars `source` offers, then those of each operator nested in it, in its order."""
+        owners = [source, *self._owners.nested(source)]
+        return {name: par for owner in owners for name, par in self._owners.offers(owner).items()}
 
     def lay(self, params: list[Param], controls: list[Control], manual: list[Row], compact: bool) -> None:
         """Gives each of `params` a row on a control that `manual` leaves free. `compact`: all of them are laid out

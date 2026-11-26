@@ -4,6 +4,7 @@
 import type { StateStorage } from 'zustand/middleware'
 import type { Transport } from '../transport.ts'
 import type { Adapter } from './adapter.ts'
+import type { Dragged } from './drags.ts'
 import { Client } from './client.ts'
 import type { Endpoint, Flag, Flags, FromWorker, Ports, Times, ToWorker } from './messages.ts'
 import { requestMidi } from './midi.ts'
@@ -29,10 +30,11 @@ export interface Mapper {
   readonly store: StoredView
   // Adds the targets of an adapter; the returned function removes them.
   add(adapter: Adapter): () => void
-  // Targets dragged over the panel (null: no longer), the point of the drag and the drop, (u, v) from its bottom left.
-  drag(targets: string[] | null): void
+  // Targets and owners dragged over the panel (null: no longer), the point of the drag and the drop, (u, v) from its
+  // bottom left. Owners are mapped as one group each, from the control hit on.
+  drag(items: Dragged | null): void
   point(u: number, v: number): void
-  drop(targets: string[], u: number, v: number): void
+  drop(items: Dragged, u: number, v: number): void
   // Binds targets to a control (`k1`, `s3`, ... of the device profile) from there on, as a drop on it does: one undo
   // step, kept in the store.
   bind(targets: string[], control: string): void

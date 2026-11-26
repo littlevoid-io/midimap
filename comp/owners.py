@@ -58,6 +58,9 @@ class NetworkOwners:
         root = self._targets.root()
         return {address(root, par): par for par in offered(self._comp, source)}
 
+    def nested(self, owner: object) -> list[object]:
+        return []
+
     def present(self, owner: object) -> frozenset[str]:
         root = self._targets.root()
         return frozenset(address(root, par) for par in cast("OP", owner).pars("*"))

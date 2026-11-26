@@ -16,7 +16,8 @@ class ControlState(TypedDict):
     (empty: unbound or an action). `layer`: the layer of that binding, from 1 (1: the base layer; 0: a Shift binding,
     live while Shift Layer is held; on another layer shown, a base binding or a Shift binding falls through). Light: `type`
     (`float`, `int`, `menu`, `toggle`, `momentary`, `pulse`, `action`), `steps` of an `int` or a `menu` (else 0) with
-    `index`, the step of the value, and `origin`, the position of zero of a `float` whose range crosses it. `physical`:
+    `index`, the step of the value (a `toggle`, `momentary` or `pulse`: 1 while on, a pulse also while it flashes, else
+    0), and `origin`, the position of zero of a `float` whose range crosses it. `physical`:
     where the control is at the device (0..1; a button: 1 pressed), bound or not; null until it moved or was set.
     `pickup`: the control writes only after soft takeover and is not yet where its parameter is. `changed`: the value
     of the first binding differs from the current preset (false without a current preset or a preset value).

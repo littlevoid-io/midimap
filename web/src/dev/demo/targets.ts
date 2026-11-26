@@ -1,12 +1,10 @@
 // The targets of the demo: a plain-object adapter with three folders, listed with a slider per param: rows of the app
-// itself, without a panel library. A row drags its target onto the panel (`host/zone.ts`), a folder title the targets
-// of its folder; what a drag would carry is outlined under the cursor and follows it. A click on a folder title makes
-// it the active one, which Follow maps.
-import { folderTargets } from '../../adapters/rows.ts'
-import { ghost, Marks } from '../../adapters/marks.ts'
-import { draggedTargets, endDrag, startDrag } from '../../host/drags.ts'
+// itself, without a panel library. A row drags its target onto the panel (`host/zone.ts`), a folder title its folder
+// as a group (`handles.ts`). A click on a folder title makes it the active one, which Follow maps.
+import { folderRow } from '../../adapters/rows.ts'
 import type { Field } from '../../host/objects.ts'
 import { ObjectAdapter } from '../../host/objects.ts'
+import { Handles } from './handles.ts'
 
 export const synth = new ObjectAdapter('synth', {
   'osc/pitch': { style: 'float', low: 20, high: 2000, value: 440 },
@@ -18,26 +16,6 @@ export const synth = new ObjectAdapter('synth', {
   'fx/mix': { style: 'float', value: 0.3 },
   'fx/trigger': { style: 'pulse', value: 0 },
 })
-
-const marks = new Marks()
-
-// `handle` drags `targets`; `carried` is outlined while the cursor is on `handle` and in its drag.
-function draggable(handle: HTMLElement, carried: HTMLElement, targets: string[]): void {
-  handle.draggable = true
-  handle.addEventListener('pointerenter', () => marks.set(carried))
-  handle.addEventListener('pointerleave', () => {
-    if (!draggedTargets()) marks.set(null)
-  })
-  handle.addEventListener('dragstart', (event) => {
-    startDrag(event, targets)
-    marks.set(carried)
-    ghost(event, carried)
-  })
-  handle.addEventListener('dragend', () => {
-    endDrag()
-    marks.set(null)
-  })
-}
 
 function text(field: Field): string {
   if (field.style === 'menu') return field.options?.[field.value] ?? ''
@@ -53,7 +31,7 @@ function slider(path: string, field: Field): HTMLInputElement {
   return input
 }
 
-function row(path: string, field: Field): HTMLElement {
+function row(handles: Handles, path: string, field: Field): HTMLElement {
   const element = document.createElement('div')
   element.className = 'row'
   element.dataset.path = path
@@ -61,12 +39,12 @@ function row(path: string, field: Field): HTMLElement {
   label.textContent = path.split('/').pop() ?? path
   const value = document.createElement('span')
   element.append(label, slider(path, field), value)
-  draggable(element, element, [synth.target(path)])
+  handles.attach(element, { element, bar: element, targets: [synth.target(path)], owners: [] })
   return element
 }
 
 // A folder: its title, then its rows.
-function folder(name: string): HTMLElement {
+function folder(handles: Handles, name: string): HTMLElement {
   const owner = `synth/${name}`
   const element = document.createElement('div')
   const title = document.createElement('div')
@@ -74,8 +52,9 @@ function folder(name: string): HTMLElement {
   title.dataset.owner = owner
   title.textContent = `${name} (${owner})`
   title.addEventListener('click', () => synth.activate(name))
-  draggable(title, element, folderTargets(synth.params(), owner))
   element.append(title)
+  const found = folderRow(synth.params(), owner, element, title)
+  if (found) handles.attach(title, found)
   return element
 }
 
@@ -92,11 +71,12 @@ function refresh(list: HTMLElement): void {
 }
 
 export function listTargets(list: HTMLElement): void {
+  const handles = new Handles(list)
   const folders = new Map<string, HTMLElement>()
   for (const [path, field] of Object.entries(synth.fields)) {
     const name = path.split('/')[0] ?? ''
-    if (!folders.has(name)) folders.set(name, list.appendChild(folder(name)))
-    folders.get(name)?.append(row(path, field))
+    if (!folders.has(name)) folders.set(name, list.appendChild(folder(handles, name)))
+    folders.get(name)?.append(row(handles, path, field))
   }
   synth.watch(() => refresh(list))
   refresh(list)

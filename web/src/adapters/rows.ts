@@ -1,58 +1,68 @@
-// The rows of a panel library as the mapper uses them. A row of a param or the header of a folder drags its targets
-// onto the panel of the mapper (an HTML drag, `../host/drags.ts`) in two ways: from the handle shown at its left edge
+// The rows of a panel library as the mapper uses them. A row of a param or the header of a folder drags what it
+// carries onto the panel of the mapper (an HTML drag, `../host/drags.ts`) in two ways: from the tab of its handle
 // (`hover.ts`), or with Alt held, from anywhere on it. The library never sees those presses, their clicks or mouse
 // downs, so a slider does not move and a folder does not toggle; every other press stays the library's. A press or a
-// focus in a folder makes it the active owner.
+// focus in a folder makes it the active owner; a press on a pulse holds it (`presses.ts`).
 import type { Param } from '../host/adapter.ts'
 import { ownerOfTarget } from '../host/adapter.ts'
-import { endDrag, startDrag } from '../host/drags.ts'
+import { endDrag, startDrag, type Dragged } from '../host/drags.ts'
 import { Hover } from './hover.ts'
-import { ghost } from './marks.ts'
+import { holdPresses } from './presses.ts'
+import type { Tracker } from './tracker.ts'
 
-export interface Row {
+// A param row carries its target; a folder its owner and those of the folders inside it.
+export interface Row extends Dragged {
   // Outlined and shown under the cursor in a drag: the row of a param, a folder with its body.
   element: HTMLElement
-  // Where the handle sits: the row itself, the header of a folder.
+  // Where the tab sits: the row itself, the header of a folder.
   bar: HTMLElement
-  targets: string[]
 }
 
 export interface Rows {
+  params(): Param[]
   // The row of a param or the folder of a header at `element`; null elsewhere, and for a folder without params.
   row(element: Element): Row | null
   // The owner of the folder at `element`; null outside the panel.
   owner(element: Element): string | null
 }
 
-// What a drag of the folder `owner` carries: the targets Follow maps for it, its own params in panel order (not
-// those of the folders inside it).
-export function folderTargets(params: Param[], owner: string): string[] {
-  return params.map((param) => param.id).filter((target) => ownerOfTarget(target) === owner)
+// The owners a drag of the folder `owner` carries: it and the folders inside it that have params, in panel order. Each
+// maps as a group of its own (`Groups.add` of the core), as operators dropped in TouchDesigner.
+export function folderOwners(params: Param[], owner: string): string[] {
+  const owners = params.map((param) => ownerOfTarget(param.id))
+  return [...new Set(owners.filter((found) => found === owner || found.startsWith(`${owner}/`)))]
+}
+
+// The row of the folder `owner` at `element`, its header `bar`; null without params in it.
+export function folderRow(params: Param[], owner: string, element: HTMLElement, bar: HTMLElement): Row | null {
+  const owners = folderOwners(params, owner)
+  return owners.length > 0 ? { element, bar, targets: [], owners } : null
 }
 
 export class RowListener {
   private readonly rows: Rows
-  private readonly activate: (owner: string) => void
+  private readonly tracker: Pick<Tracker, 'activate' | 'hold'>
   private readonly controller = new AbortController()
   private readonly hover: Hover
   // The row pressed with Alt, draggable until its drag ends or the press does.
   private held: Row | null = null
 
-  constructor(root: HTMLElement, rows: Rows, activate: (owner: string) => void) {
+  constructor(root: HTMLElement, rows: Rows, tracker: Pick<Tracker, 'activate' | 'hold'>) {
     this.rows = rows
-    this.activate = activate
+    this.tracker = tracker
     const { signal } = this.controller
     this.hover = new Hover(root, rows, signal)
-    const grip = this.hover.grip.element
+    holdPresses(root, rows, tracker, signal)
+    const { tab } = this.hover.overlay
     root.addEventListener('pointerdown', (event) => this.press(event), { capture: true, signal })
     root.addEventListener('focusin', (event) => this.follow(event.target), { capture: true, signal })
     for (const kind of ['mousedown', 'click'])
       root.addEventListener(kind, (event) => this.block(event as MouseEvent), { capture: true, signal })
     root.addEventListener('pointerup', () => this.release(), { capture: true, signal })
     root.addEventListener('dragstart', (event) => this.start(event), { signal })
-    grip.addEventListener('pointerdown', () => this.follow(this.hover.row?.bar ?? null), { signal })
-    grip.addEventListener('dragstart', (event) => this.grab(event), { signal })
-    for (const element of [root, grip]) element.addEventListener('dragend', () => this.end(), { signal })
+    tab.addEventListener('pointerdown', () => this.follow(this.hover.row?.bar ?? null), { signal })
+    tab.addEventListener('dragstart', (event) => this.grab(event), { signal })
+    for (const element of [root, tab]) element.addEventListener('dragend', () => this.end(), { signal })
   }
 
   destroy(): void {
@@ -63,7 +73,7 @@ export class RowListener {
 
   private follow(element: EventTarget | null): void {
     const owner = element instanceof Element ? this.rows.owner(element) : null
-    if (owner !== null) this.activate(owner)
+    if (owner !== null) this.tracker.activate(owner)
   }
 
   private press(event: PointerEvent): void {
@@ -87,7 +97,7 @@ export class RowListener {
     if (this.held && event.target === this.held.element) this.carry(event, this.held)
   }
 
-  // A drag from the handle.
+  // A drag from the tab.
   private grab(event: DragEvent): void {
     const row = this.hover.row
     if (row) this.carry(event, row)
@@ -95,9 +105,9 @@ export class RowListener {
   }
 
   private carry(event: DragEvent, row: Row): void {
-    startDrag(event, row.targets)
+    startDrag(event, row.targets, row.owners)
     this.hover.carry(row)
-    ghost(event, row.element)
+    this.hover.marks.ghost(event, row.element)
   }
 
   private release(): void {

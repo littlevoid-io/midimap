@@ -87,9 +87,10 @@ class Player(Observer):
         receive(self.host, message)
 
     def _drop(self, drop: dict[str, Json]) -> None:
-        """Pars dropped on the panel at (`u`, `v`); the page answers with `hit`."""
+        """Pars and operators (`owners`) dropped on the panel at (`u`, `v`); the page answers with `hit`."""
         handles = self.registry.find(drop["pars"])
-        self.host.drags.drop(Dropped([handles[name] for name in drop["pars"]], []), drop["u"], drop["v"])
+        sources = [self.registry.owner(path) for path in drop["owners"]]
+        self.host.drags.drop(Dropped([handles[name] for name in drop["pars"]], sources), drop["u"], drop["v"])
 
     def _history(self, action: str) -> None:
         """`undo` or `redo` of the host's undo stack."""

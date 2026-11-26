@@ -3,6 +3,7 @@
 // `spec/protocol.json`, unchanged.
 import type { Snapshot, ToHost, ToPage } from '../protocol.ts'
 import type { Param } from './adapter.ts'
+import type { Dragged } from './drags.ts'
 
 // The toggles of the mapper the app sets (TouchDesigner: pars of the `mapper` COMP).
 export type Flag =
@@ -65,9 +66,9 @@ export type ToWorker =
   | { kind: 'params'; params: Described[] }
   | { kind: 'values'; values: Record<string, number> }
   | { kind: 'active'; owner: string | null }
-  | { kind: 'drag'; targets: string[] | null }
+  | { kind: 'drag'; items: Dragged | null }
   | { kind: 'point'; u: number; v: number }
-  | { kind: 'drop'; targets: string[]; u: number; v: number }
+  | { kind: 'drop'; items: Dragged; u: number; v: number }
   | { kind: 'bind'; targets: string[]; control: string }
   | { kind: 'act'; action: string }
   | { kind: 'history'; step: 'undo' | 'redo' }

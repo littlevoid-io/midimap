@@ -1,7 +1,8 @@
 // Where a little-dialkit panel draws its controls: not part of the API of little-dialkit 0.2.0 or DialKit 2.2.1, which
 // it was tested against; their rows carry no path. The body of a folder holds one element per control of its config,
 // in config order: a `.little-row` (a control, a curve slider) or a `.dialkit-folder`; the root body holds the action
-// row and the slot before them. A folder builds its body when first opened.
+// row and the slot before them. A folder builds its body when first opened. The toolbar holds the version button
+// (`.little-version-button`); the action row names each button by its tooltip (`title`: its label, then its key).
 import type { ControlMeta } from 'dialkit/vanilla'
 import { keyOf } from './controls.ts'
 
@@ -9,6 +10,26 @@ const ITEM = '.little-row, .dialkit-folder'
 const ROOT = '.dialkit-folder-root'
 const BODY = ':scope > .dialkit-folder-content > .dialkit-folder-inner'
 const HEADER = ':scope > .dialkit-folder-header > .dialkit-folder-header-top'
+
+// The buttons of the action row by the start of their title, longest first: `Save as new version (Ctrl+Shift+S)`.
+const ACTIONS: [string, string][] = [
+  ['Save as new version', 'duplicate'],
+  ['Save', 'save'],
+  ['Reset', 'reset'],
+]
+
+// The panel's own control at `element`: the version button, a button of the action row (key `version`, `save`,
+// `duplicate`, `reset`), or the toolbar or action row around another one (key null); null elsewhere.
+export function toolAt(element: Element): { key: string | null; element: HTMLElement } | null {
+  const version = element.closest<HTMLElement>('.little-version-button')
+  if (version) return { key: 'version', element: version }
+  const button = element.closest<HTMLElement>('.little-action-row > button')
+  const label = button?.title ?? ''
+  const key = ACTIONS.find(([start]) => label.startsWith(start))?.[1]
+  if (button && key) return { key, element: button }
+  const bar = element.closest<HTMLElement>('.little-toolbar, .little-action-row')
+  return bar ? { key: null, element: bar } : null
+}
 
 // The root element of a panel, from its slot (public).
 export function rootOf(slot: HTMLElement): HTMLElement {

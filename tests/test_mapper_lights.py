@@ -13,11 +13,11 @@ PROFILE = parseProfile(table(MAPPER / "profiles" / "lcxl3.tsv"))
 
 
 @pytest.mark.parametrize("style, mode, expected", [
-    ("toggle", "toggle", Light("toggle")),
-    ("float", "toggle", Light("toggle")),
-    ("pulse", "pulse", Light("pulse")),
-    ("momentary", "pulse", Light("momentary")),
-    ("float", "pulse", Light("momentary")),
+    ("toggle", "toggle", Light("toggle", index=1)),
+    ("float", "toggle", Light("toggle", index=1)),
+    ("pulse", "pulse", Light("pulse", index=1)),
+    ("momentary", "pulse", Light("momentary", index=1)),
+    ("float", "pulse", Light("momentary", index=1)),
     (ACTION, ACTION, Light(ACTION)),
 ])
 def test_a_button_mode_names_the_light(style: str, mode: str, expected: Light) -> None:

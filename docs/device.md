@@ -17,9 +17,38 @@ Value math, device start and drivers. Driver table: [formats.md](formats.md#driv
 - Int, menu, toggle, pulse take whole values, rounded half up.
 - The position inside a step is kept.
 - Button on a menu or int (`range`): each press steps on, wrapping; release does nothing.
+- Switch (toggle, pulse, momentary) on an encoder or fader: on from the middle (0.5) up.
+- It writes only when the control crosses the middle: `high` on the way up, `low` on the way down.
+- So a pulse fires once per rise; a toggle follows the side of the middle; no soft takeover.
+- A pulse or momentary keeps its control's position; a toggle set elsewhere moves its encoder to 0 or 1.
+- Before 2026-11-26 a pulse fired on every move above the middle, and the encoder snapped back to 0.
 - Curves that overshoot (Back, Elastic, Bounce) have no unique position per value.
-- Button LEDs dim to `Ledminbutton` while their value is at `min`.
+- LEDs: [LED levels](#led-levels); pulses: [Pulse lights](#pulse-lights).
 - An absolute encoder without position feedback has no soft takeover: it jumps.
+
+## LED levels
+
+- An LED shows a level 0..1 (`core/lights.py`, `level`), by the light of the first binding, on every kind:
+  - toggle, momentary, pulse: 0 or 1 by the value (`Light.index`), not by the control's position
+  - int, menu: `index / (steps - 1)`, the step of the value
+  - float: the control's position; action: full
+- Brightness: from `Ledmin<kind>` at level 0 to full at 1 (`drivers/lcxl3.py`, `brightness`).
+- XL3: LEDs on encoders and buttons; faders have none (`LIT`).
+- The panel draws a switch on by `index` too; an int or a menu by its segments, as before.
+- Before 2026-11-26 an encoder LED showed its position: a switch or a step between its values lit in between.
+- TouchDesigner and the browser share it; the generic driver still sends positions.
+
+## Pulse lights
+
+- A pulse keeps no value: TouchDesigner's `pulse()` restores the par after one cook; the browser stores none.
+- So a light that read the pulse showed for no time: a press, a click, a write never lit the button.
+- Since 2026-11-26 a control bound to a pulse is lit (`core/flashes.py`, `Flashes`; an encoder too):
+  - while its button is held on the device (`Session.down`)
+  - while its pulse reads on (a library row held in the page)
+  - for at least `FLASH` (0.2 s) from when it came on, or from a write of the host (`Host.apply`)
+- A `Device.later` flush turns the flash off; one ending within `EARLY` (0.05 s) counts as over.
+- The panel light follows the same state; TouchDesigner and the browser share it.
+- An encoder on a pulse is off at rest, also above its middle; crossing the middle fires and flashes it.
 
 ## Auto-map layout
 

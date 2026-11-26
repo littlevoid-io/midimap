@@ -2,7 +2,7 @@
 // `drags.ts`): the host marks where a drop would bind and binds it to the control the panel finds there. Points are
 // (u, v) of the element, from its bottom left. `WorkerTransport.mount` sets it up: an app needs no code for it.
 import type { Mapper } from './mapper.ts'
-import { draggedTargets } from './drags.ts'
+import { dragged } from './drags.ts'
 
 // What a drop zone tells the host.
 export type Drops = Pick<Mapper, 'drag' | 'point' | 'drop'>
@@ -35,14 +35,14 @@ export class DropZone {
   }
 
   private enter(event: DragEvent): void {
-    const targets = draggedTargets()
-    if (!targets) return
+    const items = dragged()
+    if (!items) return
     event.preventDefault()
-    if (this.depth++ === 0) this.drops.drag(targets)
+    if (this.depth++ === 0) this.drops.drag(items)
   }
 
   private over(event: DragEvent): void {
-    if (!draggedTargets()) return
+    if (!dragged()) return
     event.preventDefault()
     const [u, v] = this.point(event)
     if (`${u},${v}` !== this.last) this.drops.point(u, v)
@@ -50,14 +50,14 @@ export class DropZone {
   }
 
   private leave(): void {
-    if (draggedTargets() && --this.depth === 0) this.drops.drag(null)
+    if (dragged() && --this.depth === 0) this.drops.drag(null)
   }
 
   private drop(event: DragEvent): void {
-    const targets = draggedTargets()
-    if (!targets) return
+    const items = dragged()
+    if (!items) return
     event.preventDefault()
     this.depth = 0
-    this.drops.drop(targets, ...this.point(event))
+    this.drops.drop(items, ...this.point(event))
   }
 }
