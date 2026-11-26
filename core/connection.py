@@ -81,6 +81,7 @@ class Connection:
         """Shows `text` of the host (an invalid table) in place of the device status."""
         self.status = text
         self._device.show(text)
+        self._changed()
 
     def clear(self) -> None:
         """Shows the device status again, in place of a note."""

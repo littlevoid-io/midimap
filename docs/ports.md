@@ -52,6 +52,7 @@ flowchart TD
 | `Device` | `later(seconds, call)`, `now()` | One delayed call; the host clock in seconds |
 | `Surface` | `bound(pages, page)`, `shown(cells)` | Bindings table and controls; the state table |
 | `Surface` | `send(message)`, `sendPanel(message)` | To every page; to the panel page alone |
+| `Surface` | `frame(call)` | `call` at the end of the host frame, also while paused |
 
 - `Ports` (`core/ports.py`): the seven ports, as `Host(ports)` takes them.
 
@@ -65,7 +66,7 @@ flowchart TD
 | `Files` | `files.FolderFiles`: `Presetfolder`, atomic writes | `memory.MemoryFiles` | `MemoryFiles`, mirrored to the page store |
 | `History` | `undo.UndoStack`: `ui.undo` blocks | `memory.MemoryHistory` (`undo`, `redo`) | `MemoryHistory` |
 | `Device` | `device.Device`: `table_device`, `midiout`, `Status`, LED pars, frame delays, `absTime.seconds` | `memory.MemoryDevice` (`sent`, `status`) on `clock.Clock` | `device.BrowserDevice`: requests to Web MIDI on the page, runtime timers |
-| `Surface` | `surface.CompSurface`: tables, page `Controls`, `PanelExt.Link` | `memory.MemorySurface` | `surface.BrowserSurface`: messages to the page |
+| `Surface` | `surface.CompSurface`: tables, page `Controls`, `PanelExt.Link`, `run(endFrame=True)` | `memorysurface.MemorySurface` (`end`) | `surface.BrowserSurface`: messages to the page, runtime frames |
 
 - `Registry` holds `Owner` and `Parameter` objects; tests set `driven`, `offered`, `selected`.
 - `BrowserTargets` is a `Registry`: `Owners.open` only records the owners (open).
@@ -83,8 +84,11 @@ flowchart TD
 - `Undo` checks `History.live()` before applying a step.
 - `writes.applied(results, found, targets, act)` writes through `Targets`.
 - State and bindings messages come from `Host.cells` and `Host.table`, not from tables.
-- `CompSurface` tells the pages at the first fill of each table by a new host, also without a change.
-- Browser: `Tells` (`browser/surface.py`) tells the pages once per frame when `Host.table` or `Host.cells` changed (open).
+- `Tells` (`core/tells.py`) sends them at the end of the frame, at most once each.
+- `bindings`: when `Host.table` changed since the last one sent.
+- `state`: when the message differs from the last one sent, or `Host.sendState` asked.
+- `Tells.publish`: a page connected; both are sent, also unchanged.
+- A host reports only what `core` cannot see: fields (`fields.changed`), a connected page, a save (`Host.save`).
 
 ## Files by step
 
@@ -105,6 +109,6 @@ Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` moved into `core` ([PLAN](hi
 | `comp/pars`, `panelpars`, `pagepars`, `help` | stays | Custom pars of the COMP |
 | `panel/panel`, `view`, `size`, `place`, `stall`, `mouse`, `drops` | stays | `webrender`, window, pointer, drag items |
 | `panel/access`, `share`, `qr`, `rebuild`, `keys` | stays | Web server, key, QR, page build |
-| `panel/*_callbacks`, `*exec_*`, `datexec_state` | stays | Callbacks of the panel COMP |
+| `panel/*_callbacks`, `*exec_*` | stays | Callbacks of the panel COMP |
 
 - Callbacks call extension methods only: none moves, the toxes reference them.

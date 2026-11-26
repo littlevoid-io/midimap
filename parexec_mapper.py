@@ -11,8 +11,8 @@ from littlelib.utils.extensions.extensions import requireExtension
 
 # Pars that restart the device.
 RESTART = ("Active", "Driver", "Inport", "Outport", "Relativeencoders")
-# Pars of the preset folder and the panel access that change what the panel shows.
-SHOWN = ("Presetfolder", "Panelactive", "Panelnetworkaccess")
+# Pars of the panel access: off closes the QR code window.
+ACCESS = ("Panelactive", "Panelnetworkaccess")
 
 
 def onPulse(par: Par) -> None:
@@ -40,16 +40,7 @@ def onValueChange(par: Par, prev) -> None:
         mapper.Relight()
     elif par.name == "Mapfile":
         collapse(par)
-    elif par.name in SHOWN:
-        _show(par, mapper)
-
-
-def _show(par: Par, mapper: MapperExt) -> None:
-    """`Presetfolder` lists the folder again, `Panelactive` or `Panelnetworkaccess` off closes the QR code window;
-    then the panel gets the state."""
-    panel = requireExtension(par.owner.opex("panel"), PanelExt)
-    if par.name == "Presetfolder":
+    elif par.name == "Presetfolder":
         mapper.StartPresets()
-    else:
-        panel.Share.close()
-    panel.Send()
+    elif par.name in ACCESS:
+        requireExtension(par.owner.opex("panel"), PanelExt).Share.close()

@@ -1,5 +1,6 @@
 """The `Surface` of `core/surface.py` on the `mapper` COMP: `table_bindings`, the pars of page `Controls`, the watched
-target owners (`opexec_targets`), `Unbound`, `Followedoperator`, `table_state`, and the pages of the panel."""
+target owners (`opexec_targets`), `Unbound`, `Followedoperator`, `table_state`, the pages of the panel and the end of
+the frame."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -8,7 +9,6 @@ from typing import TYPE_CHECKING, cast
 import littlelib.td as td
 from littlelib.midi.mapper.comp.controls import bindControls
 from littlelib.midi.mapper.comp.tables import fill
-from littlelib.midi.mapper.core.messages import bindingsOf, stateOf
 from littlelib.midi.mapper.core.pages import missing
 from littlelib.utils.params.params import setIfChanged
 
@@ -22,14 +22,12 @@ BINDINGS, STATE = "table_bindings", "table_state"
 
 
 class CompSurface:
-    """`host` returns the host this COMP runs (`MapperExt.Host`). A change of `table_bindings` or `table_state` tells
-    the pages (`panel/datexec_state.py`); the first fill of each by this host tells them also without a change: a page
-    welcomed before it got the empty tables of a new host."""
+    """`host` returns the host this COMP runs (`MapperExt.Host`). The tables show what the pages get from the core
+    host (`core/tells.py`)."""
 
     def __init__(self, ownerComp: COMP, host: Callable[[], Host]):
         self._comp = ownerComp
         self._host = host
-        self._unfilled = {BINDINGS, STATE}
 
     def bound(self, pages: list[list[Binding]], page: int) -> None:
         """Watches the owners of the targets and fills `Unbound`, `Followedoperator` and `table_bindings`; the control
@@ -37,8 +35,7 @@ class CompSurface:
         host = self._host()
         found = cast("dict[str, Par]", host.map.found)
         self._report(host, found)
-        if self._unchanged(BINDINGS, host.table):
-            self.send(bindingsOf(host))
+        fill(self._comp.opex(BINDINGS).asType(td.tableDAT), host.table)
         bindControls(self._comp, host.controls, pages[page - 1], found)
 
     def _report(self, host: Host, found: dict[str, Par]) -> None:
@@ -50,20 +47,17 @@ class CompSurface:
         setIfChanged(pars.Followedoperator, "val", " ".join(group.key for group in mapping.followed.groups()))
 
     def shown(self, cells: list[list[str]]) -> None:
-        if self._unchanged(STATE, cells):
-            self.send(stateOf(self._host()))
-
-    def _unchanged(self, name: str, cells: list[list[str]]) -> bool:
-        """Fills the table `name`; True when this first fill of it by this host left it as it was."""
-        first = name in self._unfilled
-        self._unfilled.discard(name)
-        return not fill(self._comp.opex(name).asType(td.tableDAT), cells) and first
+        fill(self._comp.opex(STATE).asType(td.tableDAT), cells)
 
     def send(self, message: ToPage) -> None:
         self._link().send(message)
 
     def sendPanel(self, message: ToPage) -> None:
         self._link().sendPanel(message)
+
+    def frame(self, call: Callable[[], None]) -> None:
+        """At the end of this frame, in wall time: also while the timeline is paused."""
+        td.run("args[0]()", call, endFrame=True, delayMilliSeconds=0, wallTime=True)
 
     def _link(self) -> WebLink:
         """The web link of `panel` (`PanelExt.Link`)."""

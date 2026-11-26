@@ -89,13 +89,6 @@ def stateOf(host: Live) -> Snapshot:
     return stated(host.presets, found)
 
 
-def publish(host: Host) -> None:
-    """Sends the pages the bindings, then the state: what a page that connected gets, and every page once the
-    bindings table changed."""
-    host.ports.surface.send(bindingsOf(host))
-    host.sendState()
-
-
 def bindingsOf(host: Host) -> Bindings:
     """The `bindings` message: the bindings table of the last bind, the groups a sort would change, the controls a
     restore would change and the groups a pin would refuse."""

@@ -38,6 +38,7 @@ def started() -> Bridge:
     run(host, "load")
     run(host, "opened", id=1, connected=True, note="")
     run(host, "midi", now=1.1, message=DAW_ON, time=1.1)
+    run(host, "frame")
     return host
 
 
@@ -101,13 +102,15 @@ def test_a_param_of_an_unknown_style_is_refused() -> None:
         run(started(), "params", params=[{"id": "a:b", "label": "B", "style": "knob", "value": 0}])
 
 
-def test_a_connected_panel_gets_the_bindings_and_the_state_then_tells_only_changes() -> None:
+def test_a_connected_panel_gets_the_bindings_and_the_state_at_the_end_of_the_frame_then_only_changes() -> None:
     host = started()
-    pages = kinds(run(host, "connect"), "page")
+    assert kinds(run(host, "connect"), "frame") == [{"kind": "frame"}]
+    pages = kinds(run(host, "frame"), "page")
     assert [page["message"]["type"] for page in pages] == ["bindings", "state"]
-    assert not kinds(run(host, "tell"), "page")
-    run(host, "midi", message=[0xBF, 13, 0], time=1.2)
-    assert [page["message"]["type"] for page in kinds(run(host, "tell"), "page")] == ["state"]
+    assert not kinds(run(host, "frame"), "page")
+    outputs = run(host, "midi", message=[0xBF, 13, 0], time=1.2) + run(host, "midi", message=[0xBF, 13, 9], time=1.2)
+    assert len(kinds(outputs, "frame")) == 1
+    assert [page["message"]["type"] for page in kinds(run(host, "frame"), "page")] == ["state"]
 
 
 def test_an_edit_mirrors_the_map_and_steps_the_history() -> None:

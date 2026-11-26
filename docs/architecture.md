@@ -58,8 +58,8 @@ sequenceDiagram
   H->>G: bindings, then state
 ```
 
-- `state`: the page shown, with values; sent on every `Flush`.
-- `bindings`: every page, without values; sent on every `Bind`.
+- `state`: the page shown, with values; sent at the end of a frame when it changed ([ports](ports.md#seams)).
+- `bindings`: every page, without values; sent at the end of a frame when the bindings table changed.
 - An edit is a `Plan` (map before and after) without side effects.
 - An applied plan writes `table_map` and binds at once; `datexec_tables` then loads nothing.
 - `Undo.commit` applies a plan as one step of the TouchDesigner undo stack.
@@ -87,12 +87,13 @@ table_map ───────────────────────�
 execute_devices ── MapperExt.Reconnect ── Host.reconnect ── Host.start (0.5 s after the last change)
 midiin ── midiin_callbacks ── MapperExt.Receive ── Host.receive ── targets; preset fields changed ── Host.sendState
 parexec_mapper (control, setup pars) ── MapperExt.Flush / Bind / Load / Relight ── midiout
-parexec_mapper (store fields, Actions) ── fields.changed / Host.act
+parexec_mapper (store and panel fields, Actions) ── fields.changed / Host.act
 opexec_targets (target owners) ── MapperExt.Bind
 lfo_poll ── chopexec_poll ── MapperExt.Poll ── Host.poll ── Mapping.poll ── Host.bind; Joins.check ── Undo.commit
                                                  Marks.stale ── Host.flush; preset fields changed ── Host.sendState
-MapperExt.Flush ── table_state ── panel (in_state ── datexec_state ── PanelExt.Send ── webserver ── page)
-MapperExt.Bind ── table_bindings ── panel (in_bindings ── datexec_state ── PanelExt.Publish ── webserver ── page)
+MapperExt.Flush / Bind ── table_state, table_bindings (shown only)
+Host.flush / bind / sendState ── Tells.ask ── end of frame (run endFrame) ── bindings, state ── PanelExt.Link ── page
+panel webserver (page welcomed) ── Tells.publish
 ```
 
 ## Constraints
@@ -103,5 +104,5 @@ MapperExt.Bind ── table_bindings ── panel (in_bindings ── datexec_st
 - `core` and `drivers` import no TouchDesigner.
 - No edit depends on a modifier key.
 - No bridge process; no per-frame Python in TouchDesigner (the poll runs 4 times a second).
-- Browser host: one `tell` per frame, only after an input ([browser.md](browser.md#clock)).
+- Page messages: at most one `state` and one `bindings` per host frame (`core/tells.py`).
 - The panel server is local by default and needs the key of the mapper (`Panelkey`) while `Panelkeyrequired` is on.

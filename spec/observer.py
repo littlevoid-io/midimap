@@ -10,8 +10,8 @@ if TYPE_CHECKING:
         MemoryDevice,
         MemoryFiles,
         MemoryStore,
-        MemorySurface,
     )
+    from littlelib.midi.mapper.core.memorysurface import MemorySurface
     from littlelib.midi.mapper.core.registry import Registry
 
 # The fields of the store a step reports when they change.

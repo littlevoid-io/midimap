@@ -76,10 +76,10 @@ Page `Device`:
 - Device `page.next` / `page.previous` / `page.first` / `page.last`: change the page.
 - An encoder LED grows from `Ledminencoder` to the full binding color with its value.
 - Button LEDs look dimmer at low levels. XL3 faders have no LED.
-- `Panelmode`: the page sets it with `switch`, which sends the state; `parexec_mapper` of `panel` sends it again (open in [PLAN](../PLAN.md#web-port)).
-- A change of `Preset` reaches the page through `parexec_mapper` of `panel`.
-- `Paneldriveinedit`: reaches the page through `parexec_mapper` of `panel` ([values.md](values.md#drive-in-edit)).
-- `Panelhardwarepositions`: for every page; reaches it through `parexec_mapper` of `panel`.
+- `Panelmode`: the page sets it with `switch`, which sends the state.
+- `Panelmode`, `Paneldriveinedit`, `Panelhardwarepositions` set by hand: `fields.changed` sends the state.
+- A change of `Preset` recalls it (`fields.changed`); the recall sends the state.
+- `Paneldriveinedit`: [values.md](values.md#drive-in-edit). `Panelhardwarepositions`: for every page.
 - `Panelwidth`, `Panelheight`, `Panelx`, `Panely`: read by `Panelopen`, written from the open window; not read at start.
 - `Rebuildpanel` needs Node; the page header shows `Rebuilding`; a failed build is logged.
 - `Panelnetworkaccess` off (default): 127.0.0.1 only. `Panelurl` is read-only.

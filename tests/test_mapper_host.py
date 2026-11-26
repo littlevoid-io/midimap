@@ -33,7 +33,8 @@ def act(action: str, kind: str, name: str = "") -> Act:
 
 
 def state(desk: Desk) -> Snapshot:
-    """The last `state` message the pages got."""
+    """The last `state` message the pages got, once the frame ended."""
+    desk.surface.end()
     found = next(message for message in reversed(desk.surface.messages) if message["type"] == "state")
     assert found["type"] == "state"
     return found
@@ -71,6 +72,7 @@ def test_a_recall_message_applies_the_preset_and_sends_the_state() -> None:
     world = World(ROWS)
     world.write("intro", [Row("k3", "geo1:Tx")], {"geo1:Tx": "0.7"})
     receive(world.host, act("recall", "preset", "intro"))
+    world.surface.end()
     assert (world.map.rows, world.geo.pars["Tx"].value, world.presets.current) == ([Row("k3", "geo1:Tx")], 0.7, "intro")
     message = world.surface.messages[-1]
     assert message["type"] == "state" and message["preset"] == "intro"
@@ -130,11 +132,14 @@ def test_open_opens_the_dialog_of_each_operator_a_target_drives_once(desk: Desk)
 
 def test_an_action_of_the_program_sends_the_state_only_when_it_changed_what_the_pages_show(desk: Desk) -> None:
     desk.host.sendState()
+    desk.surface.end()
     desk.surface.messages = []
     desk.host.act("page.previous")
+    desk.surface.end()
     assert desk.surface.messages == []
     desk.host.act("page.next")
-    assert (desk.store.page, [message["type"] for message in desk.surface.messages]) == (2, ["state"])
+    desk.surface.end()
+    assert (desk.store.page, [message["type"] for message in desk.surface.messages]) == (2, ["bindings", "state"])
 
 
 def test_a_relight_sends_every_state_and_the_title_again(desk: Desk) -> None:

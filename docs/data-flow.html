@@ -166,7 +166,8 @@
         </svg>
       </div>
       <figcaption>Everything except the panel page runs inside TouchDesigner. The Host decides; the seven boxes around
-        it only move data. Feedback and state go out once per frame, and only when something changed. The panel page
+        it only move data. Feedback and state go out once per frame, and only when something changed: the Host decides
+        that too, at the end of each frame (<code>core/tells.py</code>). The panel page
         is the same file whether a Web Render TOP or an outside browser shows it.</figcaption>
     </figure>
   </section>
@@ -408,7 +409,7 @@
           <tr><td><code>Store</code></td><td>Map rows, page, layer, mode</td><td><code>table_map</code>, custom pars</td><td>In memory in the worker, mirrored to a persisted Zustand vanilla store</td></tr>
           <tr><td><code>Files</code></td><td>Preset and map texts</td><td>Preset folder on disk</td><td>In memory in the worker, mirrored to a persisted Zustand vanilla store</td></tr>
           <tr><td><code>History</code></td><td>Undo steps</td><td><code>ui.undo</code></td><td>In memory, in Python: steps are restore closures</td></tr>
-          <tr><td><code>Surface</code></td><td>State and bindings to the panel</td><td>WebLink over a WebSocket</td><td>In-page transport to the mounted panel</td></tr>
+          <tr><td><code>Surface</code></td><td>State and bindings to the panel; the end of the host frame</td><td>WebLink over a WebSocket; <code>run(endFrame=True)</code></td><td>In-page transport to the mounted panel; a frame of the worker runtime</td></tr>
         </tbody>
       </table>
     </div>

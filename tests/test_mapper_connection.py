@@ -34,6 +34,7 @@ def test_a_report_received_at_the_start_is_a_leftover_and_input_waits_for_the_an
     desk.host.receive(DAW_ON, desk.device.now())
     desk.host.receive(ENCODER, desk.device.now())
     assert (desk.device.status, desk.registry.owners[0].pars["Amp"].value) == ("ready", 0.5039370078740157)
+    desk.surface.end()
     assert "state" in [message["type"] for message in desk.surface.messages]
 
 

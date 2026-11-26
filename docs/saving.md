@@ -63,14 +63,14 @@ sequenceDiagram
   T->>X: pre save
   X->>H: Save
   H->>F: write map and values
-  X->>H: send state
+  H->>H: state at the end of the frame
   T->>T: write toe
 ```
 
 - `execute_save`: Execute DAT, `projectpresave` on; `onProjectPreSave()` calls `MapperExt.Save()`.
 - Writes `<Preset>.map.tsv` and `<Preset>.values.tsv` of the current preset.
 - Live state current: writes `_live.map.tsv` and `_live.values.tsv`; no preset is created.
-- Then `PanelExt.Send`: the page gets the note of the save at once.
+- Then `Host.save` asks for the state: the page gets the note of the save at the end of the frame.
 - Text: `toCells` of the map rows; `Store.values` of the number targets; `<file>.tmp`, then `os.replace`.
 - `OSError`: logged and shown in the page status line; nothing is raised into the save.
 - Empty `Presetfolder`: the files go to the project folder.

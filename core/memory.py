@@ -1,5 +1,5 @@
-"""Ports in memory (`storage.py`, `device.py`, `surface.py`): mapper state, preset files, undo stack, device (on a
-`Clock`) and surface, for the tests and for a host without TouchDesigner. Targets and operators: `registry.py`."""
+"""Ports in memory (`storage.py`, `device.py`): mapper state, preset files, undo stack and device (on a `Clock`), for
+the tests and for a host without TouchDesigner. Surface: `memorysurface.py`; targets and operators: `registry.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
@@ -11,8 +11,7 @@ from littlelib.midi.mapper.core.storage import Texts
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.device import Driver
-    from littlelib.midi.mapper.core.params import Binding
-    from littlelib.midi.mapper.core.protocol import Mode, ToPage
+    from littlelib.midi.mapper.core.protocol import Mode
     from littlelib.midi.mapper.drivers.settings import Message
 
 
@@ -125,26 +124,3 @@ class MemoryDevice(Clock):
 
     def show(self, status: str) -> None:
         self.status = status
-
-
-class MemorySurface:
-    """`Surface`: `binds` holds the bindings of each bind; `cells` the last state table; `messages` what every page
-    got, `panel` what the page of the panel got alone."""
-
-    def __init__(self) -> None:
-        self.binds: list[list[list[Binding]]] = []
-        self.cells: list[list[str]] = []
-        self.messages: list[ToPage] = []
-        self.panel: list[ToPage] = []
-
-    def bound(self, pages: list[list[Binding]], page: int) -> None:
-        self.binds.append(pages)
-
-    def shown(self, cells: list[list[str]]) -> None:
-        self.cells = cells
-
-    def send(self, message: ToPage) -> None:
-        self.messages.append(message)
-
-    def sendPanel(self, message: ToPage) -> None:
-        self.panel.append(message)

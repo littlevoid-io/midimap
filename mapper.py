@@ -64,8 +64,8 @@ class MapperExt(Binder):
 
     def Save(self) -> None:
         """The project is saved (`execute_save`): the files of the current preset, or of the live state, are written
-        where they changed."""
-        self.Presets.saveProject()
+        where they changed; the pages get the note (`Host.save`)."""
+        self.Host.save()
 
     def Relight(self) -> None:
         """Sends every LED, display text and position again (an `Ledmin<kind>` par changed; `Host.relight`)."""

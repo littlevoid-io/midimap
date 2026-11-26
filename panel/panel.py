@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 import littlelib.td as td
 import TDFunctions as tdf
-from littlelib.midi.mapper.core.messages import publish, receive
+from littlelib.midi.mapper.core.messages import receive
 from littlelib.midi.mapper.mapper import MapperExt
 from littlelib.midi.mapper.panel.access import answer, keyed, respond, socketKey
 from littlelib.midi.mapper.panel.keys import chord
@@ -29,9 +29,8 @@ HELP = {
 class PanelExt(LittleExt):
     """The panel of the mapper: a page in `webrender`, served by `webserver`. The messages are those of
     `core/protocol.py`, over the web link (`Link`, `utils/weblink`): the page of `webrender` claims the role `panel`,
-    sets the cursor of this COMP and alone gets `pointer` and `keys`. `Send` gives the pages the state snapshot, and
-    `Publish` the bindings of every page and what the buttons of the panel would change, also to each page the link
-    welcomes (`core/messages.py`, on the host of the mapper); `_receive` applies their messages. `Drags`: the items
+    sets the cursor of this COMP and alone gets `pointer` and `keys`. A page the link welcomes makes the host tell
+    every page the bindings and the state (`Tells.publish`); `_receive` applies their messages. `Drags`: the items
     dragged over the panel and dropped on it, held by the host. `Mouse` hands the page of `webrender` the mouse and
     the wheel of the panel. `Share` shows, opens and copies the address for another machine (`share.py`). `View` keeps
     the page at the size of this COMP, holds the last frame while it changes and opens and stores the window
@@ -40,7 +39,8 @@ class PanelExt(LittleExt):
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
         self.Link = WebLink(lambda: ownerComp.opex("webserver").asType(td.webserverDAT),
-                            lambda uri: keyed(socketKey(uri), self._key()), self._receive, lambda client: self.Publish(),
+                            lambda uri: keyed(socketKey(uri), self._key()), self._receive,
+                            lambda client: self._host().tells.publish(),
                             lambda: ownerComp.opex("webrender").asType(td.webrenderTOP), lambda: ownerComp,
                             sized=lambda size: self.View.painted(size))
         self._rebuild = Rebuild(ownerComp, self._logger, self.Link.send)
@@ -78,15 +78,6 @@ class PanelExt(LittleExt):
     def Drags(self) -> drags.Drags:
         """What is dragged over the panel (`core/drags.py`), held by the host of the mapper."""
         return self._host().drags
-
-    def Send(self) -> None:
-        """Sends the state snapshot to the pages (`Host.sendState`)."""
-        self._host().sendState()
-
-    def Publish(self) -> None:
-        """Sends the bindings of every page, the groups a sort would change, the controls a restore would change and
-        the groups a pin would refuse to the pages, then the state (`core/messages.publish`)."""
-        publish(self._host())
 
     def _receive(self, client: str, message: ToHost) -> None:
         """One message of a welcomed page (`core/messages.py`)."""

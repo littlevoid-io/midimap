@@ -31,7 +31,7 @@ flowchart TD
 | `History` | `MemoryHistory` | Worker | Steps are Python restore closures |
 | `Targets`, `Owners` | `BrowserTargets` (`Registry`) | Worker copy of the adapters' params | Values live in the app's panel library |
 | `Device` | `BrowserDevice` | Requests to the page; `Midi` opens the ports | No Web MIDI in workers |
-| `Surface` | `BrowserSurface`, `Tells` | Messages to the page; `WorkerTransport` | The panel renders in the page |
+| `Surface` | `BrowserSurface` | Messages to the page; `WorkerTransport`; frame ends of the runtime | The panel renders in the page |
 
 - Host writes go to the page as `write`, then to the adapter of each target; they are not sent back.
 - `Owners.current`: the active owner of the adapters.
@@ -56,7 +56,8 @@ flowchart TD
 - Seconds since the epoch: `(performance.timeOrigin + performance.now()) / 1000`.
 - Each input carries `now`; `Device.now` returns it. MIDI input carries `clockOf(event.timeStamp)`.
 - `Device.later`: a timeout in the runtime; input `fire` with its `id` calls it.
-- `tell`: once per frame (1000/60 ms) after an input; sends `bindings`, `state` when their tables changed.
+- `Surface.frame`: output `frame`; the runtime answers with input `frame` one frame (1000/60 ms) later.
+- At that input the core host sends `bindings`, `state` when they changed (`core/tells.py`).
 - A failed input posts `error`; the host takes the next one.
 
 ## Store
@@ -105,13 +106,14 @@ interface Adapter {
 - `npm test`: vitest, also `tests/host` (client, MIDI, runtime, store, targets).
 - `npm run test:python`: the mapper pytest suite in Pyodide under Node.
 - `npm run test:bridge`: 7 of the 10 traces through the browser host in Node; not `device`, `fields`, `program`.
+- After the start, the page messages of each step must equal the trace exactly.
 - `tests/test_mapper_browser.py`: the bridge on CPython. CI: job `pyodide` of `mapper.yml`.
 
 ## Code
 
 | Path | Content |
 |---|---|
-| `browser/` | `Bridge` (`bridge.py`), `HANDLERS` (`inputs.py`), `BrowserDevice`, `BrowserTargets`, `BrowserSurface`, `Tells`, `Mirror` |
+| `browser/` | `Bridge` (`bridge.py`), `HANDLERS` (`inputs.py`), `BrowserDevice`, `BrowserTargets`, `BrowserSurface`, `Mirror` |
 | `web/src/host/` | `createMapper` (`mapper.ts`), `Client`, `WorkerTransport` (`link.ts`), `DropZone` (`zone.ts`), `drags.ts`, `Midi`, store, `Targets`, `Adapter`, `ObjectAdapter`, messages |
 | `web/src/adapters/` | `dialkitAdapter`, `lilGuiAdapter`, `RowListener` (`rows.ts`: Alt-drag, active folder), `Tracker` |
 | `web/src/host/worker/` | `worker.ts`, `Server` (`serve.ts`), `Runtime` (`runtime.ts`), `bridgeOf` (`python.ts`) |

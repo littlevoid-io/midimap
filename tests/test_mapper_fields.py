@@ -19,11 +19,14 @@ def desk() -> Desk:
 
 
 def kinds(desk: Desk) -> list[str]:
+    """The messages the pages got, once the frame ended."""
+    desk.surface.end()
     return [message["type"] for message in desk.surface.messages]
 
 
 @pytest.mark.parametrize("turn", ["device", "panel"])
-def test_a_page_turn_binds_the_page_once_and_sends_the_state(desk: Desk, turn: str) -> None:
+def test_a_page_turn_binds_the_page_once_and_sends_the_state_once(desk: Desk, turn: str) -> None:
+    desk.surface.end()
     binds, desk.surface.messages = len(desk.surface.binds), []
     if turn == "device":
         desk.host.input(Input("pagedown", 1.0))
@@ -32,7 +35,7 @@ def test_a_page_turn_binds_the_page_once_and_sends_the_state(desk: Desk, turn: s
     desk.host.input(Input("k1", 0.25))
     assert (desk.store.page, len(desk.surface.binds) - binds) == (2, 1)
     assert desk.registry.owners[0].pars["Seed"].value == 0.25
-    assert kinds(desk)[0] == "state"
+    assert kinds(desk) == ["state"]
 
 
 def test_an_undone_page_move_shows_and_binds_the_page_shown_before(desk: Desk) -> None:
@@ -57,11 +60,12 @@ def test_a_reported_page_binds_it_and_a_report_of_the_page_shown_binds_nothing(d
 
 def test_a_reported_layer_binds_the_layer_shown_and_sends_the_state() -> None:
     desk = Desk([Row("k1", "noise1:Amp"), Row("k1", "noise1:Seed", layer=2)], noise1={"Amp": 0.0, "Seed": 0.5})
+    desk.surface.end()
     desk.surface.messages = []
     desk.store.layer = 2
     changed(desk.host, "Layer")
     desk.host.input(Input("k1", 0.25))
-    assert (desk.registry.owners[0].pars["Seed"].value, kinds(desk)[0]) == (0.25, "state")
+    assert (desk.registry.owners[0].pars["Seed"].value, kinds(desk)) == (0.25, ["bindings", "state"])
 
 
 def test_a_reported_preset_is_recalled_and_one_left_as_it_is_recalls_nothing() -> None:
@@ -79,6 +83,7 @@ def test_a_reported_end_of_follow_removes_the_auto_group_and_marks_send_the_stat
     desk.bind()
     changed(desk.host, "Followselection")
     assert (desk.map.followed.groups(), [name for name, _ in desk.history.steps]) == ([], ["Remove auto-map"])
+    desk.surface.end()
     desk.surface.messages = []
     changed(desk.host, "Changemarks")
     assert kinds(desk) == ["state"]

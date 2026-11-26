@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 from littlelib.midi.mapper.browser.device import BrowserDevice
 from littlelib.midi.mapper.browser.inputs import HANDLERS
 from littlelib.midi.mapper.browser.mirror import Mirror, restore
-from littlelib.midi.mapper.browser.surface import BrowserSurface, Tells
+from littlelib.midi.mapper.browser.surface import BrowserSurface
 from littlelib.midi.mapper.browser.targets import BrowserTargets
 from littlelib.midi.mapper.core.host import Host
 from littlelib.midi.mapper.core.memory import MemoryFiles, MemoryHistory, MemoryStore
@@ -43,12 +43,12 @@ class Bridge:
         self.targets.update(config["params"])
         self.targets.follow(config["active"])
         self.device = BrowserDevice(DRIVERS[config["driver"]], config["relative"], self.outbox)
+        self.surface = BrowserSurface(self.outbox)
         self.host = Host(Ports(self.store, self.targets, self.targets, self.files, self.history, self.device,
-                               BrowserSurface(self.outbox)))
+                               self.surface))
         profile = (PROFILES / f"{config['driver']}.tsv").read_text(encoding="utf-8")
         self.profile: list[Control] = parseProfile(textCells(profile))
         self.mirror = Mirror(self.store, self.files, config["stored"])
-        self.tells = Tells()
         self._steps: tuple[str | None, str | None] = (None, None)
 
     def handle(self, text: str) -> str:

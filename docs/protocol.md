@@ -28,7 +28,10 @@ Messages of page and host, the panel server and panel input.
 - `unpinnable`: groups of the map whose pin does not fit, from `Pins.group` plans (`core/hints.py`).
 - `pinned` of a control in `state` marks a pinned binding.
 - `changed`, `warning` of a control in `state`: preset marks of the page shown.
-- In `state` (every `Flush`): what changes with values, a recall (a `Host.apply`) or a par of `mapper`.
+- `state` and `bindings`: at most once each per host frame, at its end (`core/tells.py`).
+- `state` is sent when its content changed, or after an event that asks for it (below).
+- `bindings` is sent when the bindings table changed.
+- In `state`: what changes with values, a recall (a `Host.apply`) or a par of `mapper`.
 - So `state` carries `mode`, `presets`, `preset`, `differs`, `note`, `changed` and `warning`.
 - `presets`: the named presets, sorted; with every `state`, so the list never lags the current preset.
 - The preset folder is listed again for each `state`.
@@ -96,7 +99,7 @@ Messages of page and host, the panel server and panel input.
 - Sockets run the web link ([README](../../../utils/weblink/README.md)): hello, welcome, then the messages above.
 - Link messages (`link.*`) are not in `spec/protocol.json`; the key never appears in them.
 - A page reconnects with backoff: 1 s, growing 1.5 times per try, up to 10 s.
-- The host sends `bindings` and `state` to a page when it welcomes it.
+- A welcomed page makes the host send `bindings` and `state` to every page (`Tells.publish`).
 - The page in `webrender` claims the role `panel`: it alone gets `pointer` and `keys` and sets the cursor.
 - Key check: `hmac.compare_digest`.
 - No or wrong key: 403. Path other than `/`: 404.

@@ -7,13 +7,15 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.host import Host
 
-FIELDS = ("Page", "Layer", "Preset", "Changemarks", "Followselection", "Followclosegaps")
+# Fields of the panel that only the `state` message shows.
+PANEL = ("Panelmode", "Paneldriveinedit", "Panelhardwarepositions")
+FIELDS = ("Page", "Layer", "Preset", "Changemarks", "Followselection", "Followclosegaps", *PANEL)
 
 
 def changed(host: Host, name: str) -> None:
     """`Page` and `Layer` bind the page shown (`Host.flush`); `Preset` recalls the preset (`Presets.pick`);
     `Changemarks` shows or hides the change marks; `Followselection` off ends Follow: what was not saved to the map is
-    gone; `Followclosegaps` lays out the auto group again."""
+    gone; `Followclosegaps` lays out the auto group again; a field of `PANEL` tells the pages the state."""
     store = host.map.store
     if name in ("Page", "Layer"):
         host.flush()
@@ -26,3 +28,5 @@ def changed(host: Host, name: str) -> None:
         host.undo.commit(host.groups.release())
     elif name == "Followclosegaps":
         host.bind()
+    elif name in PANEL:
+        host.sendState()

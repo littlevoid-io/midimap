@@ -47,15 +47,15 @@ test('a timer of the host fires its id when it is due', () => {
   expect(python.inputs.at(-1)).toEqual({ kind: 'fire', id: 7, now: 42 })
 })
 
-test('inputs of one frame make one tell at its end', () => {
+test('a frame end the host asks for comes back as the input frame, and no other', () => {
   const clock = timing()
-  const python = bridge()
+  const python = bridge({ reconnect: [{ kind: 'frame' }] })
   const runtime = new Runtime(python, clock, () => {})
   runtime.handle({ kind: 'reconnect' })
   runtime.handle({ kind: 'save' })
   expect(clock.frames).toHaveLength(1)
   clock.frames[0]?.()
-  expect(python.inputs.map((input) => input.kind)).toEqual(['reconnect', 'save', 'tell'])
+  expect(python.inputs.map((input) => input.kind)).toEqual(['reconnect', 'save', 'frame'])
 })
 
 test('a failed input goes to the page as an error', () => {

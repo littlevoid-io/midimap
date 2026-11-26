@@ -47,7 +47,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `clipboard` | `Clip`, `copied`, `offsets`, `landing`, `landed`, `pasted`: copy and paste of rows |
 | `ports`, `storage` | `Targets`, `Owners`, `Ports`; `Store`, `Files`, `History` ([ports.md](ports.md)) |
 | `device`, `surface` | Ports `Device` (with `Driver`) and `Surface`: the MIDI device, the tables and pages |
-| `memory`, `registry` | In-memory ports: `MemoryStore`, `MemoryFiles`, `MemoryHistory`, `MemoryDevice`, `MemorySurface`; `Registry` |
+| `memory`, `memorysurface`, `registry` | In-memory ports: `MemoryStore`, `MemoryFiles`, `MemoryHistory`, `MemoryDevice`; `MemorySurface`; `Registry` |
 | `clock` | `Clock`: `now` and `later` of `MemoryDevice`, moved by `advance` |
 | `live` | `Live`: `bind`, `flush`, `forget`, `relight`, `sendState`; owns `connection` and `feedback` |
 | `host` | `Host(Live)`: the parts; `load`, `connect`, `start`, `reconnect`, `take`, `decode`, `receive`, `input`, `drive`, `act`, `apply`, `poll` |
@@ -55,7 +55,8 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `fields` | `FIELDS`, `changed`: a store field the host program set (`Page`, `Layer`, `Preset`, ...) |
 | `feedback` | `Feedback`: states, positions and title sent to the device when changed; `forget` |
 | `writes` | `applied`: the write loop of `Host.apply`; `acted`: an action's plan; a layer step has none |
-| `messages` | `receive`: page messages (`ToHost`) applied to the host; `stateOf`, `bindingsOf`, `publish` |
+| `messages` | `receive`: page messages (`ToHost`) applied to the host; `stateOf`, `bindingsOf` |
+| `tells` | `Tells`: `bindings` and `state` to the pages at the end of a frame, when changed; `publish` |
 | `requests`, `presetrequests` | Protocol edits `act` and `update` as plans; preset recalls, file actions, preset fields of `state` |
 | `drops`, `drags` | `Dropped` items as plans, a preview's answer, `refusal`; `Drags`: hover, drop, `hit` |
 | `clips` | `Clipboard`: the copy in memory; `paste` as a plan with values, refused in `perform` |
@@ -82,7 +83,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | Module | Content |
 |---|---|
 | `binder` | `Binder`, base of `MapperExt`: `Host` on the TouchDesigner ports; `Bind`, `Receive`, `Drive`, `Poll`, `Flush` delegate |
-| `surface` | `CompSurface`: `table_bindings`, `table_state`, page `Controls`, `PanelExt.Link` |
+| `surface` | `CompSurface`: `table_bindings`, `table_state`, page `Controls`, `PanelExt.Link`, frame end |
 | `help` | Help texts of the pars |
 | `device` | `Device`: the Device port only; `configure`, `open`, `close`, `show` (`Status`), `later`, `now`, `send` |
 | `driver` | `Driver`: the driver of `Driver` or of `in_driver`; `settings`, `configure`, `relative`, `current` |

@@ -86,11 +86,11 @@ export type FromWorker =
   | { kind: 'history'; undo: string | null; redo: string | null }
   | { kind: 'error'; message: string }
 
-// Inputs the worker runtime adds for the Python side (`load` at start, `fire` a timer, `tell` once per frame), and the
-// timers it asks for. Every input carries `now`, the clock of the runtime in seconds.
+// Inputs the worker runtime adds for the Python side (`load` at start, `fire` a timer, `frame` the end of a frame),
+// and the timers and frame ends it asks for. Every input carries `now`, the clock of the runtime in seconds.
 export type Input =
-  Exclude<ToWorker, { kind: 'start' }> | { kind: 'load' } | { kind: 'fire'; id: number } | { kind: 'tell' }
-export type Output = FromWorker | { kind: 'later'; id: number; seconds: number }
+  Exclude<ToWorker, { kind: 'start' }> | { kind: 'load' } | { kind: 'fire'; id: number } | { kind: 'frame' }
+export type Output = FromWorker | { kind: 'later'; id: number; seconds: number } | { kind: 'frame' }
 
 // One end of a channel: a `Worker`, the scope of a worker, or an end of a channel in one thread (tests).
 export interface Endpoint<Sent, Received> {

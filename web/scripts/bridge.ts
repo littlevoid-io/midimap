@@ -1,8 +1,7 @@
 // Replays recorded event traces (`spec/traces`) through the browser host, to show that its ports behave as the ports
 // in memory the traces were recorded on: Pyodide in Node with the files of `mapper.zip`, the worker and page sides of
 // the host in this process (`bridge/player.ts`). Each input must change what the trace says, seen from the page
-// (`bridge/observer.ts`). The pages may get more `state` and `bindings` messages: the browser host tells them once
-// their tables changed (`browser/surface.py`), as TouchDesigner does. Run from `web/`: `npm run test:bridge`.
+// (`bridge/observer.ts`). Run from `web/`: `npm run test:bridge`.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -35,14 +34,15 @@ def mapText(text):
 mapText
 `
 
-// Why `actual` pages are not those `expected` with tells between them; empty when they are.
-function pages(expected: unknown[], actual: { type: string }[]): string {
-  let next = 0
-  for (const message of actual) {
-    if (next < expected.length && isDeepStrictEqual(message, expected[next])) next++
-    else if (message.type !== 'state' && message.type !== 'bindings') return `unexpected ${message.type} message`
+// Why `actual` pages are not those `expected`; empty when they are. At the start: any `state` and `bindings`.
+function pages(expected: unknown[] | null, actual: { type: string }[]): string {
+  if (expected === null) {
+    const other = actual.find((message) => message.type !== 'state' && message.type !== 'bindings')
+    return other ? `unexpected ${other.type} message` : ''
   }
-  return next === expected.length ? '' : `missing ${JSON.stringify(expected[next]).slice(0, 200)}`
+  const index = actual.findIndex((message, i) => !isDeepStrictEqual(message, expected[i]))
+  if (index >= 0) return `unexpected ${actual[index]?.type} message ${index}`
+  return actual.length === expected.length ? '' : `missing ${JSON.stringify(expected[actual.length]).slice(0, 200)}`
 }
 
 // What the page sees of `expected`: no state table, the store fields it keeps.
@@ -58,7 +58,7 @@ function compare(actual: Observed, expected: Observed, start: boolean): string {
   const { pages: actualPages = [], ...rest } = actual
   if (!isDeepStrictEqual(rest, seen(expected)))
     return `${JSON.stringify(rest)}\n  expected ${JSON.stringify(seen(expected))}`
-  return pages(start ? [] : ((expected.pages ?? []) as unknown[]), actualPages as { type: string }[])
+  return pages(start ? null : ((expected.pages ?? []) as unknown[]), actualPages as { type: string }[])
 }
 
 const pyodide = await loadPyodide()

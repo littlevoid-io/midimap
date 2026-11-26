@@ -16,6 +16,7 @@ from littlelib.midi.mapper.core.paging import Pages
 from littlelib.midi.mapper.core.pinning import Pins
 from littlelib.midi.mapper.core.presetplans import Presets
 from littlelib.midi.mapper.core.session import Session
+from littlelib.midi.mapper.core.tells import Tells
 from littlelib.midi.mapper.core.undo import Undo
 from littlelib.midi.mapper.core.writes import acted, applied
 from littlelib.midi.mapper.drivers.generic import Report, bySource
@@ -31,11 +32,12 @@ class Host(Live):
     """`load` makes a profile and the map current, `connect` makes it live on the device (`start`, `reconnect`:
     `Connection`), `apply` writes values and runs actions; `receive`, `drive`, `act` and `poll` are the entries of the
     device, the page, the program and the poll. `map` holds the map; `edits`, `groups`, `pages`, `pins` and
-    `clipboard` plan edits, `undo` commits them; `presets`; `drags`: what is dragged over the panel. Binding and
-    feedback: `Live`."""
+    `clipboard` plan edits, `undo` commits them; `presets`; `drags`: what is dragged over the panel; `tells`: what the
+    pages are told. Binding and feedback: `Live`."""
 
     def __init__(self, ports: Ports):
         super().__init__(ports)
+        self.tells = Tells(self)
         self._sources: dict[str, Control] = {}
         self.drags = Drags(ports.surface.sendPanel, lambda items: refusal(self, items))
         self.edits, self.groups, self.pages = Edits(self.map), Groups(self.map), Pages(self.map)
@@ -113,6 +115,12 @@ class Host(Live):
         if self.presets.marks.stale():
             self.flush()
         self._send()
+
+    def save(self) -> None:
+        """A save of the program of the host: the files of the current preset or of the live state; the pages get the
+        note."""
+        self.presets.saveProject()
+        self.sendState()
 
     def _run(self, results: list[Result]) -> list[str]:
         """`apply`, then the state while a preset action or a value left the preset fields unsent (`_send`)."""

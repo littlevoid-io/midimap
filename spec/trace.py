@@ -16,8 +16,8 @@ from littlelib.midi.mapper.core.memory import (
     MemoryFiles,
     MemoryHistory,
     MemoryStore,
-    MemorySurface,
 )
+from littlelib.midi.mapper.core.memorysurface import MemorySurface
 from littlelib.midi.mapper.core.messages import receive
 from littlelib.midi.mapper.core.ports import Ports
 from littlelib.midi.mapper.core.presets import textCells
@@ -37,7 +37,7 @@ class Player(Observer):
     """A host of the `setup` of a scenario: `driver` (its profile is `profiles/<driver>.tsv`), `owners` (par values by
     owner path), `rows` (by `Row` field), `defaults` (the default rows of the profile first), store `flags`, and the
     `answer` of the device to its start (None: none). The host loads and starts the device; the answer comes one frame
-    later."""
+    later. Each input is one frame of the host: its end tells the pages (`Surface.frame`)."""
 
     def __init__(self, setup: dict[str, Json]):
         super().__init__()
@@ -53,18 +53,21 @@ class Player(Observer):
         self.host = Host(Ports(self.store, self.registry, self.registry, self.files, self.history, self.device,
                                self.surface))
         self._load(False)
+        self.surface.end()
         if setup["answer"] is not None:
             self.device.advance(FRAME)
             self._midi(setup["answer"])
+            self.surface.end()
 
     def play(self, step: dict[str, Json]) -> dict[str, Json]:
-        """Applies one input, `{kind: value}`, and returns what it changed (`observe`)."""
+        """Applies one input, `{kind: value}`, ends the frame and returns what it changed (`observe`)."""
         ((kind, value),) = step.items()
         inputs = {"midi": self._midi, "panel": self._panel, "drop": self._drop, "history": self._history,
                   "follow": self._follow, "field": self._field, "act": self.host.act,
                   "relight": lambda _: self.host.relight(), "wait": self.device.advance, "load": self._load,
                   "reconnect": lambda _: self.host.reconnect()}
         inputs[kind](value)
+        self.surface.end()
         return self.observe()
 
     def _load(self, restart: bool) -> None:

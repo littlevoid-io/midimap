@@ -1,5 +1,5 @@
 """The inputs of the browser host (`bridge.py`), by kind: what the page sends (`ToWorker` of
-`web/src/host/messages.ts`) and what the worker runtime adds (`load`, `fire`, `tell`). Each wires an event to the core
+`web/src/host/messages.ts`) and what the worker runtime adds (`load`, `fire`, `frame`). Each wires an event to the core
 host, as the callbacks of the `mapper` COMP do in TouchDesigner."""
 from __future__ import annotations
 
@@ -87,28 +87,19 @@ def history(bridge: Bridge, message: Message) -> None:
 
 def flag(bridge: Bridge, message: Message) -> None:
     """A toggle of the mapper set by the app: `Active` starts the device again (`RESTART` of `parexec_mapper`), a field
-    goes to the host (`core/fields.py`); a panel toggle sends the state."""
+    goes to the host (`core/fields.py`)."""
     name, host = message["name"], bridge.host
     bridge.store.flags[name] = bool(message["value"])
     if name == "Active":
         host.start()
     elif name in FIELDS:
         changed(host, name)
-    else:
-        host.sendState()
-
-
-def save(bridge: Bridge, message: Message) -> None:
-    """The app saves (`MapperExt.Save` on a project save): the current preset or the live state; the panel shows the
-    note."""
-    bridge.host.presets.saveProject()
-    bridge.host.sendState()
 
 
 # What a handler returns is not used.
 HANDLERS: dict[str, Callable[[Bridge, Message], object]] = {
     "load": load,
-    "connect": lambda bridge, message: bridge.tells.publish(bridge.host),
+    "connect": lambda bridge, message: bridge.host.tells.publish(),
     "panel": lambda bridge, message: receive(bridge.host, message["message"]),
     "midi": lambda bridge, message: bridge.host.receive(tuple(message["message"]), message["time"]),
     "opened": opened,
@@ -124,6 +115,6 @@ HANDLERS: dict[str, Callable[[Bridge, Message], object]] = {
     "act": lambda bridge, message: bridge.host.act(message["action"]),
     "history": history,
     "flag": flag,
-    "save": save,
-    "tell": lambda bridge, message: bridge.tells.tell(bridge.host),
+    "save": lambda bridge, message: bridge.host.save(),
+    "frame": lambda bridge, message: bridge.surface.end(),
 }
