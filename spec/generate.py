@@ -10,7 +10,7 @@ import runpy
 import textwrap
 from pathlib import Path
 
-SPEC = Path(__file__).parent
+SPEC = Path(__file__).resolve().parent
 OUTPUT = SPEC.parent / "core" / "spec.py"
 CURVE_NAMES = SPEC / "curves.json"
 # Read as a file, not imported: the package `littlelib` needs TouchDesigner.

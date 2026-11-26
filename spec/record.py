@@ -9,8 +9,8 @@ import types
 from pathlib import Path
 from typing import Any
 
-TRACES = Path(__file__).parent / "traces"
-LITTLELIB = Path(__file__).parents[3]
+TRACES = Path(__file__).resolve().parent / "traces"
+LITTLELIB = Path(__file__).resolve().parents[3]
 
 
 def standalone() -> None:
