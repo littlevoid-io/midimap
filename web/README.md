@@ -9,7 +9,7 @@ Maps the controls of a MIDI controller (Novation Launch Control XL 3) to the par
 
 ```sh
 npm install ./littlevoid-midimap-0.1.0.tgz
-npm install lil-gui   # or dialkit @littlevoid/little-dialkit, for their adapters
+npm install lil-gui   # or tweakpane, or dialkit @littlevoid/little-dialkit, for their adapters
 ```
 
 ## Use
@@ -40,13 +40,14 @@ mapper.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto t
 
 ## Entries
 
-| Import                        | Content                                                                                                                                                      |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@littlevoid/midimap`         | `createMapper`, `mountPanel`, `ObjectAdapter`, `startDrag(event, targets, owners?)`, `endDrag`, `dragged`; types `Adapter`, `Transport`, `Mapper`, `Dragged` |
-| `@littlevoid/midimap/lil-gui` | `lilGuiAdapter(gui, name?)`; peer `lil-gui` 0.21                                                                                                             |
-| `@littlevoid/midimap/dialkit` | `dialkitAdapter(panel)`; peers `@littlevoid/little-dialkit` 0.2, `dialkit` 2.2                                                                               |
-| `@littlevoid/midimap/vite`    | Vite plugin `midimap()`                                                                                                                                      |
-| `@littlevoid/midimap/testing` | `FakeXl3`: a device stand-in for tests and demos (`createMapper({ midi: async () => xl3.access() })`)                                                        |
+| Import                          | Content                                                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@littlevoid/midimap`           | `createMapper`, `mountPanel`, `ObjectAdapter`, `startDrag(event, targets, owners?)`, `endDrag`, `dragged`; types `Adapter`, `Transport`, `Mapper`, `Dragged` |
+| `@littlevoid/midimap/lil-gui`   | `lilGuiAdapter(gui, name?)`; peer `lil-gui` 0.21                                                                                                             |
+| `@littlevoid/midimap/tweakpane` | `tweakpaneAdapter(pane, name?)`; peer `tweakpane` 4; TypeScript: `@tweakpane/core` for Tweakpane's types                                                     |
+| `@littlevoid/midimap/dialkit`   | `dialkitAdapter(panel)`; peers `@littlevoid/little-dialkit` 0.2, `dialkit` 2.2                                                                               |
+| `@littlevoid/midimap/vite`      | Vite plugin `midimap()`                                                                                                                                      |
+| `@littlevoid/midimap/testing`   | `FakeXl3`: a device stand-in for tests and demos (`createMapper({ midi: async () => xl3.access() })`)                                                        |
 
 - `dragged()` returns what the current drag carries (`{ targets, owners }`, null without one), for an own drop zone:
   `zone.ondrop = (event) => { const items = dragged(); if (items) mapper.drop(items, u, v) }`

@@ -215,6 +215,9 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - No rectangle from buttons, fields, the tab bar or a bound cell (its press drags).
 - One `pointerdown` listener on the page root starts it (`src/state/lasso.ts`).
 - Rectangle with Ctrl adds, with Shift removes.
+- While dragged, cells show as selected what the release would select (`lassoed`, `src/select.ts`).
+- The preview follows Ctrl and Shift, also pressed without a move; the host hears only the release.
+- After the release the preview stays until the next state; a cancelled drag shows the selection before.
 - Ctrl click toggles a control; Shift click selects rows and columns from the last click.
 - `panel` passes Ctrl and Shift of the panel to the page (`keys`).
 - `Selected` of `panel` holds the names, separated by spaces.

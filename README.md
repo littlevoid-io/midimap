@@ -6,7 +6,7 @@ Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curv
 - Built: values from the panel (`Perform`, drive in `Edit`), presets and the live state, the `Actions` page.
 - Built: copy and paste of selected bindings and values across presets (Ctrl+C, Ctrl+V on the panel).
 - Built 2026-11-25: a browser host without TouchDesigner (`createMapper`); not checked with a real XL3.
-- Built 2026-11-25: DialKit and lil-gui adapters; the npm package `@littlevoid/midimap`, not published ([package](docs/package.md)).
+- Built 2026-11-25: DialKit and lil-gui adapters, Tweakpane 2026-11-26; the npm package `@littlevoid/midimap`, not published ([package](docs/package.md)).
 
 ## Setup
 
@@ -48,6 +48,7 @@ Page, in `web/`:
 | `npm run fresh` | Fails when the traces, `core/spec.py`, `spec/curves.json`, `src/protocol.ts` or `panel/panel.html` differ from a fresh build; CI: workflow `mapper.yml` |
 
 - Dev server page: `http://localhost:5183/panel.html?key=<Panelkey>`.
+- Dev pages, linked from `http://localhost:5183/`: demo, panel, embed, fixture.
 - Browser host demo: `http://localhost:5183/demo.html` (fake XL3; `?midi=web` for the device).
 - `Rebuildpanel` (page `Dev` of `mapper`) runs the build and reloads the page (needs Node).
 - Opening the panel without a built page starts the build and shows a loading page; a failed build shows its output there.

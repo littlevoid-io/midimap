@@ -1,6 +1,7 @@
 // Drop zones of the panel. The page owns the geometry: a point is looked up in the cells as they are laid out.
 import { pointOf } from './gestures'
 import type { Drop } from './protocol'
+import type { Footprint } from './select'
 import { frame } from './state/frame'
 
 // A control ('' for none), and whether a drop there inserts before it.
@@ -43,16 +44,12 @@ export function panelZone(u: number, v: number): Zone {
   return zoneAt(x, y)
 }
 
-// A rectangle in pixels of the page.
-export type Box = { left: number; top: number; width: number; height: number }
-
-// The controls with a binding whose cell touches `box`, in the order of the page.
-export function boundIn(box: Box): string[] {
-  const cells = [...frame().tree.querySelectorAll('.bound')].filter(isCell)
-  return cells.filter((cell) => touches(cell.getBoundingClientRect(), box)).map((cell) => cell.dataset.control)
-}
-
-function touches(cell: DOMRect, box: Box): boolean {
-  const across = cell.left <= box.left + box.width && cell.right >= box.left
-  return across && cell.top <= box.top + box.height && cell.bottom >= box.top
+// Every cell of a control as laid out, in the order of the page.
+export function footprints(): Footprint[] {
+  const cells = [...frame().tree.querySelectorAll('[data-control]')].filter(isCell)
+  return cells.map((cell) => ({
+    control: cell.dataset.control,
+    bound: cell.classList.contains('bound'),
+    edges: cell.getBoundingClientRect(),
+  }))
 }

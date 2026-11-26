@@ -101,7 +101,8 @@ interface Adapter {
 - Target `<owner>:<name>`; owner `<panel>` or `<panel>/<folder>`, folders joined by `/`.
 - `mapper.add(adapter)` returns its removal; two params with one `id` throw.
 - `ObjectAdapter` (`objects.ts`): a plain object, for demos and tests.
-- `dialkitAdapter(panel)`, `lilGuiAdapter(gui, name?)`: `web/src/adapters/`; owners by folder titles or keys.
+- `dialkitAdapter(panel)`, `lilGuiAdapter(gui, name?)`, `tweakpaneAdapter(pane, name?)`: `web/src/adapters/`; owners by folder titles or keys.
+- [Tweakpane](#tweakpane): folders and tab pages are owners; values through the binding's controller.
 - [little-dialkit panel controls](#little-dialkit-panel-controls): version menu; actions save, save as, reset, previous, next.
 - Actions go to the host as flagged pulses (`action: true`): on a button's menu, buttons only, not followed ([mapping](mapping.md#actions)).
 - Assigning: drag a row or folder of an adapter onto the panel; Follow on `active()`; `mapper.bind(targets, control)`.
@@ -167,16 +168,38 @@ interface Adapter {
 - A press in the toolbar makes the root active.
 - DOM: not part of little-dialkit's API (0.2.0); the action buttons are found by their `title`.
 
+## Tweakpane
+
+- Tested against Tweakpane 4.0.5; `@tweakpane/core` 2.0.5 for its types only.
+- Params: sliders `float` (`int` on a whole step, minimum and origin), lists `menu`, booleans `toggle`, buttons `pulse`.
+- Left out: numbers without `min` and `max`, strings, colours, points, monitors, blades of `addBlade`.
+- Owners: `<name>/<folder or page title>/...`; a tab adds no level, each page is one.
+- Target: `<owner>:<key>` of a binding, `<owner>:<title>` of a button.
+- `open`: expands the folders around the owner, selects its pages.
+- Drag of a page: from its tab button; outline and ghost: the whole tab.
+- Changes: polled once per frame, as lil-gui; Tweakpane has no event for added blades.
+- Write: `controller.value.setRawValue(value, { last: false })`: step, range, bound object, `change` handlers, redraw.
+- Read: the bound object (`controller.value.binding.target`): finds values the app sets.
+
+| Need | Route | How public |
+|---|---|---|
+| Blades, folders, pages | `children`, `pages`, `title`, `instanceof` of Tweakpane's exports | Public API |
+| Range, options, key, label | `min`, `max`, `options`, `key`, `label` | Public API |
+| Booleans, monitors | `exportState().binding` (`value`, `readonly`) | Public API |
+| Bound value | `controller.value` | `@hidden`; typed by `@tweakpane/core`, the plugin layer |
+| Folder header, page tab, button | `controller.view.buttonElement`, `itemController.view.element`, `buttonController.view.buttonElement` | `@hidden`; typed |
+| Step of a slider | `controller.value.value_.constraint` (`stepOf`) | Private; pinned by a test |
+
 ## Button presses
 
-- A press on a pulse row (lil-gui function, DialKit action) holds it until pointerup, pointercancel or blur.
+- A press on a pulse row (lil-gui function, Tweakpane button, DialKit action) holds it until pointerup, pointercancel or blur.
 - While held, the adapter reads the pulse as 1 (`Tracker.hold`): a button bound to it lights.
 - A short click still lights it for the flash ([device](device.md#pulse-lights)).
 - A press with Alt drags; it holds nothing.
 
 ## Demo and tests
 
-- `npm run dev` in `web/`, then `http://localhost:5183/demo.html`: panel, plain-object targets, a little-dialkit panel, a lil-gui GUI, fake XL3.
+- `npm run dev` in `web/`, then `http://localhost:5183/demo.html`: panel, plain-object targets, a little-dialkit panel, a lil-gui GUI, a Tweakpane pane, fake XL3.
 - Targets list: rows and folder titles drag whole; outline and tab show under the cursor (`handles.ts`, on `Hover`).
 - `?midi=web`: Web MIDI and the real device. Store key `midimap-demo`; `Clear storage and reload` empties it.
 - Demo tabs share one fake XL3 (`FakeXl3.share`, a `BroadcastChannel`): each gets every identity answer.
@@ -196,14 +219,14 @@ interface Adapter {
 |---|---|
 | `browser/` | `Bridge` (`bridge.py`), `HANDLERS` (`inputs.py`), `BrowserDevice`, `BrowserTargets`, `BrowserSurface`, `Mirror` |
 | `web/src/host/` | `createMapper` (`mapper.ts`), `Client`, `WorkerTransport` (`link.ts`), `DropZone` (`zone.ts`), `drags.ts`, `Midi`, store, `Targets`, `Adapter`, `ObjectAdapter`, messages |
-| `web/src/adapters/` | `dialkitAdapter` (`Versions`: the version menu and actions), `lilGuiAdapter`, `RowListener` (`rows.ts`: drag starts, active folder, `folderOwners`), `Hover`, `Overlay`, `frame`, `Marks`, `holdPresses`, `Tracker` |
+| `web/src/adapters/` | `dialkitAdapter` (`Versions`: the version menu and actions), `lilGuiAdapter`, `tweakpaneAdapter` (`tweakpane/blades.ts`: tree, params; `tweakpane/values.ts`: read, write), `RowListener` (`rows.ts`: drag starts, active folder, `folderOwners`), `Hover`, `Overlay`, `frame`, `Marks`, `holdPresses`, `Tracker` |
 | `web/src/host/worker/` | `worker.ts`, `Server` (`serve.ts`), `Runtime` (`runtime.ts`), `bridgeOf` (`python.ts`) |
 | `web/build/sources.ts` | Files of `mapper.zip` (`core`, `drivers`, `browser`, littlelib modules they import, `profiles/lcxl3.tsv`); `archive()` |
 | `web/build/runtime.ts` | `runtimePlugin`: serves `midimap/` in dev, emits it on build; `pyodideFiles` |
 | `web/build/vite.ts`, `web/build/repo.ts` | `midimap()` of the package; `repoRuntime()` of this repo's dev server ([package](package.md#run-time)) |
 | `web/vite.config.ts` | Adds `repoRuntime()` on the dev server only: the panel build has none of it |
 | `web/scripts/` | `pytest.ts` (`test:python`), `bridge.ts` and `bridge/` (`test:bridge`) |
-| `web/demo.html`, `src/dev/demo/`, `src/dev/xl3.ts` | Demo page; fake XL3 (`FakeXl3`) |
+| `web/demo.html`, `src/dev/demo/`, `src/dev/xl3.ts` | Demo page (Tweakpane pane: `demo/tweakpane.ts`); fake XL3 (`FakeXl3`) |
 
 ## Limits
 

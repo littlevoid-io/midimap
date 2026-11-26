@@ -1,7 +1,7 @@
 // The panel as the host last sent it, and the intents of the page.
 import { computed, ref, shallowRef } from 'vue'
 import type { Act, Snapshot, Target, Update } from '../protocol'
-import { ranged, swept, toggled, type Held } from '../select'
+import { ranged, toggled, type Held } from '../select'
 import { classify, SELECTION } from '../selection'
 import { send } from './host'
 import { settle } from './preview'
@@ -61,11 +61,6 @@ export function click(name: string, held: Held): void {
   if (held.shift && from && to) return select(ranged(controls.value, from, to))
   anchor = name
   select(held.ctrl ? toggled(snapshot.value?.selected ?? [], name) : [name])
-}
-
-// A rectangle over the controls `names`.
-export function sweep(names: string[], held: Held): void {
-  select(swept(snapshot.value?.selected ?? [], names, held))
 }
 
 export function turn(step: number): void {

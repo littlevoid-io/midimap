@@ -1,5 +1,5 @@
 // `demo.html`: the browser host (`createMapper`) with the panel embedded beside the targets of a plain-object adapter,
-// a little-dialkit panel and a lil-gui GUI. MIDI goes through a fake XL3 (`../xl3.ts`), one device for every demo tab:
+// a little-dialkit panel, a lil-gui GUI and a Tweakpane pane. MIDI goes through a fake XL3 (`../xl3.ts`), one device for every demo tab:
 // a second tab shows the note of another host. `?midi=web` asks for Web MIDI with SysEx and uses the real device. The
 // store is kept in `localStorage` under its own key: a reload shows the map and presets again.
 import { createMapper, type Mapper } from '../../host/mapper.ts'
@@ -75,8 +75,8 @@ const mapper = createMapper({
   },
 })
 mapper.add(synth)
-for (const adapter of mountLibraries(element('dialkit'), element('lilgui'), (text) => show('library', text)))
-  mapper.add(adapter)
+const slots = { dialkit: element('dialkit'), lilgui: element('lilgui'), tweakpane: element('tweakpane') }
+for (const adapter of mountLibraries(slots, (text) => show('library', text))) mapper.add(adapter)
 mountPanel(element('panel'), mapper.transport)
 listTargets(element('targets'))
 wire(mapper)

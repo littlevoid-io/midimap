@@ -1,4 +1,4 @@
-// Ctrl and Shift with a pointer event. The panel in TouchDesigner passes the page no keys: the host tells them.
+// Ctrl and Shift with a pointer or key event. The panel in TouchDesigner passes the page no keys: the host tells them.
 import { useEventListener } from '@vueuse/core'
 import type { Keys } from '../protocol'
 import type { Held } from '../select'
@@ -21,7 +21,7 @@ export function hostKeys(): Held {
   return host
 }
 
-export function keysOf(event: MouseEvent): Held {
+export function keysOf(event: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>): Held {
   return { ctrl: event.ctrlKey || event.metaKey || host.ctrl, shift: event.shiftKey || host.shift }
 }
 

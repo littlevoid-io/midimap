@@ -1,13 +1,15 @@
-// The panel libraries of the demo, beside the plain-object targets: a little-dialkit panel (`scene`) and a lil-gui GUI
-// (`camera`) with their adapters. Drag a row or a folder onto the mapper panel by its handle or with Alt held; a press
-// in a folder makes it the active owner.
+// The panel libraries of the demo, beside the plain-object targets: a little-dialkit panel (`scene`), a lil-gui GUI
+// (`camera`) and a Tweakpane pane (`lights`, `tweakpane.ts`) with their adapters. Drag a row or a folder onto the
+// mapper panel by its handle or with Alt held; a press in a folder makes it the active owner.
 import 'dialkit/vanilla/styles.css'
 import '@littlevoid/little-dialkit/styles.css'
 import { curve, Panel } from '@littlevoid/little-dialkit'
 import GUI from 'lil-gui'
 import { dialkitAdapter } from '../../adapters/dialkit.ts'
 import { lilGuiAdapter } from '../../adapters/lilgui.ts'
+import { tweakpaneAdapter } from '../../adapters/tweakpane.ts'
 import type { Adapter } from '../../host/adapter.ts'
+import { lightsPane } from './tweakpane.ts'
 
 const SCENE = {
   bloom: {
@@ -46,8 +48,16 @@ function cameraGui(container: HTMLElement, log: (text: string) => void): GUI {
   return gui
 }
 
-export function mountLibraries(dialkit: HTMLElement, lilgui: HTMLElement, log: (text: string) => void): Adapter[] {
-  const options = { id: 'scene', target: dialkit, actions: { export: false, screenshot: false, record: false } }
+// The elements the libraries mount in.
+export interface Slots {
+  dialkit: HTMLElement
+  lilgui: HTMLElement
+  tweakpane: HTMLElement
+}
+
+export function mountLibraries(slots: Slots, log: (text: string) => void): Adapter[] {
+  const options = { id: 'scene', target: slots.dialkit, actions: { export: false, screenshot: false, record: false } }
   const panel = new Panel('Scene', SCENE, { ...options, onAction: (action) => log(`scene action ${action}`) })
-  return [dialkitAdapter(panel), lilGuiAdapter(cameraGui(lilgui, log))]
+  const lights = tweakpaneAdapter(lightsPane(slots.tweakpane, log))
+  return [dialkitAdapter(panel), lilGuiAdapter(cameraGui(slots.lilgui, log)), lights]
 }

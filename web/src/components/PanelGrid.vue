@@ -5,7 +5,8 @@ import { curveInCell } from '../curves'
 import { FIXED, SPACE } from '../kinds'
 import { insert } from '../state/drag'
 import { bounds, laid } from '../state/geometry'
-import { picked } from '../state/panel'
+import { chosen } from '../state/lasso'
+import { snapshot } from '../state/panel'
 import { performing } from '../state/mode'
 import { changes } from '../state/preview'
 import ActionMenu from './ActionMenu.vue'
@@ -24,6 +25,8 @@ const { width, height } = useElementSize(area)
 watchEffect(() => (bounds.value = { width: Math.floor(width.value), height: Math.floor(height.value) }))
 // An empty place of the device is drawn as nothing.
 const drawn = computed(() => laid.value.filter(({ control }) => control.kind !== SPACE))
+// The cells shown as selected: those the selection rectangle would select while it is dragged.
+const shown = computed(() => new Set(chosen.value ?? snapshot.value?.selected))
 </script>
 
 <template>
@@ -38,7 +41,7 @@ const drawn = computed(() => laid.value.filter(({ control }) => control.kind !==
           <ControlCell
             :control
             :place
-            :selected="!performing && picked.includes(control)"
+            :selected="!performing && shown.has(control.control)"
             :insert="control.control === insert"
             :change="changes.get(control.control)"
           />

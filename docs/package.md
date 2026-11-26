@@ -11,6 +11,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 | `.` | `src/index.ts` | `createMapper`, `FLAGS`, `mountPanel`, `ObjectAdapter`, `startDrag`, `endDrag`, `dragged`, types (`Adapter`, `Action`, `Param`, ...) |
 | `./dialkit` | `src/adapters/dialkit.ts` | `dialkitAdapter(panel, { unsaved })`: controls, the version menu, and the actions save, save as, reset, previous, next ([browser](browser.md#little-dialkit-panel-controls)); types `DialKitOptions`, `Unsaved` |
 | `./lil-gui` | `src/adapters/lilgui.ts` | `lilGuiAdapter` |
+| `./tweakpane` | `src/adapters/tweakpane.ts` | `tweakpaneAdapter(pane, name?)` ([browser](browser.md#tweakpane)) |
 | `./testing` | `src/dev/xl3.ts` | `FakeXl3`, `PORTS`: no device, for tests and demos |
 | `./vite` | `build/vite.ts` | Vite plugin `midimap()` (Node) |
 
@@ -44,7 +45,8 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 | Adapter drag styles | Strings in `tracker.js`: overlay and tab in a shadow root with the panel tokens, mark sheet adopted by the document | No CSS import; selectors only `[data-midimap-drag]` |
 | `zustand` | Dependency, external | `Mapper.store` and `storage` use its types |
 | `pyodide` | Dependency, never bundled | The plugin serves its files; one version for module and runtime |
-| `lil-gui`, `dialkit`, `@littlevoid/little-dialkit` | Optional peers, external | Adapters use the app's classes (`instanceof`) |
+| `lil-gui`, `tweakpane`, `dialkit`, `@littlevoid/little-dialkit` | Optional peers, external | Adapters use the app's classes (`instanceof`) |
+| `@tweakpane/core` | Dev dependency, external; types only | Tweakpane's declarations import it; a TypeScript app installs it too |
 | `vite` | Optional peer `^8` | `./vite` only |
 | `partysocket` | Not in the package | `panel.html` only (socket transport) |
 

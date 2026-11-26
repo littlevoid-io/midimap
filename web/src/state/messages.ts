@@ -2,6 +2,7 @@
 import type { Bindings, ToPage } from '../protocol'
 import { hover, leave, locate } from './drag'
 import { told } from './keys'
+import { landed } from './lasso'
 import { building, clear, controls, update } from './panel'
 import { bind } from './pages'
 import { pointed } from './pointer'
@@ -23,6 +24,7 @@ export function receive(message: ToPage): void {
   settled(message)
   touch(controls.value, message.controls)
   update(message)
+  landed()
 }
 
 // The panel is unmounted: a later mount shows nothing of this host until its own host sends.
