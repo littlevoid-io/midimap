@@ -2,6 +2,7 @@
 import { TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger } from 'reka-ui'
 import { computed, ref } from 'vue'
 import { dragged, dropping } from '../state/drag'
+import { frame } from '../state/frame'
 import { box } from '../state/lasso'
 import { held } from '../state/reorder'
 
@@ -23,7 +24,7 @@ function change(value: boolean): void {
     <TooltipTrigger as-child>
       <slot />
     </TooltipTrigger>
-    <TooltipPortal>
+    <TooltipPortal :to="frame().portal">
       <TooltipContent
         side="top"
         :side-offset="6"

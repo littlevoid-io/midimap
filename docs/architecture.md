@@ -16,13 +16,14 @@ flowchart TD
 
 | Layer | Code | Owns |
 |---|---|---|
-| Core | `core/`, `drivers/` | Rows, value math, pages, `Session`; no TouchDesigner |
-| Host | `mapper.py`, `comp/` | The map, target pars, undo, the device |
+| Core | `core/`, `drivers/` | Rows, value math, pages, `Session`, host logic (`Host`); no TouchDesigner |
+| Host | `mapper.py`, `comp/` | Ports on TouchDesigner: target pars, undo stack, MIDI ports; wires events to `Host` |
+| Browser host | `browser/`, `web/src/host` | Ports in a Pyodide worker and on the page: adapters, Web MIDI, store ([browser.md](browser.md)) |
 | Panel | `panel/` | Page server, selection, key check |
 | Page | `web/` | Layout, geometry, gestures; receives state, sends intents |
 
 - `spec/vectors/` and `spec/traces/` hold the cases and event traces every host of Core must pass.
-- Only `web/src/state/host.ts` talks to the host; a browser host replaces it.
+- The page talks to its host through one `Transport` ([web.md](web.md)); the browser host brings its own (`WorkerTransport`).
 - Messages between page and host: [protocol.md](protocol.md).
 
 ## Flows
@@ -83,12 +84,13 @@ sequenceDiagram
 table_profile, in_profile ── switch_profile ─┐
 in_driver ───────────────────────────────────┼─ datexec_tables ── MapperExt.Changed ── MapperExt.Load
 table_map ───────────────────────────────────┘   (not for table_map holding the rows bound: an edit binds at once)
-execute_devices ── MapperExt.Reconnect ── Device.reconnect ── MapperExt.Load (30 frames later)
-midiin ── midiin_callbacks ── MapperExt.Receive ── MapperExt.Apply ── targets; preset fields changed ── PanelExt.Send
-parexec_mapper (control pars, setup pars) ── MapperExt.Flush / Bind ── midiout
+execute_devices ── MapperExt.Reconnect ── Host.reconnect ── Host.start (0.5 s after the last change)
+midiin ── midiin_callbacks ── MapperExt.Receive ── Host.receive ── targets; preset fields changed ── Host.sendState
+parexec_mapper (control, setup pars) ── MapperExt.Flush / Bind / Load / Relight ── midiout
+parexec_mapper (store fields, Actions) ── fields.changed / Host.act
 opexec_targets (target owners) ── MapperExt.Bind
-lfo_poll ── chopexec_poll ── MapperExt.Poll ── Mapping.poll ── MapperExt.Bind; Joins.check ── Undo.commit
-                                                 Marks.stale ── MapperExt.Flush; preset fields changed ── PanelExt.Send
+lfo_poll ── chopexec_poll ── MapperExt.Poll ── Host.poll ── Mapping.poll ── Host.bind; Joins.check ── Undo.commit
+                                                 Marks.stale ── Host.flush; preset fields changed ── Host.sendState
 MapperExt.Flush ── table_state ── panel (in_state ── datexec_state ── PanelExt.Send ── webserver ── page)
 MapperExt.Bind ── table_bindings ── panel (in_bindings ── datexec_state ── PanelExt.Publish ── webserver ── page)
 ```
@@ -100,5 +102,6 @@ MapperExt.Bind ── table_bindings ── panel (in_bindings ── datexec_st
 - The mapper reads no operator outside its network; outside data enters through inputs.
 - `core` and `drivers` import no TouchDesigner.
 - No edit depends on a modifier key.
-- No bridge process; no per-frame Python (the poll runs 4 times a second).
+- No bridge process; no per-frame Python in TouchDesigner (the poll runs 4 times a second).
+- Browser host: one `tell` per frame, only after an input ([browser.md](browser.md#clock)).
 - The panel server is local by default and needs the key of the mapper (`Panelkey`) while `Panelkeyrequired` is on.

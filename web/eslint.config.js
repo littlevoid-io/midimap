@@ -3,7 +3,7 @@ import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescri
 import vue from 'eslint-plugin-vue'
 
 export default defineConfigWithVueTs(
-  { ignores: ['src/protocol.ts'] },
+  { ignores: ['src/protocol.ts', 'dist'] },
   vue.configs['flat/recommended'],
   vueTsConfigs.recommended,
   prettier,

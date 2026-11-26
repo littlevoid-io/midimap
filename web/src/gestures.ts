@@ -52,7 +52,7 @@ export function isNear(box: Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>, 
   return point.x >= left - pad && point.x <= right + pad && point.y >= top - pad && point.y <= bottom + pad
 }
 
-// The point of the page at (u, v) of the host, from its bottom left; beyond 0..1 outside it.
-export function pointOf(u: number, v: number, width: number, height: number): Point {
-  return { x: u * width, y: (1 - v) * height }
+// The point of the page at (u, v) of the host in `box`, the panel, from its bottom left; beyond 0..1 outside it.
+export function pointOf(u: number, v: number, box: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>): Point {
+  return { x: box.left + u * box.width, y: box.top + (1 - v) * box.height }
 }

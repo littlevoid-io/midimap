@@ -5,7 +5,8 @@ Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curv
 - Built: `mapper.tox` with map file, default bindings, pages, groups, Follow, pins, curves, panel, reconnect, generic driver.
 - Built: values from the panel (`Perform`, drive in `Edit`), presets and the live state, the `Actions` page.
 - Built: copy and paste of selected bindings and values across presets (Ctrl+C, Ctrl+V on the panel).
-- Not built: a browser host without TouchDesigner.
+- Built 2026-11-25: a browser host without TouchDesigner (`createMapper`); not checked with a real XL3.
+- Built 2026-11-25: DialKit and lil-gui adapters; the npm package `@littlevoid/midimap`, not published ([package](docs/package.md)).
 
 ## Setup
 
@@ -34,14 +35,18 @@ Page, in `web/`:
 
 | Command | Effect |
 |---|---|
-| `npm install` | Packages; generates `src/protocol.ts` from `spec/protocol.json` |
+| `npm install` | Packages |
+| `npm run types` | `src/protocol.ts` from `spec/protocol.json`; also run by `dev`, `build`, `library` |
 | `npm run build` | Types, type check, `panel/panel.html`; then pulse `reloadsrc` on `panel/webrender` |
 | `npm run dev` | Dev server on port 5183; socket passed on to `Panelport` (9981) |
-| `npm run test` | vitest: vector messages against the schema, drag edits, the web link (`utils/weblink`) |
+| `npm run test` | vitest: vector messages against the schema, drag edits, browser host, the web link (`utils/weblink`) |
+| `npm run test:python`, `npm run test:bridge` | In Node: the mapper pytest suite in Pyodide; event traces through the browser host |
 | `npm run lint`, `npm run format` | ESLint, Prettier |
+| `npm run library`, `npm pack` | The package in `web/dist/`; the tarball ([package](docs/package.md#build)) |
 | `npm run fresh` | Fails when the traces, `core/spec.py`, `spec/curves.json`, `src/protocol.ts` or `panel/panel.html` differ from a fresh build; CI: workflow `mapper.yml` |
 
 - Dev server page: `http://localhost:5183/panel.html?key=<Panelkey>`.
+- Browser host demo: `http://localhost:5183/demo.html` (fake XL3; `?midi=web` for the device).
 - `Rebuildpanel` (page `Panel` of `mapper`) runs the build and reloads the page (needs Node).
 - Opening the panel without a built page starts the build and shows a loading page; a failed build shows its output there.
 
@@ -71,8 +76,10 @@ Page, in `web/`:
 - [Layers](docs/layers.md): layers, holds, Shift Layer and Shift bindings, layer steps, panel toggle.
 - [Panel](docs/panel.md): display, size, selection, tab bar, curve indicator, control tab, drags.
 - [Protocol](docs/protocol.md): messages, panel server, other machines.
-- [Web page](docs/web.md): stack, look, icons.
-- [Web port](docs/web-port.md): options, shared steps, spike, decisions (not built).
+- [Web page](docs/web.md): stack, mount and transport, fixture host, look, icons.
+- [Browser host](docs/browser.md): worker, ports, start, store, adapter contract.
+- [Package](docs/package.md): `@littlevoid/midimap` entries, build, run-time files, publishing.
+- [Web port](docs/web-port.md): options, shared steps, spike record, decisions.
 - [Values](docs/values.md): modes, page input, gestures.
 - [Presets](docs/presets.md): live state, files, actions, marks.
 - [Renames](docs/renames.md): target renames in preset files.

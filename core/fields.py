@@ -1,0 +1,28 @@
+"""Fields of the `Store` that the program of the host changed (TouchDesigner: a par set by hand or by an expression),
+reported by their par name: what the host does then. A report of a change `core` made itself changes nothing more."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.host import Host
+
+FIELDS = ("Page", "Layer", "Preset", "Changemarks", "Followselection", "Followclosegaps")
+
+
+def changed(host: Host, name: str) -> None:
+    """`Page` and `Layer` bind the page shown (`Host.flush`); `Preset` recalls the preset (`Presets.pick`);
+    `Changemarks` shows or hides the change marks; `Followselection` off ends Follow: what was not saved to the map is
+    gone; `Followclosegaps` lays out the auto group again."""
+    store = host.map.store
+    if name in ("Page", "Layer"):
+        host.flush()
+    elif name == "Preset":
+        host.undo.commit(host.presets.pick(store.preset))
+    elif name == "Changemarks":
+        host.flush()
+        host.sendState()
+    elif name == "Followselection" and not store.flag(name):
+        host.undo.commit(host.groups.release())
+    elif name == "Followclosegaps":
+        host.bind()

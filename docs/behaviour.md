@@ -42,7 +42,7 @@ Intended or accepted behaviour that can surprise, and known issues. Rules: [mapp
 ## Device and timeline
 
 - No device and a paused timeline: a `Load` (profile, driver, `Mapfile`) shows only after play.
-- Cause: `Load` binds through `Start` one frame later while the device is not ready.
+- Cause: `Load` binds through `Host.start` one frame later while the device is not ready.
 - A delayed `run` does not fire while the timeline is paused. A map edit binds at once.
 - A rename of a target owner shows no error and rebuilds no extension.
 - XL3 display: a long preset name is cropped.

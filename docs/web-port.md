@@ -1,6 +1,6 @@
 # Web port: options
 
-Status: spike built (`web/spike`), host not built. Plan: [PLAN.md](../PLAN.md#web-port). Digest of three independent reports (2026-11-24).
+Status: steps 1 to 7 and the browser host built by 2026-11-25 ([browser.md](browser.md), [package.md](package.md)); the package is not published. Plan: [PLAN.md](../PLAN.md#web-port). Digest of three independent reports (2026-11-24).
 
 ## Summary
 
@@ -51,17 +51,18 @@ flowchart TD
 1. Move plan, page, edit, group, pin and preset logic from `comp/` into `core`, behind ports: `Store` (rows), `Targets` (find, read, write, describe), `Files` (preset texts), `History` (undo). Done 2026-11-24: seven ports, one `core/host.py` ([ports](ports.md)), checked in TouchDesigner.
 2. Move `ACTIONS`, styles and the curve name table (with the little-dialkit names) into `spec/` as data. Done 2026-11-25: `spec/*.json`, generated into `core/spec.py` by `spec/generate.py`; TypeScript imports the JSON; curve names come from `utils/easing`.
 3. Conformance suite: vectors split by kind, event traces recorded from Python (`spec/record.py`), a check that fails on stale traces, stale `protocol.ts` or a stale `panel.html`. Done 2026-11-25: `spec/vectors/`, `spec/traces/`, `npm run fresh`, workflow `mapper.yml` (not run on GitHub yet).
-4. Panel as one component, `mountPanel(element, transport)`: `panel.html` is a shell with the WebSocket transport; a web app mounts it in its page with a transport to the worker.
-5. Adapter per panel library: `params()`, `read(target)`, `write(target, value)`, `watch(changed)`; target `<panelId>:<path>`.
-   - Assigning: draggable rows dropped on the panel, the active folder as the followed owner, a call on the adapter.
-6. Map and presets as the same tsv texts in a Zustand vanilla store with `persist`: localStorage by default, the app swaps the storage.
-7. One npm package built in CI: `createMapper`, `mountPanel`, adapters as subpath exports, a Vite plugin that copies Pyodide and `mapper.zip`.
+4. Panel as one component, `mountPanel(element, transport, options?)`: `panel.html` is a shell with the socket transport; a web app mounts it in its page with a transport to the worker. Done 2026-11-25 ([mount](web.md#mount)): shadow root by default, `page: true` in TouchDesigner; TouchDesigner check pending; library build in the package (step 7).
+5. Adapter per panel library: `params()`, `read(target)`, `write(target, value)`, `watch(changed)`, `open(owner)`. Done 2026-11-25: plain object, little-dialkit, lil-gui (`web/src/adapters/`; [adapter contract](browser.md#adapter-contract)).
+   - Target `<owner>:<name>`; the plan said `<panelId>:<path>` (open).
+   - Assigning: rows Alt-dragged onto the panel, the active folder as the followed owner, `mapper.bind(targets, control)`.
+6. Map and presets as the same tsv texts in a Zustand vanilla store with `persist`: localStorage by default, the app swaps the storage. Done 2026-11-25 with the browser host ([store](browser.md#store)).
+7. One npm package built in CI: `createMapper`, `mountPanel`, adapters as subpath exports, a Vite plugin that serves and emits the worker, Pyodide and `mapper.zip`. Done 2026-11-25: `@littlevoid/midimap` 0.1.0, packed, not published ([package.md](package.md)); CI job not run on GitHub.
 
 Diagram of both hosts and the build: [data-flow.html](data-flow.html).
 
 ## Spike results
 
-2026-11-24, `web/spike`, Pyodide 314.0.8, on `core` as it is; XL3 driver, 58 controls bound; Chrome, localhost. Page / worker.
+Record of 2026-11-24, `web/spike` (removed 2026-11-25; its pytest runner is `npm run test:python` in `web/`), Pyodide 314.0.8, on `core` as it was; XL3 driver, 58 controls bound; Chrome, localhost. Page / worker.
 
 | Measure | Result | Pass |
 |---|---|---|
@@ -81,21 +82,14 @@ Diagram of both hosts and the build: [data-flow.html](data-flow.html).
 - Web MIDI is not available in workers: the page forwards messages to the worker.
 - A server needs `application/wasm` for `.wasm` and a JS type for `.mjs`; nothing else.
 - COOP/COEP only sharpen `performance.now()` to 5 µs for the benchmark.
-
-In `web/spike/`:
-
-| Command | Effect |
-|---|---|
-| `npm ci`, `npm run build` | `dist/`: page, worker, `pyodide/`, `mapper.zip`; size table |
-| `npm run preview` | `http://localhost:5191/`; `?thread=worker`, `?bench=60` |
-| `npm run test:python` | Mapper pytest suite in Pyodide; pytest from Pyodide's CDN, test time only |
+- Browser host: [demo and tests](browser.md#demo-and-tests), [start times](browser.md#start).
 
 ## Decisions (owner)
 
 | Question | Options | Recommendation |
 |---|---|---|
 | Route | Pyodide; hand port | Pyodide: the spike passed; real device open |
-| Pyodide files in git | Commit (10+ MB per upgrade); build on install | Build on install (owner); the spike does |
+| Pyodide files in git | Commit (10+ MB per upgrade); build on install | Build on install (owner); the Vite plugin `midimap()` does |
 | Who uses the web build | Own projects; public npm users | Own projects first: runtime size matters less |
 | Repo for `web/` (Q12) | Stay; split | Stay: core, spec and web change in one commit |
 | Values on the web | Mapper presets; little-dialkit versions | Mapper presets; little-dialkit is a target (owner, 2026-11-24) |
@@ -141,5 +135,7 @@ TouchDesigner 2025.33230; temporary operators, removed afterwards.
 ## Not covered by any route
 
 - Web MIDI timing and permissions (not tested).
-- Adapter behaviour: step rounding, change events on a programmatic set, lil-gui ranges from private fields.
+- Adapter behaviour (step rounding, change events, lil-gui private fields): vitest only (`tests/adapters`), no vectors.
 - TouchDesigner-only behaviour: `bindExpr`, the undo stack, renames, the 4 Hz poll.
+- Several panels on one page: the state modules of `web/src` are singletons.
+- An embedded panel inside the Web Render TOP: cursor and Ctrl keys need `page: true`.

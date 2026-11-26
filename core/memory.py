@@ -1,11 +1,11 @@
-"""Ports in memory (`storage.py`, `device.py`, `surface.py`): the state of the mapper, the preset files, the undo
-stack, the device and the surface, for the tests and for a host without TouchDesigner. Targets and operators:
-`registry.py`."""
+"""Ports in memory (`storage.py`, `device.py`, `surface.py`): mapper state, preset files, undo stack, device (on a
+`Clock`) and surface, for the tests and for a host without TouchDesigner. Targets and operators: `registry.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
+from littlelib.midi.mapper.core.clock import Clock
 from littlelib.midi.mapper.core.names import SUFFIXES
 from littlelib.midi.mapper.core.storage import Texts
 
@@ -69,8 +69,7 @@ def _files(name: str) -> list[str]:
 
 
 class MemoryHistory:
-    """`History`: `steps` done, in order, and those `undone`; a new step clears the undone. `live` False: the steps
-    of a replaced mapper."""
+    """`History`: `steps` done, in order, and `undone`; a new step clears `undone`. `alive` False: a replaced mapper."""
 
     def __init__(self) -> None:
         self.steps: list[tuple[str, Callable[[bool], None]]] = []
@@ -95,14 +94,14 @@ class MemoryHistory:
         self.steps.append(step)
 
 
-class MemoryDevice:
-    """`Device` on `driver`: `ready` and `ticks` (relative encoders) as set, the LED floors of the driver, `text` the
-    status; `sent` holds the messages sent, in order."""
+class MemoryDevice(Clock):
+    """`Device` on `driver`: `ticks` (relative encoders) and `connected` (the ports open) as set, the LED floors of the
+    driver; `status` the status shown, `sent` the messages sent, in order; the clock of `Clock`."""
 
-    def __init__(self, driver: Driver, ticks: bool = False):
-        self.driver, self.ticks = driver, ticks
-        self.ready = True
-        self.text = ""
+    def __init__(self, driver: Driver, ticks: bool = False, connected: bool = True):
+        super().__init__()
+        self.driver, self.ticks, self.connected = driver, ticks, connected
+        self.status, self.opened = "", False
         self.sent: list[Message] = []
 
     def current(self) -> Driver:
@@ -114,11 +113,18 @@ class MemoryDevice:
     def floors(self) -> Mapping[str, float]:
         return self.driver.SUPPORT.floors
 
-    def status(self) -> str:
-        return self.text
-
     def send(self, messages: list[Message]) -> None:
         self.sent += messages
+
+    def open(self, then: Callable[[bool], None]) -> None:
+        self.opened = True
+        then(self.connected)
+
+    def close(self) -> None:
+        self.opened = False
+
+    def show(self, status: str) -> None:
+        self.status = status
 
 
 class MemorySurface:

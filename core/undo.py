@@ -16,14 +16,16 @@ Settle = Callable[["Plan", bool], None]
 
 class Undo:
     """`commit` applies the plans of `Edits`, `Groups`, `Pages`, `Pins`, `Joins` and `Presets`. Steps of a history
-    that is no longer `live` do nothing but show their page."""
+    that is no longer `live` do nothing but show their page. A page shown is set in `Page`, then `flush` binds it."""
 
-    def __init__(self, mapping: Mapping, history: History, settle: Settle, send: Callable[[], None]):
+    def __init__(self, mapping: Mapping, history: History, settle: Settle, send: Callable[[], None],
+                 flush: Callable[[], None]):
         self._map = mapping
         self._history = history
         self._settle = settle
         # After an undo or redo: the state reaches the panel also when no table it watches changed.
         self._send = send
+        self._flush = flush
 
     def commit(self, planned: Plan | None) -> None:
         """Applies `planned` and shows its page. When it changes the map, the auto group, values or the current
@@ -52,3 +54,4 @@ class Undo:
     def _show(self, page: int | None) -> None:
         if page is not None:
             self._map.store.page = page
+            self._flush()

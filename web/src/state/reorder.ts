@@ -2,6 +2,7 @@
 // with the cursor of a drag; once the pointer is THRESHOLD away it drags, and the release moves the page to where
 // it lands (`landing`). A release before that is a click: it shows the page. The thumb captures the pointer, so
 // mouse, touch and pen drag alike, also beyond the overview.
+import { useEventListener } from '@vueuse/core'
 import { ref } from 'vue'
 import { landing } from '../reorder'
 import { THRESHOLD } from './drag'
@@ -48,9 +49,10 @@ export function clicked(page: number, event: MouseEvent): void {
   if (!dragged || event.detail === 0) show(page)
 }
 
+// While the panel is mounted (call in its setup).
 export function watchReorder(): void {
-  addEventListener('pointerdown', () => (dragged = false), true)
-  addEventListener('pointermove', move)
-  addEventListener('pointerup', end)
-  addEventListener('pointercancel', cancel)
+  useEventListener('pointerdown', () => (dragged = false), true)
+  useEventListener('pointermove', move)
+  useEventListener('pointerup', end)
+  useEventListener('pointercancel', cancel)
 }

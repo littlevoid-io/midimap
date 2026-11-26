@@ -1,5 +1,10 @@
-@import 'tailwindcss';
+/* Classes come from the panel sources only: words in the demo, tests, the browser host or the adapters change nothing. */
+@import 'tailwindcss' source(none);
 @import './lights.css';
+@source '.';
+@source not './dev';
+@source not './host';
+@source not './adapters';
 
 /* Fonts are bundled into the page: it makes no network request. Latin, the weights the panel uses. */
 @font-face {
@@ -33,7 +38,7 @@
    weight 700 is 3.1 px thick with round ends, like the encoder ring (2.5 of 22 at 26 px: 2.95 px), so it takes no
    stroke on top; at weight 300 the outline of a hollow circle, play or stop (`FILL` 0) is 1.75 px, near the hollow
    chevron. Optical tweaks override them on the icon: `[data-icon='<name>']`, a family with `^=`, or a cell around it. */
-:root {
+.panel {
   --icon-size: 28px;
   --icon-weight: 300;
   --icon-grade: 0;
@@ -104,7 +109,17 @@
 }
 
 @layer base {
-  body {
+  /* The outer element of the panel (`panel.ts`): it inherits nothing of a host page (a shadow root still passes
+     inherited properties down), custom properties the panel reads included. Its utilities set the look. */
+  .panel {
+    all: initial;
+    display: block;
+    --flare: 0;
+    --hover: 0;
+    --touch: 0;
+    --faint: initial;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
     -webkit-touch-callout: none;
     -webkit-font-smoothing: antialiased;
     font-variant-numeric: tabular-nums;

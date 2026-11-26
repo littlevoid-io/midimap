@@ -2,6 +2,7 @@
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import { ref } from 'vue'
 import { CHOICES, curveName, curveTone, LINEAR, ROWS } from '../curves'
+import { frame } from '../state/frame'
 import CurveIcon from './CurveIcon.vue'
 import IconButton from './IconButton.vue'
 import SymbolIcon from './SymbolIcon.vue'
@@ -30,7 +31,7 @@ function pick(curve: string): void {
         <SymbolIcon v-else name="curves" />
       </IconButton>
     </PopoverTrigger>
-    <PopoverPortal>
+    <PopoverPortal :to="frame().portal">
       <PopoverContent
         side="bottom"
         align="start"

@@ -3,6 +3,7 @@
 // of selected bindings in the tab drags them the same way. The tab of a group, dragged by its label, moves the group
 // to start at a control. From the host: `hover`, `leave` and
 // `locate` (items of TouchDesigner over the panel). Every drag previews its edit.
+import { useEventListener } from '@vueuse/core'
 import { ref } from 'vue'
 import { dragEdit } from '../edits'
 import type { Hover, Locate, Target } from '../protocol'
@@ -61,11 +62,12 @@ function cancel(): void {
   preview(null)
 }
 
-// Pointer events: mouse, touch and pen. The browser cancels a drag it takes over.
+// Pointer events: mouse, touch and pen, on the window: a drag goes on beyond the panel. The browser cancels a drag it
+// takes over. While the panel is mounted (call in its setup).
 export function watchDrags(): void {
-  addEventListener('pointermove', move)
-  addEventListener('pointerup', end)
-  addEventListener('pointercancel', cancel)
+  useEventListener('pointermove', move)
+  useEventListener('pointerup', end)
+  useEventListener('pointercancel', cancel)
 }
 
 export function hover(message: Hover): void {

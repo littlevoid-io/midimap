@@ -1,5 +1,5 @@
 """The event traces of `midi/mapper/spec/traces` (recorded by `spec/record.py`) played again on the core host: each
-input changes what the trace holds. Runs on CPython and, by `npm run test:python` of `web/spike`, in Pyodide."""
+input changes what the trace holds. Runs on CPython and, by `npm run test:python` of `web`, in Pyodide."""
 from __future__ import annotations
 
 import json

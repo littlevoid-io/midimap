@@ -1,8 +1,8 @@
 """The device port of the mapper (`docs/ports.md`): the controller the host drives, and the interface of its driver
-(`drivers/`). What the device is sent: `feedback.py`."""
+(`drivers/`). What the device is sent: `feedback.py`; its start, readiness and reconnects: `connection.py`."""
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
@@ -53,11 +53,7 @@ class Driver(Protocol):
 
 
 class Device(Protocol):
-    """The controller the host drives: feedback reaches it while it is `ready`, as messages of its driver."""
-
-    @property
-    def ready(self) -> bool:
-        ...
+    """The controller the host drives, its ports and the clock of the host (seconds)."""
 
     def current(self) -> Driver:
         """The driver in use."""
@@ -71,9 +67,25 @@ class Device(Protocol):
         """The LED brightness at position 0 per kind (`Ledmin<kind>`)."""
         ...
 
-    def status(self) -> str:
-        """The status of the device, for the panel (`Status`)."""
+    def send(self, messages: list[Message]) -> None:
+        """Sends while the ports are open."""
         ...
 
-    def send(self, messages: list[Message]) -> None:
+    def open(self, then: Callable[[bool], None]) -> None:
+        """Opens the ports; calls `then` once they are open, with True when every port that is set opened."""
+        ...
+
+    def close(self) -> None:
+        ...
+
+    def show(self, status: str) -> None:
+        """Shows the status of the device (TouchDesigner: `Status`)."""
+        ...
+
+    def later(self, seconds: float, call: Callable[[], None]) -> None:
+        """Calls `call` after `seconds`, once."""
+        ...
+
+    def now(self) -> float:
+        """The clock of the host in seconds: the time of a start, against which reports are received."""
         ...

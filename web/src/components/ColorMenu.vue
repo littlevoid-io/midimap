@@ -10,6 +10,7 @@ import {
 } from 'reka-ui'
 import { ref } from 'vue'
 import { SWATCHES } from '../colors'
+import { frame } from '../state/frame'
 import { tonesOf } from '../tones'
 import IconButton from './IconButton.vue'
 
@@ -33,7 +34,7 @@ function pick(color: string): void {
         <i class="size-3 rounded-full" :style="{ background: color ? tonesOf(color).lit : 'var(--color-ink-2)' }" />
       </IconButton>
     </PopoverTrigger>
-    <PopoverPortal>
+    <PopoverPortal :to="frame().portal">
       <PopoverContent
         side="bottom"
         align="start"

@@ -1,5 +1,5 @@
-"""MIDI ports of the `mapper` COMP: `table_device`, which `midiin` and `midiout` read, whether they opened the ports, and
-the device changes that close them."""
+"""MIDI ports of the `mapper` COMP: `table_device`, which `midiin` and `midiout` read, and whether they opened the
+ports."""
 from __future__ import annotations
 
 import littlelib.td as td
@@ -11,18 +11,14 @@ DEVICE_HEADER = ("id", "indevice", "outdevice", "definition", "channel")
 class Ports:
     def __init__(self, ownerComp: COMP):
         self._comp = ownerComp
-        # Device changes so far: a reopen that was planned before the last one is dropped.
-        self.changes = 0
 
     def write(self) -> bool:
         """Writes `Inport` and `Outport` to `table_device`. True when they changed."""
         return self._fill(self._comp.par.Inport.eval(), self._comp.par.Outport.eval())
 
-    def close(self) -> int:
-        """Empties the ports of `table_device` for a device change; returns its number."""
+    def close(self) -> None:
+        """Empties the ports of `table_device` for a device change."""
         self._fill("", "")
-        self.changes += 1
-        return self.changes
 
     def opened(self) -> tuple[bool, bool]:
         """Whether the MIDI operators opened every port that is set, and the out port. A port they cannot open leaves

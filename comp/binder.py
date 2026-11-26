@@ -9,17 +9,16 @@ from littlelib.midi.mapper.comp.store import ParStore
 from littlelib.midi.mapper.comp.surface import CompSurface
 from littlelib.midi.mapper.comp.targets import ParTargets
 from littlelib.midi.mapper.comp.undo import UndoStack
-from littlelib.midi.mapper.core.events import Result
 from littlelib.midi.mapper.core.host import Host
 from littlelib.midi.mapper.core.ports import Ports
-from littlelib.midi.mapper.drivers.generic import Message, Report
+from littlelib.midi.mapper.drivers.generic import Message
 from littlelib.utils.extensions.little_ext import LittleExt
 
 
 class Binder(LittleExt):
     """`Host` runs the mapper on the ports of this COMP (`docs/ports.md`): `ParStore`, `ParTargets`, `NetworkOwners`,
     `FolderFiles`, `UndoStack`, `Device` and `CompSurface`. Its parts are promoted as `Map`, `Edits`, `Groups`,
-    `Pages`, `Pins`, `Presets`, `Undo` and `Clipboard`. `Bind`, `Drive`, `Apply`, `Poll` and `Flush` run the host;
+    `Pages`, `Pins`, `Presets`, `Undo` and `Clipboard`. `Bind`, `Drive`, `Poll` and `Flush` run the host;
     `Receive` takes the device messages."""
 
     def __init__(self, ownerComp: COMP):
@@ -39,23 +38,12 @@ class Binder(LittleExt):
         self.Host.bind()
 
     def Receive(self, message: Message) -> None:
-        """One device message (`midiin`): a report that changes readiness binds again; input applies while ready."""
-        event = self.Host.decode(message)
-        if isinstance(event, Report):
-            if self._device.report(event):
-                self.Host.forget()
-                self.Bind()
-            return
-        if event is not None and self._device.ready:
-            self.Host.input(event)
+        """One device message (`midiin`), received now (`Host.receive`)."""
+        self.Host.receive(message, self._device.now())
 
     def Drive(self, control: str, value: float) -> list[str]:
         """A control input from the page (`Host.drive`); returns the targets skipped."""
         return self.Host.drive(control, value)
-
-    def Apply(self, results: list[Result]) -> list[str]:
-        """The one write entry of values and actions (`Host.apply`); returns the targets skipped."""
-        return self.Host.apply(results)
 
     def Poll(self) -> None:
         """A tick of `lfo_poll` (`Host.poll`)."""

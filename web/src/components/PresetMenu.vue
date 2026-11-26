@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import { ref } from 'vue'
+import { frame } from '../state/frame'
 import { presets } from '../state/presets'
 import IconButton from './IconButton.vue'
 import PresetName from './PresetName.vue'
@@ -16,7 +17,7 @@ const open = ref(false)
 
 // Closing focuses the trigger, unless the name field of a new preset has the focus already.
 function closeFocus(event: Event): void {
-  if (document.activeElement instanceof HTMLInputElement) event.preventDefault()
+  if (frame().tree.activeElement instanceof HTMLInputElement) event.preventDefault()
 }
 </script>
 
@@ -33,7 +34,7 @@ function closeFocus(event: Event): void {
         <slot />
       </span>
     </PopoverAnchor>
-    <PopoverPortal>
+    <PopoverPortal :to="frame().portal">
       <PopoverContent
         side="bottom"
         align="start"

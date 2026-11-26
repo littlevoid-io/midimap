@@ -1,6 +1,7 @@
 // The selection rectangle: a drag from empty space of the page (header, footer, gaps and margins included), or from a
 // control without a binding, selects the bound controls it touches (`swept`: Ctrl adds them, Shift takes them out). A
 // press without a drag is a click: on the control, or on empty space, which clears the selection.
+import { useEventListener } from '@vueuse/core'
 import { ref } from 'vue'
 import { boundIn, type Box } from '../zones'
 import { THRESHOLD } from './drag'
@@ -56,8 +57,9 @@ function cancel(): void {
   box.value = null
 }
 
+// While the panel is mounted (call in its setup).
 export function watchLasso(): void {
-  addEventListener('pointermove', stretch)
-  addEventListener('pointerup', finish)
-  addEventListener('pointercancel', cancel)
+  useEventListener('pointermove', stretch)
+  useEventListener('pointerup', finish)
+  useEventListener('pointercancel', cancel)
 }

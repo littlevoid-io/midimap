@@ -14,7 +14,7 @@
   inherits: true;
   initial-value: 0;
 }
-:root {
+.panel {
   --hover-in: 120ms;
   --hover-out: 260ms;
   --hover-out-curve: cubic-bezier(0.25, 1, 0.5, 1);
@@ -25,7 +25,7 @@
   --press-out: 240ms;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  .panel {
     --hover-in: 0ms;
     --hover-out: 0ms;
     --press-in: 0ms;

@@ -76,7 +76,8 @@ Page `Device`:
 - Device `page.next` / `page.previous` / `page.first` / `page.last`: change the page.
 - An encoder LED grows from `Ledminencoder` to the full binding color with its value.
 - Button LEDs look dimmer at low levels. XL3 faders have no LED.
-- `Panelmode`: the page sets it with `switch`; a change of `Panelmode` or `Preset` reaches the page through `parexec_mapper` of `panel`.
+- `Panelmode`: the page sets it with `switch`, which sends the state; `parexec_mapper` of `panel` sends it again (open in [PLAN](../PLAN.md#web-port)).
+- A change of `Preset` reaches the page through `parexec_mapper` of `panel`.
 - `Paneldriveinedit`: reaches the page through `parexec_mapper` of `panel` ([values.md](values.md#drive-in-edit)).
 - `Panelhardwarepositions`: for every page; reaches it through `parexec_mapper` of `panel`.
 - `Panelwidth`, `Panelheight`, `Panelx`, `Panely`: read by `Panelopen`, written from the open window; not read at start.
@@ -110,8 +111,8 @@ actions start a section.
 - `Build` destroys no undeclared par: a par of a removed action stays until destroyed by hand.
 - The help of `Actionshead`: drag a pulse by its label onto a panel button; encoders and faders refuse it.
 - No pulse adds or removes a page: pages are added and removed on the panel.
-- A pulse runs the action through `MapperExt.Apply`, as a device button: same undo steps.
-- After a pulse `parexec_mapper` sends the state to the panel.
+- A pulse runs the action through `Host.act`, as a device button: same undo steps.
+- After a pulse the state goes to the panel only when it changed: state table or preset fields.
 - A pulse from a script runs its action after that script, not inside it.
 - A drop of one of these pars on a button binds its action ([mapping.md](mapping.md#drops)).
 
@@ -122,7 +123,7 @@ actions start a section.
 - Code writes `Preset` on recall, new, rename and delete; the live state writes it empty.
 - A pick of the current preset is ignored; a pick of empty or `_live` recalls the live state.
 - A `Presetfolder` change lists the folder again, clears the note and sends the state to the panel.
-- A `Changemarks` change flushes and sends the state (`parexec_mapper` of `mapper`).
+- A `Changemarks` change flushes and sends the state (`core/fields.py`).
 - `execute_save` (`onProjectPreSave`) writes the current preset or the live state, then sends the state.
 - Preset status notes show after `Status` on the panel; `Status` itself is not written.
 

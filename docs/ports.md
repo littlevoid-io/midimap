@@ -45,9 +45,11 @@ flowchart TD
 | `Files` | `remove(name)`, `move(name, new)` | Each `Files` call may raise `OSError` |
 | `History` | `record(name, restore)` | Undo calls `restore(True)`, redo `restore(False)` |
 | `History` | `live()` | False after an extension reload: old steps do nothing |
-| `Device` | `ready`, `current()` | Feedback goes out; the `Driver` in use |
-| `Device` | `relative()`, `floors()`, `status()` | Relative encoders; LED floors; status text |
-| `Device` | `send(messages)` | Device bytes |
+| `Device` | `current()`, `relative()`, `floors()` | The `Driver` in use; relative encoders; LED floors |
+| `Device` | `send(messages)` | Device bytes, sent while the ports are open |
+| `Device` | `open(then)`, `close()` | Opens the ports, then `then(connected)`; closes them |
+| `Device` | `show(status)` | Shows the status text (TouchDesigner: `Status`) |
+| `Device` | `later(seconds, call)`, `now()` | One delayed call; the host clock in seconds |
 | `Surface` | `bound(pages, page)`, `shown(cells)` | Bindings table and controls; the state table |
 | `Surface` | `send(message)`, `sendPanel(message)` | To every page; to the panel page alone |
 
@@ -55,17 +57,18 @@ flowchart TD
 
 ## Implementations
 
-| Port | TouchDesigner (`comp/`) | Memory (`core/`) |
-|---|---|---|
-| `Store` | `store.ParStore`: `table_map`, pars `Page`, `Pages`, `Layer`, `Preset` | `memory.MemoryStore` |
-| `Targets` | `targets.ParTargets`: below `Root` | `registry.Registry` |
-| `Owners` | `owners.NetworkOwners`: network editor, `offered` | `registry.Registry` |
-| `Files` | `files.FolderFiles`: `Presetfolder`, atomic writes | `memory.MemoryFiles` |
-| `History` | `undo.UndoStack`: `ui.undo` blocks | `memory.MemoryHistory` (`undo`, `redo`) |
-| `Device` | `device.Device`: `midiout`, `Status`, LED pars | `memory.MemoryDevice` (`sent`) |
-| `Surface` | `surface.CompSurface`: tables, page `Controls`, `PanelExt.Link` | `memory.MemorySurface` |
+| Port | TouchDesigner (`comp/`) | Memory (`core/`) | Browser (`browser/`, [browser.md](browser.md#ports)) |
+|---|---|---|---|
+| `Store` | `store.ParStore`: `table_map`, pars `Page`, `Pages`, `Layer`, `Preset` | `memory.MemoryStore` | `MemoryStore`, mirrored to the page store (`mirror.Mirror`) |
+| `Targets` | `targets.ParTargets`: below `Root` | `registry.Registry` | `targets.BrowserTargets`: params of the page adapters |
+| `Owners` | `owners.NetworkOwners`: network editor, `offered` | `registry.Registry` | `targets.BrowserTargets`: active owner of the adapters |
+| `Files` | `files.FolderFiles`: `Presetfolder`, atomic writes | `memory.MemoryFiles` | `MemoryFiles`, mirrored to the page store |
+| `History` | `undo.UndoStack`: `ui.undo` blocks | `memory.MemoryHistory` (`undo`, `redo`) | `MemoryHistory` |
+| `Device` | `device.Device`: `table_device`, `midiout`, `Status`, LED pars, frame delays, `absTime.seconds` | `memory.MemoryDevice` (`sent`, `status`) on `clock.Clock` | `device.BrowserDevice`: requests to Web MIDI on the page, runtime timers |
+| `Surface` | `surface.CompSurface`: tables, page `Controls`, `PanelExt.Link` | `memory.MemorySurface` | `surface.BrowserSurface`: messages to the page |
 
 - `Registry` holds `Owner` and `Parameter` objects; tests set `driven`, `offered`, `selected`.
+- `BrowserTargets` is a `Registry`: `Owners.open` only records the owners (open).
 - `core/texts.py`: preset texts on `Files` (`parsedPreset`, `renamePreset`, `renamePresets`).
 
 ## Seams
@@ -73,15 +76,19 @@ flowchart TD
 - `Host(ports)` builds the parts on `Mapping`: `Edits(mapping)`, `Presets(mapping, files, apply, flush)`.
 - `Mapping.found` holds the handles by target; `Mapping.targets` is the `Targets` port.
 - `Host.poll` passes `Store.selected` to `Mapping.poll`.
+- `Live` holds `Connection` (readiness, status) and `Feedback`; both use the `Device` port only.
+- `Host.receive(message, time)`: `time` is `Device.now` when the message arrived.
+- A store field the host program changed goes to `fields.changed(host, name)`.
 - `Mapping.paged` sets `Pages` and `Page`; `CompSurface._report` sets `Unbound`, `Followedoperator`, `opexec_targets`.
 - `Undo` checks `History.live()` before applying a step.
 - `writes.applied(results, found, targets, act)` writes through `Targets`.
 - State and bindings messages come from `Host.cells` and `Host.table`, not from tables.
 - `CompSurface` tells the pages at the first fill of each table by a new host, also without a change.
+- Browser: `Tells` (`browser/surface.py`) tells the pages once per frame when `Host.table` or `Host.cells` changed (open).
 
 ## Files by step
 
-Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` moved into `core` ([PLAN](history.md#core-ports-shared-step-1-of-the-web-port)).
+Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` moved into `core` ([PLAN](history.md#core-ports-shared-step-1-of-the-web-port)); `H` = host logic moved 2026-11-25.
 
 | Files | Step | Seam |
 |---|---|---|
@@ -92,6 +99,7 @@ Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` moved into `core` ([PLAN](hi
 | `core/host`, `feedback`, `writes`, `clips` (was `comp/binder`, `hardware`, `clipboard`) | 3, done | All seven ports |
 | `core/messages`, `requests`, `presetrequests`, `hints`, `notes` (were in `panel/`) | 3, done | `Host`, `Store.selected`, `Owners` |
 | `core/drops`, `drags` (were `panel/drops`, `drags`, `dialogs`) | 3, done | `Dropped`, `Owners.drivable`, `own`, `open` |
+| `core/live`, `connection`, `fields`, `clock` (were in `comp/device`, `mapper`, `parexec_mapper`) | H, done | `Device`, `Store` |
 | `comp/store`, `targets`, `owners`, `files`, `undo`, `device`, `surface`, `tables` | stays | The TouchDesigner ports |
 | `comp/binder`, `controls`, `driver`, `ports` | stays | Builds `Host`; MIDI operators, page `Controls` |
 | `comp/pars`, `panelpars`, `pagepars`, `help` | stays | Custom pars of the COMP |

@@ -1,11 +1,23 @@
 <!doctype html>
-<html lang="en" class="h-full">
+<!-- The page TouchDesigner serves: the panel as the whole page (`src/main.ts`). The panel brings its own styles; the
+     ground color (`--color-ground`) shows until its script runs. -->
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Mapper</title>
+    <style>
+      html,
+      body,
+      #app {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #06080d;
+      }
+    </style>
   </head>
-  <body class="h-full overflow-hidden bg-ground font-sans text-xs text-ink-1 select-none">
-    <div id="app" class="h-full"></div>
+  <body>
+    <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

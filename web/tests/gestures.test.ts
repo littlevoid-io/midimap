@@ -82,9 +82,11 @@ test('a second press within the limit is a double click', () => {
   expect(isDouble(-Infinity, 0, 400)).toBe(false)
 })
 
-test('a point of the host maps onto the page from its bottom left, also beyond it', () => {
-  expect(pointOf(0.25, 0.75, 800, 400)).toEqual({ x: 200, y: 100 })
-  expect(pointOf(-0.5, 1.5, 800, 400)).toEqual({ x: -400, y: -200 })
+test('a point of the host maps onto the panel from its bottom left, also beyond it', () => {
+  const page = { left: 0, top: 0, width: 800, height: 400 }
+  expect(pointOf(0.25, 0.75, page)).toEqual({ x: 200, y: 100 })
+  expect(pointOf(-0.5, 1.5, page)).toEqual({ x: -400, y: -200 })
+  expect(pointOf(0.25, 0.75, { ...page, left: 50, top: 30 })).toEqual({ x: 250, y: 130 })
 })
 
 test('a point within the padding of a shape is near it, edges included; one beyond is not', () => {

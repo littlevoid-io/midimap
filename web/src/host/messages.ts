@@ -1,0 +1,99 @@
+// What the page and the worker of the browser host pass each other: plain JSON data, as `postMessage` carries it. The
+// Python side reads and writes the same shapes (`browser/bridge.py`, `browser/inputs.py`). Panel messages are those of
+// `spec/protocol.json`, unchanged.
+import type { Snapshot, ToHost, ToPage } from '../protocol.ts'
+import type { Param } from './adapter.ts'
+
+// The toggles of the mapper the app sets (TouchDesigner: pars of the `mapper` COMP).
+export type Flag =
+  'Active' | 'Followselection' | 'Followclosegaps' | 'Changemarks' | 'Paneldriveinedit' | 'Panelhardwarepositions'
+export type Flags = Record<Flag, boolean>
+
+// The fields of the store the page keeps, as TouchDesigner saves its pars.
+export interface Fields {
+  page: number
+  layer: number
+  preset: string
+  mode: Snapshot['mode']
+}
+
+// What the page keeps of the host: the map as tsv text (empty: a new map), the preset files by file name
+// (`<name>.map.tsv`, `<name>.values.tsv`; `_live.*`: the live state), the fields.
+export interface Stored {
+  map: string
+  files: Record<string, string>
+  fields: Fields
+}
+
+// A param of an adapter with its value, as the host gets it.
+export interface Described extends Param {
+  value: number
+}
+
+export interface Config {
+  driver: 'lcxl3'
+  relative: boolean
+  flags: Flags
+  stored: Stored
+  params: Described[]
+  active: string | null
+}
+
+// Start times of the worker in ms: Pyodide loaded and `mapper.zip` fetched, the bridge built (files unpacked and
+// imported), the host loaded (map read, ports asked for), the sum from `start`.
+export interface Times {
+  runtime: number
+  sources: number
+  host: number
+  total: number
+}
+
+// Page -> worker. `start` comes first; `base`: where `pyodide/` and `mapper.zip` are served. `bind`: targets bound to a
+// control by a call of the app, as if dropped on it.
+export type ToWorker =
+  | { kind: 'start'; base: string; config: Config }
+  | { kind: 'connect' }
+  | { kind: 'panel'; message: ToHost }
+  | { kind: 'midi'; message: number[]; time: number }
+  | { kind: 'opened'; id: number; connected: boolean; note: string }
+  | { kind: 'reconnect' }
+  | { kind: 'params'; params: Described[] }
+  | { kind: 'values'; values: Record<string, number> }
+  | { kind: 'active'; owner: string | null }
+  | { kind: 'drag'; targets: string[] | null }
+  | { kind: 'point'; u: number; v: number }
+  | { kind: 'drop'; targets: string[]; u: number; v: number }
+  | { kind: 'bind'; targets: string[]; control: string }
+  | { kind: 'act'; action: string }
+  | { kind: 'history'; step: 'undo' | 'redo' }
+  | { kind: 'flag'; name: Flag; value: boolean }
+  | { kind: 'save' }
+
+// Worker -> page. `page` goes to every page, `panel` to the page of the panel alone: one panel, both to it. `open`:
+// open the MIDI ports `ports` (in, out), answered by `opened` with the same `id`. `reveal`: show the folders of these
+// owners (the panel opened the params of a binding).
+export type FromWorker =
+  | { kind: 'ready'; times: Times }
+  | { kind: 'page'; message: ToPage }
+  | { kind: 'panel'; message: ToPage }
+  | { kind: 'device'; messages: number[][] }
+  | { kind: 'open'; id: number; ports: [string, string] }
+  | { kind: 'close' }
+  | { kind: 'status'; status: string }
+  | { kind: 'write'; values: Record<string, number> }
+  | { kind: 'reveal'; owners: string[] }
+  | { kind: 'stored'; map?: string; files?: Record<string, string | null>; fields?: Fields }
+  | { kind: 'history'; undo: string | null; redo: string | null }
+  | { kind: 'error'; message: string }
+
+// Inputs the worker runtime adds for the Python side (`load` at start, `fire` a timer, `tell` once per frame), and the
+// timers it asks for. Every input carries `now`, the clock of the runtime in seconds.
+export type Input =
+  Exclude<ToWorker, { kind: 'start' }> | { kind: 'load' } | { kind: 'fire'; id: number } | { kind: 'tell' }
+export type Output = FromWorker | { kind: 'later'; id: number; seconds: number }
+
+// One end of a channel: a `Worker`, the scope of a worker, or an end of a channel in one thread (tests).
+export interface Endpoint<Sent, Received> {
+  postMessage(message: Sent): void
+  onmessage: ((event: MessageEvent<Received>) => void) | null
+}

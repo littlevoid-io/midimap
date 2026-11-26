@@ -33,8 +33,9 @@ def text(name: str, scenario: dict[str, Any], start: Any, outputs: list[Any]) ->
 
 def main() -> None:
     standalone()
+    from littlelib.midi.mapper.spec.observer import plain
     from littlelib.midi.mapper.spec.scenarios import SCENARIOS
-    from littlelib.midi.mapper.spec.trace import Player, plain
+    from littlelib.midi.mapper.spec.trace import Player
 
     TRACES.mkdir(exist_ok=True)
     for old in TRACES.glob("*.json"):

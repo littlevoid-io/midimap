@@ -48,19 +48,23 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `ports`, `storage` | `Targets`, `Owners`, `Ports`; `Store`, `Files`, `History` ([ports.md](ports.md)) |
 | `device`, `surface` | Ports `Device` (with `Driver`) and `Surface`: the MIDI device, the tables and pages |
 | `memory`, `registry` | In-memory ports: `MemoryStore`, `MemoryFiles`, `MemoryHistory`, `MemoryDevice`, `MemorySurface`; `Registry` |
-| `host` | `Host(ports)`: the parts, `bind`, `input`, `drive`, `apply`, `poll`, `flush`, `sendState` |
+| `clock` | `Clock`: `now` and `later` of `MemoryDevice`, moved by `advance` |
+| `live` | `Live`: `bind`, `flush`, `forget`, `relight`, `sendState`; owns `connection` and `feedback` |
+| `host` | `Host(Live)`: the parts; `load`, `connect`, `start`, `reconnect`, `take`, `decode`, `receive`, `input`, `drive`, `act`, `apply`, `poll` |
+| `connection` | `Connection`: start, readiness, reconnect after `SETTLE` (0.5 s), status text; the time model |
+| `fields` | `FIELDS`, `changed`: a store field the host program set (`Page`, `Layer`, `Preset`, ...) |
 | `feedback` | `Feedback`: states, positions and title sent to the device when changed; `forget` |
 | `writes` | `applied`: the write loop of `Host.apply`; `acted`: an action's plan; a layer step has none |
-| `messages` | `receive`: page messages (`ToHost`) applied to the host; `stateOf`, `bindingsOf` |
+| `messages` | `receive`: page messages (`ToHost`) applied to the host; `stateOf`, `bindingsOf`, `publish` |
 | `requests`, `presetrequests` | Protocol edits `act` and `update` as plans; preset recalls, file actions, preset fields of `state` |
 | `drops`, `drags` | `Dropped` items as plans, a preview's answer, `refusal`; `Drags`: hover, drop, `hit` |
 | `clips` | `Clipboard`: the copy in memory; `paste` as a plan with values, refused in `perform` |
 | `hints`, `notes` | `unsorted`, `restorable`, `unpinnable`; footer notes of a drop and of refusals |
-| `state` | `Rows`, base of `Mapping`: map rows (`all`), rows of the layer shown (`rows`, `merged`), auto group, `state`, `apply`, `unchanged`, `page`, `current`, `layer`, `shifted`, `pick`, `step`, `layers` |
+| `state` | `Rows`, base of `Mapping`: map rows (`all`), rows of the layer shown (`rows`, `merged`), auto group, `state`, `apply`, `unchanged`, `page`, `current`, `layer`, `shifted`, `lens`, `pick`, `step`, `layers` |
 | `mapping` | `Mapping(Rows)`: found targets (`found`), `retarget`, `moved`, `resolve`, `paged`, `poll` |
 | `followed` | `Followed`: the auto group of the operator `Owners.current` returns |
 | `plans` | `Plan`, `plan` (rows of the layer shown), `whole` (every row), `changed`; a plan can show a page |
-| `undo` | `Undo.commit`: a plan as a `History` step; after an undo or redo the state goes to the panel while unsent |
+| `undo` | `Undo.commit`: a plan as a `History` step; a page it shows is set, then flushed; after an undo or redo the state goes to the panel while unsent |
 | `texts` | Preset texts on `Files`: `parsedPreset`, `renamePreset`, `renamePresets` |
 
 ## drivers/ (no TouchDesigner)
@@ -77,10 +81,10 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 | Module | Content |
 |---|---|
-| `binder` | `Binder`, base of `MapperExt`: `Host` on the TouchDesigner ports; `Receive`; the rest delegates |
+| `binder` | `Binder`, base of `MapperExt`: `Host` on the TouchDesigner ports; `Bind`, `Receive`, `Drive`, `Poll`, `Flush` delegate |
 | `surface` | `CompSurface`: `table_bindings`, `table_state`, page `Controls`, `PanelExt.Link` |
 | `help` | Help texts of the pars |
-| `device` | `Device`: start, readiness, `reconnect`, `send`; the Device port |
+| `device` | `Device`: the Device port only; `configure`, `open`, `close`, `show` (`Status`), `later`, `now`, `send` |
 | `driver` | `Driver`: the driver of `Driver` or of `in_driver`; `settings`, `configure`, `relative`, `current` |
 | `ports` | `Ports`: `table_device`, whether the MIDI operators opened the ports |
 | `targets` | `find`, `address`, `describe`, `read`, `write`; `ParTargets`: the Targets port |
@@ -96,10 +100,12 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 ## Root of the folder
 
-- `mapper.py`: `MapperExt(Binder)`: `Load`, `Changed`, `Start`, `Reconnect`, `Relight`, `Save`.
+- `mapper.py`: `MapperExt(Binder)`: `Load`, `Changed`, `Reconnect`, `Relight`, `StartPresets`, `Save`.
+- `Load`: `Host.load`, then `Host.connect`; an invalid table shows in `Status` (`Connection.note`).
 - `Changed`: a table of `datexec_tables`; `table_map` holding the rows bound loads nothing.
 - An edit writes `table_map` and binds at once: one bind per edit and per recall.
-- `Apply`: the one write entry of values and actions ([values.md](values.md#write-path)).
+- `Host.apply`: the one write entry of values and actions ([values.md](values.md#write-path)).
+- `parexec_mapper`: store fields go to `fields.changed`, `Actions` pulses to `Host.act`.
 - `Drive`: a control input from the page; `PanelExt` calls it in `perform`, in `edit` with `Paneldriveinedit`.
 - `MapperExt` members: `Host`; its parts as `Map`, `Edits`, `Groups`, `Pages`, `Pins`, `Presets`, `Undo`, `Clipboard`.
 - `*_callbacks.py`, `*exec_*.py`, `execute_devices.py`, `execute_save.py`: callbacks of the COMP.
@@ -121,21 +127,11 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `place.py` | `Place`: `window_panel` opened at `Panelx`, `Panely`, `Panelwidth`, `Panelheight`; its place stored back |
 | `panel.html`, `error.html` | The built page; the error page |
 
-## web/src
+## web/ and browser/
 
-- `state/`: `host`, `panel`, `lasso`, `preview`, `drag`, `pages`, `reorder`, `messages`, `geometry`, `names`, `keys`, `pointer`, `drive`, `layers`.
-- Tab bar actions per selection and layer: `tools.ts` (`toolsOf`; vitest), `state/tools.ts`.
-- Layers: `layers.ts` (layer shown, layers to show, fall-through cells; vitest), `LayerToggle` (Reka `ToggleGroup` in the header).
-- Page reorder: `reorder.ts` (landing place, bar side; vitest), `state/reorder.ts` (press, drag, release).
-- Indicators: `pickup.ts` (pickup, virtual knob), `touch.ts`, `state/positions`, `state/touch`.
-- Geometry: `zones.ts`, `tracks.ts`, `geometry.ts`, `plate.ts`, `islands.ts`, `outline.ts`; edits of a drag: `edits.ts`.
-- Lights: `lights.ts`, `arcs.ts`, `tones.ts`, `flare.ts`, `lights.css`, `cells.ts`, `overview.ts`.
-- Curves: `easing.ts`, `curves.ts`. Tests: `web/tests/`.
-- Curve indicator: `CurveIndicator` in `CellCurve` or on the control tab (`ControlTab`, `ControlOutline`, `ControlPart`); threshold `curveInCell`.
-- `components/`: `PanelHeader`, `PageOverview` (page maps: `PageDots`), `PanelGrid`, `ControlCell` and faces, `TabBar` and parts, `PanelFooter`.
-- `ModeToggle`: Reka `Switch` with a lock thumb: `edit` or `perform`.
-- `PanelTooltip`: the one tooltip of the page; `IconButton` wraps a button in it.
-- Symbols of the page: `SYMBOLS` in `glyphs.ts`; printed icons: `ICONS` in `icons.ts`.
+- Panel page (`web/src`): [web.md](web.md#code).
+- Browser host (`browser/`, `web/src/host`, `web/src/adapters`, `web/build`, `web/scripts`, demo): [browser.md](browser.md#code).
+- Package (`web/src/index.ts`, `vite.library.ts`, `rolldown.config.ts`, `web/README.md`): [package.md](package.md).
 
 ## Shared and tests
 
@@ -143,7 +139,8 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 - `spec/actions.json`, `styles.json`, `curves.json`, `palette.json`: tables; `spec/generate.py` writes them into `core/spec.py`.
 - Curve names of `curves.json` come from `utils/easing` (written by `generate.py`); the little-dialkit names are hand-kept.
 - `spec/vectors/<kind>.json`: cases shared with the web port.
-- `spec/traces/<scenario>.json`: event traces recorded by `spec/record.py` from `spec/scenarios.py` (`spec/trace.py`).
+- `spec/traces/<scenario>.json`: event traces recorded by `spec/record.py` from `spec/scenarios.py` (`spec/trace.py`, `spec/observer.py`).
+- 10 scenarios; input kinds `midi`, `panel`, `drop`, `history`, `follow`, `field`, `act`, `relight`, `wait`, `load`, `reconnect`.
 - `web/scripts/fresh.ts` (`npm run fresh`): fails on a stale generated file.
 - Vector keys: values, curves, texts, session, XL3 bytes, titles, auto-map, shifts, paste, edits, snapshot, bindings, preview, messages.
 - Preset keys: `presetValues`, `presetDiffers`, `presetNames`, `presetSteps`, `presetRenames`.

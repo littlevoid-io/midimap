@@ -54,7 +54,7 @@ def test_a_device_report_is_decoded_by_the_driver_in_use(desk: Desk) -> None:
 
 
 def test_no_feedback_reaches_a_device_that_is_not_ready(desk: Desk) -> None:
-    desk.device.ready, desk.device.sent = False, []
+    desk.host.connection.ready, desk.device.sent = False, []
     desk.host.forget()
     desk.host.input(Input("k1", 0.5))
     assert desk.device.sent == []
@@ -126,3 +126,20 @@ def test_open_opens_the_dialog_of_each_operator_a_target_drives_once(desk: Desk)
     receive(desk.host, {"type": "select", "controls": ["k1", "k2"]})
     receive(desk.host, {"type": "open", "target": {"kind": "selection", "name": ""}})
     assert desk.registry.opened == [desk.registry.owners[0]]
+
+
+def test_an_action_of_the_program_sends_the_state_only_when_it_changed_what_the_pages_show(desk: Desk) -> None:
+    desk.host.sendState()
+    desk.surface.messages = []
+    desk.host.act("page.previous")
+    assert desk.surface.messages == []
+    desk.host.act("page.next")
+    assert (desk.store.page, [message["type"] for message in desk.surface.messages]) == (2, ["state"])
+
+
+def test_a_relight_sends_every_state_and_the_title_again(desk: Desk) -> None:
+    desk.device.sent = []
+    desk.host.flush()
+    assert desk.device.sent == []
+    desk.host.relight()
+    assert len(desk.device.sent) > 2

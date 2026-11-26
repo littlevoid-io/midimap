@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 import littlelib.td as td
 import TDFunctions as tdf
-from littlelib.midi.mapper.core.messages import bindingsOf, receive, stateOf
+from littlelib.midi.mapper.core.messages import publish, receive
 from littlelib.midi.mapper.mapper import MapperExt
 from littlelib.midi.mapper.panel.access import answer, keyed, respond, socketKey
 from littlelib.midi.mapper.panel.keys import chord
@@ -80,14 +80,13 @@ class PanelExt(LittleExt):
         return self._host().drags
 
     def Send(self) -> None:
-        """Sends the state snapshot to the pages (`stateOf`)."""
-        self.Link.send(stateOf(self._host()))
+        """Sends the state snapshot to the pages (`Host.sendState`)."""
+        self._host().sendState()
 
     def Publish(self) -> None:
         """Sends the bindings of every page, the groups a sort would change, the controls a restore would change and
-        the groups a pin would refuse to the pages (`bindingsOf`), then the state."""
-        self.Link.send(bindingsOf(self._host()))
-        self.Send()
+        the groups a pin would refuse to the pages, then the state (`core/messages.publish`)."""
+        publish(self._host())
 
     def _receive(self, client: str, message: ToHost) -> None:
         """One message of a welcomed page (`core/messages.py`)."""

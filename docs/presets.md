@@ -127,7 +127,7 @@ flowchart TD
 
 - Values: par units, menus as index; a value text read from a file is written back unchanged.
 - New value texts: whole numbers without a point, else the shortest text that reads back the same.
-- Values are written through `MapperExt.Apply` ([values.md](values.md#write-path)).
+- Values are written through `Host.apply` ([values.md](values.md#write-path)).
 - Auto group and page shown stay on recall; the page is limited to the last page.
 - The clipboard stays on recall: copy in one preset, paste in another ([mapping](mapping.md#copy-and-paste)).
 - Preset actions work in `Edit` and `Perform`.
@@ -139,10 +139,10 @@ flowchart TD
 
 ## Recall order
 
-- `Apply` writes targets of the bound map only, so a recall runs in one call (`Presets.settle`):
+- `Host.apply` writes targets of the bound map only, so a recall runs in one call (`Presets.settle`):
 - 0: leaving the live state for a named preset writes the live files first.
 - 1: the values, for targets only the map before binds (an undo needs this).
-- 2: `Mapping.apply` sets the rows, `MapperExt.Bind` binds them at once.
+- 2: `Mapping.apply` sets the rows, `Host.bind` binds them at once.
 - 3: the values again; the targets skipped become warnings.
 - A delete plan (`Plan.removed`) deletes or writes back the files before step 0.
 

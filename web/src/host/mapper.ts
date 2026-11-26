@@ -1,0 +1,91 @@
+// The browser host of the mapper: `createMapper` starts the Python `core` (Pyodide) in a worker, with Web MIDI and the
+// store on the page. The worker, Pyodide and the Python files come from the app's own origin (`midimap/`, served and
+// emitted by the Vite plugin `midimap()`, `build/vite.ts`).
+import type { StateStorage } from 'zustand/middleware'
+import type { Transport } from '../transport.ts'
+import type { Adapter } from './adapter.ts'
+import { Client } from './client.ts'
+import type { Endpoint, Flag, Flags, FromWorker, Times, ToWorker } from './messages.ts'
+import { requestMidi } from './midi.ts'
+import { createStored, hydrated, type StoredView } from './store.ts'
+
+export interface MapperEvents {
+  // The device status changed (also in the `state` of the panel).
+  status(status: string): void
+  // The names of the steps an undo and a redo would take back; null: none.
+  history(undo: string | null, redo: string | null): void
+  // The host failed on a message; it goes on with the next.
+  error(message: string): void
+}
+
+export interface Mapper {
+  // Resolves once the host runs, with its start times; rejects when it cannot start.
+  readonly ready: Promise<Times>
+  // For `mountPanel`.
+  readonly transport: Transport
+  // What the host keeps (map, preset files, fields); written by the host only.
+  readonly store: StoredView
+  // Adds the targets of an adapter; the returned function removes them.
+  add(adapter: Adapter): () => void
+  // Targets dragged over the panel (null: no longer), the point of the drag and the drop, (u, v) from its bottom left.
+  drag(targets: string[] | null): void
+  point(u: number, v: number): void
+  drop(targets: string[], u: number, v: number): void
+  // Binds targets to a control (`k1`, `s3`, ... of the device profile) from there on, as a drop on it does: one undo
+  // step, kept in the store.
+  bind(targets: string[], control: string): void
+  // Runs an action as a device button does (`page.next`, `preset.save`, ...).
+  act(action: string): void
+  undo(): void
+  redo(): void
+  flag(name: Flag, value: boolean): void
+  // Writes the current preset, or the live state (`_live.*`), as TouchDesigner does on a project save.
+  save(): void
+  // Stops the worker and closes the ports.
+  close(): void
+}
+
+export interface MapperOptions {
+  // Where `worker.js`, `pyodide/` and `mapper.zip` are served; default `midimap/` of the document.
+  base?: string | URL
+  // Where the store is kept (`localStorage` by default), and its key there (`midimap`).
+  storage?: StateStorage
+  key?: string
+  // Toggles of the mapper; default `FLAGS`.
+  flags?: Partial<Flags>
+  // Encoders send ticks: they get no positions.
+  relative?: boolean
+  // MIDI in and out port names; default: those of the driver (Windows names of the first XL3).
+  ports?: [string, string]
+  // Web MIDI with SysEx; default `requestMidi`. A fake for tests and demos.
+  midi?: () => Promise<MIDIAccess>
+  events?: Partial<MapperEvents>
+}
+
+// The defaults of the toggles, as on the `mapper` COMP.
+export const FLAGS: Flags = {
+  Active: true,
+  Followselection: false,
+  Followclosegaps: true,
+  Changemarks: true,
+  Paneldriveinedit: true,
+  Panelhardwarepositions: true,
+}
+
+// The worker is a file of `base` as well, not a module of the app's bundle: no bundler has to find or rewrite it.
+export function createMapper(options: MapperOptions = {}): Mapper {
+  const base = new URL(options.base ?? 'midimap/', document.baseURI).href
+  const worker = new Worker(new URL('worker.js', base), { type: 'module' })
+  const endpoint: Endpoint<ToWorker, FromWorker> = worker
+  const store = createStored(options.storage, options.key)
+  const { ports, events } = options
+  const access = options.midi ?? requestMidi
+  const client = new Client({ endpoint, store, access, ports, events, terminate: () => worker.terminate() })
+  const config = {
+    driver: 'lcxl3' as const,
+    relative: options.relative ?? false,
+    flags: { ...FLAGS, ...options.flags },
+  }
+  void hydrated(store).then(() => client.start(base, config))
+  return client
+}

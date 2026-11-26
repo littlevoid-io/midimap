@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- The browser host with the panel beside plain-object targets, a little-dialkit panel, a lil-gui GUI and a fake XL3
+     (`src/dev/demo/main.ts`): dev server only. `?midi=web` uses Web MIDI with SysEx and the real device in place of the
+     fake one. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mapper Demo</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          13px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 12px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px 320px;
+        gap: 12px;
+        background: #0b0d12;
+        color: #d7dbe4;
+      }
+      #panel {
+        height: 560px;
+        border: 1px solid #262b36;
+      }
+      section {
+        margin-bottom: 12px;
+      }
+      h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #8a93a6;
+        margin: 0 0 6px;
+      }
+      .folder {
+        cursor: pointer;
+        padding: 2px 4px;
+        margin-top: 6px;
+        color: #8a93a6;
+      }
+      .folder.active {
+        color: #fff;
+        background: #1e3a8a;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 90px 1fr 64px;
+        align-items: center;
+        gap: 6px;
+        padding: 1px 4px;
+      }
+      .row[draggable='true'] {
+        cursor: grab;
+      }
+      .row input {
+        width: 100%;
+      }
+      button {
+        margin: 0 4px 4px 0;
+      }
+      #bind input {
+        width: 130px;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-all;
+        font-size: 11px;
+        color: #aab2c3;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="panel"></div>
+    <aside>
+      <section>
+        <h2>Host</h2>
+        <pre id="status">starting</pre>
+        <button id="undo" type="button" disabled>Undo</button>
+        <button id="redo" type="button" disabled>Redo</button>
+        <button id="save" type="button">Save</button>
+        <label><input id="follow" type="checkbox" /> Follow active folder</label>
+        <button id="clear" type="button">Clear storage and reload</button>
+        <pre id="store"></pre>
+      </section>
+      <form id="bind">
+        <h2>Bind by call</h2>
+        <input id="bind-target" value="scene/color:hue" aria-label="Target" />
+        <input id="bind-control" value="k5" aria-label="Control" />
+        <button type="submit">Bind</button>
+      </form>
+      <section>
+        <h2>Targets (drag a row onto the panel)</h2>
+        <div id="targets"></div>
+      </section>
+      <section id="device">
+        <h2>Fake XL3</h2>
+        <div id="controls"></div>
+        <pre id="feedback"></pre>
+      </section>
+    </aside>
+    <aside>
+      <section>
+        <h2>little-dialkit (Alt-drag a row)</h2>
+        <div id="dialkit"></div>
+      </section>
+      <section>
+        <h2>lil-gui (Alt-drag a row)</h2>
+        <div id="lilgui"></div>
+      </section>
+    </aside>
+    <script type="module" src="/src/dev/demo/main.ts"></script>
+  </body>
+</html>

@@ -2,3 +2,6 @@
 src/protocol.ts
 # Written by the build (symbols.ts)
 generated/
+# The package (`npm run library`, `npm pack`)
+dist/
+*.tgz

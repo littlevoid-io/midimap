@@ -23,7 +23,7 @@ flowchart TD
 ```
 
 - `Mapping.retarget` returns pairs with old != new; `Mapping.paged` keeps them as `Mapping.renames`.
-- `MapperExt.Bind` calls `Presets.bound`, which passes them to `Presets.retarget`.
+- `Host.bind` calls `Presets.bound`, which passes them to `Presets.retarget`.
 - Named `retarget`, not `rename`: `Library.rename(name)` renames the current preset.
 - `Folder.retarget` lists the folder, reads both files of each preset fresh, writes changed ones.
 - The current preset's files are read into memory again when they changed.

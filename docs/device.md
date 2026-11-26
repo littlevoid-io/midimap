@@ -28,15 +28,19 @@ Value math, device start and drivers. Driver table: [formats.md](formats.md#driv
 
 - Input counts once the device answered the start message (`Status` `ready`).
 - A driver without a handshake (generic without `ready`) is ready at once.
-- A new MIDI In DAT replays messages TouchDesigner buffered; they are ignored.
-- The device start runs one frame after `Load`: ports follow `table_device` when they cook.
+- Start, readiness, reconnect and status text: `core/connection.py` (`Connection`), on the `Device` port.
+- Time: the host clock in seconds (`Device.now`); delays are `Device.later` requests.
+- A report carries its receive time; one received at or before the start is a leftover.
+- So the messages a new MIDI In DAT replays from TouchDesigner's buffer are ignored.
+- The device starts once `Device.open` reports the ports open: one frame after `Load` in TouchDesigner.
 - A port the MIDI operators cannot open: `Status` `device not connected`.
 - Nothing is sent while `midiout` has no open port.
 
 ## Reconnect
 
 - A device connected or disconnected (`execute_devices`, any device) empties the ports.
-- `Status` is `reconnecting`; `Load` restarts the device 30 frames after the last change.
+- `Status` is `reconnecting`; the device starts again `SETTLE` (0.5 s) after the last change.
+- The tables are not read again.
 - Map, pages, auto group and fader and button positions stay.
 - `Reload` also restarts the device.
 

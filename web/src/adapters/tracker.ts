@@ -1,0 +1,74 @@
+// What the adapters of panel libraries share: their listeners, the active owner, and the params and values last
+// reported, to find what changed where a library tells only that something did (DialKit) or nothing (lil-gui: polled).
+import type { Change, Param } from '../host/adapter.ts'
+
+export interface Source {
+  params(): Param[]
+  read(target: string): number
+}
+
+export class Tracker {
+  private readonly source: Source
+  // Called when the first listener comes; returns what ends it, called when the last one leaves.
+  private readonly start: () => () => void
+  private readonly listeners = new Set<(change: Change) => void>()
+  private stop: (() => void) | null = null
+  // The params last reported, as text, and the values of their targets.
+  private shape = ''
+  private readonly values = new Map<string, number>()
+  private owner: string | null = null
+
+  constructor(source: Source, start: () => () => void) {
+    this.source = source
+    this.start = start
+  }
+
+  // Adds a listener; the returned function removes it.
+  listen(changed: (change: Change) => void): () => void {
+    if (this.listeners.size === 0) {
+      this.seen(this.source.params())
+      this.stop = this.start()
+    }
+    this.listeners.add(changed)
+    return () => this.leave(changed)
+  }
+
+  // Reports the params when they changed, else the values that changed since last seen.
+  check(): void {
+    const params = this.source.params()
+    if (JSON.stringify(params) !== this.shape) {
+      this.seen(params)
+      return this.emit({ kind: 'params' })
+    }
+    const targets = params.map((param) => param.id).filter((id) => this.values.get(id) !== this.source.read(id))
+    for (const target of targets) this.values.set(target, this.source.read(target))
+    if (targets.length > 0) this.emit({ kind: 'values', targets })
+  }
+
+  active(): string | null {
+    return this.owner
+  }
+
+  activate(owner: string): void {
+    if (owner === this.owner) return
+    this.owner = owner
+    this.emit({ kind: 'active' })
+  }
+
+  private seen(params: Param[]): void {
+    this.shape = JSON.stringify(params)
+    this.values.clear()
+    for (const param of params) this.values.set(param.id, this.source.read(param.id))
+  }
+
+  private leave(changed: (change: Change) => void): void {
+    this.listeners.delete(changed)
+    if (this.listeners.size > 0) return
+    this.stop?.()
+    this.stop = null
+  }
+
+  private emit(change: Change): void {
+    for (const listener of this.listeners) listener(change)
+  }
+}

@@ -1,0 +1,65 @@
+# @littlevoid/midimap
+
+Maps the controls of a MIDI controller (Novation Launch Control XL 3) to the params of a web app: ranges, curves, pages, presets, LED feedback and a panel. The mapper logic is Python, run in Pyodide in a worker.
+
+- Version 0.1.0, alpha. Not published: `"private": true` blocks `npm publish`.
+- Built in the TouchDesigner mapper of littlelib (`modules/littlelib/midi/mapper`); docs there: `docs/browser.md`, `docs/web.md`.
+
+## Install
+
+```sh
+npm install ./littlevoid-midimap-0.1.0.tgz
+npm install lil-gui   # or dialkit @littlevoid/little-dialkit, for their adapters
+```
+
+## Use
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite'
+import { midimap } from '@littlevoid/midimap/vite'
+export default defineConfig({ plugins: [midimap()] })
+```
+
+```ts
+// main.ts
+import GUI from 'lil-gui'
+import { createMapper, mountPanel } from '@littlevoid/midimap'
+import { lilGuiAdapter } from '@littlevoid/midimap/lil-gui'
+
+const params = { speed: 1, mode: 'orbit' }
+const gui = new GUI({ title: 'camera' })
+gui.add(params, 'speed', 0, 4, 0.01)
+gui.add(params, 'mode', ['orbit', 'fly'])
+
+const mapper = createMapper() // asks for Web MIDI with SysEx
+mapper.add(lilGuiAdapter(gui))
+mountPanel(document.getElementById('panel')!, mapper.transport)
+mapper.bind(['camera:speed'], 'k1') // or Alt-drag a row of the GUI onto the panel
+```
+
+## Entries
+
+| Import                        | Content                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `@littlevoid/midimap`         | `createMapper`, `mountPanel`, `ObjectAdapter`, `startDrag`, `endDrag`; types `Adapter`, `Transport`, `Mapper` |
+| `@littlevoid/midimap/lil-gui` | `lilGuiAdapter(gui, name?)`; peer `lil-gui` 0.21                                                              |
+| `@littlevoid/midimap/dialkit` | `dialkitAdapter(panel)`; peers `@littlevoid/little-dialkit` 0.2, `dialkit` 2.2                                |
+| `@littlevoid/midimap/vite`    | Vite plugin `midimap()`                                                                                       |
+| `@littlevoid/midimap/testing` | `FakeXl3`: a device stand-in for tests and demos (`createMapper({ midi: async () => xl3.access() })`)         |
+
+## Vite plugin
+
+- Serves `midimap/` below the app's base in dev; emits it into the build.
+- `midimap/worker.js`, `midimap/mapper.zip`: built into the package.
+- `midimap/pyodide/`: the Pyodide runtime (13 MB) from the `pyodide` dependency.
+- No CDN: the app loads nothing from another origin.
+- Without Vite: serve those files at `midimap/` and pass `base` to `createMapper`.
+
+## Browser
+
+- Chrome or Edge; Firefox not checked; no Safari (no Web MIDI).
+- A secure context (`https:` or `localhost`) and the Web MIDI permission with SysEx.
+- One panel per page: a second `mountPanel` throws.
+- The panel renders in a shadow root; no Vue or Tailwind setup in the app.
+- The store keeps the map and presets in `localStorage` (key `midimap`; option `storage`).

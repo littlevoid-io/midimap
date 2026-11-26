@@ -12,6 +12,7 @@ from littlelib.midi.mapper.core.snapshot import bound, snapshot
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.host import Host
+    from littlelib.midi.mapper.core.live import Live
     from littlelib.midi.mapper.core.protocol import (
         Act,
         Bindings,
@@ -47,15 +48,14 @@ def receive(host: Host, message: ToHost) -> None:
 
 
 def perform(host: Host, message: Drive | Switch) -> None:
-    """`switch` sets the mode (`Panelmode`); `drive` drives a control in `perform`, and in `edit` while
-    `Paneldriveinedit` is on (the hit areas of the page drive in `edit`). A preset action it ran sends the state."""
+    """`switch` sets the mode (`Panelmode`) and sends the state; `drive` drives a control in `perform`, and in `edit`
+    while `Paneldriveinedit` is on (the hit areas of the page drive in `edit`)."""
     store = host.map.store
     if message["type"] == "switch":
         store.mode = message["mode"]
+        host.sendState()
     elif store.mode == "perform" or store.flag("Paneldriveinedit"):
         host.drive(message["control"], message["value"])
-        if host.presets.unsent():
-            host.sendState()
 
 
 def edit(host: Host, message: Act | Update) -> None:
@@ -78,15 +78,22 @@ def opened(host: Host, target: Target) -> None:
     mapping.owners.open([handle for handle in found if targets.valid(handle)])
 
 
-def stateOf(host: Host) -> Snapshot:
+def stateOf(host: Live) -> Snapshot:
     """The `state` message: the state table of the last flush, the page shown, the selection, the device, the mode
     and its toggles, the layers, and the preset fields (`stated`)."""
-    mapping, store, device = host.map, host.map.store, host.ports.device
+    mapping, store, name = host.map, host.map.store, host.ports.device.current().NAME
     draft = mapping.page() > mapping.pages()
-    found = snapshot(host.cells, store.page, store.pages, store.selected, device.status(), device.current().NAME,
+    found = snapshot(host.cells, store.page, store.pages, store.selected, host.connection.status, name,
                      store.mode, store.flag("Panelhardwarepositions"), store.flag("Paneldriveinedit"), draft,
                      layer=mapping.layer(), layers=mapping.layers())
     return stated(host.presets, found)
+
+
+def publish(host: Host) -> None:
+    """Sends the pages the bindings, then the state: what a page that connected gets, and every page once the
+    bindings table changed."""
+    host.ports.surface.send(bindingsOf(host))
+    host.sendState()
 
 
 def bindingsOf(host: Host) -> Bindings:

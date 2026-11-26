@@ -6,8 +6,6 @@ import { classify, SELECTION } from '../selection'
 import { send } from './host'
 import { settle } from './preview'
 
-const CLOSED = 'not connected: the panel is off, or the address lacks ?key= with the key of this session'
-
 export const snapshot = shallowRef<Snapshot | null>(null)
 // The status of the host, or why there is none.
 export const status = ref('')
@@ -38,8 +36,16 @@ export function update(message: Snapshot): void {
   status.value = message.status
 }
 
-export function closed(): void {
-  status.value = CLOSED
+// The host is gone, for `reason`.
+export function closed(reason: string): void {
+  status.value = reason
+}
+
+// No state of a host: before the first one, and after an unmount.
+export function clear(): void {
+  snapshot.value = null
+  status.value = ''
+  building.value = false
 }
 
 // Selects `names`, in place of the selection before.

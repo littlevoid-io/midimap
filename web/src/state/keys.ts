@@ -1,7 +1,9 @@
 // Ctrl and Shift with a pointer event. The panel in TouchDesigner passes the page no keys: the host tells them.
+import { useEventListener } from '@vueuse/core'
 import type { Keys } from '../protocol'
 import type { Held } from '../select'
 import { SELECTION } from '../selection'
+import { frame } from './frame'
 import { act, acting } from './panel'
 import { performing } from './mode'
 import { toggleNames } from './names'
@@ -45,6 +47,7 @@ function pressed(event: KeyboardEvent): void {
   clipboard(event)
 }
 
+// While the panel is mounted (call in its setup): the keys of the window, or of the panel's own element.
 export function watchKeys(): void {
-  addEventListener('keydown', pressed)
+  useEventListener<KeyboardEvent>(frame().keys, 'keydown', pressed)
 }

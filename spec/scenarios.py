@@ -1,19 +1,28 @@
 """The scenarios of the event traces (`trace.py`): a setup and the inputs played on it, `{kind: value}` each. Kinds:
 `midi` (device bytes), `panel` (a `ToHost` message), `drop` (pars dropped on the panel), `history` (`undo`, `redo`),
-`follow` (an operator selected in the network). XL3 bytes: encoders `k1`.. on channel 16 from CC 13 (0xBF), faders
-`s1`.. from CC 5, page buttons CC 106 and 107 on channel 1 (0xB0)."""
+`follow` (an operator selected in the network), `field` (`[name, value]`: a field of the store set by the program of the
+host and reported, `core/fields.py`), `act` (an action the program of the host runs: a par of page `Actions`),
+`relight` (the LED floors changed; value unused), `wait` (seconds on the clock of the device), `reconnect` (a device
+was connected or disconnected; value unused), `load` (the tables read again; value: `restart`). Each setup starts the
+device; its `answer` comes one frame later. XL3 bytes: encoders `k1`.. on channel 16 from CC 13 (0xBF), faders `s1`..
+from CC 5, page buttons CC 106 and 107 on channel 1 (0xB0), the DAW mode answer note 12 on channel 16 (0x9F)."""
 from __future__ import annotations
 
 from typing import Any
 
 ENCODER, BUTTON = 0xBF, 0xB0
 PAGE_DOWN = 107
+DAW_ON = [0x9F, 12, 127]
 OWNERS = {"noise1": {"Amp": 0.0, "Seed": 0.5}, "geo1": {"Tx": 0.0}}
+# Seconds of one frame at 60 frames per second.
+FRAME = 1 / 60
 
 
-def setup(rows: list[dict[str, Any]], **flags: bool) -> dict[str, Any]:
-    """The XL3 with its default rows, the operators of `OWNERS`, then `rows`."""
-    return {"driver": "lcxl3", "owners": OWNERS, "defaults": True, "rows": rows, "flags": flags}
+def setup(rows: list[dict[str, Any]], answer: list[int] | None = DAW_ON, **flags: bool) -> dict[str, Any]:
+    """The XL3 with its default rows, the operators of `OWNERS`, then `rows`; `Active` on and the `answer` of the
+    device to the start."""
+    return {"driver": "lcxl3", "owners": OWNERS, "defaults": True, "rows": rows, "flags": {"Active": True, **flags},
+            "answer": answer}
 
 
 def row(control: str, target: str, **fields: Any) -> dict[str, Any]:
@@ -21,9 +30,9 @@ def row(control: str, target: str, **fields: Any) -> dict[str, Any]:
     return {"control": control, "target": target, **fields}
 
 
-def act(action: str, kind: str, name: str = "", control: str = "") -> dict[str, Any]:
+def act(action: str, kind: str, name: str = "", control: str = "", page: int = 0) -> dict[str, Any]:
     message = {"type": "act", "action": action, "target": {"kind": kind, "name": name}, "control": control,
-               "insert": False, "page": 0}
+               "insert": False, "page": page}
     return {"panel": message}
 
 
@@ -59,7 +68,8 @@ SCENARIOS: dict[str, dict[str, Any]] = {
         ],
     },
     "pages": {
-        "about": "Page turns by the device and by the panel; the encoder writes the target of the page shown",
+        "about": "Page turns by the device and by the panel, a page move and its undo; the encoder writes the target "
+                 "of the page shown",
         "setup": setup([row("k1", "noise1:Amp", page=1), row("k1", "noise1:Seed", page=2)]),
         "steps": [
             {"midi": [BUTTON, PAGE_DOWN, 127]},
@@ -67,6 +77,53 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             {"midi": [ENCODER, 13, 32]},
             {"panel": {"type": "page", "step": -1}},
             {"midi": [ENCODER, 13, 96]},
+            act("move", "page", "1", page=2),
+            {"history": "undo"},
+            {"midi": [ENCODER, 13, 0]},
+        ],
+    },
+    "program": {
+        "about": "Actions the program of the host runs and a relight: a page turn, a new preset, a turn that changes "
+                 "nothing",
+        "setup": setup([row("k1", "noise1:Amp", page=1), row("k1", "noise1:Seed", page=2)]),
+        "steps": [
+            {"act": "page.next"},
+            {"relight": None},
+            {"act": "preset.new"},
+            {"act": "page.previous"},
+            {"act": "page.previous"},
+        ],
+    },
+    "device": {
+        "about": "Start: a report from before it is a leftover, input waits for the answer. Two device changes "
+                 "settle into one reconnect. A load binds again; a load with a restart starts the device again",
+        "setup": setup([row("k1", "noise1:Amp")], answer=None),
+        "steps": [
+            {"midi": DAW_ON},
+            {"midi": [ENCODER, 13, 64]},
+            {"wait": FRAME},
+            {"midi": DAW_ON},
+            {"midi": [ENCODER, 13, 64]},
+            {"reconnect": None},
+            {"wait": 0.25},
+            {"reconnect": None},
+            {"wait": 0.25},
+            {"wait": 0.25},
+            {"wait": FRAME},
+            {"midi": DAW_ON},
+            {"load": False},
+            {"load": True},
+        ],
+    },
+    "fields": {
+        "about": "Fields of the store set by the program of the host: a page, its report again, and the end of Follow",
+        "setup": setup([row("k1", "noise1:Amp", page=1), row("k1", "noise1:Seed", page=2)], Followselection=True),
+        "steps": [
+            {"field": ["Page", 2]},
+            {"field": ["Page", 2]},
+            {"midi": [ENCODER, 13, 32]},
+            {"follow": "geo1"},
+            {"field": ["Followselection", False]},
         ],
     },
     "layers": {

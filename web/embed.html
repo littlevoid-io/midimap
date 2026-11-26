@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- A host page with styles of its own around the embedded panel (`src/dev/embed.ts`), with the fixture host: dev
+     server only. Its rules hit what a leak would show: panel class names on host elements, element and universal
+     selectors, `!important`, inherited properties and custom properties of the panel. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mapper Embed</title>
+    <style>
+      :root {
+        --color-ground: red;
+        --color-ink-1: red;
+        --hover: 1;
+        --faint: red;
+        --icon-size: 60px;
+      }
+      * {
+        font-family: Georgia, serif;
+        letter-spacing: 1px;
+        box-sizing: content-box;
+      }
+      body {
+        margin: 24px;
+        background: #f4f1ea;
+        color: #a00;
+        font-size: 18px;
+        line-height: 2;
+        text-transform: uppercase;
+        cursor: help;
+        min-height: 1600px;
+      }
+      button {
+        background: hotpink !important;
+        padding: 12px !important;
+        border: 3px solid blue;
+      }
+      div {
+        outline: 1px dashed green;
+      }
+      .cell,
+      .bound,
+      .selected,
+      .flex,
+      .h-full,
+      .bg-ground,
+      .text-xs {
+        display: inline-block;
+        background: yellow;
+        color: navy;
+        font-size: 14px;
+        margin-right: 6px;
+      }
+      #panel {
+        width: 1100px;
+        height: 600px;
+        margin-top: 16px;
+        border: 4px solid #333;
+      }
+    </style>
+  </head>
+  <body>
+    <label>Host input <input id="input" placeholder="type ? Delete Ctrl+C here" /></label>
+    <button id="toggle" type="button">Unmount</button>
+    <button id="again" type="button">Mount a second panel</button>
+    <p id="log">host keydown: none</p>
+    <p>
+      Host elements with panel class names:
+      <span class="cell">cell</span><span class="bound">bound</span><span class="selected">selected</span>
+      <span class="flex">flex</span><span class="h-full">h-full</span><span class="bg-ground">bg-ground</span>
+      <span class="text-xs">text-xs</span>
+    </p>
+    <div id="panel"></div>
+    <div id="other"></div>
+    <script type="module" src="/src/dev/embed.ts"></script>
+  </body>
+</html>

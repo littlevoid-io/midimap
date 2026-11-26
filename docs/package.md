@@ -1,0 +1,82 @@
+# Package
+
+The npm package `@littlevoid/midimap`, built from `web/`: the browser host, the panel, the adapters and a Vite plugin.
+
+Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers: [web/README.md](../web/README.md). Host: [browser.md](browser.md). Plan: [PLAN.md](../PLAN.md#web-port).
+
+## Entries
+
+| Export | Source | Content |
+|---|---|---|
+| `.` | `src/index.ts` | `createMapper`, `FLAGS`, `mountPanel`, `ObjectAdapter`, `startDrag`, `endDrag`, types |
+| `./dialkit` | `src/adapters/dialkit.ts` | `dialkitAdapter` |
+| `./lil-gui` | `src/adapters/lilgui.ts` | `lilGuiAdapter` |
+| `./testing` | `src/dev/xl3.ts` | `FakeXl3`, `PORTS`: no device, for tests and demos |
+| `./vite` | `build/vite.ts` | Vite plugin `midimap()` (Node) |
+
+- Entry list and externals: `build/entries.ts`.
+- One `.d.ts` per entry, shared types in `dist/adapter.d.ts`.
+- `sideEffects: false`; no install scripts (`prepare` removed: `npm run types` generates `src/protocol.ts`).
+
+## Build
+
+| Command | Output |
+|---|---|
+| `npm run library` | `src/protocol.ts`, then both steps below, into `web/dist/` (not in git) |
+| `vite build --config vite.library.ts` | Browser entries as ES modules; shared chunks `drags.js`, `tracker.js` |
+| `rolldown -c rolldown.config.ts` | `runtime/worker.js`, `runtime/mapper.zip`, `vite.js`, every `.d.ts` |
+| `npm pack` | Runs `library` (`prepack`), writes `littlevoid-midimap-0.1.0.tgz` |
+
+- Declarations: `rolldown-plugin-dts` with `vue-tsc` (`tsc.vue`).
+- `mapper.zip`: `archive()` of `build/sources.ts`; sorted entries, one fixed time.
+- `mapper.zip` bytes follow the line endings of the checkout (CRLF on Windows).
+- CI: job `package` of `mapper.yml` packs and uploads the tarball as artifact `midimap-package`.
+
+## Bundled and external
+
+| Part | In the package | Why |
+|---|---|---|
+| Vue, Reka UI, VueUse | Bundled into `index.js` | The panel is its own app in a shadow root; the app needs no Vue |
+| Panel CSS, Tailwind | Bundled as strings, adopted by the shadow root | The app needs no Tailwind or CSS import |
+| Fonts (IBM Plex, Material Symbols cut) | Data URLs in `index.js` | No font files to serve, no network |
+| `zustand` | Dependency, external | `Mapper.store` and `storage` use its types |
+| `pyodide` | Dependency, never bundled | The plugin serves its files; one version for module and runtime |
+| `lil-gui`, `dialkit`, `@littlevoid/little-dialkit` | Optional peers, external | Adapters use the app's classes (`instanceof`) |
+| `vite` | Optional peer `^8` | `./vite` only |
+| `partysocket` | Not in the package | `panel.html` only (socket transport) |
+
+- `process.env.NODE_ENV` is set to `production` in the build: no `process` needed at run time.
+- No `license` field: the repo states no license.
+
+## Run time
+
+- `createMapper` starts `new Worker(new URL('worker.js', base), { type: 'module' })`.
+- `base` defaults to `midimap/` of the document; the app's bundler never sees the worker.
+- `worker.js` imports `./pyodide/pyodide.mjs`; Pyodide then loads its files from `pyodide/`.
+- `midimap()` serves `midimap/` below Vite's `base` in dev and emits it on build.
+- Files: `worker.js`, `mapper.zip` from `dist/runtime/`; `pyodide/*` from the installed `pyodide`.
+- Repo dev server (`build/repo.ts`): `worker.js` imports `src/host/worker/worker.ts`; `mapper.zip` packed per request.
+- `mountPanel` calls `Transport.mount(element)`: `WorkerTransport` makes `element` a drop zone (`src/host/zone.ts`).
+
+## Publishing
+
+- Blocked: `"private": true`; `npm publish` refuses. `npm pack` works.
+- To publish: remove `private`, add `"publishConfig": { "access": "public" }`, log in to the `@littlevoid` scope.
+- Then: choose a license, `npm publish` from `web/` (runs `prepack`).
+- Not decided: a publish job in CI (needs an npm token).
+
+## Consumer check
+
+Record of 2026-11-25: a plain Vite 8 app outside the repo (no Vue, no Tailwind), the tarball, lil-gui, `FakeXl3`; Chrome.
+
+| Check | Dev server | Production build, `vite preview` |
+|---|---|---|
+| `mapper.ready` (worker ms total) | 1274 | 1300 |
+| `mapper.bind`, knob move, LED and display SysEx | Pass | Pass |
+| Alt-drag of a lil-gui row onto the panel (synthetic drag events) | Pass | Pass |
+| Reload restores the map | Pass | Pass |
+| Requests to another origin | None | None |
+
+- Sizes: tarball 331 KB; installed package 691 KB, `pyodide` 13.9 MB; app `dist` 14.1 MB (JS 465 KB).
+- `tsc` 7 type checks the app against the declarations (`skipLibCheck` off).
+- Not verified: React or Vue apps, Vite 7, a non-root `base`, Firefox, a real XL3, the CI job on GitHub.

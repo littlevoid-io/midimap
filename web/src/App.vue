@@ -3,15 +3,22 @@ import { TooltipProvider } from 'reka-ui'
 import PanelFooter from './components/PanelFooter.vue'
 import PanelGrid from './components/PanelGrid.vue'
 import PanelHeader from './components/PanelHeader.vue'
-import { dragged } from './state/drag'
-import { begin } from './state/lasso'
+import { dragged, watchDrags } from './state/drag'
+import { watchKeys } from './state/keys'
+import { begin, watchLasso } from './state/lasso'
 import { names } from './state/names'
-import { held } from './state/reorder'
+import { held, watchReorder } from './state/reorder'
 
 // How long the pointer rests on an element before its tooltip opens, ms; within SKIP_MS of closing one, the next
 // opens at once.
 const DELAY_MS = 400
 const SKIP_MS = 300
+
+// Listeners of the window and of the keys, removed on unmount.
+watchDrags()
+watchLasso()
+watchReorder()
+watchKeys()
 </script>
 
 <template>

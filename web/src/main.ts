@@ -1,17 +1,5 @@
-import { createApp } from 'vue'
-import App from './App.vue'
-import './styles.css'
-import { watchDrags } from './state/drag'
-import { connect } from './state/host'
-import { watchKeys } from './state/keys'
-import { watchLasso } from './state/lasso'
-import { closed } from './state/panel'
-import { receive } from './state/messages'
-import { watchReorder } from './state/reorder'
+// The page TouchDesigner serves (`panel.html`): the panel as the whole page, linked to TouchDesigner by its socket.
+import { mountPanel } from './panel'
+import { SocketTransport } from './socket'
 
-createApp(App).mount('#app')
-watchDrags()
-watchLasso()
-watchReorder()
-watchKeys()
-connect(receive, closed)
+mountPanel(document.getElementById('app') as HTMLElement, new SocketTransport(), { page: true })

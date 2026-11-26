@@ -62,6 +62,10 @@ class Rows:
         """True while Shift Layer is the active hold: the Shift bindings are live."""
         return self._holds().shifted
 
+    def lens(self) -> tuple[int, int, bool]:
+        """`Page`, the layer shown and whether the Shift bindings are live: a change binds the page again."""
+        return self.store.page, self.layer(), self.shifted()
+
     def current(self) -> int:
         """`Layer`, from 1: a pick on the panel and a layer step set it."""
         return max(self.store.layer, 1)
