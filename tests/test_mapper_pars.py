@@ -100,14 +100,13 @@ def test_the_panel_page_has_no_header_of_its_own() -> None:
     assert next(iter(params.made)) == "Panelmode"
 
 
-def test_access_section_under_its_header_then_the_rebuild_under_a_separator() -> None:
+def test_access_section_ends_the_panel_page_under_its_header() -> None:
     params = builtPanel()
     assert params.made["Accesshead"] == ("Header", {"label": "Access", "startSection": True})
-    assert PANEL_PARS[-len(ACCESS_PARS) - 2:] == ("Accesshead", *ACCESS_PARS, "Rebuildpanel")
+    assert PANEL_PARS[-len(ACCESS_PARS) - 1:] == ("Accesshead", *ACCESS_PARS)
     assert params.made["Panelkeyrequired"][1]["startSection"] is False
     assert list(params.made) == list(PANEL_PARS)
     assert params.pages["Panel"].sorted == PANEL_PARS
-    assert params.made["Rebuildpanel"][1] | {"help": ""} == {"label": "Rebuild Panel", "startSection": True, "help": ""}
 
 
 def test_the_window_place_follows_the_port_under_a_separator_and_greys_out_with_the_panel() -> None:
@@ -124,8 +123,7 @@ def test_the_window_place_follows_the_port_under_a_separator_and_greys_out_with_
 def test_the_start_page_holds_the_primary_setup_in_sections() -> None:
     params = builtPages()
     assert SETUP_PARS == ("Devicehead", "Active", "Driver", "Inport", "Outport", "Reload", "Status", "Inportused",
-                          "Outportused",
-                          "Maphead", "Mapfile", "Presetshead", "Presetfolder",
+                          "Outportused", "Presetshead", "Presetfolder",
                           "Followhead", "Followselection", "Followedoperator",
                           "Panelhead", *START_PARS)
     assert START_PARS == ("Panelactive", "Panelopen", "Panelshowqrcode")
@@ -141,9 +139,10 @@ def test_the_start_page_holds_the_primary_setup_in_sections() -> None:
 
 def test_the_pages_come_in_order_and_each_par_sits_on_one_page() -> None:
     params = builtPages()
-    assert PAGES == ("Mapper", "Panel", "Map", "Device", "Actions", "Controls")
+    assert PAGES == ("Mapper", "Panel", "Map", "Device", "Actions", "Controls", "Dev")
     assert params.ownerComp.order == PAGES
     assert params.pages["Map"].sorted == MAP_PARS
+    assert MAP_PARS[:2] == ("Mapfile", "Root")
     assert params.pages["Device"].sorted == DEVICE_PARS
     assert params.pages["Actions"].sorted == (ACTIONS_HEADER, *ACTION_PARS)
     made = [name for page in params.pages.values() for name in page.made]

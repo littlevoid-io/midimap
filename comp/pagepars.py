@@ -14,9 +14,11 @@ MAP_PAGE = "Map"
 DEVICE_PAGE = "Device"
 # The par of the LED brightness at position 0 of each kind with an LED on any driver (`Ledminencoder`).
 LED_PARS = {kind: f"Ledmin{kind}" for kind in FLOORS}
-MAP_PARS = ("Root", "Page", "Pages", "Layer", "Unbound", "Preset", "Changemarks", "Builtinpars", "Pollalways",
+MAP_PARS = ("Mapfile", "Root", "Page", "Pages", "Layer", "Unbound", "Preset", "Changemarks", "Builtinpars", "Pollalways",
             "Followclosegaps")
 DEVICE_PARS = ("Profile", "Relativeencoders", *LED_PARS.values())
+# The default map file, relative to the project folder: the working copy of the map, beside the stored states.
+MAP_FILE = "presets/_working.map.tsv"
 # The profile of the default driver.
 PROFILE = f"op.LITTLELIB.fileFolder + '/midi/mapper/profiles/{DEFAULT.profile}'"
 # The items of the menu `Preset`: the live state and the presets in the folder (`Presets.menu`).
@@ -24,9 +26,12 @@ PRESETS = "me.ext.MapperExt.Presets.menu"
 
 
 def buildMap(params: ParamManager) -> None:
-    """Page `Map`: the map, then the preset in use, then what Follow and drops offer, each group under a separator."""
+    """Page `Map`: the map file and the map, then the preset in use, then what Follow and drops offer, each group under
+    a separator."""
     page = params.ensurePage(MAP_PAGE, setToCurrent=False)
     ensure = params.ensureParameter
+    file = ensure(page, "Mapfile", "File", MAP_FILE, label="Map File", help=HELP["Mapfile"])
+    setIfChanged(file, "default", MAP_FILE)
     ensure(page, "Root", "COMP", defaultExpr="parent()", help=HELP["Root"])
     ensure(page, "Page", "Int", 1, min=1, clampMin=True, normMin=1, normMax=8, help=HELP["Page"])
     ensure(page, "Pages", "Int", 1, readOnly=True, help=HELP["Pages"])

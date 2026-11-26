@@ -16,10 +16,13 @@ ACCESS = ("Panelactive", "Panelnetworkaccess")
 
 
 def onPulse(par: Par) -> None:
-    """`Reload` restarts the device. A par of page `Actions` runs its action as a device button does (`Host.act`)."""
+    """`Reload` restarts the device; `Exporttox` writes `midimap.tox`. A par of page `Actions` runs its action as a
+    device button does (`Host.act`)."""
     mapper = requireExtension(par.owner, MapperExt)
     if par.name == "Reload":
         mapper.Load(restart=True)
+    elif par.name == "Exporttox":
+        mapper.Export()
     elif par.name in ACTION_PARS:
         mapper.Host.act(ACTION_PARS[par.name])
 

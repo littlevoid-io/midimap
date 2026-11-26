@@ -4,9 +4,9 @@ Pars and TouchDesigner behavior of `mapper.tox`. Network: [architecture.md](arch
 
 ## Pars
 
-Page order: `Mapper`, `Panel`, `Map`, `Device`, `Actions`, `Controls`.
+Page order: `Mapper`, `Panel`, `Map`, `Device`, `Actions`, `Controls`, `Dev`.
 
-Page `Mapper`: primary setup only, in the sections `Device`, `Map`, `Presets`, `Follow` and `Panel`:
+Page `Mapper`: primary setup only, in the sections `Device`, `Presets`, `Follow` and `Panel`:
 
 | Par | Purpose |
 |---|---|
@@ -16,14 +16,13 @@ Page `Mapper`: primary setup only, in the sections `Device`, `Map`, `Presets`, `
 | `Reload` | Read the tables again and restart the device (under a separator) |
 | `Status` | Device state, or a table error |
 | `Inportused`, `Outportused` | In Port Used, Out Port Used (read-only): the ports open; empty while closed |
-| `Mapfile` | Map table file, default `presets/_working.map.tsv`; relative inside the project folder (forward slashes), else absolute. Empty: the map lives only in `table_map` |
 | `Presetfolder` | Preset folder; relative as `Mapfile`. Empty: the project folder |
 | `Followselection` | Map the current operator of the network editor (the auto group) |
 | `Followedoperator` | The followed operator (read-only) |
 | `Panelactive` | Panel Active: panel on / off (header `Panelhead`) |
 | `Panelopen`, `Panelshowqrcode` | Open Panel in its window where it was ([window](panel.md#window)); Show Panel QR Code of `Panelurl` |
 
-Page `Panel` (no header: the page title names it), the section `Access` (header `Accesshead`), then `Rebuildpanel`:
+Page `Panel` (no header: the page title names it), then the section `Access` (header `Accesshead`):
 
 | Par | Purpose |
 |---|---|
@@ -35,12 +34,12 @@ Page `Panel` (no header: the page title names it), the section `Access` (header 
 | `Panelx`, `Panely` | X, Y: position of the panel window from the bottom left of the primary display (default 410, 240) |
 | `Panelkeyrequired`, `Panelkey` | Key Required (default on); the key, saved with the project |
 | `Panelnetworkaccess`, `Panelurl` | Reach the panel from other machines; its address with key |
-| `Rebuildpanel` | Rebuild Panel (under a separator): `npm run build` in `web`, reload the Web Render TOP |
 
-Page `Map`: the map, then the preset, then what Follow and drops offer, separated:
+Page `Map`: the map file and the map, then the preset, then what Follow and drops offer, separated:
 
 | Par | Purpose |
 |---|---|
+| `Mapfile` | Map table file, default `presets/_working.map.tsv`; relative inside the project folder (forward slashes), else absolute. Empty: the map lives only in `table_map` |
 | `Root` | COMP the target paths are relative to (default: the parent) |
 | `Page`, `Pages` | Current page and page count |
 | `Layer` | Current layer, from 1 (the base) to one past the last, like `Page`; a hold shows another |
@@ -58,6 +57,18 @@ Page `Device`:
 | `Profile` | Profile table, synced with its file; a table on `in_profile` replaces it |
 | `Relativeencoders` | Encoders send ticks instead of positions; counts only on a driver that supports it |
 | `Ledminencoder`, `Ledminbutton` | LED level at position 0 / button off (0..1, default 0.15) |
+
+Page `Dev`: work on the mapper itself; not in the exported tox ([export](export.md#export)):
+
+| Par | Purpose |
+|---|---|
+| `Exporttox` | Export Tox: writes `midimap.tox` to `Exportpath`; logs the file or the failure |
+| `Exportpath` | Export Path (file save): default `<mapper folder>/dist/midimap.tox`, shown relative to the project folder |
+| `Rebuildpanel` | Rebuild Panel (under a separator): `npm run build` in `web`, reload the Web Render TOP |
+
+- `Exportpath` default: expression `EXPORT_PATH` (`comp/devpars.py`); no path is stored.
+- `Build` updates that default only; a value set earlier stays.
+- TouchDesigner offers no file type filter for a custom file par: the picker shows every file.
 
 - Each driver declares `SUPPORT` (`drivers/support.py`): menu label, relative encoders, LED floors, port naming, profile.
 - `LED_PARS`: one `Ledmin<kind>` per kind with a floor on any driver; defaults from its first driver.

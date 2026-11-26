@@ -86,6 +86,10 @@ class Session:
         self._physical.update(moves)
         return moves
 
+    def forget(self) -> None:
+        """The device positions of the encoders are unknown (a start, a relight): the next `syncs` sends them all."""
+        self._physical = {name: at for name, at in self._physical.items() if self._kinds.get(name) in KEPT}
+
     def _results(self, event: Input, read: Read, takeover: bool) -> list[Result]:
         """What every binding of the control does with `event`; `takeover`: a fader away from its value waits. A
         button release acts on the bindings its press reached (`Presses.take`)."""
@@ -113,10 +117,8 @@ class Session:
         layer = heldLayer(binding.target)
         if layer is None:
             return acted(event, binding)
-        if not event.relative and event.value > 0:
-            self.holds.hold(event.control, layer)
-        elif not event.relative:
-            self.holds.release(event.control)
+        if not event.relative:
+            self.holds.press(event.control, layer, event.value > 0)
         return None
 
     def _waiting(self, event: Input, base: float) -> bool:

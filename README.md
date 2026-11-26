@@ -31,7 +31,7 @@ Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curv
 - Spec tables: `uv run --no-project python modules/littlelib/midi/mapper/spec/generate.py` writes `core/spec.py` and the names of `spec/curves.json`.
 - Reload after a Python change: [saving](docs/saving.md#reload-after-a-python-change).
 - Save the toxes: [saving](docs/saving.md#saving-the-toxes).
-- Standalone `midimap.tox` (no littlelib, no files), in the textport: `import littlelib.midi.mapper.export.build as build; build.export(op('/project1/mapper'))` writes `dist/midimap.tox` ([export](docs/export.md)).
+- Standalone `midimap.tox` (no littlelib, no files), pulse `Exporttox` on page `Dev`: writes `dist/midimap.tox` ([export](docs/export.md)).
 
 Page, in `web/`:
 
@@ -49,7 +49,7 @@ Page, in `web/`:
 
 - Dev server page: `http://localhost:5183/panel.html?key=<Panelkey>`.
 - Browser host demo: `http://localhost:5183/demo.html` (fake XL3; `?midi=web` for the device).
-- `Rebuildpanel` (page `Panel` of `mapper`) runs the build and reloads the page (needs Node).
+- `Rebuildpanel` (page `Dev` of `mapper`) runs the build and reloads the page (needs Node).
 - Opening the panel without a built page starts the build and shows a loading page; a failed build shows its output there.
 
 ## Troubleshooting

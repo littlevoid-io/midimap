@@ -11,7 +11,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `rows` | `Row`, `parseMap`, `toCells`, `renamed`, `pinned`, `renumbered`, `withPageMoved`, `withoutPage` |
 | `actions` | `ACTIONS`, `ACTION_PARS`, `HOLDS`, `STEPS`, `SHIFTED`, `isAction`, `presetName`, `layerCell`, `heldLayer`, `actionLabel` |
 | `layers` | `within` (rows of one layer), `joined` (merged back), `layerCount`, `stepped` |
-| `holds` | `Holds`: held holds, the active one, a pick's pause, the layer shown (`shown`) |
+| `holds` | `Holds`: held holds (`press`), the active one, a pick's pause, the layer shown (`shown`) |
 | `events` | `Input`, `Write`, `Action`, `Result`, `State` |
 | `params`, `values` | `Param`, `Binding`; value math |
 | `pages` | `bindings`, `binds` (actions on buttons only), `missing`, `layered`, `composed` (a layer over the base), `shown`, `pageNote`, `shownAfterRemoval` |
@@ -27,7 +27,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `pins` | `pin`, `unpinned`, `consolidated`, `displaced`, `pinnedGroups` |
 | `pinning` | `Pins`: `bindings`, `group`; a refused pin is a plan with a `note` |
 | `joins` | New pars of operators with a group: `grown`; `Joins.check` as a plan |
-| `session` | `Session`: bindings, control positions, states, encoder sync; `input` (device), `drive` (page) |
+| `session` | `Session`: bindings, control positions, states, encoder sync (`syncs`, `forget`); `input` (device), `drive` (page) |
 | `presses` | `Presses`: the bindings each button press reached (`take`) |
 | `drive` | What one binding does with an input: `acted`, `pressed`, `moved`, `written`, soft takeover |
 | `snapshot` | `stateCells`, `snapshot`, `bindingCells`, `bound` |
@@ -55,7 +55,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `sharing` | `Sharing`: another host on the device by identity requests; `SHARED` note of the status |
 | `detection`, `candidates` | `Detection`: the ports of a start, found pairs tried in turn (`TRY`); `pairs`: ranked by `Naming` |
 | `fields` | `FIELDS`, `changed`: a store field the host program set (`Page`, `Layer`, `Preset`, ...) |
-| `feedback` | `Feedback`: states, positions and title sent to the device when changed; `forget` |
+| `feedback` | `Feedback`: states, positions and title sent to the device when changed; `forget`; called while ready only; `placed` |
 | `writes` | `applied`: the write loop of `Host.apply`; `acted`: an action's plan; a layer step has none |
 | `messages` | `receive`: page messages (`ToHost`) applied to the host; `stateOf`, `bindingsOf` |
 | `tells` | `Tells`: `bindings` and `state` to the pages at the end of a frame, when changed; `publish` |
@@ -97,14 +97,15 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `tables` | `cells`, `fill` of a table DAT |
 | `undo` | `UndoStack`: the History port on the undo stack of TouchDesigner |
 | `pars` | Page `Mapper`: sections, enable expressions; page `Actions` with `Actionshead`; `PAGES` order |
+| `devpars` | Page `Dev` (`buildDev`): `Exporttox`, `Exportpath`, `Rebuildpanel`; `DEVELOPMENT`, `EXPORT_PATH`, `exportPath`, `dropDev` |
 | `panelpars` | Section `Panel` of page `Mapper` (`startPanel`), page `Panel`; `MODES` of `Panelmode`, `PANEL_URL` |
-| `pagepars` | Pages `Map` (`buildMap`) and `Device` (`buildDevice`); `LED_PARS` |
+| `pagepars` | Pages `Map` (`buildMap`, with `Mapfile`, `MAP_FILE`) and `Device` (`buildDevice`); `LED_PARS` |
 | `controls` | Page `Controls`: one par per control, `controlPar`, `bindExpression`, `controlLayout`, `bindControls`; `laidOut` skips a rebuild |
 | `files` | `FolderFiles`: the Files port on the preset folder (atomic writes); `presetFolder`, `collapse` |
 
 ## Root of the folder
 
-- `mapper.py`: `MapperExt(Binder)`: `Load`, `Changed`, `Reconnect`, `Relight`, `StartPresets`, `Save`.
+- `mapper.py`: `MapperExt(Binder)`: `Load`, `Changed`, `Reconnect`, `Relight`, `StartPresets`, `Save`, `Export`.
 - `Load`: `Host.load`, then `Host.connect`; an invalid table shows in `Status` (`Connection.note`).
 - `Changed`: a table of `datexec_tables`; `table_map` holding the rows bound loads nothing.
 - An edit writes `table_map` and binds at once: one bind per edit and per recall.
@@ -138,7 +139,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 |---|---|
 | `bundle` | No TouchDesigner: `rename`, `embedded` (DAT texts), `closure` (modules imported), `archive` (the zip); `PRIVATE` |
 | `importer` | Standard library only: `ZipFinder`, `install`, `uninstall`; copied into the tox as a Text DAT |
-| `build` | `export`: the inert copy (`stage`), `save`, `discard` ([export.md](export.md)) |
+| `build` | `export`: the inert copy (`stage`, page `Dev` dropped), `save`, `discard` ([export.md](export.md)) |
 | `defaults`, `library` | Pars put back to their defaults in the saved file; pars that name littlelib on disk |
 
 ## web/ and browser/

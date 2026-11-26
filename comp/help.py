@@ -78,6 +78,10 @@ HELP |= {
     "Panelshowqrcode": "Open a window with the QR code of `URL`, the link and a Copy button. Needs `Network Access` "
                        "on.",
     "Rebuildpanel": "For work on the page: build it again from `web` (needs Node), then reload it.",
+    "Exporttox": "For work on the mapper: write it as one tox without littlelib and without files (`midimap.tox`) to "
+                 "`Export Path`. The mapper itself does not change.",
+    "Exportpath": "File the export writes, relative to the project folder or absolute. Default: "
+                  "`dist/midimap.tox` in the folder of the mapper tox.",
 }
 # Page `Actions`: what a pulse does; a drop of the par on a button of the panel binds its action (`DROP`).
 DROP = " Drop it on a button of the panel to bind the action there."

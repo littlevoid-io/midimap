@@ -1,5 +1,5 @@
 """Export of `midimap.tox` (`docs/export.md`): a copy of the mapper COMP without littlelib and without files. Run in
-TouchDesigner: `export(op('/project1/mapper'))`.
+TouchDesigner: pulse `Exporttox` (`MapperExt.Export`).
 
 The copy is inert: its pars are made neutral (no ports, `Active` and `Panelactive` off, no key) before any of its
 operators exists, and the tables it opens ports or files from are emptied before the operators that read them are
@@ -10,6 +10,7 @@ from pathlib import Path
 
 import littlelib.midi.mapper.export.importer as importer
 import littlelib.td as td
+from littlelib.midi.mapper.comp.devpars import dropDev
 from littlelib.midi.mapper.comp.ports import Ports
 from littlelib.midi.mapper.export.bundle import (
     IMPORTER,
@@ -24,7 +25,6 @@ from littlelib.midi.mapper.export.library import clear, expressions
 from littlelib.utils.params.params import requirePar, setIfChanged
 
 LIBRARY = Path(__file__).resolve().parents[3]
-OUTPUT = Path(__file__).resolve().parents[1] / "dist" / "midimap.tox"
 # The temporary COMP beside the source that holds the copy; `Root` of the copy points at it, so nothing binds.
 STAGE = "midimap_export"
 NAME = "midimap"
@@ -36,15 +36,13 @@ NEUTRAL = {"Active": False, "Panelactive": False, "Driver": "generic", "Inport":
 # file of the project that loads it, no key (the first start makes one, `ensureKey`). Each must differ from its
 # default in the copy (`unset`).
 DEFAULTS = ("Active", "Driver", "Panelactive", "Mapfile", "Panelkey")
-# Pars for work on the mapper itself, not usable in the tox: removed from the copy.
-DEVELOPMENT = ("Rebuildpanel",)
 # Tables copied and emptied before the operators that read them: ports, map rows, state of this project.
 TABLES = ("table_device", "table_map", "table_state", "table_bindings")
 # Set last: the extension starts with the copy complete and neutral.
 EXTENSION_PARS = ("ext0object", "ext0name", "ext0promote")
 
 
-def export(source: COMP, path: Path = OUTPUT) -> Path:
+def export(source: COMP, path: Path) -> Path:
     """Writes `midimap.tox` from `source` to `path`; the copy is destroyed afterwards."""
     copy = stage(source)
     try:
@@ -75,14 +73,13 @@ def stage(source: COMP) -> COMP:
 def neutralize(copy: COMP, source: COMP) -> None:
     """The custom pars of `source` on `copy`, at their defaults, unbound, then `NEUTRAL`; the parent shortcut, so
     `parent.Mapper` of the copied operators names the copy from their first cook (`webserver`, `webrender`), and the
-    operator viewer (the panel). `copy` has no operators yet."""
+    operator viewer (the panel). Page `Dev` is removed (`dropDev`). `copy` has no operators yet."""
     for name in ("parentshortcut", "opviewer"):
         requirePar(copy, name).val = requirePar(source, name).val
     copy.viewer = True
     copy.copyParameters(source, custom=True, builtin=False)
     copy.resetPars(includeBuiltin=False)
-    for name in DEVELOPMENT:
-        requirePar(copy, name).destroy()
+    dropDev(copy)
     for name, value in NEUTRAL.items():
         par = requirePar(copy, name)
         setIfChanged(par, "mode", td.ParMode.CONSTANT)

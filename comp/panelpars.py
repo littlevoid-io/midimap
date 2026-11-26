@@ -17,10 +17,10 @@ PANEL_PAGE = "Panel"
 # The pars of the section `Panel` of page `Mapper`.
 START_PARS = ("Panelactive", "Panelopen", "Panelshowqrcode")
 # The pars of page `Panel` in order: the panel, the place of its window, the section `Access` (key and network) under
-# its header, the rebuild.
+# its header. The rebuild of the page is on page `Dev` (`devpars.py`).
 ACCESS_PARS = ("Panelkeyrequired", "Panelkey", "Panelnetworkaccess", "Panelurl")
 PANEL_PARS = ("Panelmode", "Paneldriveinedit", "Panelhardwarepositions", "Panelport", "Panelwidth", "Panelheight",
-              "Panelx", "Panely", "Accesshead", *ACCESS_PARS, "Rebuildpanel")
+              "Panelx", "Panely", "Accesshead", *ACCESS_PARS)
 # The place of the panel window, in panel units from the bottom left of the primary display: size, least size, position
 # (a 1100 x 600 window about centered on a 1920 x 1080 display).
 OPEN_SIZE = (1100, 600)
@@ -55,8 +55,8 @@ def startPanel(page: Page, ensure: Ensure) -> None:
 
 
 def buildPanel(params: ParamManager) -> None:
-    """Page `Panel`: the mode and port, the place of the window, the section `Access`, then the rebuild. The page title names
-    the panel: no header."""
+    """Page `Panel`: the mode and port, the place of the window, then the section `Access`. The page title names the
+    panel: no header."""
     page = params.ensurePage(PANEL_PAGE, setToCurrent=False)
     ensure = params.ensureParameter
     ensure(page, "Panelmode", "Menu", MODES[0], label="Mode", menuNames=list(MODES),
@@ -68,7 +68,6 @@ def buildPanel(params: ParamManager) -> None:
            help=HELP["Panelport"])
     _place(page, ensure)
     _access(page, ensure)
-    ensure(page, "Rebuildpanel", "Pulse", label="Rebuild Panel", startSection=True, help=HELP["Rebuildpanel"])
     sortPage(page, *PANEL_PARS)
 
 

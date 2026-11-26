@@ -7,6 +7,9 @@ Value math, device start and drivers. Driver table: [formats.md](formats.md#driv
 - The parameter owns the value; `Session` reads it and keeps control positions only.
 - Encoder, absolute: position -> curve -> `min`..`max`.
 - After an edit elsewhere or a page change, `syncs` returns positions to send.
+- `syncs` runs only while the device is ready: what it returns counts as sent.
+- Each rebind (start, answer, reconnect) and `relight` sends every encoder position again (`Session.forget`).
+- `physical` of an encoder is empty from a rebind until the device is ready.
 - Encoder, relative: ticks x 1/127 from the parameter's position.
 - Fader: ignored until within 0.03 of the parameter's position, or crossing it.
 - `physical`: where each control is at the device; unknown until it sent a position.

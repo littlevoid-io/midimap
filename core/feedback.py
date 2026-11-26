@@ -2,7 +2,6 @@
 as messages of its driver, each only when it changed."""
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -12,13 +11,18 @@ if TYPE_CHECKING:
     from littlelib.midi.mapper.core.profile import Control
 
 
-class Feedback:
-    """`show` sends what changed while the device is `ready` (`Connection.ready`); `forget` makes the next one send
-    everything again."""
+def placed(states: list[State], moves: list[tuple[str, float]]) -> list[State]:
+    """`states` with the encoder positions `moves` sent (`Session.syncs`) as their `physical`: the device is there."""
+    at = dict(moves)
+    return [state._replace(physical=at[state.control]) if state.control in at else state for state in states]
 
-    def __init__(self, device: Device, ready: Callable[[], bool]):
+
+class Feedback:
+    """`show` sends what changed; the host calls it only while the device is `ready` (`Live._show`). `forget` makes the
+    next one send everything again."""
+
+    def __init__(self, device: Device):
         self._device = device
-        self._ready = ready
         # What the device shows: the states and title lines sent; None: unknown.
         self._sent: dict[str, State] = {}
         self._title: Lines | None = None
@@ -31,8 +35,6 @@ class Feedback:
         """Sends what changed since the last call: the states, the `title` lines of the resting display (a driver
         without a display sends none), and the encoder `positions` (control, position)."""
         device = self._device
-        if not self._ready():
-            return
         driver = device.current()
         messages = driver.feedback(controls, self._sent, states, device.floors())
         byName = {control.name: control for control in controls}

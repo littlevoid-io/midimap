@@ -18,6 +18,13 @@ class Holds:
         self._held[control] = layer
         self._paused = False
 
+    def press(self, control: str, layer: int, down: bool) -> None:
+        """A press of `control` (`down`) holds `layer`; its release ends the hold."""
+        if down:
+            self.hold(control, layer)
+        else:
+            self.release(control)
+
     def release(self, control: str) -> None:
         """Ends the hold of `control`; the hold pressed last that is still held shows its layer again."""
         self._held.pop(control, None)

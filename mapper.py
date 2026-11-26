@@ -3,11 +3,13 @@ from __future__ import annotations
 import littlelib.td as td
 from littlelib.midi.mapper.comp.binder import Binder
 from littlelib.midi.mapper.comp.controls import buildControls
+from littlelib.midi.mapper.comp.devpars import exportPath
 from littlelib.midi.mapper.comp.files import collapse
 from littlelib.midi.mapper.comp.panelpars import ensureKey
 from littlelib.midi.mapper.comp.pars import buildPages
 from littlelib.midi.mapper.comp.tables import cells
 from littlelib.midi.mapper.core.profile import bindable, parseProfile
+from littlelib.midi.mapper.export.build import export
 
 # The table of `datexec_tables` that an edit writes and binds at once.
 MAP_TABLE = "table_map"
@@ -15,8 +17,8 @@ MAP_TABLE = "table_map"
 
 class MapperExt(Binder):
     """MIDI controller mapped to parameters (`docs/code.md`). `Load` reads the profile, driver and map tables and
-    starts the device or binds (`Host.connect`); `Reconnect` and `Relight` run the device. The host, its parts,
-    `Bind`, `Drive`, `Receive`, `Poll` and `Flush`: `comp/binder.py`."""
+    starts the device or binds (`Host.connect`); `Reconnect` and `Relight` run the device; `Export` writes
+    `midimap.tox`. The host, its parts, `Bind`, `Drive`, `Receive`, `Poll` and `Flush`: `comp/binder.py`."""
 
     def onInitTD(self) -> None:
         collapse(self.ownerComp.par.Mapfile)
@@ -75,3 +77,12 @@ class MapperExt(Binder):
     def Relight(self) -> None:
         """Sends every LED, display text and position again (an `Ledmin<kind>` par changed; `Host.relight`)."""
         self.Host.relight()
+
+    def Export(self) -> None:
+        """`Exporttox`: writes `midimap.tox` to `Exportpath` (`export/build.py`); logs the file or the failure."""
+        try:
+            path = export(self.ownerComp, exportPath(self.ownerComp))
+        except (OSError, RuntimeError, ValueError) as error:
+            self._logger.error("The export of midimap.tox failed: %s", error)
+            return
+        self._logger.info("midimap.tox written to %s", path)

@@ -1,9 +1,10 @@
 """Custom pars of the `mapper` COMP: page `Mapper` in sections (the primary setup), then pages `Panel`
-(`panelpars.py`), `Map` and `Device` (`pagepars.py`), `Actions` and `Controls` (`controls.py`)."""
+(`panelpars.py`), `Map` and `Device` (`pagepars.py`), `Actions`, `Controls` (`controls.py`) and `Dev` (`devpars.py`)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from littlelib.midi.mapper.comp.devpars import DEV_PAGE, buildDev
 from littlelib.midi.mapper.comp.help import HELP
 from littlelib.midi.mapper.comp.pagepars import (
     DEVICE_PAGE,
@@ -40,7 +41,6 @@ USED = {"Inportused": "In Port Used", "Outportused": "Out Port Used"}
 # Header par of each section of the `Mapper` page: its label and its pars, in order.
 SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Devicehead": ("Device", ("Active", "Driver", "Inport", "Outport", "Reload", "Status", *USED)),
-    "Maphead": ("Map", ("Mapfile",)),
     "Presetshead": ("Presets", ("Presetfolder",)),
     "Followhead": ("Follow", ("Followselection", "Followedoperator")),
     "Panelhead": ("Panel", START_PARS),
@@ -50,7 +50,7 @@ SETUP_PARS = tuple(name for header, (_, names) in SECTIONS.items() for name in (
 ACTIONS_PAGE = "Actions"
 ACTIONS_HEADER = "Actionshead"
 CONTROLS_PAGE = "Controls"
-PAGES = (MAPPER_PAGE, PANEL_PAGE, MAP_PAGE, DEVICE_PAGE, ACTIONS_PAGE, CONTROLS_PAGE)
+PAGES = (MAPPER_PAGE, PANEL_PAGE, MAP_PAGE, DEVICE_PAGE, ACTIONS_PAGE, CONTROLS_PAGE, DEV_PAGE)
 # Pars that are greyed out while their expression is false: they do nothing then.
 # A table on `in_profile` or `in_driver` takes the place of `Profile` or of `Driver` and its settings.
 BUILTIN_DRIVER = "me.op('in_driver').numRows == 0"
@@ -72,14 +72,13 @@ ENABLED = {
 }
 # The default preset folder, relative to the project folder; empty: the project folder.
 PRESET_FOLDER = "presets"
-# The default map file, relative to the project folder: the working copy of the map, beside the stored states.
-MAP_FILE = "presets/_working.map.tsv"
 # The menus of `Inport` and `Outport`: the MIDI ports TouchDesigner sees, read each time a menu opens.
 PORTS = {"Inport": "tdu.ParMenu(sysinfo.MIDIInputs)", "Outport": "tdu.ParMenu(sysinfo.MIDIOutputs)"}
 
 
 def buildPages(params: ParamManager) -> Page:
-    """Pages `Mapper`, `Panel`, `Map`, `Device`, `Actions`, then `Controls` (`controls.py`); returns `Mapper`."""
+    """Pages `Mapper`, `Panel`, `Map`, `Device`, `Actions` and `Dev`, sorted in the order of `PAGES` with `Controls`
+    (`controls.py`); returns `Mapper`."""
     page = params.ensurePage(MAPPER_PAGE, setToCurrent=False)
     ensure = params.ensureParameter
     for index, (header, (label, _)) in enumerate(SECTIONS.items()):
@@ -91,6 +90,7 @@ def buildPages(params: ParamManager) -> Page:
     buildMap(params)
     buildDevice(params)
     _actions(params)
+    buildDev(params)
     for name, expression in ENABLED.items():
         setIfChanged(requirePar(params.ownerComp, name), "enableExpr", expression)
     sortMapperPages(params.ownerComp)
@@ -116,7 +116,7 @@ def _actions(params: ParamManager) -> None:
 
 
 def _setup(page: Page, ensure: Ensure) -> None:
-    """The sections `Device`, `Map`, `Presets` and `Follow` of page `Mapper`."""
+    """The sections `Device`, `Presets` and `Follow` of page `Mapper`."""
     ensure(page, "Active", "Toggle", True, help=HELP["Active"])
     ensure(page, "Driver", "Menu", next(iter(SUPPORTS)), menuNames=list(SUPPORTS),
            menuLabels=[support.label for support in SUPPORTS.values()], help=HELP["Driver"])
@@ -127,8 +127,6 @@ def _setup(page: Page, ensure: Ensure) -> None:
     ensure(page, "Status", "String", "", readOnly=True, help=HELP["Status"])
     for name, label in USED.items():
         ensure(page, name, "String", "", readOnly=True, label=label, help=HELP[name])
-    file = ensure(page, "Mapfile", "File", MAP_FILE, label="Map File", help=HELP["Mapfile"])
-    setIfChanged(file, "default", MAP_FILE)
     folder = ensure(page, "Presetfolder", "Folder", PRESET_FOLDER, label="Preset Folder", help=HELP["Presetfolder"])
     setIfChanged(folder, "default", PRESET_FOLDER)
     ensure(page, "Followselection", "Toggle", False, label="Follow Selection", help=HELP["Followselection"])

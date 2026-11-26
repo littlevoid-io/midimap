@@ -6,12 +6,13 @@ from typing import TYPE_CHECKING
 
 from littlelib.midi.mapper.core.connection import Connection
 from littlelib.midi.mapper.core.display import titleLines
-from littlelib.midi.mapper.core.feedback import Feedback
+from littlelib.midi.mapper.core.feedback import Feedback, placed
 from littlelib.midi.mapper.core.mapping import Mapping
 from littlelib.midi.mapper.core.session import Session
 from littlelib.midi.mapper.core.snapshot import bindingCells
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.events import State
     from littlelib.midi.mapper.core.ports import Ports
     from littlelib.midi.mapper.core.presetplans import Presets
     from littlelib.midi.mapper.core.profile import Control
@@ -41,7 +42,7 @@ class Live:
         self.cells: list[list[str]] = []
         self.table: list[list[str]] = []
         self.connection = Connection(ports.device, ports.store, self.sendState)
-        self.feedback = Feedback(ports.device, lambda: self.connection.ready)
+        self.feedback = Feedback(ports.device)
 
     def bind(self) -> None:
         """Makes the page of `Page` live on the layer shown: session bindings, the surface, then a flush."""
@@ -63,8 +64,9 @@ class Live:
         self._show()
 
     def forget(self) -> None:
-        """The next flush sends every state and the title to the device again."""
+        """The next flush the device takes sends every state, the title and the encoder positions again."""
         self.feedback.forget()
+        self.session.forget()
 
     def relight(self) -> None:
         """Sends every state, display text and position again: the LED floors of the device changed."""
@@ -80,13 +82,23 @@ class Live:
 
     def _show(self) -> None:
         states = self.presets.marks.lit(self.session.states(self.read))
+        syncs = self._syncs(states)
+        states = placed(states, syncs)
         self.cells = self.presets.marks.cells(self.profile, states)
         self.ports.surface.shown(self.cells)
         self.tells.ask()
+        if not self.connection.ready:
+            return
         # The page of the lens is `Page` as the last bind limited it: a flush without a bind keeps it.
         title = titleLines(self.presets.current, self.map.all, self.map.followed.groups(), *self._lens)
-        syncs = [] if self.ports.device.relative() else self.session.syncs(states)
         self.feedback.show(self.controls, states, syncs, title)
+
+    def _syncs(self, states: list[State]) -> list[tuple[str, float]]:
+        """The encoder positions to send. None while the device is not ready: they would count as sent
+        (`Session.syncs`); none for relative encoders."""
+        if not self.connection.ready or self.ports.device.relative():
+            return []
+        return self.session.syncs(states)
 
     def _send(self) -> None:
         """Sends the state while the preset fields are unsent (`Library.unsent`): a preset action, `differs`."""

@@ -75,6 +75,8 @@
   --color-hair-2: rgb(255 255 255 / 0.11);
   --color-glass: rgb(26 31 42 / 0.74);
   --color-online: #00fa7d;
+  /* The status dot while the device connects. */
+  --color-busy: #4aa8ff;
   /* What differs from the usual: a curve that is not linear, a value or preset that differs from the preset. */
   --color-accent: #ffb547;
   /* An edit that is refused: its note in the footer. */
