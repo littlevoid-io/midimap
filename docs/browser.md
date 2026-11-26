@@ -100,14 +100,31 @@ interface Adapter {
 - `mapper.add(adapter)` returns its removal; two params with one `id` throw.
 - `ObjectAdapter` (`objects.ts`): a plain object, for demos and tests.
 - `dialkitAdapter(panel)`, `lilGuiAdapter(gui, name?)`: `web/src/adapters/`; owners by folder titles or keys.
-- Assigning: Alt-drag a row of an adapter onto the panel; Follow on `active()`; `mapper.bind(targets, control)`.
-- A press or focus in a folder makes it the active owner.
+- Assigning: drag a row or folder of an adapter onto the panel; Follow on `active()`; `mapper.bind(targets, control)`.
+- A press or focus in a folder makes it the active owner; so does a press on its handle.
+
+## Adapter drags
+
+- Hover a param row or folder header: a grip handle shows at its left edge.
+- Handle: one `<midimap-grip>` per adapter in `<body>`, placed over the row; never inside the library's rows.
+- Handle styles live in its shadow root.
+- On the handle: `grab` cursor, outline around the row, or the folder header and its open body.
+- A press on the handle starts the HTML drag (`startDrag`); the library never sees it.
+- Alt held: the same outline and `grab` cursor over the whole row or folder; a press anywhere on it drags.
+- Outline: attribute `data-midimap-drag` on the library element; a sheet adopted by the document styles it.
+- Ghost: the outlined element (`setDragImage`), held at the grab point; the outline stays until the drag ends.
+- A folder carries the targets Follow maps for its owner: its own params in panel order, not those of inner folders.
+- A folder without params of its own shows no handle.
+- The host binds several targets from the control hit on, to the controls of its kind (`Edits.place`).
+- Several targets bind as single rows: no group, unlike an operator drop in TouchDesigner.
+- A handle press that leaves the handle before the drag starts keeps it shown: Chrome starts no drag from a hidden source.
 - Drop zone: the element of `mountPanel` (`WorkerTransport.mount`, `zone.ts`); no app code.
 - Own rows: `startDrag(event, targets)`, `endDrag()`; own drop zones: `mapper.drag`, `point`, `drop` at (u, v).
 
 ## Demo and tests
 
 - `npm run dev` in `web/`, then `http://localhost:5183/demo.html`: panel, plain-object targets, a little-dialkit panel, a lil-gui GUI, fake XL3.
+- Targets list: rows and folder titles drag whole, with the outline and ghost of `marks.ts`.
 - `?midi=web`: Web MIDI and the real device. Store key `midimap-demo`; `Clear storage and reload` empties it.
 - Demo tabs share one fake XL3 (`FakeXl3.share`, a `BroadcastChannel`): each gets every identity answer.
 - So a second demo tab shows the note of another host in both ([device](device.md#another-host)).
@@ -126,7 +143,7 @@ interface Adapter {
 |---|---|
 | `browser/` | `Bridge` (`bridge.py`), `HANDLERS` (`inputs.py`), `BrowserDevice`, `BrowserTargets`, `BrowserSurface`, `Mirror` |
 | `web/src/host/` | `createMapper` (`mapper.ts`), `Client`, `WorkerTransport` (`link.ts`), `DropZone` (`zone.ts`), `drags.ts`, `Midi`, store, `Targets`, `Adapter`, `ObjectAdapter`, messages |
-| `web/src/adapters/` | `dialkitAdapter`, `lilGuiAdapter`, `RowListener` (`rows.ts`: Alt-drag, active folder), `Tracker` |
+| `web/src/adapters/` | `dialkitAdapter`, `lilGuiAdapter`, `RowListener` (`rows.ts`: drag starts, active folder, `folderTargets`), `Hover`, `Grip`, `Marks`, `ghost`, `Tracker` |
 | `web/src/host/worker/` | `worker.ts`, `Server` (`serve.ts`), `Runtime` (`runtime.ts`), `bridgeOf` (`python.ts`) |
 | `web/build/sources.ts` | Files of `mapper.zip` (`core`, `drivers`, `browser`, littlelib modules they import, `profiles/lcxl3.tsv`); `archive()` |
 | `web/build/runtime.ts` | `runtimePlugin`: serves `midimap/` in dev, emits it on build; `pyodideFiles` |

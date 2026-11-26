@@ -23,7 +23,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 | Command | Output |
 |---|---|
 | `npm run library` | `src/protocol.ts`, then both steps below, into `web/dist/` (not in git) |
-| `vite build --config vite.library.ts` | Browser entries as ES modules; shared chunks `drags.js`, `tracker.js` |
+| `vite build --config vite.library.ts` | Browser entries as ES modules; shared chunks `adapter.js` (drag state), `tracker.js` (adapter code) |
 | `rolldown -c rolldown.config.ts` | `runtime/worker.js`, `runtime/mapper.zip`, `vite.js`, every `.d.ts` |
 | `npm pack` | Runs `library` (`prepack`), writes `littlevoid-midimap-0.1.0.tgz` |
 
@@ -39,6 +39,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 | Vue, Reka UI, VueUse | Bundled into `index.js` | The panel is its own app in a shadow root; the app needs no Vue |
 | Panel CSS, Tailwind | Bundled as strings, adopted by the shadow root | The app needs no Tailwind or CSS import |
 | Fonts (IBM Plex, Material Symbols cut) | Data URLs in `index.js` | No font files to serve, no network |
+| Adapter drag styles | Strings in `tracker.js`: handle in its shadow root, outline sheet adopted by the document | No CSS import; selectors only `[data-midimap-drag]` |
 | `zustand` | Dependency, external | `Mapper.store` and `storage` use its types |
 | `pyodide` | Dependency, never bundled | The plugin serves its files; one version for module and runtime |
 | `lil-gui`, `dialkit`, `@littlevoid/little-dialkit` | Optional peers, external | Adapters use the app's classes (`instanceof`) |

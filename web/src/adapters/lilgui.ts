@@ -6,7 +6,7 @@
 import { GUI } from 'lil-gui'
 import type { Adapter, Change, Param } from '../host/adapter.ts'
 import { controllersOf, entryOf, foldersOf, numberOf, titleOf, write, type Entry } from './lilgui/controllers.ts'
-import { RowListener, type Row } from './rows.ts'
+import { folderTargets, RowListener, type Row } from './rows.ts'
 import { Tracker } from './tracker.ts'
 
 class LilGuiAdapter implements Adapter {
@@ -42,10 +42,15 @@ class LilGuiAdapter implements Adapter {
   }
 
   open(owner: string): void {
-    const folder = [this.gui, ...this.gui.foldersRecursive()].find((gui) => this.ownerOf(gui) === owner)
+    const folder = this.guis().find((gui) => this.ownerOf(gui) === owner)
     if (!folder) throw new Error(`${this.name} has no folder ${owner}`)
     for (const gui of [this.gui, ...foldersOf(folder)]) gui.open()
     folder.domElement.scrollIntoView({ block: 'nearest' })
+  }
+
+  // The GUI and its folders.
+  private guis(): GUI[] {
+    return [this.gui, ...this.gui.foldersRecursive()]
   }
 
   private ownerOf(gui: GUI): string {
@@ -78,15 +83,23 @@ class LilGuiAdapter implements Adapter {
   }
 
   private row(element: Element): Row | null {
+    const title = element.closest<HTMLElement>('.lil-title')
+    if (title) return this.folder(title)
     const row = element.closest<HTMLElement>('.lil-controller')
     const found = this.entries().find((entry) => entry.controller.domElement === row)
-    return row && found ? { element: row, targets: [found.param.id] } : null
+    return row && found ? { element: row, bar: row, targets: [found.param.id] } : null
+  }
+
+  private folder(title: HTMLElement): Row | null {
+    const gui = this.guis().find((candidate) => candidate.$title === title)
+    const targets = gui ? folderTargets(this.params(), this.ownerOf(gui)) : []
+    return gui && targets.length > 0 ? { element: gui.domElement, bar: title, targets } : null
   }
 
   // The innermost folder at `element`: a controller is in its folder, a title in its own.
   private owner(element: Element): string | null {
     const folder = element.closest('.lil-gui')
-    const gui = [this.gui, ...this.gui.foldersRecursive()].find((candidate) => candidate.domElement === folder)
+    const gui = this.guis().find((candidate) => candidate.domElement === folder)
     return gui ? this.ownerOf(gui) : null
   }
 }

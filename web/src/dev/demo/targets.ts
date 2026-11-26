@@ -1,6 +1,10 @@
-// The targets of the demo: a plain-object adapter with three folders, listed with a slider per param. A row drags onto
-// the panel (`host/zone.ts`); a click on a folder makes it the active one, which Follow maps.
-import { endDrag, startDrag } from '../../host/drags.ts'
+// The targets of the demo: a plain-object adapter with three folders, listed with a slider per param: rows of the app
+// itself, without a panel library. A row drags its target onto the panel (`host/zone.ts`), a folder title the targets
+// of its folder; what a drag would carry is outlined under the cursor and follows it. A click on a folder title makes
+// it the active one, which Follow maps.
+import { folderTargets } from '../../adapters/rows.ts'
+import { ghost, Marks } from '../../adapters/marks.ts'
+import { draggedTargets, endDrag, startDrag } from '../../host/drags.ts'
 import type { Field } from '../../host/objects.ts'
 import { ObjectAdapter } from '../../host/objects.ts'
 
@@ -14,6 +18,26 @@ export const synth = new ObjectAdapter('synth', {
   'fx/mix': { style: 'float', value: 0.3 },
   'fx/trigger': { style: 'pulse', value: 0 },
 })
+
+const marks = new Marks()
+
+// `handle` drags `targets`; `carried` is outlined while the cursor is on `handle` and in its drag.
+function draggable(handle: HTMLElement, carried: HTMLElement, targets: string[]): void {
+  handle.draggable = true
+  handle.addEventListener('pointerenter', () => marks.set(carried))
+  handle.addEventListener('pointerleave', () => {
+    if (!draggedTargets()) marks.set(null)
+  })
+  handle.addEventListener('dragstart', (event) => {
+    startDrag(event, targets)
+    marks.set(carried)
+    ghost(event, carried)
+  })
+  handle.addEventListener('dragend', () => {
+    endDrag()
+    marks.set(null)
+  })
+}
 
 function text(field: Field): string {
   if (field.style === 'menu') return field.options?.[field.value] ?? ''
@@ -32,22 +56,26 @@ function slider(path: string, field: Field): HTMLInputElement {
 function row(path: string, field: Field): HTMLElement {
   const element = document.createElement('div')
   element.className = 'row'
-  element.draggable = true
+  element.dataset.path = path
   const label = document.createElement('span')
   label.textContent = path.split('/').pop() ?? path
   const value = document.createElement('span')
   element.append(label, slider(path, field), value)
-  element.addEventListener('dragstart', (event) => startDrag(event, [synth.target(path)]))
-  element.addEventListener('dragend', endDrag)
+  draggable(element, element, [synth.target(path)])
   return element
 }
 
+// A folder: its title, then its rows.
 function folder(name: string): HTMLElement {
+  const owner = `synth/${name}`
   const element = document.createElement('div')
-  element.className = 'folder'
-  element.dataset.owner = `synth/${name}`
-  element.textContent = `${name} (synth/${name})`
-  element.addEventListener('click', () => synth.activate(name))
+  const title = document.createElement('div')
+  title.className = 'folder'
+  title.dataset.owner = owner
+  title.textContent = `${name} (${owner})`
+  title.addEventListener('click', () => synth.activate(name))
+  draggable(title, element, folderTargets(synth.params(), owner))
+  element.append(title)
   return element
 }
 
@@ -64,14 +92,11 @@ function refresh(list: HTMLElement): void {
 }
 
 export function listTargets(list: HTMLElement): void {
-  let last = ''
+  const folders = new Map<string, HTMLElement>()
   for (const [path, field] of Object.entries(synth.fields)) {
     const name = path.split('/')[0] ?? ''
-    if (name !== last) list.append(folder(name))
-    last = name
-    const element = row(path, field)
-    element.dataset.path = path
-    list.append(element)
+    if (!folders.has(name)) folders.set(name, list.appendChild(folder(name)))
+    folders.get(name)?.append(row(path, field))
   }
   synth.watch(() => refresh(list))
   refresh(list)

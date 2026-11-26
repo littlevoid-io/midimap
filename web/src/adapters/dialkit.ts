@@ -6,8 +6,8 @@ import type { Panel } from '@littlevoid/little-dialkit'
 import { DialStore, type ControlMeta, type DialConfig, type DialKitController } from 'dialkit/vanilla'
 import type { Adapter, Change, Param } from '../host/adapter.ts'
 import { entriesOf, isCurve, keyOf, numberOf, targetOf, valueOf, type Entry } from './dialkit/controls.ts'
-import { controlsAt, openFolders, rootOf } from './dialkit/dom.ts'
-import { RowListener, type Row } from './rows.ts'
+import { controlsAt, headerAt, openFolders, rootOf } from './dialkit/dom.ts'
+import { folderTargets, RowListener, type Row } from './rows.ts'
 import { Tracker } from './tracker.ts'
 
 class DialKitAdapter implements Adapter {
@@ -77,11 +77,19 @@ class DialKitAdapter implements Adapter {
   }
 
   private row(element: Element): Row | null {
+    const header = headerAt(element)
+    if (header) return this.folder(header.folder, header.bar)
     const control = this.controlsAt(element)?.at(-1)
     const row = element.closest<HTMLElement>('.little-row')
     if (!control || !row || (control.type === 'folder' && !isCurve(control))) return null
     const target = targetOf(this.kit.id, control.path)
-    return this.params().some((param) => param.id === target) ? { element: row, targets: [target] } : null
+    return this.params().some((param) => param.id === target) ? { element: row, bar: row, targets: [target] } : null
+  }
+
+  private folder(element: HTMLElement, bar: HTMLElement): Row | null {
+    const owner = this.owner(bar)
+    const targets = owner === null ? [] : folderTargets(this.params(), owner)
+    return targets.length > 0 ? { element, bar, targets } : null
   }
 
   // The innermost folder at `element`: a row is in its folder, a folder header in that folder.

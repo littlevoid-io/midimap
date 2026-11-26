@@ -92,6 +92,24 @@ test('an Alt press or click does not reach the controller', () => {
   expect(object.on).toBe(true)
 })
 
+test('a folder title drags the own targets of its folder from its handle; Alt does not toggle it', () => {
+  const { adapter, gui, tone } = create()
+  const stop = adapter.watch(() => {})
+  tone.$title.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }))
+  const handle = [...document.querySelectorAll<HTMLElement>('midimap-grip')].at(-1) as HTMLElement
+  handle.dispatchEvent(new PointerEvent('pointerenter'))
+  handle.dispatchEvent(new DragEvent('dragstart', { bubbles: true }))
+  expect([draggedTargets(), tone.domElement.getAttribute('data-midimap-drag')]).toEqual([['synth/Tone:steps'], 'line'])
+  handle.dispatchEvent(new DragEvent('dragend', { bubbles: true }))
+  gui.$title.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, altKey: true }))
+  gui.$title.dispatchEvent(new MouseEvent('click', { bubbles: true, altKey: true }))
+  gui.domElement.dispatchEvent(new DragEvent('dragstart', { bubbles: true }))
+  expect(draggedTargets()).toEqual(['synth:gain', 'synth:shape', 'synth:fire'])
+  expect(gui.$title.getAttribute('aria-expanded')).toBe('true')
+  gui.domElement.dispatchEvent(new DragEvent('dragend', { bubbles: true }))
+  stop()
+})
+
 test('open shows a closed folder and its parents', () => {
   const { adapter, tone } = create()
   tone.close()

@@ -1,6 +1,6 @@
 // The symbols of the page itself (buttons, marks, badges): glyphs of the Material Symbols font (Rounded) by code
 // point, like the printed icons of `icons.ts`. `GLYPHS`: every character the build keeps in the font (`symbols.ts`).
-import { ICONS } from './icons'
+import { ICONS } from './icons.ts'
 
 export const SYMBOLS = {
   add: 0xe145,

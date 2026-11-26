@@ -35,7 +35,7 @@ gui.add(params, 'mode', ['orbit', 'fly'])
 const mapper = createMapper() // asks for Web MIDI with SysEx
 mapper.add(lilGuiAdapter(gui))
 mountPanel(document.getElementById('panel')!, mapper.transport)
-mapper.bind(['camera:speed'], 'k1') // or Alt-drag a row of the GUI onto the panel
+mapper.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto the panel: its handle, or Alt
 ```
 
 ## Entries
@@ -62,4 +62,5 @@ mapper.bind(['camera:speed'], 'k1') // or Alt-drag a row of the GUI onto the pan
 - A secure context (`https:` or `localhost`) and the Web MIDI permission with SysEx.
 - One panel per page: a second `mountPanel` throws.
 - The panel renders in a shadow root; no Vue or Tailwind setup in the app.
+- A watched adapter adds `<midimap-grip>` (drag handle) to `<body>` and a document sheet for `[data-midimap-drag]`.
 - The store keeps the map and presets in `localStorage` (key `midimap`; option `storage`).

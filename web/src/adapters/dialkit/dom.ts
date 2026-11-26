@@ -33,6 +33,13 @@ function indicesAt(root: Element, element: Element): number[] | null {
   return item && root.contains(item) ? indices : null
 }
 
+// The folder whose title bar holds `element` (the root folder too), and that bar; null elsewhere.
+export function headerAt(element: Element): { folder: HTMLElement; bar: HTMLElement } | null {
+  const bar = element.closest<HTMLElement>('.dialkit-folder-header-top')
+  const folder = bar?.parentElement?.parentElement
+  return bar && folder?.matches('.dialkit-folder') ? { folder: folder as HTMLElement, bar } : null
+}
+
 // The controls from the root down to the one at `element` (empty: the root folder itself); null outside the panel.
 export function controlsAt(root: Element, controls: ControlMeta[], element: Element): ControlMeta[] | null {
   const indices = indicesAt(root, element)

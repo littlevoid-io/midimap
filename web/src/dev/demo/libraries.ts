@@ -1,5 +1,6 @@
 // The panel libraries of the demo, beside the plain-object targets: a little-dialkit panel (`scene`) and a lil-gui GUI
-// (`camera`) with their adapters. Alt-drag a row onto the mapper panel; a press in a folder makes it the active owner.
+// (`camera`) with their adapters. Drag a row or a folder onto the mapper panel by its handle or with Alt held; a press
+// in a folder makes it the active owner.
 import 'dialkit/vanilla/styles.css'
 import '@littlevoid/little-dialkit/styles.css'
 import { curve, Panel } from '@littlevoid/little-dialkit'
