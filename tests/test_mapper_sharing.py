@@ -118,3 +118,10 @@ def test_a_sign_received_at_the_start_is_a_leftover(desk: Desk) -> None:
 
 def test_a_generic_driver_does_not_ask() -> None:
     assert Generic(Settings()).IDENTIFY is False
+
+
+def test_an_ended_host_asks_no_more(desk: Desk) -> None:
+    desk.host.connection.sharing.end()
+    desk.device.advance(PERIOD)
+    desk.device.advance(PERIOD)
+    assert requests(desk) == 1

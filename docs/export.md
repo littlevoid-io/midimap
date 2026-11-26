@@ -1,0 +1,80 @@
+# Export
+
+`midimap.tox`: the mapper as one tox without littlelib and without external files. Spike record: [web-port](web-port.md#spikes-2026-11-25).
+
+## Export
+
+Run in the textport of this project:
+
+```python
+import littlelib.midi.mapper.export.build as build; build.export(op('/project1/mapper'))
+```
+
+- Writes `midi/mapper/dist/midimap.tox` (git-ignored); `export(source, path)` takes another path.
+- The source COMP is only read: no par, file or tox of it changes.
+- The copy is built in `midimap_export` beside the source and destroyed afterwards.
+- An existing `midimap_export` stops the export: destroy it first.
+- After a Python change of the export: reload the module (`importlib.reload`).
+
+## Inert copy
+
+The copy never opens a MIDI port or a server, and never holds the key in a saved file.
+
+| Step | What | Why |
+|---|---|---|
+| 1 | Parent shortcut `Mapper` on the empty copy | `parent.Mapper` of the panel operators names the copy from their first cook |
+| 2 | Custom pars copied, reset to defaults, then `NEUTRAL` | No operator exists yet: the live values do nothing |
+| 3 | `table_device`, `table_map`, `table_state`, `table_bindings` copied alone, emptied | The MIDI operators read their ports from `table_device` |
+| 4 | The other operators copied | `midiin`: `Active` off; `midiout`: no port; `webserver`, `webrender`: `Panelactive` off |
+| 5 | `opexec_targets` watches nothing; `execute_save` off until the save | No preset file is written while staged |
+| 6 | Extension pars set last | `MapperExt` starts with the copy complete and neutral |
+
+- `NEUTRAL`: `Active`, `Panelactive`, `Followselection`, `Pollalways` off; `Inport`, `Outport`, `Panelkey`, `Mapfile`, `Profile`, `Preset` empty.
+- `Active` off with `Outport` empty: the stop message has no port, nothing is sent (`Device.send`).
+- The saved file then gets `Active`, `Inport`, `Outport`, `Panelactive`, `Mapfile`, `Panelkey` back at their defaults (`export/defaults.py`).
+- That step edits the file with `toeexpand` and `toecollapse`: the staged copy never holds these values.
+- A load of the tox: `Active` on, the XL3 host ports of the default driver, panel on, map file `presets/_working.map.tsv`.
+- No XL3 on those ports: `Status` `device not connected`; pick the ports on page `Device`.
+- The first start makes a key (`ensureKey`); no key is in the file.
+- The node shows the panel: operator viewer `./panel`, viewer on.
+- Do not load the tox into this project or a toe in its folder: it shares the map file, presets, device and panel port.
+- Checked 2026-11-26 with `toeexpand` on the output: pars, `table_device`; the key's bytes absent.
+
+## Contents
+
+| Part | Where in the tox |
+|---|---|
+| Network of `mapper` and `panel` | The COMP `midimap`; `externaltox` empty |
+| Python files of the DATs | Their text; sync off, `file` empty; imports renamed |
+| `panel.html` | `panel/text_page` |
+| Profile | `table_profile`: the XL3 profile; `Profile` empty |
+| Modules: mapper and the littlelib modules it imports | `midimap.zip` in the VFS of `midimap` |
+| Importer | `local/modules/midimap_importer` (`export/importer.py`) |
+
+- Size: tox 355 KB; zip 164 KB with 114 modules, 13 package inits, 2 HTML files (2026-11-26).
+- Private name: `littlelib` becomes `_midimap` in every import; the zip holds `_midimap/...`.
+- `_midimap/__init__.py` is generated: `getLogger` on Python `logging` (littlelib uses `op.LOGGER`).
+- Other package inits are empty: an import of a name from a package init fails the export.
+- The module set: imports of the DAT texts, followed through the files (`bundle.closure`).
+
+## Importer
+
+- Each DAT that imports `_midimap` first imports `midimap_importer`.
+- TouchDesigner finds that DAT in `local/modules` from any DAT inside `midimap`.
+- The DAT registers a finder first in `sys.meta_path` with the zip from the VFS.
+- The same zip again: nothing changes. Another zip replaces the finder and its loaded modules.
+- `error.html`, `loading.html` are written once to `%TEMP%/midimap/<digest>`; `__file__` points there.
+- `access.py` and `loading.py` read them next to `__file__` at import.
+
+## Limits
+
+- One version of `midimap.tox` per TouchDesigner session: modules are shared under `_midimap`.
+- The tox holds the built page (one HTML file with scripts, styles, fonts), not its sources in `web/`.
+- `Rebuildpanel` is removed from the tox (`DEVELOPMENT` in `export/build.py`); without `web/` a rebuild only logs.
+- The copy loads `panel` from the saved `panel.tox`: save it before an export when its operators changed.
+- `Build` sets the `Profile` default to a littlelib path: not for the tox.
+- A second mapper in one project shares the preset folder `presets` unless one is changed.
+- An export run while the timeline is paused: not checked.
+- The extension may start before the copy is destroyed; its delayed start then hits a deleted COMP (textport only).
+- A second mapper on this machine: the panel port moves up from 9981 ([protocol](protocol.md#port)).
+- Checked by the owner 2026-11-26: a project outside the repo, beside `main.toe`. Not checked: macOS.

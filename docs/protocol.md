@@ -109,6 +109,14 @@ Messages of page and host, the panel server and panel input.
 - `Panelactive` off stops the server and the Web Render TOP browser.
 - The Web Render TOP cooks only while shown and while the page changes.
 
+### Port
+
+- `Panelport` (default 9981) is checked before the server starts: `PanelExt.Claim` (`panel/port.py`).
+- A port another program serves on this machine: `Panelport` moves up to the first free one of 20.
+- Why: a Web Server DAT on a served port shows no error and takes the port from the other server.
+- `webserver` is active with `Panelactive` and `PanelExt.Serving`, which `Claim` sets.
+- `Claim` runs at the start, when the panel opens and when `Panelactive` changes; not when `Panelport` is typed.
+
 ## Other machines
 
 - `Panelnetworkaccess` on: the server listens on every network address.

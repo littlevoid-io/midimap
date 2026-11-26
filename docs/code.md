@@ -122,6 +122,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `mouse.py` | `Mouse`: mouse and wheel of the panel COMP for the page; `pointer` while held |
 | `drops.py` | `dropped`: TouchDesigner drag items as core `Dropped` |
 | `qr.py`, `rebuild.py` | `qrImage`, `Rebuildpanel` (build as a ThreadManager task) |
+| `port.py` | No TouchDesigner: `free`, the first port no program serves (`PanelExt.Claim`) |
 | `loading.py`, `loading.html` | No TouchDesigner: the page served while the build runs or after it failed |
 | `share.py` | `Share`: `window_qr` of `Panelurl`, its link and copy |
 | `view.py` | `View`: held frame while the size changes, looks until the live page is back ([size](panel.md#size)) |
@@ -129,6 +130,15 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `stall.py` | `Release`, `framed`: when the live page shows again; TouchDesigner/CEF stall workaround (repaint requests) |
 | `place.py` | `Place`: `window_panel` opened at `Panelx`, `Panely`, `Panelwidth`, `Panelheight`; its place stored back |
 | `panel.html`, `error.html` | The built page; the error page |
+
+## export/ (standalone tox)
+
+| Module | Content |
+|---|---|
+| `bundle` | No TouchDesigner: `rename`, `embedded` (DAT texts), `closure` (modules imported), `archive` (the zip); `PRIVATE` |
+| `importer` | Standard library only: `ZipFinder`, `install`, `uninstall`; copied into the tox as a Text DAT |
+| `build` | `export`: the inert copy (`stage`), `save`, `discard` ([export.md](export.md)) |
+| `defaults`, `library` | Pars put back to their defaults in the saved file; pars that name littlelib on disk |
 
 ## web/ and browser/
 

@@ -4,6 +4,7 @@ import littlelib.td as td
 from littlelib.midi.mapper.comp.binder import Binder
 from littlelib.midi.mapper.comp.controls import buildControls
 from littlelib.midi.mapper.comp.files import collapse
+from littlelib.midi.mapper.comp.panelpars import ensureKey
 from littlelib.midi.mapper.comp.pars import buildPages
 from littlelib.midi.mapper.comp.tables import cells
 from littlelib.midi.mapper.core.profile import bindable, parseProfile
@@ -19,8 +20,12 @@ class MapperExt(Binder):
 
     def onInitTD(self) -> None:
         collapse(self.ownerComp.par.Mapfile)
+        ensureKey(self.ownerComp.par.Panelkey)
         self.Load()
         self.StartPresets()
+
+    def onDestroyTD(self) -> None:
+        self.Host.connection.sharing.end()
 
     def Build(self) -> None:
         self.ownerComp.currentPage = buildPages(self._params)

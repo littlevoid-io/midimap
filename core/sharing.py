@@ -46,9 +46,14 @@ class Sharing:
 
     def stop(self) -> None:
         """The host released the device or its ports closed: no requests, no note."""
+        self.end()
+        self._share(False)
+
+    def end(self) -> None:
+        """The host itself goes away (TouchDesigner: its extension is replaced): no requests, nothing shown. A loop
+        left running would be another host to the one that follows."""
         self._runs += 1
         self._asking = False
-        self._share(False)
 
     def report(self, value: int, time: float) -> None:
         """An identity request (`ASKED`) or answer (`ANSWERED`) received at `time`. An answer counts as the one to the

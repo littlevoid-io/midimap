@@ -102,7 +102,7 @@ Record of 2026-11-24, `web/spike` (removed 2026-11-25; its pytest runner is `npm
 | Home | td-littlelib; own repo | Local for now; own repo later (owner, 2026-11-25) |
 | Tox without external files | Unsynced DATs; zip in the tox | Zip in the VFS of the COMP with an importer ([spikes](#spikes-2026-11-25)) |
 | Two hosts on one device | Ignore; warn; arbitrate | Warn in the status bar (owner, 2026-11-25) |
-| Standalone tox build | By hand; export script run in TouchDesigner | Export script, later: bakes `midimap` and the used littlelib modules into a copy (owner, 2026-11-25) |
+| Standalone tox build | By hand; export script run in TouchDesigner | Export script: bakes `midimap` and the used littlelib modules into a copy (owner, 2026-11-25); built 2026-11-26 ([export](export.md)) |
 
 ## Spikes (2026-11-25)
 

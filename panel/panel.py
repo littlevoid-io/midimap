@@ -9,6 +9,7 @@ from littlelib.midi.mapper.mapper import MapperExt
 from littlelib.midi.mapper.panel.access import answer, keyed, respond, socketKey
 from littlelib.midi.mapper.panel.keys import chord
 from littlelib.midi.mapper.panel.mouse import Mouse
+from littlelib.midi.mapper.panel.port import free
 from littlelib.midi.mapper.panel.rebuild import Rebuild
 from littlelib.midi.mapper.panel.share import Share
 from littlelib.midi.mapper.panel.view import View
@@ -51,9 +52,12 @@ class PanelExt(LittleExt):
         # Read by expressions: the size of `webrender`; the held frame shown (`switch_view`).
         tdf.createProperty(self, "Resolution", self.View.size, dependable=True)
         tdf.createProperty(self, "Held", False, dependable=True)
+        # Read by `webserver` (`active`): the server starts once its port is known to be free (`Claim`).
+        tdf.createProperty(self, "Serving", False, dependable=True)
 
     def onInitTD(self) -> None:
         self.Build()
+        self.Claim()
         self.View.changed()
 
     def Build(self) -> None:
@@ -98,8 +102,26 @@ class PanelExt(LittleExt):
     def Show(self) -> None:
         """Opens the window of the panel where it was (`place.py`). Without a built page it shows the loading page
         while the page is built (`rebuild.py`)."""
+        self.Claim()
         self.View.open()
         self._rebuild.opened(bool(self._page()))
+
+    def Claim(self) -> None:
+        """Starts the server on `Panelport`, moved up to the first port no program serves (`port.py`); `Panelactive`
+        off: no server. Called at the start, when the panel opens and when `Panelactive` changes."""
+        pars = parent.Mapper.par
+        active = bool(pars.Panelactive.eval())
+        if self.Serving and active:
+            return
+        self.Serving = False
+        if not active:
+            return
+        self.ownerComp.opex("webserver").cook(force=True)
+        port = free(int(pars.Panelport.eval()))
+        if port != pars.Panelport.eval():
+            self._logger.warning("Port %d of the panel is served by another program: now %d", pars.Panelport.eval(), port)
+            pars.Panelport.val = port
+        self.Serving = True
 
     def Rebuild(self) -> None:
         """Builds the page again and loads it into a new browser (`rebuild.py`)."""

@@ -82,13 +82,17 @@ def _place(page: Page, ensure: Ensure) -> None:
     ensure(page, "Panely", "Int", OPEN_POSITION[1], label="Y", normMin=0, normMax=2160, help=HELP["Panely"])
 
 
+def ensureKey(key: Par) -> None:
+    """Makes the key of the panel while it is empty: at `Build`, and at the first start of an exported tox."""
+    if not key.eval():
+        key.val = secrets.token_urlsafe(12)
+
+
 def _access(page: Page, ensure: Ensure) -> None:
     """The section `Access`: its header, the key and the network access; a missing key is made."""
     ensure(page, "Accesshead", "Header", label="Access", startSection=True)
     ensure(page, "Panelkeyrequired", "Toggle", True, label="Key Required", startSection=False,
            help=HELP["Panelkeyrequired"])
-    key = ensure(page, "Panelkey", "String", "", label="Key", help=HELP["Panelkey"])
-    if not key.eval():
-        key.val = secrets.token_urlsafe(12)
+    ensureKey(ensure(page, "Panelkey", "String", "", label="Key", help=HELP["Panelkey"]))
     ensure(page, "Panelnetworkaccess", "Toggle", False, label="Network Access", help=HELP["Panelnetworkaccess"])
     ensure(page, "Panelurl", "String", defaultExpr=PANEL_URL, readOnly=True, label="URL", help=HELP["Panelurl"])

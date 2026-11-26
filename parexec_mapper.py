@@ -43,4 +43,6 @@ def onValueChange(par: Par, prev) -> None:
     elif par.name == "Presetfolder":
         mapper.StartPresets()
     elif par.name in ACCESS:
-        requireExtension(par.owner.opex("panel"), PanelExt).Share.close()
+        panel = requireExtension(par.owner.opex("panel"), PanelExt)
+        panel.Share.close()
+        panel.Claim()

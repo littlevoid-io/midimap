@@ -22,6 +22,7 @@ SETTLE = 2
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 OPTIONS = {"cwd": WEB, "check": True, "text": True, "stdout": subprocess.PIPE, "stderr": subprocess.STDOUT,
            "creationflags": HIDDEN}
+NO_WEB = "No web folder beside the mapper: the tox holds the built page, not its sources. Rebuild Panel does nothing."
 NO_NODE = "npm is not on the PATH: the page is built with Node."
 
 
@@ -35,7 +36,10 @@ class Rebuild:
 
     def requested(self) -> None:
         """`Rebuildpanel`: a page shown in `webrender` stays until the build ends; a failure shown there gives way to
-        the loading page."""
+        the loading page. Without the web folder (an exported tox) the page stays: it cannot be built there."""
+        if not WEB.is_dir():
+            self._logger.warning(NO_WEB)
+            return
         shown = bool(self.loading.failure)
         self._start()
         if shown:
@@ -46,7 +50,9 @@ class Rebuild:
         if self.loading.running:
             return
         npm = shutil.which("npm")
-        if npm is None:
+        if not WEB.is_dir():
+            self._failed(NO_WEB)
+        elif npm is None:
             self._failed(NO_NODE)
         else:
             self._run(npm)

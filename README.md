@@ -30,6 +30,7 @@ Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curv
 - Spec tables: `uv run --no-project python modules/littlelib/midi/mapper/spec/generate.py` writes `core/spec.py` and the names of `spec/curves.json`.
 - Reload after a Python change: [saving](docs/saving.md#reload-after-a-python-change).
 - Save the toxes: [saving](docs/saving.md#saving-the-toxes).
+- Standalone `midimap.tox` (no littlelib, no files), in the textport: `import littlelib.midi.mapper.export.build as build; build.export(op('/project1/mapper'))` writes `dist/midimap.tox` ([export](docs/export.md)).
 
 Page, in `web/`:
 
@@ -59,6 +60,7 @@ Page, in `web/`:
 - Ctrl+Z does nothing: steps from before an extension reload do nothing.
 - An edit shows only after play: no device and a paused timeline.
 - Wrong `Panelurl`: with several network adapters it takes the last address.
+- `Panelport` changed by itself: another program served the port at the start ([protocol](docs/protocol.md#port)).
 - An icon draws nothing: its name is not in `web/src/icons.ts`.
 - No mouse wheel on the panel: `Mouse Wheel` of the `panel` COMP is off.
 - Stored `Inport` / `Outport` matches no port: Windows MIDI Services can rename ports; pick it again.
@@ -84,5 +86,6 @@ Page, in `web/`:
 - [Presets](docs/presets.md): live state, files, actions, marks.
 - [Renames](docs/renames.md): target renames in preset files.
 - [Saving](docs/saving.md): stored data, project save, tox saves, reload.
+- [Export](docs/export.md): standalone `midimap.tox`, inert copy, contents, importer, limits.
 - [Terms](docs/terms.md): terms, scope, code and naming rules.
 - [Behaviour](docs/behaviour.md): known behaviour, known issues.
