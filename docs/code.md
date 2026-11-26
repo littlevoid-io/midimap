@@ -52,6 +52,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `live` | `Live`: `bind`, `flush`, `forget`, `relight`, `sendState`; owns `connection` and `feedback` |
 | `host` | `Host(Live)`: the parts; `load`, `connect`, `start`, `reconnect`, `take`, `decode`, `receive`, `input`, `drive`, `act`, `apply`, `poll` |
 | `connection` | `Connection`: start, readiness, reconnect after `SETTLE` (0.5 s), status text; the time model |
+| `sharing` | `Sharing`: another host on the device by identity requests; `SHARED` note of the status |
 | `fields` | `FIELDS`, `changed`: a store field the host program set (`Page`, `Layer`, `Preset`, ...) |
 | `feedback` | `Feedback`: states, positions and title sent to the device when changed; `forget` |
 | `writes` | `applied`: the write loop of `Host.apply`; `acted`: an action's plan; a layer step has none |
@@ -75,6 +76,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `generic` | `Generic`: any profile, set up by its `Settings` |
 | `settings` | `Settings`, `parseSettings`: the driver table |
 | `lcxl3` | Launch Control XL 3 |
+| `identity` | MIDI identity request `REQUEST`; `decode` of requests and answers |
 | `support` | `Support`: what a driver supports (`SUPPORT` of each driver) |
 | `catalog` | `DRIVERS` of the menu `Driver`, `SUPPORTS`, `DEFAULT`, `RELATIVE`, `FLOORS`, `lit` |
 

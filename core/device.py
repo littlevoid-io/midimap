@@ -27,6 +27,11 @@ class Driver(Protocol):
         ...
 
     @property
+    def IDENTIFY(self) -> bool:
+        """True when the device answers the identity request: the host sees another host on it (`sharing.py`)."""
+        ...
+
+    @property
     def SUPPORT(self) -> Support:
         ...
 

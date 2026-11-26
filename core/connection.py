@@ -7,6 +7,9 @@ from collections.abc import Callable
 from functools import partial
 from typing import TYPE_CHECKING
 
+from littlelib.midi.mapper.core.sharing import SHARED, Sharing
+from littlelib.midi.mapper.drivers.identity import IDENTITY
+
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.device import Device
     from littlelib.midi.mapper.core.profile import Control
@@ -20,8 +23,9 @@ SETTLE = 0.5
 
 
 class Connection:
-    """`ready`: feedback reaches the device and its input counts. `status`: the text shown (`Device.show`), a note of
-    the host in place of the device status while it lasts. `changed` is called when the device status changes."""
+    """`ready`: feedback reaches the device and its input counts. `status`: the text shown (`Device.show`): a note of
+    the host in place of the device status while it lasts, then `SHARED` while another host uses the device
+    (`sharing`). `changed` is called when the status changes."""
 
     def __init__(self, device: Device, store: Store, changed: Callable[[], None]):
         self._device = device
@@ -29,8 +33,10 @@ class Connection:
         self._changed = changed
         self.ready = False
         self.status = ""
-        # The status of the device, shown again after a note; the time of the last start; device changes so far.
-        self._state = ""
+        self.sharing = Sharing(device, self._update)
+        # The status of the device, shown again after a note; the note of the host, until the next device status;
+        # the time of the last start; device changes so far.
+        self._state = self._note = ""
         self._started = float("-inf")
         self._changes = 0
 
@@ -42,6 +48,7 @@ class Connection:
     def _begin(self, controls: list[Control], done: Callable[[], None], connected: bool) -> None:
         device, driver = self._device, self._device.current()
         self.ready, self._started = False, device.now()
+        self.sharing.stop()
         if not self._store.flag("Active"):
             device.send(driver.stop())
             self._show("off")
@@ -49,16 +56,23 @@ class Connection:
             self._show("device not connected")
         else:
             device.send(driver.start(controls, device.relative()))
+            if driver.IDENTIFY:
+                self.sharing.start()
             self.ready = not driver.HANDSHAKE
             self._show("waiting for the device" if driver.HANDSHAKE else "ready")
         done()
 
     def report(self, report: Report, time: float) -> bool:
         """Applies a device report received at `time`; True when readiness changed. `daw`, `ready`: the answer to the
-        start. `mode`: the device entered or left its host modes. Reports received up to the time of the start are
-        leftovers of an earlier session."""
+        start. `mode`: the device entered or left its host modes. `identity`: to `sharing`. Reports received up to the
+        time of the start are leftovers of an earlier session."""
+        if time <= self._started:
+            return False
+        if report.name == IDENTITY:
+            self.sharing.report(report.value, time)
+            return False
         ready = report.value in HOST_MODES if report.name == "mode" else bool(report.value)
-        if time <= self._started or ready == self.ready:
+        if ready == self.ready:
             return False
         self.ready = ready
         self._show("ready" if ready else "device left host mode")
@@ -68,6 +82,7 @@ class Connection:
         """A device was connected or disconnected: closes the ports and calls `reopen` `SETTLE` seconds after the
         last change."""
         self.ready = False
+        self.sharing.stop()
         self._device.close()
         self._changes += 1
         self._show("reconnecting")
@@ -79,8 +94,8 @@ class Connection:
 
     def note(self, text: str) -> None:
         """Shows `text` of the host (an invalid table) in place of the device status."""
-        self.status = text
-        self._device.show(text)
+        self._note = text
+        self._render()
         self._changed()
 
     def clear(self) -> None:
@@ -88,8 +103,19 @@ class Connection:
         self._show(self._state)
 
     def _show(self, text: str) -> None:
-        changed = text != self.status
-        self._state = self.status = text
-        self._device.show(text)
-        if changed:
+        self._state, self._note = text, ""
+        self._update()
+
+    def _update(self) -> None:
+        if self._render():
             self._changed()
+
+    def _render(self) -> bool:
+        """Shows the note or the device status, with `SHARED` after it while another host uses the device; True when
+        the text changed."""
+        text = self._note or self._state
+        text = f"{text}, {SHARED}" if self.sharing.shared else text
+        changed = text != self.status
+        self.status = text
+        self._device.show(text)
+        return changed

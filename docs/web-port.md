@@ -121,6 +121,7 @@ TouchDesigner 2025.33230; temporary operators, removed afterwards.
 - Disk references of `mapper` today: 2 `externaltox`, 19 synced DATs (18 `.py`, `panel.html`), `table_map`, `table_profile`, `error.html` read by `access.py`.
 - For a tox without files: sync off, HTML and profile embedded, package from the zip; presets stay on disk.
 - Identity requests carry no nonce: a host tracks its own requests and treats any other reply as a second host.
+- Built 2026-11-26 on this record: [another host](device.md#another-host).
 - Not verified: the reply reaching a second client on the same port (hand check with the browser).
 
 ## Rejected

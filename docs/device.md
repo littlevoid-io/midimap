@@ -29,12 +29,29 @@ Value math, device start and drivers. Driver table: [formats.md](formats.md#driv
 - Input counts once the device answered the start message (`Status` `ready`).
 - A driver without a handshake (generic without `ready`) is ready at once.
 - Start, readiness, reconnect and status text: `core/connection.py` (`Connection`), on the `Device` port.
+- The start ends with an identity request ([another host](#another-host)).
 - Time: the host clock in seconds (`Device.now`); delays are `Device.later` requests.
 - A report carries its receive time; one received at or before the start is a leftover.
 - So the messages a new MIDI In DAT replays from TouchDesigner's buffer are ignored.
 - The device starts once `Device.open` reports the ports open: one frame after `Load` in TouchDesigner.
 - A port the MIDI operators cannot open: `Status` `device not connected`.
 - Nothing is sent while `midiout` has no open port.
+
+## Another host
+
+- Another host on the device (a browser beside TouchDesigner, two tabs): the status gets a note.
+- Status: `<device status>, another host uses the device`; TouchDesigner `Status`, the panel header.
+- The panel header shows it, with a grey dot: the status is not `ready`.
+- Code: `core/sharing.py` (`Sharing`), held by `Connection`; bytes: `drivers/identity.py`.
+- Signal: the MIDI identity request `F0 7E 7F 06 01 F7`; the device answers every host on its port.
+- A host asks at the start and every `PERIOD` (2 s) while it uses the device.
+- An answer within `ANSWER` (1 s) of an own unanswered request is its own.
+- Any other answer, or any request received: another host.
+- The note goes at the first request `GONE` (5 s) after the last sign.
+- `Active` off, a reconnect: no requests, no note. Signs at or before the start are leftovers.
+- Drivers with `IDENTIFY`: `lcxl3` only. `Generic` sends no SysEx it was not given.
+- Not seen: a host that does not ask (a DAW that only listens), or one on another port.
+- A paused TouchDesigner timeline stops its requests: the other host loses the note after 5 s.
 
 ## Reconnect
 
@@ -61,7 +78,7 @@ Value math, device start and drivers. Driver table: [formats.md](formats.md#driv
 ## Drivers
 
 - A driver is a module (`lcxl3`) or an object (`Generic`).
-- Members: `NAME`, `HANDSHAKE`, `start`, `stop`, `decode`, `feedback`, `position`, `title`.
+- Members: `NAME`, `HANDSHAKE`, `IDENTIFY`, `start`, `stop`, `decode`, `feedback`, `position`, `title`.
 - Messages are tuples of bytes.
 - `Generic` without a driver table: no start, absolute encoders, no feedback.
 - `lcxl3`: Launch Control XL 3 in DAW mode; notes: [profiles/lcxl3.md](../profiles/lcxl3.md).

@@ -12,8 +12,8 @@ import { unpack } from '../src/host/worker/python.ts'
 import { Observer, type Observed } from './bridge/observer.ts'
 import { Player, type Setup, type Step } from './bridge/player.ts'
 
-// The traces whose inputs a browser app has (no field set by a host program, relight, load or wait).
-const TRACES = ['move', 'bind', 'follow', 'pages', 'layers', 'presets', 'undo']
+// The traces whose inputs a browser app has (no field set by a host program, relight, load or reconnect).
+const TRACES = ['move', 'bind', 'follow', 'pages', 'layers', 'presets', 'undo', 'sharing']
 // The store fields the page keeps.
 const FIELDS = ['page', 'layer', 'preset', 'mode']
 // The map text of the rows of a setup, as `spec/trace.py` builds its table.

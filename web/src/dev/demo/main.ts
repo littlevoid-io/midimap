@@ -1,7 +1,7 @@
 // `demo.html`: the browser host (`createMapper`) with the panel embedded beside the targets of a plain-object adapter,
-// a little-dialkit panel and a lil-gui GUI. MIDI goes through a fake XL3 (`../xl3.ts`); `?midi=web` asks for Web MIDI
-// with SysEx and uses the real device. The store is kept in `localStorage` under its own key: a reload shows the map
-// and presets again.
+// a little-dialkit panel and a lil-gui GUI. MIDI goes through a fake XL3 (`../xl3.ts`), one device for every demo tab:
+// a second tab shows the note of another host. `?midi=web` asks for Web MIDI with SysEx and uses the real device. The
+// store is kept in `localStorage` under its own key: a reload shows the map and presets again.
 import { createMapper, type Mapper } from '../../host/mapper.ts'
 import { mountPanel } from '../../panel'
 import { FakeXl3 } from '../xl3.ts'
@@ -63,6 +63,7 @@ function started(times: object): void {
 
 const real = new URLSearchParams(location.search).get('midi') === 'web'
 const xl3 = new FakeXl3()
+xl3.share(new BroadcastChannel('midimap-demo-xl3'))
 const mapper = createMapper({
   key: KEY,
   midi: real ? undefined : async () => xl3.access(),

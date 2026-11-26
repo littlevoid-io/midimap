@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+import littlelib.midi.mapper.drivers.identity as identity
 from littlelib.midi.mapper.core.events import Input, State
 from littlelib.midi.mapper.core.profile import Control
 from littlelib.midi.mapper.core.values import nearest
@@ -14,6 +15,8 @@ from littlelib.midi.mapper.drivers.support import Support
 NAME = "Launch Control XL 3"
 # The device answers the start: it is ready once it echoed the enable message.
 HANDSHAKE = True
+# The device answers the identity request (`identity.py`): a host sees another host on it.
+IDENTIFY = True
 HEADER = (0xF0, 0x00, 0x20, 0x29, 0x02, 0x15)
 END = 0xF7
 DAW = (0x9F, 0x0C)
@@ -67,9 +70,10 @@ def stop() -> list[Message]:
 
 
 def decode(sources: dict[str, Control], message: Message) -> Input | Report | None:
-    """Control input, relative encoder ticks, or a report: `daw` (the enable echo), `mode` (1, 2: DAW modes)."""
+    """Control input, relative encoder ticks, or a report: `daw` (the enable echo), `mode` (1, 2: DAW modes),
+    `identity` (an identity request or answer)."""
     if len(message) != 3:
-        return None
+        return identity.decode(message)
     status, number, value = message
     if (status, number) == DAW:
         return Report("daw", value)

@@ -103,9 +103,11 @@ interface Adapter {
 
 - `npm run dev` in `web/`, then `http://localhost:5183/demo.html`: panel, plain-object targets, a little-dialkit panel, a lil-gui GUI, fake XL3.
 - `?midi=web`: Web MIDI and the real device. Store key `midimap-demo`; `Clear storage and reload` empties it.
-- `npm test`: vitest, also `tests/host` (client, MIDI, runtime, store, targets).
+- Demo tabs share one fake XL3 (`FakeXl3.share`, a `BroadcastChannel`): each gets every identity answer.
+- So a second demo tab shows the note of another host in both ([device](device.md#another-host)).
+- `npm test`: vitest, also `tests/host` (client, MIDI, runtime, store, targets, fake XL3).
 - `npm run test:python`: the mapper pytest suite in Pyodide under Node.
-- `npm run test:bridge`: 7 of the 10 traces through the browser host in Node; not `device`, `fields`, `program`.
+- `npm run test:bridge`: 8 of the 11 traces through the browser host in Node; not `device`, `fields`, `program`.
 - After the start, the page messages of each step must equal the trace exactly.
 - `tests/test_mapper_browser.py`: the bridge on CPython. CI: job `pyodide` of `mapper.yml`.
 

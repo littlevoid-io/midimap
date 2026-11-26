@@ -118,6 +118,7 @@ export class Player {
     else if (kind === 'history') this.client[value as 'undo' | 'redo']()
     else if (kind === 'follow') this.adapters.get(value)?.activate('')
     else if (kind === 'act') this.client.act(value)
+    else if (kind === 'wait') this.clock.advance(value)
     else throw new Error(`no browser input for ${kind}`)
     await this.frame()
   }

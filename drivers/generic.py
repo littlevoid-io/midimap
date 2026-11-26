@@ -62,11 +62,13 @@ def level(state: State) -> int:
 
 
 class Generic:
-    """The driver interface of `lcxl3` (`NAME`, `HANDSHAKE`, `SUPPORT`, `start`, `stop`, `decode`, `feedback`,
-    `position`, `title`) for any controller, from its `Settings`."""
+    """The driver interface of `lcxl3` (`NAME`, `HANDSHAKE`, `IDENTIFY`, `SUPPORT`, `start`, `stop`, `decode`,
+    `feedback`, `position`, `title`) for any controller, from its `Settings`."""
 
     # No settings of the `mapper` COMP: the driver table sets the encoder mode; no LED floors, ports or profile.
     SUPPORT = Support("Generic (no LEDs)")
+    # No identity requests: not every device answers them, and SysEx to an unknown device is left out.
+    IDENTIFY = False
 
     def __init__(self, settings: Settings):
         self.settings = settings

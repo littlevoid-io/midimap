@@ -36,7 +36,8 @@ Messages of page and host, the panel server and panel input.
 - `presets`: the named presets, sorted; with every `state`, so the list never lags the current preset.
 - The preset folder is listed again for each `state`.
 - `preset` empty: the live state; the page shows it as `Live`.
-- `status`: the device status only; `note`: the last preset note (empty: none).
+- `status`: the device status, or a table note, with the note of another host ([device](device.md#another-host)).
+- `note`: the last preset note (empty: none).
 - The host sends `state` after each preset file action and after a project save.
 - Also after device input, a page `drive` or a poll that changed `presets`, `preset`, `differs` or `note`.
 - `mode`: par `Panelmode` of `mapper`. Preset fields: `core/presetrequests.py`.

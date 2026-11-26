@@ -5,7 +5,8 @@ host and reported, `core/fields.py`), `act` (an action the program of the host r
 `relight` (the LED floors changed; value unused), `wait` (seconds on the clock of the device), `reconnect` (a device
 was connected or disconnected; value unused), `load` (the tables read again; value: `restart`). Each setup starts the
 device; its `answer` comes one frame later. XL3 bytes: encoders `k1`.. on channel 16 from CC 13 (0xBF), faders `s1`..
-from CC 5, page buttons CC 106 and 107 on channel 1 (0xB0), the DAW mode answer note 12 on channel 16 (0x9F)."""
+from CC 5, page buttons CC 106 and 107 on channel 1 (0xB0), the DAW mode answer note 12 on channel 16 (0x9F), identity
+requests and answers in universal SysEx (`F0 7E`)."""
 from __future__ import annotations
 
 from typing import Any
@@ -13,6 +14,11 @@ from typing import Any
 ENCODER, BUTTON = 0xBF, 0xB0
 PAGE_DOWN = 107
 DAW_ON = [0x9F, 12, 127]
+# An identity request, and the answer of the XL3 to one (`drivers/identity.py`).
+IDENTITY_REQUEST = [0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
+IDENTITY_ANSWER = [0xF0, 0x7E, 0x00, 0x06, 0x02, 0x00, 0x20, 0x29, 0x48, 0x01, 0x00, 0x01, 0x01, 0x02, 0x0C, 0x1B, 0xF7]
+# Seconds between the identity requests of a host (`core/sharing.py`).
+PERIOD = 2.0
 OWNERS = {"noise1": {"Amp": 0.0, "Seed": 0.5}, "geo1": {"Tx": 0.0}}
 # Seconds of one frame at 60 frames per second.
 FRAME = 1 / 60
@@ -113,6 +119,19 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             {"midi": DAW_ON},
             {"load": False},
             {"load": True},
+        ],
+    },
+    "sharing": {
+        "about": "Another host on the device: the answer to the own identity request counts, a second answer shows the "
+                 "note; requests every period; the note goes once no sign came for a while; a request received shows it",
+        "setup": setup([row("k1", "noise1:Amp")]),
+        "steps": [
+            {"midi": IDENTITY_ANSWER},
+            {"midi": IDENTITY_ANSWER},
+            {"wait": PERIOD},
+            {"wait": PERIOD},
+            {"wait": PERIOD},
+            {"midi": IDENTITY_REQUEST},
         ],
     },
     "fields": {
