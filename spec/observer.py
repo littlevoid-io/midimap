@@ -1,5 +1,6 @@
 """What an input of an event trace changed (`trace.py`): device messages, messages to the pages and to the panel,
-rows of the state table, par values, the store, the preset files and the map."""
+rows of the state table, par values, the store, the device status, clock and the ports open, the preset files and the
+map."""
 from __future__ import annotations
 
 import json
@@ -65,6 +66,6 @@ class Observer:
             "cells": {line[0]: line for line in self.surface.cells},
             "values": {name: par.value for name, par in zip(names, pars, strict=True) if name},
             "store": {field: getattr(self.store, field) for field in FIELDS},
-            "status": {"status": self.device.status, "time": self.device.time},
+            "status": {"status": self.device.status, "time": self.device.time, "ports": self.device.ports},
             "files": self.files.texts,
         })

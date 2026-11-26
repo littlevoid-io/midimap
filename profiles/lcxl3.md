@@ -12,6 +12,9 @@ Source: Novation programmer's reference v1.0, and a probe of the device (marked 
 
 - `MIDIIN2` / `MIDIOUT2` is the Windows name of a device's second port. A number after the name is the list position and changes.
 - Confirm the port with the handshake: the device echoes the enable message (probed).
+- Detection (`NAMING` in `drivers/lcxl3.py`): token `LCXL3`, roles `MIDIIN2`/`MIDIOUT2` then `DAW`, `MIDIOUT3`/`MIDIOUT4` excluded ([device](../docs/device.md#port-detection)).
+- `DAW` is the expected macOS name: not verified.
+- Assumed, as the fake XL3 models it: only the DAW port answers the enable message. Not probed.
 
 ## DAW mode
 

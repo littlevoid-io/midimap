@@ -51,7 +51,7 @@ def test_device_changes_settle_into_one_start(desk: Desk) -> None:
     desk.host.reconnect()
     desk.device.advance(SETTLE / 2)
     desk.host.reconnect()
-    assert (desk.device.opened, desk.device.status) == (False, "reconnecting")
+    assert (desk.device.ports, desk.device.status) == (("", ""), "reconnecting")
     desk.device.advance(SETTLE / 2)
     assert desk.device.status == "reconnecting"
     desk.device.advance(SETTLE / 2)

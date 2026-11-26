@@ -53,6 +53,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `host` | `Host(Live)`: the parts; `load`, `connect`, `start`, `reconnect`, `take`, `decode`, `receive`, `input`, `drive`, `act`, `apply`, `poll` |
 | `connection` | `Connection`: start, readiness, reconnect after `SETTLE` (0.5 s), status text; the time model |
 | `sharing` | `Sharing`: another host on the device by identity requests; `SHARED` note of the status |
+| `detection`, `candidates` | `Detection`: the ports of a start, found pairs tried in turn (`TRY`); `pairs`: ranked by `Naming` |
 | `fields` | `FIELDS`, `changed`: a store field the host program set (`Page`, `Layer`, `Preset`, ...) |
 | `feedback` | `Feedback`: states, positions and title sent to the device when changed; `forget` |
 | `writes` | `applied`: the write loop of `Host.apply`; `acted`: an action's plan; a layer step has none |
@@ -77,7 +78,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `settings` | `Settings`, `parseSettings`: the driver table |
 | `lcxl3` | Launch Control XL 3 |
 | `identity` | MIDI identity request `REQUEST`; `decode` of requests and answers |
-| `support` | `Support`: what a driver supports (`SUPPORT` of each driver) |
+| `support` | `Support`: what a driver supports (`SUPPORT` of each driver); `Naming`: its port names |
 | `catalog` | `DRIVERS` of the menu `Driver`, `SUPPORTS`, `DEFAULT`, `RELATIVE`, `FLOORS`, `lit` |
 
 ## comp/ (parts of `MapperExt`)
@@ -87,9 +88,9 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `binder` | `Binder`, base of `MapperExt`: `Host` on the TouchDesigner ports; `Bind`, `Receive`, `Drive`, `Poll`, `Flush` delegate |
 | `surface` | `CompSurface`: `table_bindings`, `table_state`, page `Controls`, `PanelExt.Link`, frame end |
 | `help` | Help texts of the pars |
-| `device` | `Device`: the Device port only; `configure`, `open`, `close`, `show` (`Status`), `later`, `now`, `send` |
+| `device` | `Device`: the Device port only; `configure`, `chosen`, `scan`, `open`, `close`, `show` (`Status`), `later`, `now`, `send` |
 | `driver` | `Driver`: the driver of `Driver` or of `in_driver`; `settings`, `configure`, `relative`, `current` |
-| `ports` | `Ports`: `table_device`, whether the MIDI operators opened the ports |
+| `ports` | `Ports`: `Inport`, `Outport`, `table_device`, whether the MIDI operators opened the ports, `Inportused`, `Outportused` |
 | `targets` | `find`, `address`, `describe`, `read`, `write`; `ParTargets`: the Targets port |
 | `owners` | `NetworkOwners`: the Owners port; `offered` pars, `COMMON` |
 | `store` | `ParStore`: the Store port on `table_map`, `Page`, `Pages`, `Layer`, `Preset`, `Panelmode`, `Selected` |

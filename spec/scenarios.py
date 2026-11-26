@@ -3,8 +3,9 @@
 `follow` (an operator selected in the network), `field` (`[name, value]`: a field of the store set by the program of the
 host and reported, `core/fields.py`), `act` (an action the program of the host runs: a par of page `Actions`),
 `relight` (the LED floors changed; value unused), `wait` (seconds on the clock of the device), `reconnect` (a device
-was connected or disconnected; value unused), `load` (the tables read again; value: `restart`). Each setup starts the
-device; its `answer` comes one frame later. XL3 bytes: encoders `k1`.. on channel 16 from CC 13 (0xBF), faders `s1`..
+was connected or disconnected; value unused), `load` (the tables read again; value: `restart`). Each setup lists the
+MIDI ports the host sees, sets none (the host finds them by name) and starts the device; its `answer` comes one frame
+later. XL3 bytes: encoders `k1`.. on channel 16 from CC 13 (0xBF), faders `s1`..
 from CC 5, page buttons CC 106 and 107 on channel 1 (0xB0), the DAW mode answer note 12 on channel 16 (0x9F), identity
 requests and answers in universal SysEx (`F0 7E`)."""
 from __future__ import annotations
@@ -17,18 +18,23 @@ DAW_ON = [0x9F, 12, 127]
 # An identity request, and the answer of the XL3 to one (`drivers/identity.py`).
 IDENTITY_REQUEST = [0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
 IDENTITY_ANSWER = [0xF0, 0x7E, 0x00, 0x06, 0x02, 0x00, 0x20, 0x29, 0x48, 0x01, 0x00, 0x01, 0x01, 0x02, 0x0C, 0x1B, 0xF7]
-# Seconds between the identity requests of a host (`core/sharing.py`).
-PERIOD = 2.0
+# Seconds between the identity requests of a host (`core/sharing.py`); a found port pair has to answer the start
+# (`core/detection.py`); a device change settles (`core/connection.py`).
+PERIOD, TRY, SETTLE = 2.0, 1.0, 0.5
+# The MIDI ports a host on Windows sees with one XL3 plugged in (2026-11-26).
+PORTS = {"inputs": ["loopMIDI Port", "LCXL3 1 MIDI", "MIDIIN2 (LCXL3 1 MIDI)"],
+         "outputs": ["Microsoft GS Wavetable Synth", "loopMIDI Port", "LCXL3 1 MIDI", "MIDIOUT2 (LCXL3 1 MIDI)",
+                     "MIDIOUT3 (LCXL3 1 MIDI)", "MIDIOUT4 (LCXL3 1 MIDI)"]}
 OWNERS = {"noise1": {"Amp": 0.0, "Seed": 0.5}, "geo1": {"Tx": 0.0}}
 # Seconds of one frame at 60 frames per second.
 FRAME = 1 / 60
 
 
 def setup(rows: list[dict[str, Any]], answer: list[int] | None = DAW_ON, **flags: bool) -> dict[str, Any]:
-    """The XL3 with its default rows, the operators of `OWNERS`, then `rows`; `Active` on and the `answer` of the
-    device to the start."""
-    return {"driver": "lcxl3", "owners": OWNERS, "defaults": True, "rows": rows, "flags": {"Active": True, **flags},
-            "answer": answer}
+    """The XL3 on the `PORTS` of Windows with its default rows, the operators of `OWNERS`, then `rows`; `Active` on and
+    the `answer` of the device to the start."""
+    return {"driver": "lcxl3", "ports": PORTS, "owners": OWNERS, "defaults": True, "rows": rows,
+            "flags": {"Active": True, **flags}, "answer": answer}
 
 
 def row(control: str, target: str, **fields: Any) -> dict[str, Any]:
@@ -132,6 +138,22 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             {"wait": PERIOD},
             {"wait": PERIOD},
             {"midi": IDENTITY_REQUEST},
+        ],
+    },
+    "detect": {
+        "about": "Ports found by name: the DAW pair first, the next pair when the start gets no answer, the DIN outputs "
+                 "never; after the last pair the ports close; a device change starts again, the answer keeps the pair",
+        "setup": setup([], answer=None),
+        "steps": [
+            {"wait": TRY},
+            {"wait": TRY},
+            {"wait": TRY},
+            {"wait": TRY},
+            {"reconnect": None},
+            {"wait": SETTLE},
+            {"wait": FRAME},
+            {"midi": DAW_ON},
+            {"wait": TRY},
         ],
     },
     "fields": {

@@ -29,12 +29,13 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 | 5 | `opexec_targets` watches nothing; `execute_save` off until the save | No preset file is written while staged |
 | 6 | Extension pars set last | `MapperExt` starts with the copy complete and neutral |
 
-- `NEUTRAL`: `Active`, `Panelactive`, `Followselection`, `Pollalways` off; `Inport`, `Outport`, `Panelkey`, `Mapfile`, `Profile`, `Preset` empty.
-- `Active` off with `Outport` empty: the stop message has no port, nothing is sent (`Device.send`).
-- The saved file then gets `Active`, `Inport`, `Outport`, `Panelactive`, `Mapfile`, `Panelkey` back at their defaults (`export/defaults.py`).
+- `NEUTRAL`: `Active`, `Panelactive`, `Followselection`, `Pollalways` off; `Driver` `generic`; `Inport`, `Outport`, `Panelkey`, `Mapfile`, `Profile`, `Preset` empty.
+- Empty ports are found by name; the generic driver finds none: no port opens, nothing is sent.
+- The saved file then gets `Active`, `Driver`, `Panelactive`, `Mapfile`, `Panelkey` back at their defaults (`export/defaults.py`).
+- Each of them must differ from its default in the copy: the file holds a line only for those.
 - That step edits the file with `toeexpand` and `toecollapse`: the staged copy never holds these values.
-- A load of the tox: `Active` on, the XL3 host ports of the default driver, panel on, map file `presets/_working.map.tsv`.
-- No XL3 on those ports: `Status` `device not connected`; pick the ports on page `Device`.
+- A load of the tox: `Active` on, driver `lcxl3`, ports found by name, panel on, map file `presets/_working.map.tsv`.
+- No XL3 port: `Status` `device not connected`; no pair answered: `no answer from the device`.
 - The first start makes a key (`ensureKey`); no key is in the file.
 - The node shows the panel: operator viewer `./panel`, viewer on.
 - Do not load the tox into this project or a toe in its folder: it shares the map file, presets, device and panel port.

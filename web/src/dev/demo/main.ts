@@ -10,8 +10,8 @@ import { mountLibraries } from './libraries.ts'
 import { listTargets, synth } from './targets.ts'
 
 const KEY = 'midimap-demo'
-// The lines of the status: the device, the start times, the last error, the last thing a library did.
-const lines = { device: '', times: '', error: '', library: '' }
+// The lines of the status: the device, its ports open, the start times, the last error, the last thing a library did.
+const lines = { device: '', ports: '', times: '', error: '', library: '' }
 
 function element<Type extends HTMLElement = HTMLElement>(id: string): Type {
   return document.getElementById(id) as Type
@@ -69,6 +69,7 @@ const mapper = createMapper({
   midi: real ? undefined : async () => xl3.access(),
   events: {
     status: (text) => show('device', `device: ${text}`),
+    ports: ([input, output]) => show('ports', input || output ? `ports: ${input}, ${output}` : ''),
     history: showHistory,
     error: (message) => show('error', `error: ${message}`),
   },

@@ -9,7 +9,7 @@ from littlelib.midi.mapper.core.profile import Control
 from littlelib.midi.mapper.core.values import nearest
 from littlelib.midi.mapper.drivers.generic import FULL, Message, Report
 from littlelib.midi.mapper.drivers.generic import decode as decodeControl
-from littlelib.midi.mapper.drivers.support import Support
+from littlelib.midi.mapper.drivers.support import Naming, Support
 
 # The name of the device on the panel.
 NAME = "Launch Control XL 3"
@@ -41,9 +41,12 @@ LIT = ("encoder", "button")
 # The brightness at position 0 per kind with an LED.
 Floors = Mapping[str, float]
 FLOORS: Floors = dict.fromkeys(LIT, LED_MIN)
-# Relative encoders, LED floors, the host (DAW) ports of the first device, the profile.
-SUPPORT = Support(NAME, relative=True, floors=FLOORS, ports=("MIDIIN2 (LCXL3 1 MIDI)", "MIDIOUT2 (LCXL3 1 MIDI)"),
-                  profile="lcxl3.tsv")
+# The ports of a unit (`LCXL3 1`): the DAW port first (Windows: the second USB port, `MIDIIN2`, `MIDIOUT2`; macOS,
+# not verified: `DAW`), then the plain port. `MIDIOUT3` and `MIDIOUT4` are the DIN outputs: gear plugged in there would
+# get the start.
+NAMING = Naming("LCXL3", roles=(("MIDIIN2", "MIDIOUT2"), ("DAW", "DAW")), excluded=("MIDIOUT3", "MIDIOUT4"))
+# Relative encoders, LED floors, the naming of its ports, the profile.
+SUPPORT = Support(NAME, relative=True, floors=FLOORS, naming=NAMING, profile="lcxl3.tsv")
 
 
 def sysex(*data: int) -> Message:

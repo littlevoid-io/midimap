@@ -28,12 +28,14 @@ OUTPUT = Path(__file__).resolve().parents[1] / "dist" / "midimap.tox"
 # The temporary COMP beside the source that holds the copy; `Root` of the copy points at it, so nothing binds.
 STAGE = "midimap_export"
 NAME = "midimap"
-# Pars of the copy before its operators exist: no MIDI port, no server, no key, no files of this project.
-NEUTRAL = {"Active": False, "Panelactive": False, "Inport": "", "Outport": "", "Panelkey": "", "Mapfile": "",
-           "Profile": "", "Followselection": False, "Pollalways": False, "Preset": ""}
-# Pars the saved tox holds at their defaults: on, the ports of the default driver, the panel on, the map file of the
-# project that loads it, no key (the first start makes one, `ensureKey`).
-DEFAULTS = ("Active", "Inport", "Outport", "Panelactive", "Mapfile", "Panelkey")
+# Pars of the copy before its operators exist: no MIDI port, no server, no key, no files of this project. Empty ports
+# are found by name, and `Active` off would release the device found: the generic driver finds none.
+NEUTRAL = {"Active": False, "Panelactive": False, "Driver": "generic", "Inport": "", "Outport": "", "Panelkey": "",
+           "Mapfile": "", "Profile": "", "Followselection": False, "Pollalways": False, "Preset": ""}
+# Pars the saved tox holds at their defaults: on, the default driver (its ports found by name), the panel on, the map
+# file of the project that loads it, no key (the first start makes one, `ensureKey`). Each must differ from its
+# default in the copy (`unset`).
+DEFAULTS = ("Active", "Driver", "Panelactive", "Mapfile", "Panelkey")
 # Pars for work on the mapper itself, not usable in the tox: removed from the copy.
 DEVELOPMENT = ("Rebuildpanel",)
 # Tables copied and emptied before the operators that read them: ports, map rows, state of this project.

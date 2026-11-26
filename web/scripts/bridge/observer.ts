@@ -1,6 +1,6 @@
 // What an input changed, seen from the page, by the kinds of a trace (`spec/observer.py`): device messages, messages to
-// every page and to the panel, target values, the store fields, the device status and clock, the preset files and the
-// map. The state table (`cells`) stays in the worker: the panel sees it in `state`.
+// every page and to the panel, target values, the store fields, the device status, clock and the ports open, the preset
+// files and the map. The state table (`cells`) stays in the worker: the panel sees it in `state`.
 import { isDeepStrictEqual } from 'node:util'
 import type { Player } from './player.ts'
 
@@ -58,7 +58,7 @@ export class Observer {
   }
 
   private state(): Record<string, Observed> {
-    const { adapters, sent, store, clock } = this.player
+    const { adapters, sent, store, clock, xl3 } = this.player
     const values = [...adapters.values()].flatMap((adapter) =>
       adapter.params().map((param) => [param.id, adapter.read(param.id)]),
     )
@@ -66,7 +66,7 @@ export class Observer {
     return {
       values: Object.fromEntries(values),
       store: { ...fields },
-      status: { status: sent.status, time: clock.time },
+      status: { status: sent.status, time: clock.time, ports: xl3.opened() },
       files,
     }
   }

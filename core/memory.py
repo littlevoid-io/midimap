@@ -10,6 +10,7 @@ from littlelib.midi.mapper.core.names import SUFFIXES
 from littlelib.midi.mapper.core.storage import Texts
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.candidates import Pair
     from littlelib.midi.mapper.core.device import Driver
     from littlelib.midi.mapper.core.protocol import Mode
     from littlelib.midi.mapper.drivers.settings import Message
@@ -94,13 +95,19 @@ class MemoryHistory:
 
 
 class MemoryDevice(Clock):
-    """`Device` on `driver`: `ticks` (relative encoders) and `connected` (the ports open) as set, the LED floors of the
-    driver; `status` the status shown, `sent` the messages sent, in order; the clock of `Clock`."""
+    """`Device` on `driver`: `ticks` (relative encoders) and `connected` (a pair opens) as set, the LED floors of the
+    driver; `choice` the ports set by hand (both empty: found by name), `inputs` and `outputs` the port names seen;
+    `ports` the pair open (empty: closed) and `tried` every pair opened, in order; `status` the status shown, `sent`
+    the messages sent, in order; the clock of `Clock`."""
 
-    def __init__(self, driver: Driver, ticks: bool = False, connected: bool = True):
+    def __init__(self, driver: Driver, ticks: bool = False, connected: bool = True, choice: Pair = ("in", "out")):
         super().__init__()
-        self.driver, self.ticks, self.connected = driver, ticks, connected
-        self.status, self.opened = "", False
+        self.driver, self.ticks, self.connected, self.choice = driver, ticks, connected, choice
+        self.inputs: list[str] = []
+        self.outputs: list[str] = []
+        self.ports: Pair = ("", "")
+        self.tried: list[Pair] = []
+        self.status = ""
         self.sent: list[Message] = []
 
     def current(self) -> Driver:
@@ -115,12 +122,19 @@ class MemoryDevice(Clock):
     def send(self, messages: list[Message]) -> None:
         self.sent += messages
 
-    def open(self, then: Callable[[bool], None]) -> None:
-        self.opened = True
+    def chosen(self) -> Pair:
+        return self.choice
+
+    def scan(self, then: Callable[[list[str], list[str]], None]) -> None:
+        then(list(self.inputs), list(self.outputs))
+
+    def open(self, ports: Pair, then: Callable[[bool], None]) -> None:
+        self.ports = ports
+        self.tried.append(ports)
         then(self.connected)
 
     def close(self) -> None:
-        self.opened = False
+        self.ports = ("", "")
 
     def show(self, status: str) -> None:
         self.status = status

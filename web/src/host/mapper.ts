@@ -5,13 +5,15 @@ import type { StateStorage } from 'zustand/middleware'
 import type { Transport } from '../transport.ts'
 import type { Adapter } from './adapter.ts'
 import { Client } from './client.ts'
-import type { Endpoint, Flag, Flags, FromWorker, Times, ToWorker } from './messages.ts'
+import type { Endpoint, Flag, Flags, FromWorker, Ports, Times, ToWorker } from './messages.ts'
 import { requestMidi } from './midi.ts'
 import { createStored, hydrated, type StoredView } from './store.ts'
 
 export interface MapperEvents {
   // The device status changed (also in the `state` of the panel).
   status(status: string): void
+  // The MIDI ports open now (in, out): those of `ports`, or those found; empty: none.
+  ports(ports: Ports): void
   // The names of the steps an undo and a redo would take back; null: none.
   history(undo: string | null, redo: string | null): void
   // The host failed on a message; it goes on with the next.
@@ -55,8 +57,8 @@ export interface MapperOptions {
   flags?: Partial<Flags>
   // Encoders send ticks: they get no positions.
   relative?: boolean
-  // MIDI in and out port names; default: those of the driver (Windows names of the first XL3).
-  ports?: [string, string]
+  // MIDI in and out port names; default `AUTOMATIC`: the ports of the device found by their names.
+  ports?: Ports
   // Web MIDI with SysEx; default `requestMidi`. A fake for tests and demos.
   midi?: () => Promise<MIDIAccess>
   events?: Partial<MapperEvents>
@@ -71,6 +73,8 @@ export const FLAGS: Flags = {
   Paneldriveinedit: true,
   Panelhardwarepositions: true,
 }
+// No port set: the host finds them, as `Inport` and `Outport` left empty on the `mapper` COMP.
+export const AUTOMATIC: Ports = ['', '']
 
 // The worker is a file of `base` as well, not a module of the app's bundle: no bundler has to find or rewrite it.
 export function createMapper(options: MapperOptions = {}): Mapper {
@@ -78,12 +82,12 @@ export function createMapper(options: MapperOptions = {}): Mapper {
   const worker = new Worker(new URL('worker.js', base), { type: 'module' })
   const endpoint: Endpoint<ToWorker, FromWorker> = worker
   const store = createStored(options.storage, options.key)
-  const { ports, events } = options
   const access = options.midi ?? requestMidi
-  const client = new Client({ endpoint, store, access, ports, events, terminate: () => worker.terminate() })
+  const client = new Client({ endpoint, store, access, events: options.events, terminate: () => worker.terminate() })
   const config = {
     driver: 'lcxl3' as const,
     relative: options.relative ?? false,
+    ports: options.ports ?? AUTOMATIC,
     flags: { ...FLAGS, ...options.flags },
   }
   void hydrated(store).then(() => client.start(base, config))

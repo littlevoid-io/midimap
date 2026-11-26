@@ -3,7 +3,7 @@
 // (`targets.ts`) and keeps what the host keeps (`store.ts`).
 import type { Adapter } from './adapter.ts'
 import { WorkerTransport } from './link.ts'
-import type { Config, Endpoint, Flag, FromWorker, Times, ToWorker } from './messages.ts'
+import type { Config, Endpoint, Flag, FromWorker, Ports, Times, ToWorker } from './messages.ts'
 import type { Mapper, MapperEvents } from './mapper.ts'
 import { Midi } from './midi.ts'
 import { keep, type StoredStore, type StoredView } from './store.ts'
@@ -13,8 +13,6 @@ export interface ClientOptions {
   endpoint: Endpoint<ToWorker, FromWorker>
   store: StoredStore
   access: () => Promise<MIDIAccess>
-  // MIDI in and out port names; default: those the driver names.
-  ports?: [string, string]
   events?: Partial<MapperEvents>
   // Seconds on the clock of the worker of a MIDI time stamp (`clockOf`).
   clock?: (timeStamp: number) => number
@@ -41,8 +39,10 @@ export class Client implements Mapper {
     page: (message) => this.transport.receive(message.message),
     panel: (message) => this.transport.receive(message.message),
     device: (message) => this.midi.send(message.messages),
+    scan: (message) => void this.midi.scan().then((found) => this.post({ kind: 'scanned', id: message.id, ...found })),
     open: (message) => void this.open(message.id, message.ports).catch((error: unknown) => this.failed(String(error))),
     close: () => this.midi.close(),
+    ports: (message) => this.options.events?.ports?.(message.ports),
     status: (message) => this.options.events?.status?.(message.status),
     write: (message) => this.targets.write(message.values),
     reveal: (message) => this.targets.reveal(message.owners),
@@ -67,7 +67,7 @@ export class Client implements Mapper {
   }
 
   // Starts the host on what the store keeps and the params of the adapters; the messages before go out after it.
-  start(base: string, config: Pick<Config, 'driver' | 'relative' | 'flags'>): void {
+  start(base: string, config: Pick<Config, 'driver' | 'relative' | 'ports' | 'flags'>): void {
     const { endpoint, store } = this.options
     const full = { ...config, stored: store.getState(), params: this.targets.params(), active: this.targets.active() }
     endpoint.postMessage({ kind: 'start', base, config: full })
@@ -131,9 +131,8 @@ export class Client implements Mapper {
     else this.options.endpoint.postMessage(message)
   }
 
-  private async open(id: number, ports: [string, string]): Promise<void> {
-    const opened = await this.midi.open(this.options.ports ?? ports)
-    this.post({ kind: 'opened', id, ...opened })
+  private async open(id: number, ports: Ports): Promise<void> {
+    this.post({ kind: 'opened', id, ...(await this.midi.open(ports)) })
   }
 
   private started(times: Times): void {

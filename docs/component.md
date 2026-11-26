@@ -12,9 +12,10 @@ Page `Mapper`: primary setup only, in the sections `Device`, `Map`, `Presets`, `
 |---|---|
 | `Active` | Off: the device is released (the XL3 leaves DAW mode) |
 | `Driver` | Device protocol; a table on `in_driver` replaces it |
-| `Inport`, `Outport` | MIDI port names (StrMenu of the ports TouchDesigner sees; free text accepted); no MIDI Device Mapper entry needed. Empty `Outport`: no output |
+| `Inport`, `Outport` | MIDI port names (StrMenu of the ports TouchDesigner sees; free text accepted); no MIDI Device Mapper entry needed. Both empty (default): found by name ([detection](device.md#port-detection)). One set: the other side has no port |
 | `Reload` | Read the tables again and restart the device (under a separator) |
 | `Status` | Device state, or a table error |
+| `Inportused`, `Outportused` | In Port Used, Out Port Used (read-only): the ports open; empty while closed |
 | `Mapfile` | Map table file, default `presets/_working.map.tsv`; relative inside the project folder (forward slashes), else absolute. Empty: the map lives only in `table_map` |
 | `Presetfolder` | Preset folder; relative as `Mapfile`. Empty: the project folder |
 | `Followselection` | Map the current operator of the network editor (the auto group) |
@@ -58,9 +59,11 @@ Page `Device`:
 | `Relativeencoders` | Encoders send ticks instead of positions; counts only on a driver that supports it |
 | `Ledminencoder`, `Ledminbutton` | LED level at position 0 / button off (0..1, default 0.15) |
 
-- Each driver declares `SUPPORT` (`drivers/support.py`): menu label, relative encoders, LED floors, ports, profile.
+- Each driver declares `SUPPORT` (`drivers/support.py`): menu label, relative encoders, LED floors, port naming, profile.
 - `LED_PARS`: one `Ledmin<kind>` per kind with a floor on any driver; defaults from its first driver.
-- Defaults of `Inport`, `Outport`, `Profile`: those of the default driver, the first of `Driver`.
+- Default of `Profile`: that of the default driver, the first of `Driver`. `Inport`, `Outport` default empty.
+- A port par change restarts the device (`parexec_mapper`, `Load`).
+- `Inportused`, `Outportused` exist after `Build`; before it the ports in use are not shown.
 
 - The web panel offers the rest of the map and preset work: those pars sit on `Map`, not `Mapper`.
 - `Build` moves a par to another page by destroying and recreating it: it comes back at its default.
@@ -84,7 +87,7 @@ Page `Device`:
 - `Rebuildpanel` needs Node; the page header shows `Rebuilding`; a failed build is logged.
 - `Panelnetworkaccess` off (default): 127.0.0.1 only. `Panelurl` is read-only.
 - `Panelactive` or `Panelnetworkaccess` off closes `window_qr` (`parexec_mapper` of `mapper`, `Share.close`).
-- `Status`: `off`, `waiting for the device`, `ready`, `device left host mode`, `reconnecting`, `device not connected`.
+- `Status`: `off`, `waiting for the device`, `ready`, `device left host mode`, `reconnecting`, `device not connected`, `no answer from the device`.
 - `Controls`: a header per kind (`Encodershead`, `Fadershead`, `Buttonshead`), a separator per row of the device.
 
 ## Actions

@@ -15,12 +15,17 @@ PARAMS = [{"id": "synth/osc:pitch", "label": "Pitch", "style": "float", "value":
           {"id": "synth/osc:shape", "label": "Shape", "style": "menu", "options": ["sine", "saw"], "value": 1}]
 MAP = "control\ttarget\nk1\tsynth/osc:pitch\n"
 DAW_ON = [0x9F, 12, 127]
+# The ports of one XL3 as Web MIDI on Windows lists them, and the pair the host finds first.
+INPUTS = ["LCXL3 1 MIDI", "MIDIIN2 (LCXL3 1 MIDI)"]
+OUTPUTS = ["LCXL3 1 MIDI", "MIDIOUT2 (LCXL3 1 MIDI)", "MIDIOUT3 (LCXL3 1 MIDI)", "MIDIOUT4 (LCXL3 1 MIDI)"]
+DAW_PORTS = ["MIDIIN2 (LCXL3 1 MIDI)", "MIDIOUT2 (LCXL3 1 MIDI)"]
 
 
-def bridge(stored_map: str = MAP, files: dict[str, str] | None = None) -> Bridge:
-    stored = {"map": stored_map, "files": files or {}, "fields": FIELDS}
-    config = {"driver": "lcxl3", "relative": False, "flags": FLAGS, "stored": stored, "params": PARAMS,
-              "active": None}
+def bridge(stored_map: str = MAP, ports: tuple[str, str] = ("", "")) -> Bridge:
+    """A bridge on the map `stored_map`; `ports` set by the app (both empty: found by name)."""
+    stored = {"map": stored_map, "files": {}, "fields": FIELDS}
+    config = {"driver": "lcxl3", "relative": False, "ports": ports, "flags": FLAGS, "stored": stored,
+              "params": PARAMS, "active": None}
     return Bridge(json.dumps(config))
 
 
@@ -34,49 +39,19 @@ def kinds(outputs: list[dict[str, Any]], kind: str) -> list[dict[str, Any]]:
 
 def started() -> Bridge:
     """A bridge whose device opened its ports and answered the start."""
-    host = bridge()
-    run(host, "load")
-    run(host, "opened", id=1, connected=True, note="")
+    host = loaded()
+    run(host, "opened", id=2, connected=True, note="")
     run(host, "midi", now=1.1, message=DAW_ON, time=1.1)
     run(host, "frame")
     return host
 
 
-def test_the_load_asks_the_page_to_open_the_ports_of_the_driver() -> None:
-    (opening,) = kinds(run(bridge(), "load"), "open")
-    assert opening == {"kind": "open", "id": 1, "ports": ["MIDIIN2 (LCXL3 1 MIDI)", "MIDIOUT2 (LCXL3 1 MIDI)"]}
-
-
-def test_the_ports_opened_start_the_device_and_its_answer_makes_it_ready() -> None:
+def loaded() -> Bridge:
+    """A bridge whose page answered the scan of its load: the DAW pair is asked to open (request 2)."""
     host = bridge()
     run(host, "load")
-    outputs = run(host, "opened", id=1, connected=True, note="")
-    assert kinds(outputs, "device")[0]["messages"][:2] == [[0x9F, 12, 0], [0x9F, 12, 127]]
-    assert kinds(outputs, "status") == [{"kind": "status", "status": "waiting for the device"}]
-    assert kinds(run(host, "midi", now=1.1, message=DAW_ON, time=1.1), "status")[0]["status"] == "ready"
-
-
-def test_a_note_of_the_page_shows_in_place_of_the_status_and_nothing_is_sent() -> None:
-    host = bridge()
-    run(host, "load")
-    outputs = run(host, "opened", id=1, connected=False, note="no Web MIDI with SysEx: Permission denied")
-    assert kinds(outputs, "status")[-1]["status"] == "no Web MIDI with SysEx: Permission denied"
-    assert not kinds(outputs, "device")
-
-
-def test_the_answer_to_an_earlier_open_request_is_ignored() -> None:
-    host = bridge()
-    run(host, "load")
-    run(host, "reconnect")
-    assert not kinds(run(host, "opened", id=1, connected=True, note=""), "device")
-
-
-def test_a_reconnect_reopens_the_ports_when_its_timer_is_due() -> None:
-    host = started()
-    outputs = run(host, "reconnect")
-    (timer,) = kinds(outputs, "later")
-    assert kinds(outputs, "close") and timer["seconds"] == 0.5
-    assert kinds(run(host, "fire", id=timer["id"]), "open")[0]["id"] == timer["id"] + 1
+    run(host, "scanned", id=1, inputs=INPUTS, outputs=OUTPUTS, note="")
+    return host
 
 
 def test_a_control_writes_its_target_for_the_page() -> None:
@@ -131,7 +106,7 @@ def test_a_new_preset_mirrors_its_files_and_the_field() -> None:
 
 def test_an_invalid_map_shows_as_the_status_and_opens_nothing() -> None:
     outputs = run(bridge("control\tnothing\n"), "load")
-    assert not kinds(outputs, "open") and kinds(outputs, "status")
+    assert not kinds(outputs, "scan") and not kinds(outputs, "open") and kinds(outputs, "status")
 
 
 def test_a_bind_call_binds_as_a_drop_with_one_undo_step() -> None:

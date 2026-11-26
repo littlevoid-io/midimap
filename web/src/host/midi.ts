@@ -1,6 +1,7 @@
-// The device of the browser host on the page, where Web MIDI lives (workers have none): opens the ports the host asks
-// for, forwards their input with its time on the clock of the host, sends the messages of the host and reports a
-// device that was connected or disconnected. Web MIDI with SysEx only: without it, `open` says why (`note`).
+// The device of the browser host on the page, where Web MIDI lives (workers have none): lists the port names and opens
+// the ports the host asks for, forwards their input with its time on the clock of the host, sends the messages of the
+// host and reports a device that was connected or disconnected. Web MIDI with SysEx only: without it, `scan` and `open`
+// say why (`note`).
 
 // Asks for Web MIDI with SysEx (a permission prompt on the first call).
 export function requestMidi(): Promise<MIDIAccess> {
@@ -13,14 +14,35 @@ export function clockOf(timeStamp: number): number {
   return (performance.timeOrigin + timeStamp) / 1000
 }
 
-export interface Opened {
-  connected: boolean
-  // Why no port could open: Web MIDI with SysEx is not available. Empty when it is.
+// Why no port could open or be listed: Web MIDI with SysEx is not available. Empty when it is.
+interface Noted {
   note: string
 }
 
+export interface Opened extends Noted {
+  connected: boolean
+}
+
+// The names of the connected inputs and outputs.
+export interface Scanned extends Noted {
+  inputs: string[]
+  outputs: string[]
+}
+
+function connected<Port extends MIDIPort>(ports: ReadonlyMap<string, Port>): Port[] {
+  return [...ports.values()].filter((port) => port.state === 'connected')
+}
+
 function named<Port extends MIDIPort>(ports: ReadonlyMap<string, Port>, name: string): Port | null {
-  return [...ports.values()].find((port) => port.name === name && port.state === 'connected') ?? null
+  return connected(ports).find((port) => port.name === name) ?? null
+}
+
+function names(ports: ReadonlyMap<string, MIDIPort>): string[] {
+  return connected(ports).map((port) => port.name ?? '')
+}
+
+function refused(error: unknown): string {
+  return `no Web MIDI with SysEx: ${(error as Error).message}`
 }
 
 export class Midi {
@@ -48,20 +70,30 @@ export class Midi {
     this.clock = clock
   }
 
-  // Opens the input and the output named `ports`; connected when both opened.
+  // The names of the ports of every device, for the host to find its device by.
+  async scan(): Promise<Scanned> {
+    try {
+      const access = await this.request()
+      return { inputs: names(access.inputs), outputs: names(access.outputs), note: '' }
+    } catch (error) {
+      return { inputs: [], outputs: [], note: refused(error) }
+    }
+  }
+
+  // Opens the input and the output named `ports`, in place of those open; connected when both opened.
   async open(ports: [string, string]): Promise<Opened> {
     this.close()
     let access: MIDIAccess
     try {
       access = await this.request()
     } catch (error) {
-      return { connected: false, note: `no Web MIDI with SysEx: ${(error as Error).message}` }
+      return { connected: false, note: refused(error) }
     }
     const input = named(access.inputs, ports[0])
     const output = named(access.outputs, ports[1])
     if (!input || !output) return { connected: false, note: '' }
     input.onmidimessage = (event) => this.forward(event)
-    await output.open()
+    await Promise.all([input.open(), output.open()])
     this.input = input
     this.output = output
     return { connected: true, note: '' }

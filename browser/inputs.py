@@ -30,11 +30,22 @@ def load(bridge: Bridge, message: Message) -> None:
     host.presets.start()
 
 
+def scanned(bridge: Bridge, message: Message) -> None:
+    """The page answered a scan with the names of its MIDI ports; `note`: why Web MIDI is not available, shown as the
+    status."""
+    bridge.device.scanned(message["id"], message["inputs"], message["outputs"])
+    noted(bridge, message["note"])
+
+
 def opened(bridge: Bridge, message: Message) -> None:
-    """The page answered an open request; `note`: why Web MIDI is not available, shown as the status."""
+    """The page answered an open request; `note` as for `scanned`."""
     bridge.device.opened(message["id"], message["connected"])
-    if message["note"]:
-        bridge.host.connection.note(message["note"])
+    noted(bridge, message["note"])
+
+
+def noted(bridge: Bridge, note: str) -> None:
+    if note:
+        bridge.host.connection.note(note)
 
 
 def params(bridge: Bridge, message: Message) -> None:
@@ -102,6 +113,7 @@ HANDLERS: dict[str, Callable[[Bridge, Message], object]] = {
     "connect": lambda bridge, message: bridge.host.tells.publish(),
     "panel": lambda bridge, message: receive(bridge.host, message["message"]),
     "midi": lambda bridge, message: bridge.host.receive(tuple(message["message"]), message["time"]),
+    "scanned": scanned,
     "opened": opened,
     "fire": lambda bridge, message: bridge.device.fire(message["id"]),
     "reconnect": lambda bridge, message: bridge.host.reconnect(),

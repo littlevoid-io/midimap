@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { FakeXl3, PORTS } from '../../src/dev/xl3.ts'
+import { FakeXl3, OTHERS, PORTS } from '../../src/dev/xl3.ts'
 import { clockOf, Midi } from '../../src/host/midi.ts'
 
 function midi(xl3 = new FakeXl3()) {
@@ -34,6 +34,17 @@ test('messages of the host go to the output', async () => {
   ])
 })
 
+test('the scan names every connected port of the device, in the order Web MIDI lists them', async () => {
+  const { xl3, device } = midi()
+  expect(await device.scan()).toEqual({
+    inputs: [OTHERS.inputs[0], PORTS[0]],
+    outputs: [OTHERS.outputs[0], PORTS[1], ...OTHERS.outputs.slice(1)],
+    note: '',
+  })
+  xl3.plug(false)
+  expect(await device.scan()).toEqual({ inputs: [], outputs: [], note: '' })
+})
+
 test('ports that are not there do not connect', async () => {
   const { device } = midi()
   expect(await device.open(['nothing', 'nowhere'])).toEqual({ connected: false, note: '' })
@@ -46,6 +57,7 @@ test('without Web MIDI with SysEx the device tells why', async () => {
     () => {},
   )
   expect(await device.open(PORTS)).toEqual({ connected: false, note: 'no Web MIDI with SysEx: Permission denied' })
+  expect(await device.scan()).toEqual({ inputs: [], outputs: [], note: 'no Web MIDI with SysEx: Permission denied' })
 })
 
 test('a closed device forwards no input and sends nothing', async () => {
@@ -57,11 +69,21 @@ test('a closed device forwards no input and sends nothing', async () => {
   expect([received, xl3.sent]).toEqual([[], []])
 })
 
-test('a device plugged or unplugged is a change; opening a port is not', async () => {
+test('a device plugged or unplugged is a change of each of its ports; opening a port is not', async () => {
   const { xl3, device, changed } = midi()
   await device.open(PORTS)
   await device.open(PORTS)
   expect(changed).not.toHaveBeenCalled()
   xl3.plug(false)
-  expect(changed).toHaveBeenCalledTimes(2)
+  expect(changed).toHaveBeenCalledTimes(2 + OTHERS.inputs.length + OTHERS.outputs.length)
+})
+
+test('opening ports closes those open before', async () => {
+  const { xl3, device } = midi()
+  await device.open(PORTS)
+  expect(xl3.opened()).toEqual(PORTS)
+  await device.open([OTHERS.inputs[0]!, OTHERS.outputs[0]!])
+  expect(xl3.opened()).toEqual([OTHERS.inputs[0], OTHERS.outputs[0]])
+  device.close()
+  expect(xl3.opened()).toEqual(['', ''])
 })

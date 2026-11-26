@@ -37,6 +37,24 @@ Value math, device start and drivers. Driver table: [formats.md](formats.md#driv
 - A port the MIDI operators cannot open: `Status` `device not connected`.
 - Nothing is sent while `midiout` has no open port.
 
+## Port detection
+
+- `Inport` and `Outport` both empty (the default): the ports are found by name.
+- Either set by hand: that pair, as set, never replaced; an empty side has no port.
+- Code: `core/detection.py` (`Detection`, held by `Connection`), `core/candidates.py` (`pairs`).
+- The host lists the port names (`Device.scan`) and opens a pair (`Device.open`).
+- Candidates: names with the driver token and a unit number (`LCXL3 <n>`); other devices never open.
+- Order: lowest unit first; per unit the driver's roles first, equal roles first.
+- XL3 roles: `MIDIIN2`/`MIDIOUT2`, then `DAW`, then the plain port; `MIDIOUT3`, `MIDIOUT4` excluded.
+- Each pair gets the start; an answer within `TRY` (1 s) keeps it.
+- No answer: the ports close and the next pair opens.
+- After the last pair: ports closed, `Status` `no answer from the device`.
+- No candidate: `Status` `device not connected`.
+- Detection starts again at load, `Reload`, a port par change and a reconnect.
+- `Active` off: the stop goes to the best pair; no other pair is tried.
+- A driver without a handshake or without naming (`Generic`): no automatic pick.
+- Ports in use: `Inportused`, `Outportused` (read-only); browser event `ports`. Detection never writes `Inport`, `Outport`.
+
 ## Another host
 
 - Another host on the device (a browser beside TouchDesigner, two tabs): the status gets a note.
@@ -56,7 +74,7 @@ Value math, device start and drivers. Driver table: [formats.md](formats.md#driv
 ## Reconnect
 
 - A device connected or disconnected (`execute_devices`, any device) empties the ports.
-- `Status` is `reconnecting`; the device starts again `SETTLE` (0.5 s) after the last change.
+- `Status` is `reconnecting`; the device starts again `SETTLE` (0.5 s) after the last change, detection from the best pair.
 - The tables are not read again.
 - Map, pages, auto group and fader and button positions stay.
 - `Reload` also restarts the device.

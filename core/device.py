@@ -1,11 +1,13 @@
 """The device port of the mapper (`docs/ports.md`): the controller the host drives, and the interface of its driver
-(`drivers/`). What the device is sent: `feedback.py`; its start, readiness and reconnects: `connection.py`."""
+(`drivers/`). What the device is sent: `feedback.py`; its start, readiness and reconnects: `connection.py`; its ports:
+`detection.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.candidates import Pair
     from littlelib.midi.mapper.core.events import Input, State
     from littlelib.midi.mapper.core.profile import Control
     from littlelib.midi.mapper.drivers.generic import Report
@@ -76,8 +78,17 @@ class Device(Protocol):
         """Sends while the ports are open."""
         ...
 
-    def open(self, then: Callable[[bool], None]) -> None:
-        """Opens the ports; calls `then` once they are open, with True when every port that is set opened."""
+    def chosen(self) -> Pair:
+        """The in and out port names set by hand (TouchDesigner: `Inport`, `Outport`); both empty: found by name."""
+        ...
+
+    def scan(self, then: Callable[[list[str], list[str]], None]) -> None:
+        """Calls `then` with the names of the MIDI inputs and outputs the host sees."""
+        ...
+
+    def open(self, ports: Pair, then: Callable[[bool], None]) -> None:
+        """Opens `ports` (in, out; empty: none) in place of those open; calls `then` once they are open, with True
+        when every port that is set opened."""
         ...
 
     def close(self) -> None:

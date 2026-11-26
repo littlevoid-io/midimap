@@ -30,8 +30,8 @@ PROFILES = Path(__file__).parents[1] / "profiles"
 
 class Bridge:
     """Built from the `Config` of the page (`messages.ts`): `driver` (its profile is `profiles/<driver>.tsv`),
-    `relative`, `flags`, what the page kept (`stored`), the `params` of its adapters and its `active` owner. The
-    first input is `load`."""
+    `relative`, `ports` (in, out; both empty: found by name), `flags`, what the page kept (`stored`), the `params` of
+    its adapters and its `active` owner. The first input is `load`."""
 
     def __init__(self, text: str):
         config = json.loads(text)
@@ -42,7 +42,8 @@ class Bridge:
         self.targets = BrowserTargets()
         self.targets.update(config["params"])
         self.targets.follow(config["active"])
-        self.device = BrowserDevice(DRIVERS[config["driver"]], config["relative"], self.outbox)
+        inport, outport = config["ports"]
+        self.device = BrowserDevice(DRIVERS[config["driver"]], config["relative"], (inport, outport), self.outbox)
         self.surface = BrowserSurface(self.outbox)
         self.host = Host(Ports(self.store, self.targets, self.targets, self.files, self.history, self.device,
                                self.surface))

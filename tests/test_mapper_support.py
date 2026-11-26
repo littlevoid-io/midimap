@@ -1,5 +1,5 @@
 """What each mapper driver supports (`SUPPORT`): the driver settings of the `mapper` COMP enable from it, and the
-default driver gives the default ports and profile."""
+default driver gives the default profile; a driver with `naming` finds its ports."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -38,9 +38,10 @@ def test_led_pars_come_from_the_floors_of_the_drivers() -> None:
     assert Generic.SUPPORT == Support("Generic (no LEDs)")
 
 
-def test_the_default_driver_gives_the_default_ports_and_profile() -> None:
+def test_the_default_driver_gives_the_default_profile_and_only_it_finds_its_ports() -> None:
     assert next(iter(SUPPORTS)) == "lcxl3"
-    assert DEFAULT.ports == ("MIDIIN2 (LCXL3 1 MIDI)", "MIDIOUT2 (LCXL3 1 MIDI)")
+    assert DEFAULT.naming is not None and DEFAULT.naming.token == "LCXL3"
+    assert SUPPORTS["generic"].naming is None
     assert PROFILE == "op.LITTLELIB.fileFolder + '/midi/mapper/profiles/lcxl3.tsv'"
 
 

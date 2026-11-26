@@ -17,7 +17,8 @@ What is stored where, what a project save writes, and how the toxes are saved.
 | `opexec_targets.par.op` | `CompSurface._report` (absolute paths) | `mapper.tox` | When the target owners change |
 | `table_map` rows | Edits, `retarget`, default rows | `mapper.tox`, `Mapfile` | Every edit |
 | `table_bindings`, `table_state` | `Bind`, `Flush` | `mapper.tox` | Every bind, every value change |
-| `table_device` | `Ports.write`, `Ports.close` | `mapper.tox` | Empty during a reconnect |
+| `table_device` | `Ports.open`, `Ports.close` | `mapper.tox` | Each pair tried; empty during a reconnect |
+| `Inportused`, `Outportused` | `Ports.opened`, `Ports.close` | Parent, `mapper.tox` | Per machine and device |
 | `Selected` of `panel` | Page message `select` | `mapper.tox` | Every selection |
 | `w`, `h` of `panel` | Its window (`sizefromwindow`), `Place.open` | `panel.tox` | Every window resize |
 | `winw`, `winh`, `winoffsetx`, `winoffsety` of `window_panel` | `Place.open` | `panel.tox` | Every open |

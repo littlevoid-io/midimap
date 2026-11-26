@@ -1,8 +1,10 @@
 """Help texts of the pars of the `Mapper`, `Panel`, `Map`, `Device` and `Actions` pages."""
 from __future__ import annotations
 
-PORT = ("MIDI port name. A device with a separate host (DAW) port: that port. `Outport` empty: no output. The menu "
-        "lists the ports TouchDesigner sees, also after a device is plugged in. Any name can be typed.")
+PORT = ("MIDI port name. Both empty (default): the driver finds the ports of the device by their names and keeps the "
+        "pair that answers. Set: used as set; one set and the other empty: no port there. The menu lists the ports "
+        "TouchDesigner sees, also after a device is plugged in. Any name can be typed.")
+USED = "The port open now: the one set, or the one found while both ports are empty. Empty: none."
 LED_MIN = "On supported devices only. LED brightness at the lowest value, or of a button that is off."
 HELP = {
     "Active": "Off: the device is released (it leaves its host mode) and input is ignored.",
@@ -12,6 +14,8 @@ HELP = {
                "replaces it.",
     "Inport": PORT,
     "Outport": PORT,
+    "Inportused": USED,
+    "Outportused": USED,
     "Relativeencoders": "On supported devices only. On: encoders send steps, not positions. Off: the mapper sets "
                         "their positions.",
     "Ledminencoder": LED_MIN,

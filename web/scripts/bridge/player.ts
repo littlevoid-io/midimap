@@ -4,6 +4,7 @@
 import type { PyodideAPI } from 'pyodide'
 import { FakeXl3 } from '../../src/dev/xl3.ts'
 import { Client } from '../../src/host/client.ts'
+import { AUTOMATIC, FLAGS as DEFAULTS } from '../../src/host/mapper.ts'
 import type { Endpoint, Flag, Flags, FromWorker, ToWorker } from '../../src/host/messages.ts'
 import { ObjectAdapter } from '../../src/host/objects.ts'
 import { createStored, EMPTY } from '../../src/host/store.ts'
@@ -12,23 +13,18 @@ import { Server, type Boot } from '../../src/host/worker/serve.ts'
 import type { ToHost, ToPage } from '../../src/protocol.ts'
 import { Clock } from './clock.ts'
 
-// The setup of a scenario (`spec/scenarios.py`): par values by owner, store flags, the answer of the device.
+// The setup of a scenario (`spec/scenarios.py`): par values by owner, store flags, the answer of the device. The port
+// names it lists are those of the fake XL3, which the host finds in automatic mode, as the trace host does.
 export interface Setup {
   owners: Record<string, Record<string, number>>
   flags: Partial<Flags>
   answer: number[] | null
 }
-// One input, `{kind: value}`.
+// One input, `{kind: value}`; `reconnect`: the fake XL3 is unplugged and plugged in again.
 export type Step = Record<string, unknown>
 
-const FLAGS: Flag[] = [
-  'Active',
-  'Followselection',
-  'Followclosegaps',
-  'Changemarks',
-  'Paneldriveinedit',
-  'Panelhardwarepositions',
-]
+// The toggles of the mapper, as `createMapper` has them.
+const FLAGS = Object.keys(DEFAULTS) as Flag[]
 const FRAME = 1 / 60
 
 // Two ends: what one posts, the other gets a clone of, after the current task.
@@ -95,7 +91,7 @@ export class Player {
     const access = async () => this.xl3.access()
     this.client = new Client({ endpoint: page, store: this.store, access, clock: () => this.clock.time })
     this.tap(page)
-    this.client.start('', { driver: 'lcxl3', relative: false, flags: flagsOf(setup) })
+    this.client.start('', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: flagsOf(setup) })
   }
 
   // The host starts the device; its answer comes one frame later (`Player` of `spec/trace.py`).
@@ -119,6 +115,7 @@ export class Player {
     else if (kind === 'follow') this.adapters.get(value)?.activate('')
     else if (kind === 'act') this.client.act(value)
     else if (kind === 'wait') this.clock.advance(value)
+    else if (kind === 'reconnect') for (const connected of [false, true]) this.xl3.plug(connected)
     else throw new Error(`no browser input for ${kind}`)
     await this.frame()
   }

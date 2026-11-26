@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
-import { FakeXl3, PORTS } from '../../src/dev/xl3.ts'
+import { FakeXl3, OTHERS, PORTS } from '../../src/dev/xl3.ts'
 import { Client } from '../../src/host/client.ts'
+import { AUTOMATIC, type MapperEvents } from '../../src/host/mapper.ts'
 import type { Endpoint, FromWorker, ToWorker } from '../../src/host/messages.ts'
 import { ObjectAdapter } from '../../src/host/objects.ts'
 import { createStored } from '../../src/host/store.ts'
@@ -15,14 +16,14 @@ const FLAGS = {
   Panelhardwarepositions: true,
 }
 
-function client() {
+function client(events: Partial<MapperEvents> = {}) {
   const posted: ToWorker[] = []
   const endpoint: Endpoint<ToWorker, FromWorker> = { postMessage: (message) => posted.push(message), onmessage: null }
   const xl3 = new FakeXl3()
   const items = new Map<string, string>()
   const storage = { getItem: (key: string) => items.get(key) ?? null, setItem: () => {}, removeItem: () => {} }
   const store = createStored(storage)
-  const mapper = new Client({ endpoint, store, access: async () => xl3.access(), clock: () => 7 })
+  const mapper = new Client({ endpoint, store, access: async () => xl3.access(), events, clock: () => 7 })
   const receive = (message: FromWorker) => endpoint.onmessage?.(new MessageEvent('message', { data: message }))
   return { mapper, posted, xl3, receive }
 }
@@ -32,7 +33,7 @@ test('messages before the start wait for it; the start carries the params of the
   mapper.add(new ObjectAdapter('synth', { gain: { style: 'float', value: 0.5 } }))
   mapper.act('page.next')
   expect(posted).toEqual([])
-  mapper.start('/midimap/', { driver: 'lcxl3', relative: false, flags: FLAGS })
+  mapper.start('/midimap/', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
   expect(posted.map((message) => message.kind)).toEqual(['start', 'params', 'active', 'act'])
   const start = posted[0]
   expect(start?.kind === 'start' && start.config.params).toEqual([
@@ -40,9 +41,30 @@ test('messages before the start wait for it; the start carries the params of the
   ])
 })
 
+test('a scan request is answered with the port names of the device and its id', async () => {
+  const { mapper, posted, receive } = client()
+  mapper.start('', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
+  receive({ kind: 'scan', id: 2 })
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(posted.at(-1)).toEqual({
+    kind: 'scanned',
+    id: 2,
+    inputs: [OTHERS.inputs[0], PORTS[0]],
+    outputs: [OTHERS.outputs[0], PORTS[1], ...OTHERS.outputs.slice(1)],
+    note: '',
+  })
+})
+
+test('the ports open go to the app', () => {
+  const ports: string[][] = []
+  const { receive } = client({ ports: (open) => ports.push(open) })
+  receive({ kind: 'ports', ports: PORTS })
+  expect(ports).toEqual([PORTS])
+})
+
 test('an open request opens the ports and is answered with its id', async () => {
   const { mapper, posted, receive } = client()
-  mapper.start('', { driver: 'lcxl3', relative: false, flags: FLAGS })
+  mapper.start('', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
   receive({ kind: 'open', id: 3, ports: PORTS })
   await new Promise((resolve) => setTimeout(resolve))
   expect(posted.at(-1)).toEqual({ kind: 'opened', id: 3, connected: true, note: '' })
@@ -50,7 +72,7 @@ test('an open request opens the ports and is answered with its id', async () => 
 
 test('device messages go to the device, its input to the worker with its time', async () => {
   const { mapper, posted, receive, xl3 } = client()
-  mapper.start('', { driver: 'lcxl3', relative: false, flags: FLAGS })
+  mapper.start('', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
   receive({ kind: 'open', id: 1, ports: PORTS })
   await new Promise((resolve) => setTimeout(resolve))
   receive({ kind: 'device', messages: [[0x9f, 12, 127]] })
@@ -79,7 +101,7 @@ test('a bind call goes to the worker; a reveal of the worker to the adapter', ()
   const opened: string[] = []
   Object.assign(adapter, { open: (owner: string) => opened.push(owner) })
   mapper.add(adapter)
-  mapper.start('', { driver: 'lcxl3', relative: false, flags: FLAGS })
+  mapper.start('', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
   mapper.bind(['synth/osc:gain'], 'k2')
   receive({ kind: 'reveal', owners: ['synth/osc'] })
   expect(posted.at(-1)).toEqual({ kind: 'bind', targets: ['synth/osc:gain'], control: 'k2' })

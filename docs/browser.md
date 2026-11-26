@@ -44,10 +44,16 @@ flowchart TD
 2. `start` carries the config, the stored data, the params and the active owner; earlier messages follow it.
 3. The worker fetches `mapper.zip` and loads Pyodide from `<base>pyodide/` in parallel; `base` defaults to `midimap/` ([run time](package.md#run-time)).
 4. `bridgeOf` unpacks the zip to `/home/pyodide/mapper` and builds `Bridge(config)`.
-5. Input `load`: `Host.load`, `connect`, `presets.start`; the device posts `open`; an invalid map shows as the status.
+5. Input `load`: `Host.load`, `connect`, `presets.start`; the device posts `scan`; an invalid map shows as the status.
 6. The worker posts `ready` with `Times` (ms): `mapper.ready` resolves; a failed boot rejects it.
-7. The page opens the ports (`Midi.open`) and answers `opened` with the request `id`.
-8. `mountPanel(element, mapper.transport)`: on `connect` the worker sends `bindings`, then `state`.
+7. The page lists the Web MIDI port names (`Midi.scan`) and answers `scanned` with the request `id`.
+8. The device posts `open` with a pair ([detection](device.md#port-detection)); `Midi.open` answers `opened`.
+9. The worker posts `ports` with the pair open, `["", ""]` once closed: the event `ports`.
+10. `mountPanel(element, mapper.transport)`: on `connect` the worker sends `bindings`, then `state`.
+
+- Option `ports`: the pair set by the app; default `AUTOMATIC` (`["", ""]`): found by name.
+- Ports set by the app open without a scan.
+- No Web MIDI: `scanned` carries the note; it shows as the status.
 
 - Measured 2026-11-25 on the demo, fake XL3: ready 2.3 s after navigation (Pyodide 1.27 s); reload 1.55 s.
 
@@ -105,9 +111,12 @@ interface Adapter {
 - `?midi=web`: Web MIDI and the real device. Store key `midimap-demo`; `Clear storage and reload` empties it.
 - Demo tabs share one fake XL3 (`FakeXl3.share`, a `BroadcastChannel`): each gets every identity answer.
 - So a second demo tab shows the note of another host in both ([device](device.md#another-host)).
+- Fake XL3 ports: the Windows names of one XL3, `MIDIOUT3`, `MIDIOUT4` included; only the DAW pair answers.
+- The demo shows the ports in use under the status.
 - `npm test`: vitest, also `tests/host` (client, MIDI, runtime, store, targets, fake XL3).
 - `npm run test:python`: the mapper pytest suite in Pyodide under Node.
-- `npm run test:bridge`: 8 of the 11 traces through the browser host in Node; not `device`, `fields`, `program`.
+- `npm run test:bridge`: 9 of the 12 traces through the browser host in Node; not `device`, `fields`, `program`.
+- A trace `reconnect` step unplugs and plugs the fake XL3 (`detect`).
 - After the start, the page messages of each step must equal the trace exactly.
 - `tests/test_mapper_browser.py`: the bridge on CPython. CI: job `pyodide` of `mapper.yml`.
 
@@ -132,5 +141,5 @@ interface Adapter {
 - Production build of an app: checked with the fake XL3 in Chrome ([consumer check](package.md#consumer-check)).
 - Not verified: browsers other than Chrome; `relative: true`.
 - Web MIDI needs a secure context and SysEx permission; no Safari.
-- Driver `lcxl3` only; port names default to the Windows names of the first XL3 (open).
+- Driver `lcxl3` only; ports found by name, checked on the Windows names only.
 - No save trigger: the app calls `mapper.save()`.

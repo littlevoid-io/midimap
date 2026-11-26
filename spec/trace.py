@@ -29,15 +29,18 @@ from littlelib.midi.mapper.spec.observer import Json, Observer
 from littlelib.midi.mapper.spec.scenarios import FRAME
 
 PROFILES = Path(__file__).parents[1] / "profiles"
+# No port set: the host finds them by name (`core/detection.py`).
+AUTOMATIC = ("", "")
 # The reported fields (`core/fields.py`) that are properties of the store; the others are its flags.
 PROPERTIES = ("Page", "Layer", "Preset")
 
 
 class Player(Observer):
-    """A host of the `setup` of a scenario: `driver` (its profile is `profiles/<driver>.tsv`), `owners` (par values by
-    owner path), `rows` (by `Row` field), `defaults` (the default rows of the profile first), store `flags`, and the
-    `answer` of the device to its start (None: none). The host loads and starts the device; the answer comes one frame
-    later. Each input is one frame of the host: its end tells the pages (`Surface.frame`)."""
+    """A host of the `setup` of a scenario: `driver` (its profile is `profiles/<driver>.tsv`), the MIDI `ports` the
+    host sees (`inputs`, `outputs`; none is set: the host finds them), `owners` (par values by owner path), `rows` (by
+    `Row` field), `defaults` (the default rows of the profile first), store `flags`, and the `answer` of the device to
+    its start (None: none). The host loads and starts the device; the answer comes one frame later. Each input is one
+    frame of the host: its end tells the pages (`Surface.frame`)."""
 
     def __init__(self, setup: dict[str, Json]):
         super().__init__()
@@ -48,8 +51,9 @@ class Player(Observer):
             self.registry.add(path, values)
         rows = (defaults(controls) if setup["defaults"] else []) + [Row(**row) for row in setup["rows"]]
         self.store = MemoryStore(toCells(rows), **setup["flags"])
-        self.files, self.history = MemoryFiles(), MemoryHistory()
-        self.device, self.surface = MemoryDevice(DRIVERS[setup["driver"]]), MemorySurface()
+        self.files, self.history, self.surface = MemoryFiles(), MemoryHistory(), MemorySurface()
+        self.device = MemoryDevice(DRIVERS[setup["driver"]], choice=AUTOMATIC)
+        self.device.inputs, self.device.outputs = setup["ports"]["inputs"], setup["ports"]["outputs"]
         self.host = Host(Ports(self.store, self.registry, self.registry, self.files, self.history, self.device,
                                self.surface))
         self._load(False)

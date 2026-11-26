@@ -8,7 +8,7 @@ from littlelib.midi.mapper.drivers.support import Support
 
 DRIVERS = {"lcxl3": lcxl3, "generic": Generic(Settings())}
 SUPPORTS: dict[str, Support] = {name: driver.SUPPORT for name, driver in DRIVERS.items()}
-# The default driver sets the default ports and profile.
+# The default driver sets the default profile.
 DEFAULT = SUPPORTS[next(iter(DRIVERS))]
 # The drivers whose encoders switch between positions and ticks.
 RELATIVE = tuple(name for name, support in SUPPORTS.items() if support.relative)

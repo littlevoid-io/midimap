@@ -1,9 +1,20 @@
-"""What a driver supports (`SUPPORT` of each driver): the pars of the `mapper` COMP enable from it, and the default
-driver sets the default ports and profile."""
+"""What a driver supports (`SUPPORT` of each driver): the pars of the `mapper` COMP enable from it, the default driver
+sets the default profile, and `Naming` finds the ports of the device (`core/detection.py`)."""
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Naming:
+    """How the ports of the device are named. `token`: the device among the port names, followed by its unit number
+    (`LCXL3 1`). `roles`: the text of the in and of the out port name of each role, in order of preference; a port
+    with none comes last. `excluded`: text of port names never tried."""
+
+    token: str
+    roles: tuple[tuple[str, str], ...] = ()
+    excluded: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -14,6 +25,7 @@ class Support:
     relative: bool = False
     # The default LED brightness at position 0 of each kind with an LED (`Ledmin<kind>`).
     floors: Mapping[str, float] = field(default_factory=dict)
-    # The default in and out port names; the profile file in `profiles/`.
-    ports: tuple[str, str] = ("", "")
+    # How its ports are found while `Inport` and `Outport` are empty; None: they are not.
+    naming: Naming | None = None
+    # The profile file in `profiles/`.
     profile: str = ""

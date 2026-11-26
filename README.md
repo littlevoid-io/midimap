@@ -13,6 +13,7 @@ Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curv
 - Drop `mapper.tox` into a project that has `/littlelib`.
 - Follow library updates: set `externaltox` to `op.LITTLELIB.fileFolder + '/midi/mapper/mapper.tox'`.
 - Then turn `reloadcustom` and `reloadbuiltin` off.
+- XL3 ports: leave `In Port` and `Out Port` empty to find them by name ([detection](docs/device.md#port-detection)).
 - Set `Map File` to a tsv of the project; empty keeps the map in `table_map`.
 - A new map (empty table or file, no header) starts with the profile's default bindings.
 - Other controllers: wire a profile table to input 0, a driver table to input 1.
@@ -55,7 +56,9 @@ Page, in `web/`:
 
 - vitest fails with "failed to find the current suite": run it from `C:\`, not `c:\`.
 - `prettier --check` lists every file on Windows: CRLF in the checkout, Prettier writes LF.
-- `Status` `device not connected`: the MIDI operators could not open `Inport` / `Outport`.
+- `Status` `device not connected`: no XL3 port found, or the MIDI operators could not open `Inport` / `Outport`.
+- `Status` `no answer from the device`: no found pair answered; replug the device or pulse `Reload`.
+- Ports in use: `Inportused` / `Outportused` on page `Mapper`.
 - No extension after editing several `.py` files: reload the modules ([saving](docs/saving.md#reload-after-a-python-change)).
 - Ctrl+Z does nothing: steps from before an extension reload do nothing.
 - An edit shows only after play: no device and a paused timeline.
@@ -63,7 +66,7 @@ Page, in `web/`:
 - `Panelport` changed by itself: another program served the port at the start ([protocol](docs/protocol.md#port)).
 - An icon draws nothing: its name is not in `web/src/icons.ts`.
 - No mouse wheel on the panel: `Mouse Wheel` of the `panel` COMP is off.
-- Stored `Inport` / `Outport` matches no port: Windows MIDI Services can rename ports; pick it again.
+- Stored `Inport` / `Outport` matches no port: Windows MIDI Services can rename ports; empty both to find them by name.
 - Other known issues: [behaviour](docs/behaviour.md#known-issues).
 
 ## Docs

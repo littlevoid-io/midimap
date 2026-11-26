@@ -22,7 +22,7 @@ from littlelib.midi.mapper.comp.panelpars import (
 )
 from littlelib.midi.mapper.core.actions import ACTION_PARS, LAYER, PRESET
 from littlelib.midi.mapper.core.spec import ACTIONS
-from littlelib.midi.mapper.drivers.catalog import DEFAULT, RELATIVE, SUPPORTS, lit
+from littlelib.midi.mapper.drivers.catalog import RELATIVE, SUPPORTS, lit
 from littlelib.utils.params.params import (
     orderPages,
     requirePar,
@@ -35,9 +35,11 @@ if TYPE_CHECKING:
     from littlelib.utils.params.params import ParamManager
 
 MAPPER_PAGE = "Mapper"
+# The read-only pars of the ports open, with their labels: those set, or those found while both are empty.
+USED = {"Inportused": "In Port Used", "Outportused": "Out Port Used"}
 # Header par of each section of the `Mapper` page: its label and its pars, in order.
 SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
-    "Devicehead": ("Device", ("Active", "Driver", "Inport", "Outport", "Reload", "Status")),
+    "Devicehead": ("Device", ("Active", "Driver", "Inport", "Outport", "Reload", "Status", *USED)),
     "Maphead": ("Map", ("Mapfile",)),
     "Presetshead": ("Presets", ("Presetfolder",)),
     "Followhead": ("Follow", ("Followselection", "Followedoperator")),
@@ -118,12 +120,13 @@ def _setup(page: Page, ensure: Ensure) -> None:
     ensure(page, "Active", "Toggle", True, help=HELP["Active"])
     ensure(page, "Driver", "Menu", next(iter(SUPPORTS)), menuNames=list(SUPPORTS),
            menuLabels=[support.label for support in SUPPORTS.values()], help=HELP["Driver"])
-    ensure(page, "Inport", "String[]", DEFAULT.ports[0], label="In Port", menuSource=PORTS["Inport"],
-           help=HELP["Inport"])
-    ensure(page, "Outport", "String[]", DEFAULT.ports[1], label="Out Port", menuSource=PORTS["Outport"],
-           help=HELP["Outport"])
+    for name, label in (("Inport", "In Port"), ("Outport", "Out Port")):
+        port = ensure(page, name, "String[]", "", label=label, menuSource=PORTS[name], help=HELP[name])
+        setIfChanged(port, "default", "")
     ensure(page, "Reload", "Pulse", startSection=True, help=HELP["Reload"])
     ensure(page, "Status", "String", "", readOnly=True, help=HELP["Status"])
+    for name, label in USED.items():
+        ensure(page, name, "String", "", readOnly=True, label=label, help=HELP[name])
     file = ensure(page, "Mapfile", "File", MAP_FILE, label="Map File", help=HELP["Mapfile"])
     setIfChanged(file, "default", MAP_FILE)
     folder = ensure(page, "Presetfolder", "Folder", PRESET_FOLDER, label="Preset Folder", help=HELP["Presetfolder"])

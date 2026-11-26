@@ -1,0 +1,39 @@
+"""The port pairs that may be the device, by the `Naming` of its driver (`drivers/support.py`), in the order
+`detection.py` tries them."""
+from __future__ import annotations
+
+import re
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from littlelib.midi.mapper.drivers.support import Naming
+
+# An in and an out port name.
+Pair = tuple[str, str]
+# A candidate port: its unit, its role (the index of the first role its name has; no role: after the last), its name.
+Candidate = tuple[int, int, str]
+IN, OUT = 0, 1
+
+
+def pairs(naming: Naming, inputs: list[str], outputs: list[str]) -> list[Pair]:
+    """The in and out pairs of one unit each, the lowest unit first; within a unit the pairs of one role first, by
+    role, then the others by the sum of their roles, the better in port first. Ports without the token or with an
+    excluded text are no candidates."""
+    found = [(unit, inRole, outRole, inName, outName)
+             for unit, inRole, inName in candidates(naming, inputs, IN)
+             for outUnit, outRole, outName in candidates(naming, outputs, OUT) if outUnit == unit]
+    found.sort(key=lambda pair: (pair[0], pair[1] != pair[2], pair[1] + pair[2], pair[1]))
+    return [(pair[3], pair[4]) for pair in found]
+
+
+def candidates(naming: Naming, names: list[str], side: int) -> list[Candidate]:
+    """The ports of `names` (`side`: `IN` or `OUT`) named `<token> <unit>`, without an excluded text."""
+    token = re.compile(rf"\b{re.escape(naming.token)} (\d+)\b")
+    matches = [(token.search(name), name) for name in names]
+    return [(int(match[1]), role(naming, name, side), name) for match, name in matches
+            if match and not any(text in name for text in naming.excluded)]
+
+
+def role(naming: Naming, name: str, side: int) -> int:
+    """The index of the first role whose text of `side` the port `name` has; no role: the number of roles."""
+    return next((index for index, texts in enumerate(naming.roles) if texts[side] in name), len(naming.roles))

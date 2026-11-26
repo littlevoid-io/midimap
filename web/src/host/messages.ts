@@ -30,9 +30,13 @@ export interface Described extends Param {
   value: number
 }
 
+// MIDI in and out port names; both empty: the host finds the ports of the device by their names.
+export type Ports = [string, string]
+
 export interface Config {
   driver: 'lcxl3'
   relative: boolean
+  ports: Ports
   flags: Flags
   stored: Stored
   params: Described[]
@@ -55,6 +59,7 @@ export type ToWorker =
   | { kind: 'connect' }
   | { kind: 'panel'; message: ToHost }
   | { kind: 'midi'; message: number[]; time: number }
+  | { kind: 'scanned'; id: number; inputs: string[]; outputs: string[]; note: string }
   | { kind: 'opened'; id: number; connected: boolean; note: string }
   | { kind: 'reconnect' }
   | { kind: 'params'; params: Described[] }
@@ -69,16 +74,19 @@ export type ToWorker =
   | { kind: 'flag'; name: Flag; value: boolean }
   | { kind: 'save' }
 
-// Worker -> page. `page` goes to every page, `panel` to the page of the panel alone: one panel, both to it. `open`:
-// open the MIDI ports `ports` (in, out), answered by `opened` with the same `id`. `reveal`: show the folders of these
-// owners (the panel opened the params of a binding).
+// Worker -> page. `page` goes to every page, `panel` to the page of the panel alone: one panel, both to it. `scan`: the
+// names of the MIDI ports, answered by `scanned`; `open`: open the MIDI ports `ports` (in, out), answered by `opened`;
+// both with the same `id`. `ports`: the ports open now. `reveal`: show the folders of these owners (the panel opened the
+// params of a binding).
 export type FromWorker =
   | { kind: 'ready'; times: Times }
   | { kind: 'page'; message: ToPage }
   | { kind: 'panel'; message: ToPage }
   | { kind: 'device'; messages: number[][] }
-  | { kind: 'open'; id: number; ports: [string, string] }
+  | { kind: 'scan'; id: number }
+  | { kind: 'open'; id: number; ports: Ports }
   | { kind: 'close' }
+  | { kind: 'ports'; ports: Ports }
   | { kind: 'status'; status: string }
   | { kind: 'write'; values: Record<string, number> }
   | { kind: 'reveal'; owners: string[] }

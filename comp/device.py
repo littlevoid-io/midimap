@@ -1,6 +1,6 @@
-"""Device side of the `mapper` COMP, the `Device` port of `core/device.py`: driver, ports, `Status`, messages through
-`midiout` and the clock of TouchDesigner. The driver: `driver.py`; start, readiness and reconnects:
-`core/connection.py`."""
+"""Device side of the `mapper` COMP, the `Device` port of `core/device.py`: driver, ports (`ports.py`), `Status`,
+messages through `midiout` and the clock of TouchDesigner. The driver: `driver.py`; start, readiness and reconnects:
+`core/connection.py`; which ports: `core/detection.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
@@ -14,6 +14,7 @@ from littlelib.midi.mapper.comp.ports import Ports
 from littlelib.utils.params.params import requirePar, setIfChanged
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.candidates import Pair
     from littlelib.midi.mapper.drivers.generic import Message
     from littlelib.midi.mapper.drivers.settings import Settings
 
@@ -29,19 +30,26 @@ class Device:
         self._open = False
 
     def configure(self, settings: Settings | None) -> bool:
-        """Writes `Inport` and `Outport` to `table_device`, which the MIDI operators read, and takes the driver
-        `settings` (None: the driver of `Driver`). True when either changed: the device starts again."""
-        changed = self.driver.configure(settings)
-        return self._ports.write() or changed
+        """Takes the driver `settings` (None: the driver of `Driver`). True when they changed: the device starts
+        again. A change of `Inport` or `Outport` restarts it through `parexec_mapper`."""
+        return self.driver.configure(settings)
 
-    def open(self, then: Callable[[bool], None]) -> None:
-        """Writes the ports to `table_device`; one frame later, once the MIDI operators followed it, `then`. A port
+    def chosen(self) -> Pair:
+        """`Inport` and `Outport`."""
+        return self._ports.chosen()
+
+    def scan(self, then: Callable[[list[str], list[str]], None]) -> None:
+        """The MIDI ports TouchDesigner sees, as the menus of `Inport` and `Outport` list them."""
+        then(list(td.sysinfo.MIDIInputs), list(td.sysinfo.MIDIOutputs))
+
+    def open(self, ports: Pair, then: Callable[[bool], None]) -> None:
+        """Writes `ports` to `table_device`; one frame later, once the MIDI operators followed it, `then`. A port
         they cannot open leaves a warning on its operator."""
-        self._ports.write()
-        td.run("args[0]()", partial(self._opened, then), delayFrames=1)
+        self._ports.open(ports)
+        td.run("args[0]()", partial(self._opened, ports, then), delayFrames=1)
 
-    def _opened(self, then: Callable[[bool], None]) -> None:
-        connected, self._open = self._ports.opened()
+    def _opened(self, ports: Pair, then: Callable[[bool], None]) -> None:
+        connected, self._open = self._ports.opened(ports)
         then(connected)
 
     def close(self) -> None:

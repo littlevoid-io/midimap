@@ -18,6 +18,7 @@ from littlelib.midi.mapper.comp.pars import (
     PAGES,
     PORTS,
     SETUP_PARS,
+    USED,
     buildPages,
 )
 from littlelib.midi.mapper.core.actions import ACTION_PARS
@@ -122,7 +123,8 @@ def test_the_window_place_follows_the_port_under_a_separator_and_greys_out_with_
 
 def test_the_start_page_holds_the_primary_setup_in_sections() -> None:
     params = builtPages()
-    assert SETUP_PARS == ("Devicehead", "Active", "Driver", "Inport", "Outport", "Reload", "Status",
+    assert SETUP_PARS == ("Devicehead", "Active", "Driver", "Inport", "Outport", "Reload", "Status", "Inportused",
+                          "Outportused",
                           "Maphead", "Mapfile", "Presetshead", "Presetfolder",
                           "Followhead", "Followselection", "Followedoperator",
                           "Panelhead", *START_PARS)
@@ -134,6 +136,7 @@ def test_the_start_page_holds_the_primary_setup_in_sections() -> None:
     assert labels == {"Panelactive": "Panel Active", "Panelopen": "Open Panel", "Panelshowqrcode": "Show Panel QR Code"}
     assert {name: params.made[name][0] for name in PORTS} == dict.fromkeys(PORTS, "String[]")
     assert all(params.made[name][1]["menuSource"] == source for name, source in PORTS.items())
+    assert {name: params.made[name][1]["readOnly"] for name in USED} == dict.fromkeys(USED, True)
 
 
 def test_the_pages_come_in_order_and_each_par_sits_on_one_page() -> None:

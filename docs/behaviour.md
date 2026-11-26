@@ -50,5 +50,5 @@ Intended or accepted behaviour that can surprise, and known issues. Rules: [mapp
 ## Known issues
 
 - Then `evalExpression()` gives `''`; a force cook or a `Panelkey` change updates it.
-- Windows MIDI Services (Windows 11) can rename ports by naming mode: a stored `Inport` / `Outport` goes stale.
+- Windows MIDI Services (Windows 11) can rename ports by naming mode: a stored `Inport` / `Outport` goes stale; empty ports are found by name.
 - loopMIDI ports can be missing under Windows MIDI Services ([known issues](https://devblogs.microsoft.com/windows-music-dev/windows-midi-services-rollout-known-issues-and-workarounds)).
