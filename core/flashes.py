@@ -1,8 +1,9 @@
-"""The lights of pulses (`docs/device.md#pulse-lights`). A pulse keeps no value: a light that only followed it would
-show for no time (a press shorter than a flush, TouchDesigner's pulse within one cook). A control bound to a pulse is
-lit (`Light.index` 1) while its button is held (`Session.down`) or its pulse reads on (a press in the panel of a
-library), and at least `FLASH` seconds from when it came on or was fired (`fire`: a write of the host, as an encoder
-crossing its middle); a flush then turns it off. A button also takes position 1, which the generic driver sends."""
+"""The lights of pulses and actions (`docs/device.md#pulse-lights`). A pulse keeps no value: a light that only followed
+it would show for no time (a press shorter than a flush, TouchDesigner's pulse within one cook). A control bound to a
+pulse or an action is lit (`Light.index` 1) while its button is held (`Session.down`; a hold of a layer too) or its
+pulse reads on (a press in the panel of a library), and at least `FLASH` seconds from when it came on or was fired
+(`fire`: a write of the host, as an encoder crossing its middle, or an action run); a flush then turns it off. A button
+also takes position 1, which the generic driver sends and by which the panel lights an action."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
@@ -16,11 +17,12 @@ if TYPE_CHECKING:
 FLASH = 0.2
 # A timer of the host may end a little early (TouchDesigner: whole frames): a flash this close to its end is over.
 EARLY = 0.05
-PULSE = "pulse"
+# The light forms that flash: a pulse, an action (`core/params.py` `ACTION`).
+FLASHING = ("pulse", "action")
 
 
 def isPulse(state: State) -> bool:
-    return state.light is not None and state.light.form == PULSE
+    return state.light is not None and state.light.form in FLASHING
 
 
 def flashed(state: State, buttons: set[str]) -> State:

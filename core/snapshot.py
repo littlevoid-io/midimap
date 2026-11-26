@@ -49,7 +49,7 @@ def snapshot(cells: list[list[str]], page: int, pages: int, selected: list[str],
     return {"type": "state", "controls": controls, "page": page, "pages": pages, "selected": selected, "status": status,
             "device": device, "mode": mode, "editDrive": editDrive, "positions": positions, "draft": draft,
             "presets": presets or [], "preset": preset, "differs": differs, "note": note, "layer": layer,
-            "layers": layers}
+            "layers": layers, "actions": []}
 
 
 def bindingCells(pages: list[list[Binding]]) -> list[list[str]]:

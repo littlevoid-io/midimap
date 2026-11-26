@@ -115,6 +115,12 @@ export function recolor(target: Target, color: string): void {
   send({ type: 'update', target, properties: { color } })
 }
 
+// Binds the button `control` to the action `target` on every page of the layer shown (`shift`: of the Shift layer,
+// where '' removes its row).
+export function assign(control: string, target: string, shift = false): void {
+  send({ type: 'update', target: { kind: 'control', name: control }, properties: { action: target, shift } })
+}
+
 // Sets the mapping curve of the rows of `target` (a name of `utils/easing`).
 export function recurve(target: Target, curve: string): void {
   send({ type: 'update', target, properties: { curve } })

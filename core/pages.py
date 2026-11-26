@@ -84,8 +84,11 @@ def missing(rows: list[Row], params: dict[str, Param], controls: list[Control]) 
 
 def binds(row: Row, params: dict[str, Param], moving: set[str]) -> bool:
     """True when `row` binds: a parameter target of `params`, or an action on a control that is not in `moving` (the
-    encoders and faders). An action runs on a press of a button only."""
-    return row.control not in moving if isAction(row.target) else row.target in params
+    encoders and faders). An action, also one of a source (`Param.action`), runs on a press of a button only."""
+    if isAction(row.target):
+        return row.control not in moving
+    param = params.get(row.target)
+    return param is not None and not (param.action and row.control in moving)
 
 
 def _moving(controls: list[Control]) -> set[str]:

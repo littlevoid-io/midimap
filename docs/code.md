@@ -9,7 +9,8 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `tables` | tsv rules |
 | `profile` | `Control`, `parseProfile` |
 | `rows` | `Row`, `parseMap`, `toCells`, `renamed`, `pinned`, `renumbered`, `withPageMoved`, `withoutPage` |
-| `actions` | `ACTIONS`, `ACTION_PARS`, `HOLDS`, `STEPS`, `SHIFTED`, `isAction`, `presetName`, `layerCell`, `heldLayer`, `actionLabel` |
+| `actions` | `ACTIONS`, `ACTION_PARS`, `HOLDS`, `STEPS`, `SHIFTED`, `isAction`, `presetName`, `layerCell`, `heldLayer`, `actionLabel`, `Listed`, `available` |
+| `menu` | `assigned`: an action from a button's menu on every page of the layer shown, or of the Shift layer |
 | `layers` | `within` (rows of one layer), `joined` (merged back), `layerCount`, `stepped` |
 | `holds` | `Holds`: held holds (`press`), the active one, a pick's pause, the layer shown (`shown`) |
 | `events` | `Input`, `Write`, `Action`, `Result`, `State` |
@@ -28,7 +29,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `pinning` | `Pins`: `bindings`, `group`; a refused pin is a plan with a `note` |
 | `joins` | New pars of operators with a group: `grown`; `Joins.check` as a plan |
 | `session` | `Session`: bindings, control positions, states, encoder sync (`syncs`, `forget`); `input` (device), `drive` (page) |
-| `flashes` | `Flashes`: pulses lit while held or read on, and for `FLASH` from a press or write (`fire`) |
+| `flashes` | `Flashes`: pulses and actions lit while held or read on, and for `FLASH` from a press, write or action run (`fire`) |
 | `presses` | `Presses`: the bindings each button press reached (`take`) |
 | `drive` | What one binding does with an input: `acted`, `pressed`, `moved`, `written`, `switched` (a switch on an encoder or fader), `based`, soft takeover |
 | `snapshot` | `stateCells`, `snapshot`, `bindingCells`, `bound` |
@@ -122,7 +123,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 |---|---|
 | `panel.py` | `PanelExt`: sockets through `Link` (`utils/weblink`); messages to and from the host (`core/messages`) |
 | `access.py` | No TouchDesigner: the HTTP answer, the key check |
-| `mouse.py` | `Mouse`: mouse and wheel of the panel COMP for the page; `pointer` while held |
+| `mouse.py` | `Mouse`: mouse, wheel and right click (`menu`) of the panel COMP for the page; `pointer` while held |
 | `drops.py` | `dropped`: TouchDesigner drag items as core `Dropped` |
 | `qr.py`, `rebuild.py` | `qrImage`, `Rebuildpanel` (build as a ThreadManager task) |
 | `port.py` | No TouchDesigner: `free`, the first port no program serves (`PanelExt.Claim`) |

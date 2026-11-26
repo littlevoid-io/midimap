@@ -13,16 +13,17 @@ const HEADER = ':scope > .dialkit-folder-header > .dialkit-folder-header-top'
 
 // The buttons of the action row by the start of their title, longest first: `Save as new version (Ctrl+Shift+S)`.
 const ACTIONS: [string, string][] = [
-  ['Save as new version', 'duplicate'],
+  ['Save as new version', 'saveAs'],
   ['Save', 'save'],
   ['Reset', 'reset'],
 ]
 
-// The panel's own control at `element`: the version button, a button of the action row (key `version`, `save`,
-// `duplicate`, `reset`), or the toolbar or action row around another one (key null); null elsewhere.
+// The panel's own control at `element`: the version button, a button of the action row (key `active`, `save`,
+// `saveAs`, `reset`, as `versions.ts` names them), or the toolbar or action row around another one (key null); null
+// elsewhere.
 export function toolAt(element: Element): { key: string | null; element: HTMLElement } | null {
   const version = element.closest<HTMLElement>('.little-version-button')
-  if (version) return { key: 'version', element: version }
+  if (version) return { key: 'active', element: version }
   const button = element.closest<HTMLElement>('.little-action-row > button')
   const label = button?.title ?? ''
   const key = ACTIONS.find(([start]) => label.startsWith(start))?.[1]

@@ -33,11 +33,14 @@ export class Targets {
     return () => this.remove(adapter)
   }
 
-  // Every param with its value, in the order the adapters were added.
+  // Every param with its value, then the actions of its adapter as pulses, in the order the adapters were added.
   params(): Described[] {
     this.owners.clear()
     this.known.clear()
-    return [...this.adapters.keys()].flatMap((adapter) => adapter.params().map((param) => this.read(adapter, param)))
+    return [...this.adapters.keys()].flatMap((adapter) => [
+      ...adapter.params().map((param) => this.read(adapter, param)),
+      ...(adapter.actions?.() ?? []).map((action) => this.read(adapter, { ...action, style: 'pulse', action: true })),
+    ])
   }
 
   // The owner Follow maps: of the adapter whose active owner changed last.
@@ -71,7 +74,7 @@ export class Targets {
     this.post({ kind: 'params', params: this.params() })
   }
 
-  private read(adapter: Adapter, param: Param): Described {
+  private read(adapter: Adapter, param: Param & Pick<Described, 'action'>): Described {
     if (this.owners.has(param.id)) throw new Error(`Two params are named ${param.id}`)
     const value = adapter.read(param.id)
     this.owners.set(param.id, adapter)

@@ -1,10 +1,10 @@
-"""The lights of pulses on buttons (`core/flashes.py`), on the device in memory and its clock: lit while held or read
-on, and at least `FLASH` seconds from when they came on or the host wrote them."""
+"""The lights of pulses and actions on buttons (`core/flashes.py`), on the device in memory and its clock: lit while held
+or read on, and at least `FLASH` seconds from when they came on, the host wrote them or ran the action."""
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
 from edit_world import Desk
-from littlelib.midi.mapper.core.events import Write
+from littlelib.midi.mapper.core.events import Action, Write
 from littlelib.midi.mapper.core.flashes import FLASH
 from littlelib.midi.mapper.core.params import Param
 from littlelib.midi.mapper.core.rows import Row
@@ -23,10 +23,10 @@ def desk() -> Desk:
 
 
 def position(desk: Desk, control: str) -> float:
-    """The position of `control` in the state table of the last flush."""
+    """The position of `control` in the state table of the last flush; an action at rest has none: 0."""
     header, *rows = desk.host.cells
     row = next(row for row in rows if row[header.index("control")] == control)
-    return float(row[header.index("position")])
+    return float(row[header.index("position")] or 0.0)
 
 
 def lit(desk: Desk) -> float:
@@ -74,3 +74,11 @@ def test_a_write_of_the_host_lights_it_for_the_flash(desk: Desk) -> None:
 def test_a_flash_leaves_the_other_controls_alone(desk: Desk) -> None:
     desk.host.receive(PRESS, desk.device.now())
     assert (lit(desk), position(desk, "k1")) == (1.0, pytest.approx(0.5))
+
+
+def test_an_action_run_lights_its_button_for_the_flash() -> None:
+    desk = Desk([Row("pageup", "page.previous")])
+    desk.host.apply([Action("page.previous")])
+    assert position(desk, "pageup") == 1.0
+    desk.device.advance(FLASH)
+    assert position(desk, "pageup") == 0.0

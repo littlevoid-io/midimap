@@ -42,6 +42,13 @@ def row(control: str, target: str, **fields: Any) -> dict[str, Any]:
     return {"control": control, "target": target, **fields}
 
 
+def assign(control: str, action: str, shift: bool = False, preview: bool = False) -> dict[str, Any]:
+    """An action from the menu of `control` (`update` with `action`); `preview`: only asked for."""
+    update = {"type": "update", "target": {"kind": "control", "name": control},
+              "properties": {"action": action, **({"shift": True} if shift else {})}}
+    return {"panel": {"type": "preview", "id": 1, "edit": update} if preview else update}
+
+
 def act(action: str, kind: str, name: str = "", control: str = "", page: int = 0) -> dict[str, Any]:
     message = {"type": "act", "action": action, "target": {"kind": kind, "name": name}, "control": control,
                "insert": False, "page": page}
@@ -196,6 +203,18 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             {"midi": [ENCODER, 13, 127]},
             {"midi": [ENCODER, 14, 0]},
             act("recall", "preset", "preset01"),
+        ],
+    },
+    "actions": {
+        "about": "Actions from the menu of a button: on every page, refused on an encoder, on the Shift layer, undone",
+        "setup": setup([row("k1", "noise1:Amp")]),
+        "steps": [
+            assign("b1", "page.previous"),
+            assign("k1", "page.next", preview=True),
+            assign("b2", "layer.2", shift=True),
+            {"history": "undo"},
+            {"midi": [BUTTON, 37, 127]},
+            {"midi": [BUTTON, 37, 0]},
         ],
     },
     "undo": {

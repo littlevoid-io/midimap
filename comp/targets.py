@@ -40,6 +40,12 @@ def within(comp: COMP, owner: OP) -> bool:
     return owner == comp or owner.path.startswith(comp.path + "/")
 
 
+def actionOwners(comp: COMP) -> list[COMP]:
+    """The COMPs of `Actionowners` of the mapper `comp`, outside it: their custom pulse pars are actions."""
+    found = comp.par.Actionowners.evalOPs()
+    return [owner.asType(td.COMP) for owner in found if owner.isCOMP and not within(comp, owner)]
+
+
 def label(par: Par) -> str:
     """Label of a par; a par of a group is named with its component (`Tint Red`)."""
     return par.label if par.subLabel in ("", par.label) else f"{par.label} {par.subLabel}"
@@ -109,7 +115,12 @@ class ParTargets:
         return [address(root, par) if par.valid else None for par in pars]
 
     def describe(self, name: str, handle: object) -> Param | None:
-        return describe(name, cast("Par", handle))
+        """`describe`; a custom pulse of a COMP of `Actionowners` is an action (`Param.action`)."""
+        par = cast("Par", handle)
+        found = describe(name, par)
+        if found is None or not (par.isPulse and par.isCustom and par.owner in actionOwners(self._comp)):
+            return found
+        return found._replace(action=True)
 
     def read(self, handle: object) -> float:
         return read(cast("Par", handle))

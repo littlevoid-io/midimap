@@ -8,8 +8,8 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 
 | Export | Source | Content |
 |---|---|---|
-| `.` | `src/index.ts` | `createMapper`, `FLAGS`, `mountPanel`, `ObjectAdapter`, `startDrag`, `endDrag`, `dragged`, types |
-| `./dialkit` | `src/adapters/dialkit.ts` | `dialkitAdapter(panel, { unsaved })`: controls, and the panel's version menu, save, duplicate, reset, previous, next ([browser](browser.md#little-dialkit-panel-controls)); types `DialKitOptions`, `Unsaved` |
+| `.` | `src/index.ts` | `createMapper`, `FLAGS`, `mountPanel`, `ObjectAdapter`, `startDrag`, `endDrag`, `dragged`, types (`Adapter`, `Action`, `Param`, ...) |
+| `./dialkit` | `src/adapters/dialkit.ts` | `dialkitAdapter(panel, { unsaved })`: controls, the version menu, and the actions save, save as, reset, previous, next ([browser](browser.md#little-dialkit-panel-controls)); types `DialKitOptions`, `Unsaved` |
 | `./lil-gui` | `src/adapters/lilgui.ts` | `lilGuiAdapter` |
 | `./testing` | `src/dev/xl3.ts` | `FakeXl3`, `PORTS`: no device, for tests and demos |
 | `./vite` | `build/vite.ts` | Vite plugin `midimap()` (Node) |

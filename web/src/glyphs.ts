@@ -29,6 +29,8 @@ export const SYMBOLS = {
   expand: 0xe5cf, // expand_more
   live: 0xe51e, // sensors
   check: 0xe5ca,
+  // A submenu of a menu.
+  submenu: 0xe315, // keyboard_arrow_right
   create: 0xe02e, // library_add
   duplicate: 0xe14d, // content_copy
   reset: 0xf053, // restart_alt

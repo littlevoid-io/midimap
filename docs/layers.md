@@ -102,6 +102,7 @@ flowchart TD
 - A drop or bind on a dimmed cell makes a row on the layer shown; it covers the Shift binding there.
 - The tab bar offers only actions that change something on the layer shown (`web/src/tools.ts`).
 - A dimmed binding: name, `Reset to preset` (its value), `Restore default`; no group part.
+- A button's menu binds an action on the layer shown, or with `With Shift` on the Shift layer.
 
 ## Edits
 
@@ -113,7 +114,7 @@ flowchart TD
 
 ## Not built
 
-- Editing Shift bindings on the panel (no `shift` lens): change them in the map file or `table_map`.
+- Editing Shift bindings on the panel (no `shift` lens), except an action: menu `With Shift` ([mapping.md](mapping.md#actions)); others in the map file or `table_map`.
 - Remove, move or reorder a layer. A `Layers` par with the count.
 - A profile `role` column: Shift and the page buttons are known by their defaults only.
 

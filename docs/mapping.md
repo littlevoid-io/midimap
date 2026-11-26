@@ -1,6 +1,6 @@
 # Mapping
 
-Rules of drops, groups, the auto group, pins, pages, copy and paste, and undo. Panel: [panel.md](panel.md).
+Rules of drops, actions, groups, the auto group, pins, pages, copy and paste, and undo. Panel: [panel.md](panel.md).
 
 ## Drops
 
@@ -31,6 +31,26 @@ Rules of drops, groups, the auto group, pins, pages, copy and paste, and undo. P
 - A new row carries the current page; it replaces rows of that page on its control or target.
 - Rows without a page stay; the page row covers them on its control.
 - Every edit is written to `table_map`, and through it to the map file.
+
+## Actions
+
+- A button's menu (right click in `edit`) binds an action: `update` with `action` (`core/menu.py`).
+- Sections: `Pages`, `Layers` (steps, Shift Layer, `Hold layer <n>`), `Presets`, then one per source.
+- Sources: the flagged pulses (`Param.action`), `<owner>:<name>`, listed by `Owners.actions`.
+- TouchDesigner: the custom pulses of the COMPs of `Actionowners` (page `Actions`); source: the COMP name.
+- Browser: `Adapter.actions`; source: the action's `group` (little-dialkit: `Versions`).
+- A pick binds every page of the layer shown, in place of that control's rows there; one undo step.
+- `With Shift`: the same on the Shift layer; its `Clear` removes the Shift row.
+- `Clear`: `remove` of the binding of the layer shown.
+- Heading `Actions` on top, on buttons only.
+- Encoders and faders: one disabled item, `Actions can only be assigned to buttons`; a pinned button: `Pinned: unpin to change`.
+- The action of the button is checked; the Shift actions are not (the state has no Shift rows).
+- A flagged pulse dropped on an encoder or fader is refused: `Actions go on buttons`.
+- A flagged pulse on an encoder or fader in the map does not bind (`pages.binds`).
+- A dropped operator lays its flagged pulses on buttons, as any pulse.
+- Unflagged pulses keep the rule of encoders and faders: crossing 0.5 fires.
+- A source gone: its rows stay and show as missing (`Unbound`).
+- A pulse fired and a built-in action run flash their button (`FLASH`); a hold stays lit while held.
 
 ## Colors
 
@@ -65,6 +85,7 @@ Rules of drops, groups, the auto group, pins, pages, copy and paste, and undo. P
 - Start: the selected control (first in profile order) on the page shown, or the next free.
 - No selection: where the auto group before started.
 - The next selection replaces it; operators without usable pars, the mapper and its content are skipped.
+- Flagged pulses (`Param.action`) are left out: Follow maps content, not functions.
 - Memory only: gone with the project or an extension reload.
 - Blue with a dashed edge; `Followedoperator` names its operator.
 - Tab bar: sort, `Save to map` (rows become a map group), remove; no color, no pin.

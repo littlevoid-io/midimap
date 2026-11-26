@@ -6,7 +6,7 @@ import type { Change } from '../../src/host/adapter.ts'
 import { create, type Config } from './scene.ts'
 
 test('the controls are params, folders owners; colours are left out; the controls of the panel itself follow', () => {
-  expect(create().adapter.params().slice(0, -6)).toEqual([
+  expect(create().adapter.params().slice(0, -1)).toEqual([
     { id: 'scene:radius', label: 'Radius', group: '', style: 'float', low: 0, high: 100 },
     { id: 'scene/glow:samples', label: 'Samples', group: 'Glow', style: 'int', low: 1, high: 64 },
     { id: 'scene/glow:on', label: 'On', group: 'Glow', style: 'toggle' },
@@ -40,7 +40,7 @@ test('an edit on the panel and new controls are reported', () => {
   DialStore.updateValue('scene', 'glow.samples', 20)
   panel.kit.updateConfig({ ...config, extra: [0.5, 0, 1] } as Config)
   expect(changes).toEqual([{ kind: 'values', targets: ['scene/glow:samples'] }, { kind: 'params' }])
-  expect(adapter.params().at(-7)?.id).toBe('scene:extra')
+  expect(adapter.params().at(-2)?.id).toBe('scene:extra')
 })
 
 test('open shows a closed folder and its parents', () => {

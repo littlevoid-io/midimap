@@ -39,6 +39,30 @@ test('an added adapter sends its params with their values', () => {
   ])
 })
 
+test('the actions of an adapter go after its params as flagged pulses; a write runs one', () => {
+  const { targets, posted } = registry()
+  const fired: [string, number][] = []
+  targets.add({
+    params: () => [{ id: 'synth:gain', label: 'Gain', style: 'float' }],
+    actions: () => [{ id: 'synth:version.save', label: 'Save', group: 'Versions' }],
+    read: () => 0,
+    write: (id, value) => void fired.push([id, value]),
+    watch: () => () => {},
+    active: () => null,
+  })
+  const params = posted.find((message) => message.kind === 'params')
+  expect(params?.kind === 'params' && params.params.at(-1)).toEqual({
+    id: 'synth:version.save',
+    label: 'Save',
+    group: 'Versions',
+    style: 'pulse',
+    action: true,
+    value: 0,
+  })
+  targets.write({ 'synth:version.save': 1 })
+  expect(fired).toEqual([['synth:version.save', 1]])
+})
+
 test('a value the user changes goes to the host, a value the host wrote does not go back', () => {
   const { targets, posted } = registry()
   const adapter = synth()

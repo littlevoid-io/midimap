@@ -82,9 +82,10 @@ const lifted = computed(() => {
 
 // A press on a bound cell can start a drag: of its binding, or of every selected binding when it is one of several;
 // a pinned binding and one that falls through (`under`) stay where they are. A press on a cell without a binding starts the selection rectangle (`lasso`),
-// which also takes its click. A press and click the gesture of the cell took (`defaultPrevented`) do neither.
+// which also takes its click. A press and click the gesture of the cell took (`defaultPrevented`) do neither, nor
+// does a press of another button than the first (a right press opens the menu, `ActionMenu`).
 function pressed(event: PointerEvent): void {
-  if (event.defaultPrevented || performing.value || !props.control.target || props.control.pinned || under.value) return
+  if (event.button !== 0 || event.defaultPrevented || performing.value || !props.control.target || props.control.pinned || under.value) return
   const many = props.selected && picked.value.length > 1
   press(many ? SELECTION : { kind: 'control', name: props.control.control }, event)
 }

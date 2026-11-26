@@ -85,9 +85,11 @@ flowchart TD
 ```ts
 type Style = 'float' | 'int' | 'toggle' | 'momentary' | 'pulse' | 'menu'
 interface Param { id: string; label: string; style: Style; low?: number; high?: number; options?: string[]; group?: string }
+type Action = Pick<Param, 'id' | 'label' | 'group'> // a function of the panel; group: its source on the menu
 type Change = { kind: 'values'; targets: string[] } | { kind: 'params' } | { kind: 'active' }
 interface Adapter {
   params(): Param[]                                  // panel order
+  actions?(): Action[]                               // write(id, 1) runs one; read(id) is 0
   read(target: string): number
   write(target: string, value: number): void
   watch(changed: (change: Change) => void): () => void
@@ -100,7 +102,8 @@ interface Adapter {
 - `mapper.add(adapter)` returns its removal; two params with one `id` throw.
 - `ObjectAdapter` (`objects.ts`): a plain object, for demos and tests.
 - `dialkitAdapter(panel)`, `lilGuiAdapter(gui, name?)`: `web/src/adapters/`; owners by folder titles or keys.
-- [little-dialkit panel controls](#little-dialkit-panel-controls): versions, save, duplicate, reset.
+- [little-dialkit panel controls](#little-dialkit-panel-controls): version menu; actions save, save as, reset, previous, next.
+- Actions go to the host as flagged pulses (`action: true`): on a button's menu, buttons only, not followed ([mapping](mapping.md#actions)).
 - Assigning: drag a row or folder of an adapter onto the panel; Follow on `active()`; `mapper.bind(targets, control)`.
 - A press or focus in a folder makes it the active owner; so does a press on its handle.
 
@@ -137,20 +140,20 @@ interface Adapter {
 
 ## little-dialkit panel controls
 
-- Owner `<id>/versions`, after the panel's controls; existing targets keep their ids. Code: `dialkit/versions.ts`.
-- A config folder named `versions` would clash: `mapper.add` throws on the duplicate id.
+- On the root owner `<id>`: `<id>:version.<key>`. Code: `dialkit/versions.ts`.
+- The menu is a param after the panel's controls; the rest are actions (`Adapter.actions`), source `Versions`.
 
-| Target | Style | Does | API / DOM |
+| Key | Kind | Does | API / DOM |
 |---|---|---|---|
-| `version` | menu over `versions.entries` (base first) | selects the version | `panel.versions.entries`, `active`, `select`; row `.little-version-button` |
-| `save` | pulse | saves the edits into the version | `panel.actions.save`; action row button titled `Save (` |
-| `duplicate` | pulse | saves as a new version | `panel.actions.saveAs`; titled `Save as new version` |
-| `reset` | pulse | discards the edits, after asking | `panel.actions.reset`; titled `Reset` |
-| `previous`, `next` | pulse | the version before or after, wrapping (keys `[`, `]`) | `versions.select`; no row |
+| `active` | menu over `versions.entries` (base first) | selects the version | `panel.versions.entries`, `active`, `select`; row `.little-version-button` |
+| `save` | action | saves the edits into the version | `panel.actions.save`; action row button titled `Save (` |
+| `saveAs` | action | saves as a new version | `panel.actions.saveAs`; titled `Save as new version` |
+| `reset` | action | discards the edits, after asking | `panel.actions.reset`; titled `Reset` |
+| `previous`, `next` | action | the version before or after, wrapping (keys `[`, `]`) | `versions.select`; no row |
 
 - `dialkitAdapter(panel, { unsaved })`: edits on the selected version when the mapper switches or resets (not the user's clicks).
 
-| `unsaved` | `version`, `previous`, `next` | `reset` |
+| `unsaved` | `active`, `previous`, `next` | `reset` |
 |---|---|---|
 | `discard` (default) | `versions.discard()`, then the switch: no prompt | `versions.discard()`: no prompt (`actions.onReset` still wins) |
 | `save` | `actions.save()` (calls `onSave`), then the switch | `actions.reset()`: asks |
@@ -158,9 +161,10 @@ interface Adapter {
 
 - `discard` makes two undo steps (discard, switch); the panel's own Discard in its prompt makes one.
 - A new, removed or renamed version changes the menu's options: a `params` change (`DialStore` commit, `kit.subscribe`).
-- Rows: the version button and the three action buttons; a press on a pulse holds it, as other pulse rows.
-- The toolbar and the action row around them are the row of the folder `<id>/versions`: its tab drags all six.
-- `previous`, `next`: from that toolbar tab, a root drag, Follow (a press in the toolbar makes the folder active) or `mapper.bind`.
+- Rows: the version button and the three action buttons; a press on an action holds it, as a pulse row.
+- The toolbar and the action row around them drag the five actions: they land on buttons.
+- `previous`, `next`: from that toolbar tab, a root drag, a button's menu or `mapper.bind`; Follow skips actions.
+- A press in the toolbar makes the root active.
 - DOM: not part of little-dialkit's API (0.2.0); the action buttons are found by their `title`.
 
 ## Button presses
@@ -192,7 +196,7 @@ interface Adapter {
 |---|---|
 | `browser/` | `Bridge` (`bridge.py`), `HANDLERS` (`inputs.py`), `BrowserDevice`, `BrowserTargets`, `BrowserSurface`, `Mirror` |
 | `web/src/host/` | `createMapper` (`mapper.ts`), `Client`, `WorkerTransport` (`link.ts`), `DropZone` (`zone.ts`), `drags.ts`, `Midi`, store, `Targets`, `Adapter`, `ObjectAdapter`, messages |
-| `web/src/adapters/` | `dialkitAdapter` (`Versions`: the panel's own controls), `lilGuiAdapter`, `RowListener` (`rows.ts`: drag starts, active folder, `folderOwners`), `Hover`, `Overlay`, `frame`, `Marks`, `holdPresses`, `Tracker` |
+| `web/src/adapters/` | `dialkitAdapter` (`Versions`: the version menu and actions), `lilGuiAdapter`, `RowListener` (`rows.ts`: drag starts, active folder, `folderOwners`), `Hover`, `Overlay`, `frame`, `Marks`, `holdPresses`, `Tracker` |
 | `web/src/host/worker/` | `worker.ts`, `Server` (`serve.ts`), `Runtime` (`runtime.ts`), `bridgeOf` (`python.ts`) |
 | `web/build/sources.ts` | Files of `mapper.zip` (`core`, `drivers`, `browser`, littlelib modules they import, `profiles/lcxl3.tsv`); `archive()` |
 | `web/build/runtime.ts` | `runtimePlugin`: serves `midimap/` in dev, emits it on build; `pyodideFiles` |

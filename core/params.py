@@ -23,8 +23,11 @@ class Param(NamedTuple):
     low: float = 0.0
     high: float = 1.0
     options: tuple[str, ...] = ()
-    # Page or folder the parameter sits on.
+    # Page or folder the parameter sits on; of an action, its source (`Owners.actions`).
     group: str = ""
+    # True for a pulse that is an action of its source (a function of a panel, not content): listed on the menu of a
+    # button (`Owners.actions`), bound to buttons only, not followed.
+    action: bool = False
 
 
 class Binding(NamedTuple):

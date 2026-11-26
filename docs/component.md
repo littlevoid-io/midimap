@@ -104,7 +104,7 @@ Page `Dev`: work on the mapper itself; not in the exported tox ([export](export.
 ## Actions
 
 Page `Actions`: header `Actionshead` (`Drag onto a panel button to map`), then one pulse per action; the preset
-actions start a section.
+actions start a section. Last, in a section: `Actionowners`.
 
 | Par | Label | Action |
 |---|---|---|
@@ -119,6 +119,7 @@ actions start a section.
 | `Presetnew` | New Preset | `preset.new` |
 | `Presetsave` | Save Preset | `preset.save` |
 | `Presetreset` | Reset Preset | `preset.reset` |
+| `Actionowners` | Action Owners | OP list: COMPs whose custom pulses are actions |
 
 - Names, labels, order: `ACTION_PARS` from `ACTIONS` (`core/actions.py`); `Build` adds the page.
 - Holds (`layer.shift`, `layer.<n>`) have no par: type them as a map target, or set them as a profile default.
@@ -129,6 +130,8 @@ actions start a section.
 - After a pulse the state goes to the panel only when it changed: state table or preset fields.
 - A pulse from a script runs its action after that script, not inside it.
 - A drop of one of these pars on a button binds its action ([mapping.md](mapping.md#drops)).
+- Every action also sits on the menu of a panel button (right click in `edit`).
+- `Actionowners`: their custom pulses are on that menu under the COMP name, bind to buttons only, and Follow skips them ([mapping.md](mapping.md#actions)).
 
 ## Presets
 

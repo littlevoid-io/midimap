@@ -100,3 +100,5 @@ HELP |= {name: text + DROP for name, text in {
 }.items()}
 HELP["Actionshead"] = ("Drag a pulse of this page by its label onto a button of the panel: that button runs the "
                        "action. Encoders and faders refuse it. Pulsed here, it runs the action once.")
+HELP["Actionowners"] = ("COMPs whose custom pulse pars are actions: listed on the menu of a panel button (right "
+                        "click, under the COMP's name), bound to buttons only, not mapped by Follow.")

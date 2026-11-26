@@ -26,6 +26,10 @@ export interface Param {
   group?: string
 }
 
+// A function of the panel (save, next version): a pulse the map binds to buttons only, on the menu of a button on the
+// panel, and not mapped by Follow. Its id is a target as a param's; `write(id, 1)` runs it, `read(id)` is 0.
+export type Action = Pick<Param, 'id' | 'label' | 'group'>
+
 // What changed on the adapter: `values` of these targets (by its user or its program, also by `write`: the host skips
 // what it wrote), its `params` (added, removed, described anew), the `active` owner.
 export type Change = { kind: 'values'; targets: string[] } | { kind: 'params' } | { kind: 'active' }
@@ -33,9 +37,11 @@ export type Change = { kind: 'values'; targets: string[] } | { kind: 'params' } 
 export interface Adapter {
   // The params in panel order.
   params(): Param[]
+  // The actions of the panel; `group`: the source the menu lists them under. A `params` change also tells of these.
+  actions?(): Action[]
   // The value of a target in the units of its style.
   read(target: string): number
-  // Sets a target (a menu index, a toggle 0 or 1; a pulse fires above 0).
+  // Sets a target (a menu index, a toggle 0 or 1; a pulse and an action fire above 0).
   write(target: string, value: number): void
   // Calls `changed` on each change until the returned function is called.
   watch(changed: (change: Change) => void): () => void

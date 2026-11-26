@@ -14,7 +14,7 @@ Messages of page and host, the panel server and panel input.
 
 | Message | Content |
 |---|---|
-| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `positions`, `draft`, `presets`, `preset`, `differs`, `note`, `layer`, `layers` |
+| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `positions`, `draft`, `presets`, `preset`, `differs`, `note`, `layer`, `layers`, `actions` |
 | `bindings` | Every page, without values; `unsorted`, `restorable`, `unpinnable` |
 | `hover`, `leave` | A TouchDesigner drag is over a point, or gone |
 | `locate` | Which control is at this point: a drop |
@@ -46,6 +46,7 @@ Messages of page and host, the panel server and panel input.
 - `draft`: the page shown is past the last page with rows; pinned rows do not count.
 - `layer`: the layer shown, from 1: the active hold's, else `Layer` (the current layer); `layers`: the layer count.
 - `layer` of a control: the layer of its binding, 0 a Shift binding; a layer 1 or Shift binding on another layer falls through.
+- `actions`: what a button's menu offers, `{target, label, source}`: built-in by section, then the flagged pulses of the sources ([mapping](mapping.md#actions)).
 
 ## From the page
 
@@ -74,7 +75,8 @@ Messages of page and host, the panel server and panel input.
 - Preset `remove`: deletes `name`, one undo step; the current one returns to the live state.
 - Preset `recall` of `name` empty: the live state.
 - `reset` of the preset: map and values; of a control, selection, group or auto group: values only.
-- `update` properties: `color`, `group` (new name), `pin`, `curve`, `name` (new preset name).
+- `update` properties: `color`, `group` (new name), `pin`, `curve`, `name` (new preset name), `action` with `shift`.
+- `action` on a `control`: binds it on every page of the layer shown (`shift`: of the Shift layer; `""` removes); previewable; refusals as a drop.
 - `pin` true pins; false moves rows onto the page shown.
 - `switch` sets `Panelmode` and sends `state`; `drive` reaches `Host.drive` in `perform`, in `edit` only with `Paneldriveinedit` on.
 
@@ -132,7 +134,8 @@ Messages of page and host, the panel server and panel input.
 ## Panel input
 
 - `panelexec_panel` -> `PanelExt.Mouse` (`panel/mouse.py`) passes mouse moves, left press and release.
-- Panel values watched: `lselect inside insideu insidev u v wheel dragrollu dragrollv screenw screenh`.
+- Panel values watched: `lselect rselect inside insideu insidev u v wheel dragrollu dragrollv screenw screenh`.
+- A right press inside: `interactMouse(rightClick=1)` at `insideu`, `insidev` (`Mouse.menu`); the page opens the menu on `contextmenu`.
 - `screenw`, `screenh` go to `PanelExt.View` ([size](panel.md#size)), the others to the mouse.
 - A change of `inside` also stores the place of the window ([window](panel.md#window)).
 - `ctrl`, `shift` are read with each move, not watched: a key change shows with the next move.

@@ -44,6 +44,13 @@ function stateOf(control: ControlState): ControlState {
   return { ...control, target: `geo1:${binding.label}`, curve: LINEAR, ...values, ...binding }
 }
 
+// The actions a button can take, for its menu (the fixture binds none).
+const ACTIONS: Snapshot['actions'] = [
+  { target: 'page.next', label: 'Next page', source: 'Pages' },
+  { target: 'page.previous', label: 'Previous page', source: 'Pages' },
+  { target: 'layer.shift', label: 'Shift Layer', source: 'Layers' },
+]
+
 export function snapshotOf(): Snapshot {
   const controls = LAYOUT.map(stateOf)
   const { mode, editDrive, positions, selected } = mapper
@@ -67,6 +74,7 @@ export function snapshotOf(): Snapshot {
     note: '',
     layer: shownLayer(),
     layers: layerCount(),
+    actions: ACTIONS,
   }
 }
 

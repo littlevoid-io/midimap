@@ -14,6 +14,7 @@ from littlelib.midi.mapper.comp.panelpars import (
     buildPanel,
 )
 from littlelib.midi.mapper.comp.pars import (
+    ACTION_OWNERS,
     ACTIONS_HEADER,
     PAGES,
     PORTS,
@@ -144,7 +145,7 @@ def test_the_pages_come_in_order_and_each_par_sits_on_one_page() -> None:
     assert params.pages["Map"].sorted == MAP_PARS
     assert MAP_PARS[:2] == ("Mapfile", "Root")
     assert params.pages["Device"].sorted == DEVICE_PARS
-    assert params.pages["Actions"].sorted == (ACTIONS_HEADER, *ACTION_PARS)
+    assert params.pages["Actions"].sorted == (ACTIONS_HEADER, *ACTION_PARS, ACTION_OWNERS)
     made = [name for page in params.pages.values() for name in page.made]
     assert len(made) == len(set(made))
 

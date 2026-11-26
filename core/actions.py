@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from typing import NamedTuple
 
 from littlelib.midi.mapper.core.spec import ACTIONS, HOLDS
 
@@ -19,6 +20,32 @@ NUMBER = re.compile(r"[1-9][0-9]*$")
 # above the current layer.
 SHIFTED = 0
 SHIFT = "shift"
+# The sources of the built-in actions, in the order of the menu of a button.
+PAGES, LAYERS, PRESETS = "Pages", "Layers", "Presets"
+SECTIONS = (PAGES, LAYERS, PRESETS)
+
+
+class Listed(NamedTuple):
+    """An action a button can take: its target, its label and its source (`Pages`, `Layers`, `Presets`, or the
+    label of the source of a flagged pulse, `Owners.actions`)."""
+
+    target: str
+    label: str
+    source: str
+
+
+def available(presets: list[str], layers: int, sources: list[Listed]) -> list[Listed]:
+    """The actions of the menu of a button: the built-in ones by section (`page.*`; `layer.*`, Shift Layer and a hold
+    of each layer up to one past the last; `preset.*` and a recall of each named preset in `presets`), then those of
+    the sources."""
+    holds = [f"{LAYER}{number}" for number in range(1, layers + 2)]
+    built = [*ACTIONS, *HOLDS, *holds, *(f"{PRESET}{name}" for name in presets)]
+    listed = [Listed(target, actionLabel(target), _section(target)) for target in built]
+    return sorted(listed, key=lambda item: SECTIONS.index(item.source)) + sources
+
+
+def _section(target: str) -> str:
+    return PAGES if target.startswith("page.") else PRESETS if target.startswith(PRESET) else LAYERS
 
 
 def isAction(target: str) -> bool:

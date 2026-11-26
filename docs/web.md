@@ -34,7 +34,7 @@ Stack and build of the panel page in `web/`. Commands: [README](../README.md#key
 ## Structure
 
 - The page owns the geometry: `zones.ts` finds the control at a point (`data-control`).
-- Reka UI gives the color and curve popovers (`ColorMenu`, `CurveMenu`).
+- Reka UI gives the color and curve popovers (`ColorMenu`, `CurveMenu`) and a control's menu (`ActionMenu`, `ContextMenu`; `menuOf` in `menu.ts`).
 - Tooltips: Reka UI, one `PanelTooltip` around any trigger; no native `title` on the page.
 - `TooltipProvider` in `App.vue`: `DELAY_MS`, `SKIP_MS`, `disable-hoverable-content` (the panel pointer can jump).
 - Tooltip content takes no pointer events: `zoneAt` and drops see through it.

@@ -1,12 +1,9 @@
 // What the adapters of panel libraries share: their listeners, the active owner, the pulse held, and the params and
 // values last reported, to find what changed where a library tells only that something did (DialKit) or nothing
 // (lil-gui: polled).
-import type { Change, Param } from '../host/adapter.ts'
+import type { Action, Adapter, Change, Param } from '../host/adapter.ts'
 
-export interface Source {
-  params(): Param[]
-  read(target: string): number
-}
+export type Source = Pick<Adapter, 'params' | 'actions' | 'read'>
 
 export class Tracker {
   private readonly source: Source
@@ -29,7 +26,7 @@ export class Tracker {
   // Adds a listener; the returned function removes it.
   listen(changed: (change: Change) => void): () => void {
     if (this.listeners.size === 0) {
-      this.seen(this.source.params())
+      this.seen(this.described())
       this.stop = this.start()
     }
     this.listeners.add(changed)
@@ -38,7 +35,7 @@ export class Tracker {
 
   // Reports the params when they changed, else the values that changed since last seen.
   check(): void {
-    const params = this.source.params()
+    const params = this.described()
     if (JSON.stringify(params) !== this.shape) {
       this.seen(params)
       return this.emit({ kind: 'params' })
@@ -70,7 +67,12 @@ export class Tracker {
     return target === this.pressed
   }
 
-  private seen(params: Param[]): void {
+  // The params and the actions of the source (a held action reads 1).
+  private described(): (Param | Action)[] {
+    return [...this.source.params(), ...(this.source.actions?.() ?? [])]
+  }
+
+  private seen(params: (Param | Action)[]): void {
     this.shape = JSON.stringify(params)
     this.values.clear()
     for (const param of params) this.values.set(param.id, this.source.read(param.id))

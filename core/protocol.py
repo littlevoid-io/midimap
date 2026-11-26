@@ -65,7 +65,9 @@ class Snapshot(TypedDict):
     and while change marks are off). `status`: the status of the device. `note`: the last thing to tell about presets,
     such as targets a recall skipped (empty: none). `layer`: the layer shown, on the device too, from 1 (1: the
     base layer): the layer of the active hold (Shift Layer: the one above the current layer), else the current layer
-    (`Layer`). `layers`: the number of layers, the highest layer a row is on."""
+    (`Layer`). `layers`: the number of layers, the highest layer a row is on. `actions`: the actions a button can take,
+    for its menu: the built-in ones (sources `Pages`, `Layers`, `Presets`), then the flagged actions of the sources
+    (a panel's own functions), in their order."""
 
     type: Literal["state"]
     controls: list[ControlState]
@@ -84,6 +86,16 @@ class Snapshot(TypedDict):
     note: str
     layer: int
     layers: int
+    actions: list[Assignable]
+
+
+class Assignable(TypedDict):
+    """An action a button can take: its target (an action, or a flagged pulse `<owner>:<name>`), its label, and its
+    source: `Pages`, `Layers`, `Presets`, or the label of the source of a flagged pulse."""
+
+    target: str
+    label: str
+    source: str
 
 
 class Bound(TypedDict):
@@ -248,13 +260,17 @@ class Properties(TypedDict, total=False):
     """Cells of map rows. `color`: `rrggbb`, empty for the default color. `group`: the new name of a group; only a
     group has it. `pin`: pinned on every page on their controls, or unpinned onto the page shown; the auto group
     has none. `curve`: the mapping curve of the parameter rows, a name of `utils/easing` (`Linear.None`: the
-    default). `name`: the new name of a preset, a file stem; only a preset has it."""
+    default). `name`: the new name of a preset, a file stem; only a preset has it. `action`: the action a button
+    takes, one row on every page of the layer shown in place of its rows there (only a control has it; `Actions go on
+    buttons` for another kind); with `shift` on the Shift layer instead, where an empty `action` removes its row."""
 
     color: str
     group: str
     pin: bool
     curve: str
     name: str
+    action: str
+    shift: bool
 
 
 class Update(TypedDict):

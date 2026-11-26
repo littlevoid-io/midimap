@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from littlelib.midi.mapper.core.menu import assigned
 from littlelib.midi.mapper.core.plans import refused
 from littlelib.midi.mapper.core.presetrequests import recalled
 
@@ -71,6 +72,8 @@ def updated(host: Host, edit: Update, selected: list[str]) -> Plan | None:
         return refused(host.map, note) if note else None
     if kind in ("auto", "page", "preset"):
         return None
+    if "action" in properties:
+        return assigned(host, name, properties["action"], properties.get("shift", False)) if kind == "control" else None
     if "pin" in properties:
         on = properties["pin"]
         return host.pins.group(name, on) if kind == "group" else host.pins.bindings(controls, on)

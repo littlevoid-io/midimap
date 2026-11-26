@@ -56,13 +56,14 @@ class Mapping(Rows):
         return dict(zip(self.found, self.targets.names(self.found.values()), strict=True))
 
     def resolve(self) -> dict[str, Param]:
-        """Finds the targets and lays out the auto group; returns what the mapping needs to know of each target."""
+        """Finds the targets and lays out the auto group, without the actions of a source (`Param.action`: Follow maps
+        content, not functions); returns what the mapping needs to know of each target."""
         names = {row.target for row in self.all if not isAction(row.target)}
         offers = self.followed.offers()
         self.found = self.targets.find(names) | offers
         self.params = params = {name: param for name, handle in self.found.items()
                                 if (param := self.targets.describe(name, handle))}
-        wanted = [params[name] for name in offers if name in params]
+        wanted = [param for name in offers if (param := params.get(name)) is not None and not param.action]
         self.followed.lay(wanted, self.controls, within(self.all, 1), self.store.flag("Followclosegaps"))
         return params
 

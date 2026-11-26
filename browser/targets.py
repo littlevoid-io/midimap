@@ -11,7 +11,8 @@ from littlelib.midi.mapper.core.params import Param
 from littlelib.midi.mapper.core.registry import Owner, Parameter, Registry
 from littlelib.midi.mapper.core.spec import STYLES
 
-# A param of the page: `id`, `label`, `style`, `value`; `low`, `high` (`float`, `int`), `options` (`menu`), `group`.
+# A param of the page: `id`, `label`, `style`, `value`; `low`, `high` (`float`, `int`), `options` (`menu`), `group`;
+# `action` (a pulse that is an action of its source, `Adapter.actions`).
 Described = dict[str, Any]
 
 
@@ -25,7 +26,7 @@ def shape(param: Described) -> Param:
         options = tuple(param.get("options", ()))
         return Param("", label, style, 0.0, float(max(len(options) - 1, 0)), options, group)
     if style in ("toggle", "pulse", "momentary"):
-        return Param("", label, style, group=group)
+        return Param("", label, style, group=group, action=bool(param.get("action", False)))
     return Param("", label, style, float(param.get("low", 0.0)), float(param.get("high", 1.0)), group=group)
 
 

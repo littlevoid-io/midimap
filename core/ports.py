@@ -9,6 +9,7 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING, NamedTuple, Protocol
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.core.actions import Listed
     from littlelib.midi.mapper.core.device import Device
     from littlelib.midi.mapper.core.params import Param
     from littlelib.midi.mapper.core.storage import Files, History, Store
@@ -80,6 +81,11 @@ class Owners(Protocol):
     def offers(self, owner: object) -> dict[str, object]:
         """The pars of an operator a control can drive, by target, in dialog order; none for the mapper and what is
         inside it."""
+        ...
+
+    def actions(self) -> list[Listed]:
+        """The flagged pulses of the sources (`Param.action`), as actions a button can take, in their order. In
+        TouchDesigner the pulse pars of the COMPs of `Actionowners`."""
         ...
 
     def nested(self, owner: object) -> list[object]:

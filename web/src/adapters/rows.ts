@@ -2,8 +2,8 @@
 // carries onto the panel of the mapper (an HTML drag, `../host/drags.ts`) in two ways: from the tab of its handle
 // (`hover.ts`), or with Alt held, from anywhere on it. The library never sees those presses, their clicks or mouse
 // downs, so a slider does not move and a folder does not toggle; every other press stays the library's. A press or a
-// focus in a folder makes it the active owner; a press on a pulse holds it (`presses.ts`).
-import type { Param } from '../host/adapter.ts'
+// focus in a folder makes it the active owner; a press on a pulse or an action holds it (`presses.ts`).
+import type { Action, Param } from '../host/adapter.ts'
 import { ownerOfTarget } from '../host/adapter.ts'
 import { endDrag, startDrag, type Dragged } from '../host/drags.ts'
 import { Hover } from './hover.ts'
@@ -20,6 +20,7 @@ export interface Row extends Dragged {
 
 export interface Rows {
   params(): Param[]
+  actions?(): Action[]
   // The row of a param or the folder of a header at `element`; null elsewhere, and for a folder without params.
   row(element: Element): Row | null
   // The owner of the folder at `element`; null outside the panel.

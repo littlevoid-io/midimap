@@ -8,11 +8,14 @@ import littlelib.td as td
 from littlelib.midi.mapper.comp.targets import (
     ROOT,
     ParTargets,
+    actionOwners,
     address,
     dialogOrder,
+    label,
     ownerPath,
     within,
 )
+from littlelib.midi.mapper.core.actions import Listed
 from littlelib.midi.mapper.core.ports import Order
 
 # Built-in pages every operator of a family has (SOPs have none): their pars are not offered.
@@ -60,6 +63,12 @@ class NetworkOwners:
 
     def nested(self, owner: object) -> list[object]:
         return []
+
+    def actions(self) -> list[Listed]:
+        """The custom pulse pars of the COMPs of `Actionowners`, each COMP a source by its name."""
+        root = self._targets.root()
+        return [Listed(address(root, par), label(par), owner.name) for owner in actionOwners(self._comp)
+                for par in sorted(owner.customPars, key=dialogOrder) if par.isPulse]
 
     def present(self, owner: object) -> frozenset[str]:
         root = self._targets.root()

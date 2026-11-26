@@ -26,9 +26,11 @@ export interface Stored {
   fields: Fields
 }
 
-// A param of an adapter with its value, as the host gets it.
+// A param of an adapter with its value, as the host gets it. `action`: an action of the adapter (`Adapter.actions`), a
+// pulse.
 export interface Described extends Param {
   value: number
+  action?: boolean
 }
 
 // MIDI in and out port names; both empty: the host finds the ports of the device by their names.

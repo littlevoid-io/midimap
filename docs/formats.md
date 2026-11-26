@@ -74,6 +74,8 @@ pagedown	page.last	-	-	-	-	-	-	-	-	-	shift
 - `layer.<n>`: holds layer `n` (from 1) while pressed; default label `Hold layer <n>`.
 - `layer.shift`: Shift Layer, holds the layer above the current one while pressed.
 - `layer.previous`, `layer.next`: step the current layer (`Previous layer`, `Next layer`).
+- An action from a button's menu: one row without `page` on the layer shown, or `shift`; no new column.
+- A flagged pulse of a source (`<owner>:<name>`, [mapping](mapping.md#actions)) on an encoder or fader binds nothing.
 
 ## Values
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import cast
 
-from littlelib.midi.mapper.core.actions import PARAMETER
+from littlelib.midi.mapper.core.actions import PARAMETER, Listed
 from littlelib.midi.mapper.core.params import Param
 from littlelib.midi.mapper.core.ports import Order
 
@@ -101,6 +101,13 @@ class Registry:
 
     def nested(self, owner: object) -> list[object]:
         return []
+
+    def actions(self) -> list[Listed]:
+        """The pars whose shape is an action, of the operators outside the mapper; source: the group of the shape, else
+        the owner path."""
+        pars = [par for owner in self.owners if not owner.inside for par in owner.pars.values()]
+        return [Listed(_name(par), par.shape.label or par.name, par.shape.group or par.owner.path)
+                for par in pars if par.shape is not None and par.shape.action]
 
     def present(self, owner: object) -> frozenset[str]:
         return frozenset(_name(par) for par in cast("Owner", owner).pars.values())

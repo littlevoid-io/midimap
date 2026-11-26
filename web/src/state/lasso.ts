@@ -24,9 +24,9 @@ function originOf(element: Element): string | null {
   return control !== null && !hit.classList.contains('bound') ? control : null
 }
 
-// A press anywhere on the page (one listener on its root). Nothing is selected in `perform`.
+// A press of the first button anywhere on the page (one listener on its root). Nothing is selected in `perform`.
 export function begin(event: PointerEvent): void {
-  if (performing.value || !(event.target instanceof Element)) return
+  if (event.button !== 0 || performing.value || !(event.target instanceof Element)) return
   const control = originOf(event.target)
   if (control !== null) origin = { x: event.clientX, y: event.clientY, control }
 }

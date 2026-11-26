@@ -8,7 +8,7 @@ from littlelib.midi.mapper.core.clips import Clipboard
 from littlelib.midi.mapper.core.drags import Drags
 from littlelib.midi.mapper.core.drops import refusal
 from littlelib.midi.mapper.core.editing import Edits
-from littlelib.midi.mapper.core.events import Action, Input, Write
+from littlelib.midi.mapper.core.events import Action, Input
 from littlelib.midi.mapper.core.groups import Groups
 from littlelib.midi.mapper.core.joins import Joins
 from littlelib.midi.mapper.core.live import Live
@@ -103,9 +103,10 @@ class Host(Live):
 
     def apply(self, results: list[Result]) -> list[str]:
         """The one write entry (`docs/values.md`): values in par units to the targets of the current map, actions
-        through `Undo.commit`; no undo step for values and layer steps. Returns the targets skipped."""
+        through `Undo.commit`; no undo step for values and layer steps. Returns the targets skipped. A pulse written and
+        an action run flash (`Flashes`)."""
         skipped = applied(results, self._pressed | self.map.found, self.map.targets, self._act)
-        self.flashes.fire(result.target for result in results if isinstance(result, Write) and result.value > 0)
+        self.flashes.fire(fired(results))
         self.flush()
         return skipped
 
@@ -136,3 +137,9 @@ class Host(Live):
 
     def _act(self, name: str) -> None:
         self.undo.commit(acted(name, self.pages, self.presets, self.map))
+
+
+def fired(results: list[Result]) -> list[str]:
+    """The targets `results` fire: a write above 0, an action."""
+    return [result.name if isinstance(result, Action) else result.target for result in results
+            if isinstance(result, Action) or result.value > 0]

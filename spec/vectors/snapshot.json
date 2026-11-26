@@ -23,7 +23,7 @@
       "page": 1, "pages": 2, "selected": ["k1"], "status": "ready", "device": "Launch Control XL 3",
       "mode": "edit", "editDrive": true, "positions": true, "draft": false, "presets": ["intro", "outro"], "preset": "intro",
       "differs": true,
-      "note": "Preset intro: skipped a:Y", "layer": 2, "layers": 3
+      "note": "Preset intro: skipped a:Y", "layer": 2, "layers": 3, "actions": []
     }
   }
 ]

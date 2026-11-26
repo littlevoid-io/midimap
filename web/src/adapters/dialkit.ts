@@ -2,10 +2,11 @@
 // (`dialkit/controls.ts`), its values in that store. A write sets the store as the panel does on an edit: the panel
 // redraws, the subscribers of the panel are called, its undo records the step and its version shows an edit; the store
 // clamps the value and snaps it to the step of its slider. A curve slider writes its value; its curve stays. The
-// panel's own controls (version menu, save, duplicate, reset, previous and next version) follow them: `versions.ts`.
+// panel's own controls follow them: the version menu, and the actions save, save as, reset, previous and next version
+// (`versions.ts`).
 import type { Panel } from '@littlevoid/little-dialkit'
 import { DialStore, type ControlMeta, type DialConfig, type DialKitController } from 'dialkit/vanilla'
-import type { Adapter, Change, Param } from '../host/adapter.ts'
+import type { Action, Adapter, Change, Param } from '../host/adapter.ts'
 import { entriesOf, isCurve, keyOf, numberOf, targetOf, valueOf, type Entry } from './dialkit/controls.ts'
 import { controlsAt, headerAt, openFolders, rootOf, toolAt } from './dialkit/dom.ts'
 import { Versions, type Toolbar, type Unsaved } from './dialkit/versions.ts'
@@ -26,7 +27,11 @@ class DialKitAdapter implements Adapter, Rows {
   }
 
   params(): Param[] {
-    return [...this.entries().map((entry) => entry.param), ...this.versions.params()]
+    return [...this.entries().map((entry) => entry.param), this.versions.param()]
+  }
+
+  actions(): Action[] {
+    return this.versions.actions()
   }
 
   read(target: string): number {
@@ -82,11 +87,13 @@ class DialKitAdapter implements Adapter, Rows {
     }
   }
 
-  // The rows of the panel (`Rows`): the toolbar and the action row are the folder of the panel's own controls.
+  // The rows of the panel (`Rows`): a control of the toolbar or the action row is one; the toolbar and the action row
+  // around them are the actions.
   row(element: Element): Row | null {
     const tool = toolAt(element)
+    const actions = this.versions.actions().map((action) => action.id)
     if (tool?.key) return { element: tool.element, bar: tool.element, targets: [this.versions.target(tool.key)], owners: [] }
-    if (tool) return { element: tool.element, bar: tool.element, targets: [], owners: [this.versions.owner] }
+    if (tool) return { element: tool.element, bar: tool.element, targets: actions, owners: [] }
     const header = headerAt(element)
     if (header) return this.folder(header.folder, header.bar)
     const control = this.controlsAt(element)?.at(-1)
@@ -102,9 +109,10 @@ class DialKitAdapter implements Adapter, Rows {
     return owner === null ? null : folderRow(this.params(), owner, element, bar)
   }
 
-  // The innermost folder at `element`: a row is in its folder, a folder header in that folder.
+  // The innermost folder at `element`: a row is in its folder, a folder header in that folder; the toolbar is on the
+  // root.
   owner(element: Element): string | null {
-    if (toolAt(element)) return this.versions.owner
+    if (toolAt(element)) return this.kit.id
     const chain = this.controlsAt(element)
     if (!chain) return null
     const folders = chain.filter((meta) => meta.type === 'folder' && !isCurve(meta))
@@ -123,8 +131,8 @@ export interface DialKitOptions {
   unsaved?: Unsaved
 }
 
-// The adapter of a little-dialkit panel; the panel id names its owner (`<id>/<folder>/...`), `<id>/versions` holds the
-// panel's own controls.
+// The adapter of a little-dialkit panel; the panel id names its owner (`<id>/<folder>/...`); its own controls are
+// `<id>:version.<key>`.
 export function dialkitAdapter<Config extends DialConfig>(
   panel: Panel<Config>,
   { unsaved = 'discard' }: DialKitOptions = {},

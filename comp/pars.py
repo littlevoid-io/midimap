@@ -46,9 +46,11 @@ SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Panelhead": ("Panel", START_PARS),
 }
 SETUP_PARS = tuple(name for header, (_, names) in SECTIONS.items() for name in (header, *names))
-# The page of the action pulses (`ACTION_PARS`) under a header that says how to map them.
+# The page of the action pulses (`ACTION_PARS`) under a header that says how to map them, then the COMPs whose pulses
+# are actions (`comp/targets.py` `actionOwners`).
 ACTIONS_PAGE = "Actions"
 ACTIONS_HEADER = "Actionshead"
+ACTION_OWNERS = "Actionowners"
 CONTROLS_PAGE = "Controls"
 PAGES = (MAPPER_PAGE, PANEL_PAGE, MAP_PAGE, DEVICE_PAGE, ACTIONS_PAGE, CONTROLS_PAGE, DEV_PAGE)
 # Pars that are greyed out while their expression is false: they do nothing then.
@@ -104,7 +106,7 @@ def sortMapperPages(comp: COMP) -> None:
 
 def _actions(params: ParamManager) -> None:
     """Page `Actions`: a header on how to map the actions, then a pulse par per action (`ACTION_PARS`), labelled as the
-    action; the layer and the preset actions start a section."""
+    action; the layer and the preset actions start a section. Last, in a section, `Actionowners`."""
     page = params.ensurePage(ACTIONS_PAGE, setToCurrent=False)
     params.ensureParameter(page, ACTIONS_HEADER, "Header", label="Drag onto a panel button to map",
                            help=HELP[ACTIONS_HEADER])
@@ -112,7 +114,9 @@ def _actions(params: ParamManager) -> None:
     for name, action in ACTION_PARS.items():
         params.ensureParameter(page, name, "Pulse", label=ACTIONS[action].title(), startSection=action in firsts,
                                help=HELP[name])
-    sortPage(page, ACTIONS_HEADER, *ACTION_PARS)
+    params.ensureParameter(page, ACTION_OWNERS, "OP", "", label="Action Owners", startSection=True,
+                           help=HELP[ACTION_OWNERS])
+    sortPage(page, ACTIONS_HEADER, *ACTION_PARS, ACTION_OWNERS)
 
 
 def _setup(page: Page, ensure: Ensure) -> None:

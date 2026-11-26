@@ -1,5 +1,5 @@
-"""The mouse over the panel COMP, for the page in `webrender` (`interactMouse`). The moves of a held left
-button also reach the page as `pointer` messages: the panel tracks them beyond its edges, the page gets no point
+"""The mouse over the panel COMP, for the page in `webrender` (`interactMouse`); the right button is a right click
+(`menu`). The moves of a held left button also reach the page as `pointer` messages: the panel tracks them beyond its edges, the page gets no point
 outside it. In `perform` they reach it only so (`docs/protocol.md`). `pointer` and `keys` go to that page only, not to
 the pages of other machines."""
 from __future__ import annotations
@@ -49,6 +49,11 @@ class Mouse:
         """The mouse wheel turned over the panel: the page gets it at the last point of the mouse."""
         point, held = self._mouse
         self._render().interactMouse(*point, left=held, wheel=amount)
+
+    def menu(self, inside: Point) -> None:
+        """The right button was pressed at `inside`: the page gets a right click there, which opens the menu of the
+        control under it in `edit` (`ActionMenu`); the left button stays as it is."""
+        self._render().interactMouse(*inside, left=self._mouse[1], rightClick=1)
 
     def _tell(self, ctrl: bool, shift: bool) -> None:
         if (ctrl, shift) != self._keys:

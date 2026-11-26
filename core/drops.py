@@ -77,7 +77,8 @@ def actionsOf(owners: Owners, pars: list[object]) -> list[str]:
 
 def land(host: Host, items: Dropped, control: str, insert: bool) -> Plan | None:
     """Operators are written to the map as groups from `control` on (none: the first control). Action pars of the
-    mapper bind their actions (`placed`); other pars are bound to the control."""
+    mapper bind their actions (`placed`); other pars are bound to the control, which is a button if one of them is an
+    action of its source (`Param.action`)."""
     if items.sources:
         return host.groups.add(items.sources, control)
     if not control:
@@ -85,12 +86,22 @@ def land(host: Host, items: Dropped, control: str, insert: bool) -> Plan | None:
     actions = actionsOf(host.map.owners, items.pars)
     if actions:
         return placed(host, actions, control, insert)
+    if _flagged(host, items.pars) and _kind(host, control) != "button":
+        return refused(host.map, BUTTONS)
     return host.edits.assign(control, items.pars, insert)
+
+
+def _flagged(host: Host, pars: list[object]) -> bool:
+    targets = host.map.targets
+    return any((param := targets.describe("", par)) is not None and param.action for par in pars)
+
+
+def _kind(host: Host, control: str) -> str:
+    return next((item.kind for item in host.map.controls if item.name == control), "")
 
 
 def placed(host: Host, actions: list[str], control: str, insert: bool) -> Plan | None:
     """Binds `actions` from `control` on; a control other than a button refuses them, with a note."""
-    kinds = {item.name: item.kind for item in host.map.controls}
-    if kinds.get(control) != "button":
+    if _kind(host, control) != "button":
         return refused(host.map, BUTTONS)
     return host.edits.place(control, actions, insert, "Map action")

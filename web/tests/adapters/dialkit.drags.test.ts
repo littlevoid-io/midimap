@@ -91,7 +91,7 @@ test('a folder drags its owner and those inside it, from its tab or with Alt; it
   const root = document.querySelector('.dialkit-folder-root .dialkit-folder-header-top') as HTMLElement
   root.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, altKey: true }))
   root.closest('.dialkit-folder')?.dispatchEvent(new DragEvent('dragstart', { bubbles: true }))
-  const all = ['scene', 'scene/glow', 'scene/glow/shape', 'scene/versions']
+  const all = ['scene', 'scene/glow', 'scene/glow/shape']
   expect([dragged(), adapter.active()]).toEqual([{ targets: [], owners: all }, 'scene'])
   stop()
 })
