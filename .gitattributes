@@ -3,3 +3,5 @@ spec/traces/*.json text eol=lf
 spec/curves.json text eol=lf
 core/spec.py text eol=lf
 panel/panel.html -text
+# Build inputs: the scoped style ids of Vue hash the source text, so line endings change `panel.html`.
+web/** text=auto eol=lf
