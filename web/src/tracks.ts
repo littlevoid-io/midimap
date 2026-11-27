@@ -1,7 +1,8 @@
 // The rows and columns of the panel. The profile gives each control a row, a column and a span; every track takes the
 // natural size of what it holds (a control that spans several tracks spreads what it lacks over them), and the
-// tracks are scaled to the panel.
+// tracks are scaled to the panel. A run of joined controls (`runs.ts`) is one body on the tracks.
 import type { ControlState } from './protocol'
+import { run } from './runs'
 
 type Size = { width: number; height: number }
 type Span = { start: number; length: number; size: number }
@@ -29,37 +30,51 @@ export function trackSizes(spans: Span[], count: number): number[] {
   return sizes
 }
 
-// Natural sizes scaled to fill `length` with gaps between them, in whole pixels; the offset of each track.
-export function scaled(sizes: number[], length: number): { offsets: number[]; sizes: number[] } {
+// The tracks of one axis: the offset and size of each, and the gap between them.
+export type Tracks = { offsets: number[]; sizes: number[]; gap: number }
+
+// Natural sizes scaled to fill `length` with gaps between them, unrounded (`place` rounds the edges of a control).
+export function scaled(sizes: number[], length: number): Tracks {
   const total = sizes.reduce((sum, size) => sum + size, 0)
   const free = length - GAP * (sizes.length - 1)
-  const ends = sizes.map((_, index) =>
-    Math.round((free * sizes.slice(0, index + 1).reduce((a, b) => a + b, 0)) / total),
-  )
-  const whole = ends.map((end, index) => end - (ends[index - 1] ?? 0))
-  return { sizes: whole, offsets: whole.map((_, index) => (ends[index - 1] ?? 0) + GAP * index) }
+  const ends = sizes.map((_, index) => (free * sizes.slice(0, index + 1).reduce((a, b) => a + b, 0)) / total)
+  const exact = ends.map((end, index) => end - (ends[index - 1] ?? 0))
+  return { sizes: exact, offsets: exact.map((_, index) => (ends[index - 1] ?? 0) + GAP * index), gap: GAP }
 }
 
 function natural(control: ControlState): Size {
   return NATURAL[control.kind] ?? NATURAL.button
 }
 
+// The span of the run of `control` across the columns: the natural widths of its controls side by side.
+function across(control: ControlState, controls: ControlState[]): Span {
+  const members = run(control, controls)
+  const [first, last] = [members[0], members[members.length - 1]]
+  const widths = members.reduce((sum, member) => sum + natural(member).width, 0)
+  return {
+    start: first.column - 1,
+    length: last.column + last.width - first.column,
+    size: widths + GAP * (members.length - 1),
+  }
+}
+
 // The rows and columns of the panel, scaled to `bounds`.
 export function grid(controls: ControlState[], bounds: Size) {
   const columns = Math.max(1, ...controls.map((control) => control.column + control.width - 1))
   const rows = Math.max(1, ...controls.map((control) => control.row + control.height - 1))
-  const across = controls.map((control) => ({
-    start: control.column - 1,
-    length: control.width,
-    size: natural(control).width,
-  }))
   const down = controls.map((control) => ({
     start: control.row - 1,
     length: control.height,
     size: natural(control).height,
   }))
   return {
-    columns: scaled(trackSizes(across, columns), bounds.width),
+    columns: scaled(
+      trackSizes(
+        controls.map((control) => across(control, controls)),
+        columns,
+      ),
+      bounds.width,
+    ),
     rows: scaled(trackSizes(down, rows), bounds.height),
   }
 }

@@ -20,7 +20,7 @@ display	display	1	1	-	-	2	1
 | `source` | MIDI In channel name (`ch16ctrl13`, `ch10n37`, pitch bend `ch1pitch`); `-` for panel-only kinds |
 | `index` | Address of the LED and display; `-` = no feedback |
 | `width`, `height` | Grid tracks the control spans (default 1) |
-| `join` | Controls with the same name draw as one shape |
+| `join` | Controls with the same name draw as one shape; a run of them is equally wide (below) |
 | `legend` | Printed label; shown unbound, and on an icon button bound to an action |
 | `icon` | Printed symbol: a name in `web/src/icons.ts`; another name draws nothing |
 | `size` | Width in px where narrower than its tracks (XL3 Novation button: 40) |
@@ -30,6 +30,8 @@ display	display	1	1	-	-	2	1
 - `display`: the page number. `fixed`: a printed control that sends nothing (`Mode`).
 - `space`: an empty place; with a `size`, the control joined before it reaches it.
 - A `size` control sits at the end of its tracks.
+- Run: controls of one `join` side by side on one row and height, none with a `size`.
+- A run's controls are equally wide over its columns; their `width` only sets those columns.
 - `default`: entries separated by spaces, one per layer at most (`page.previous shift=page.first`); [defaults](layers.md#defaults).
 - XL3 profile notes: [devices/lcxl3/notes.md](../src/midimap/devices/lcxl3/notes.md).
 - The columns after `index` are optional.

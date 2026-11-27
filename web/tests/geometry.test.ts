@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { insertBar, joints, place, type Placed } from '../src/geometry'
+import { insertBar, joints, place, span, type Placed } from '../src/geometry'
 import { grid } from '../src/tracks'
 import { control } from './controls'
 
@@ -20,7 +20,7 @@ test('controls of one join touch on their shared sides', () => {
 
 test('a joined control reaches to the seam and rounds only its outer corners', () => {
   const layout = grid(SPLIT, { width: 268, height: 56 })
-  expect(layout.columns).toEqual({ sizes: [72, 72, 108], offsets: [0, 80, 160] })
+  expect(layout.columns).toEqual({ sizes: [72, 72, 108], offsets: [0, 80, 160], gap: 8 })
   expect(place(SPLIT[0], SPLIT, layout)).toEqual({
     x: 0,
     y: 0,
@@ -38,6 +38,46 @@ test('a joined control reaches to the seam and rounds only its outer corners', (
     gap: 2,
   })
   expect(place(SPLIT[2], SPLIT, layout).corners).toEqual([10, 10, 10, 10])
+})
+
+// Tracks of 108, 72, 50 and 50 px under a run of three pads, the middle one over two tracks.
+const PADS = [
+  control('k1', { row: 1, column: 1 }),
+  control('b1', { kind: 'button', row: 1, column: 2 }),
+  control('k2', { row: 1, column: 3, width: 2 }),
+  control('a', { kind: 'button', row: 2, column: 1, join: 'pads' }),
+  control('b', { kind: 'button', row: 2, column: 2, width: 2, join: 'pads' }),
+  control('c', { kind: 'button', row: 2, column: 4, join: 'pads' }),
+]
+
+test('the controls of a run are equally wide over its tracks, SEAM apart, whatever their width', () => {
+  const layout = grid(PADS, { width: 304, height: 104 })
+  expect(layout.columns.sizes).toEqual([108, 72, 50, 50])
+  const pads = PADS.slice(3).map((pad) => place(pad, PADS, layout))
+  expect(pads.map(({ x, width }) => [x, width])).toEqual([
+    [0, 100],
+    [102, 100],
+    [204, 100],
+  ])
+  expect(pads.map((pad) => pad.corners)).toEqual([
+    [10, 3, 3, 10],
+    [3, 3, 3, 3],
+    [3, 10, 10, 3],
+  ])
+  expect(PADS.slice(3).map((pad) => span(pad, PADS, layout).x)).toEqual([0, 104, 208])
+})
+
+test('a placed control has its edges on whole pixels', () => {
+  const layout = grid(PADS, { width: 305, height: 105 })
+  const pads = PADS.slice(3).map((pad) => place(pad, PADS, layout))
+  expect(pads.map(({ x, width }) => [x, width])).toEqual([
+    [0, 100],
+    [102, 101],
+    [205, 100],
+  ])
+  expect(
+    PADS.map((one) => place(one, PADS, layout)).every((placed) => Number.isInteger(placed.y + placed.height)),
+  ).toBe(true)
 })
 
 test('a control with a size sits at the end of its tracks and the control joined before it reaches to it', () => {

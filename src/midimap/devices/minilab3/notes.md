@@ -82,19 +82,15 @@ DAW program, port `Minilab3`, all `probed`:
 
 From the front panel figure, user manual 3.1, page 5 (`doc`; grid cells `assumed`):
 
-| Row | Columns 1-2 | Column 3 | Columns 4-7 | Columns 8-19 |
+| Row | Columns 1-4 | Columns 5-6 | Columns 7-14 | Columns 15-38 |
 |---|---|---|---|---|
-| 1 | Shift, Hold | Display | Knobs 1-4 | Faders 1-4, 3 columns each (rows 1-3) |
-| 2 | Oct -, Oct + | Main encoder turn `main` (join `main`) | | |
-| 3 | Pitch, mod strip (rows 3-4) | Main encoder press `mainpress` | Knobs 5-8 | |
-| 4 | | Pad 1 | Pads 2-5 | Pads 6-8, 4 columns each |
+| 1 | Shift, Hold | Display | Knobs 1-4, 2 columns each | Faders 1-4, 6 columns each (rows 1-2) |
+| 2 | Oct -, Oct + | `main`, `mainpress` (join `main`) | Knobs 5-8 | |
+| 3 | Pitch, mod strip | Pads 1-8 (join `pads`), columns 5-38 | | |
 
-- Rows: Shift and knobs 1-4 level; Oct buttons between the knob rows; the strips from knob row 2 to the pad bottoms.
-- Pad 1 under display and encoder; pads 2-5 under knobs 1-4; pads 6-8 under the fader block, as wide.
-- Pad 6 under fader 1, pad 8 under fader 4, pad 7 between faders 2 and 3: 12 columns, lcm of 3 and 4.
-- One physical control, two cells: the encoder's press takes the cell below its turn.
-- The panel draws a strip as tall as a fader: rows 3-4 grow, so knob row 2 and pads look taller than on the device.
-- Pads 6-8 draw wider than pads 2-5: the fader block is as wide as four knobs on the panel.
+- The grid as the user asked on the panel: knob rows adjacent and equal, turn and press side by side in one cell.
+- Pads: one run, drawn equally wide ([join](../../../../docs/formats.md#profile)); their `width` only sets the columns covered.
+- Device: Oct buttons sit between the knob rows; the strips start at knob row 2. The panel puts the strips in the pad row.
 - Pad 4's loop symbol has no panel icon.
 
 ## Encoders

@@ -3,7 +3,7 @@ import { span, type Rect } from './geometry'
 import { FIXED } from './kinds'
 import type { Bound, ControlState } from './protocol'
 import { tonesOf } from './tones'
-import type { Grid } from './tracks'
+import type { Grid, Tracks } from './tracks'
 
 // One cell of the grid and the space after it, px: a control of one row and column is a 3 by 2 mark.
 const CELL = { width: 3, height: 2, gap: 1.5 }
@@ -19,12 +19,13 @@ export function overview(bindings: Bound[], pages: number): Map<string, string>[
 }
 
 // `count` tracks of one size, CELL.gap apart.
-function even(count: number, size: number): Grid['columns'] {
+function even(count: number, size: number): Tracks {
   const sizes = Array.from({ length: count }, () => size)
-  return { sizes, offsets: sizes.map((_, index) => index * (size + CELL.gap)) }
+  return { sizes, offsets: sizes.map((_, index) => index * (size + CELL.gap)), gap: CELL.gap }
 }
 
-// The grid of the thumbnails: every row and column one cell, so a control covers as many cells as it spans.
+// The grid of the thumbnails: every row and column one cell, so a control covers as many cells as it spans (a run of
+// joined controls in equal shares, as on the panel).
 function cells(controls: ControlState[]): Grid {
   const columns = Math.max(1, ...controls.map((control) => control.column + control.width - 1))
   const rows = Math.max(1, ...controls.map((control) => control.row + control.height - 1))
@@ -38,7 +39,7 @@ export function dotsOf(controls: ControlState[], bindings: Bound[], pages: numbe
   return overview(bindings, pages).map((colors) =>
     placed.map((control) => {
       const color = colors.get(control.control)
-      return { control: control.control, ...span(control, layout), fill: color ? tonesOf(color).lit : UNBOUND }
+      return { control: control.control, ...span(control, placed, layout), fill: color ? tonesOf(color).lit : UNBOUND }
     }),
   )
 }

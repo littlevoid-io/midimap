@@ -15,14 +15,14 @@ mod	fader	3	3	ch1ctrl1	1	2
 pitch	fader	3	1	ch1pitch	-	2
 main	encoder	2	5	ch1ctrl28	28	-	-	main	-	-	-	-	offset
 mainpress	button	2	6	ch1ctrl118	118	-	-	main
-p1	button	3	5	ch10n36	36	2	-	pads	Arp
-p2	button	3	7	ch10n37	37	2	-	pads	Pad
-p3	button	3	9	ch10n38	38	2	-	pads	Prog
-p4	button	3	11	ch10n39	39	2	-	pads
-p5	button	3	13	ch10n40	40	2	-	pads	-	square
-p6	button	3	15	ch10n41	41	8	-	pads	-	play
-p7	button	3	23	ch10n42	42	8	-	pads	-	circle
-p8	button	3	31	ch10n43	43	8	-	pads	Tap
+p1	button	3	5	ch10n36	36	4	-	pads	Arp
+p2	button	3	9	ch10n37	37	4	-	pads	Pad
+p3	button	3	13	ch10n38	38	4	-	pads	Prog
+p4	button	3	17	ch10n39	39	4	-	pads
+p5	button	3	21	ch10n40	40	4	-	pads	-	square
+p6	button	3	25	ch10n41	41	4	-	pads	-	play
+p7	button	3	29	ch10n42	42	5	-	pads	-	circle
+p8	button	3	34	ch10n43	43	5	-	pads	Tap
 shift	button	1	1	ch1ctrl27	-	2	-	-	Shift	-	-	layer.shift
 hold	fixed	1	3	-	-	2	-	-	Hold
 octminus	fixed	2	1	-	-	2	-	-	Oct -

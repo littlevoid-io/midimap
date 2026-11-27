@@ -10,6 +10,7 @@ The panel in `edit`, page 1 of the fixture host (`npm run screenshots`):
 
 - The panel draws the profile's controls with label, value, position and color of the current page.
 - Laid out like the device: `width`, `height`, `join`, `size` of the profile.
+- A run of joined controls ([formats](formats.md#profile)) is one body on the tracks, split into equal widths.
 - Header: device name, status, page maps, layer toggles ([layers](layers.md#panel)), mode toggle.
 - The status dot is green while the status is `ready`; the preset note follows the status.
 - `exposed` of `state`: a yellow warning after the note, the panel is open to the network without a key.
@@ -23,7 +24,7 @@ The panel in `edit`, page 1 of the fixture host (`npm run screenshots`):
 ## Page maps
 
 - The header shows every page as a small map: a mark per control in its binding color.
-- Page maps leave out `display`, `fixed` and `space`, and ignore `join` and `size`.
+- Page maps leave out `display`, `fixed` and `space`, and ignore `size`; a run's marks are equally wide.
 - A click on a page map shows that page.
 - The draft page (empty, after the last one): dashed frame, dimmed `Draft` overlay.
 - After the last page map: an empty page map with `+`; it shows the draft. Hidden while the draft shows.

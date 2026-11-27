@@ -1,10 +1,11 @@
 // Where the controls sit on the panel, on the tracks of `tracks.ts`. Controls with the same `join` form one body: they
-// meet SEAM apart and round only the outer corners of the body. A control with a `size` narrower than its tracks sits
-// at their end, and the control joined before it reaches to it, also to a `space` (an empty place: drawn as nothing,
-// it joins nothing).
+// meet SEAM apart and round only the outer corners of the body. A run of them in a row is equally wide over it. A
+// control with a `size` narrower than its tracks sits at their end, and the control joined before it reaches to it,
+// also to a `space` (an empty place: drawn as nothing, it joins nothing).
 import { SPACE } from './kinds'
 import type { ControlState } from './protocol'
-import { GAP, type Grid } from './tracks'
+import { run } from './runs'
+import { GAP, type Grid, type Tracks } from './tracks'
 
 export type Rect = { x: number; y: number; width: number; height: number }
 // Corner radii, clockwise from the top left.
@@ -36,7 +37,7 @@ export function joints(control: ControlState, controls: ControlState[]): boolean
 }
 
 // The length of `length` tracks from `start`, with the gaps between them.
-function extent(tracks: Grid['columns'], start: number, length: number): number {
+function extent(tracks: Tracks, start: number, length: number): number {
   return tracks.offsets[start + length - 1] + tracks.sizes[start + length - 1] - tracks.offsets[start]
 }
 
@@ -55,31 +56,55 @@ function after(control: ControlState, controls: ControlState[]): ControlState | 
   )
 }
 
-// The tracks a control covers: from its row and column over its height and width.
-export function span(control: ControlState, layout: Grid): Rect {
-  return {
-    x: layout.columns.offsets[control.column - 1],
-    y: layout.rows.offsets[control.row - 1],
-    width: extent(layout.columns, control.column - 1, control.width),
-    height: extent(layout.rows, control.row - 1, control.height),
-  }
+// The left edge and width of `control`: an equal share of the columns of its run, `seam` apart.
+function share(control: ControlState, controls: ControlState[], columns: Tracks, seam: number): [number, number] {
+  const members = run(control, controls)
+  const [first, last] = [members[0], members[members.length - 1]]
+  const covered = extent(columns, first.column - 1, last.column + last.width - first.column)
+  const width = (covered - seam * (members.length - 1)) / members.length
+  return [columns.offsets[first.column - 1] + members.indexOf(control) * (width + seam), width]
 }
 
-// The rectangle and corners of a control: on a joined side it reaches into the gap up to SEAM from its neighbor,
-// and the corners on that side are the small ones.
+// The top edge and height of `control`: over its rows.
+function down(control: ControlState, rows: Tracks): [number, number] {
+  return [rows.offsets[control.row - 1], extent(rows, control.row - 1, control.height)]
+}
+
+// Where a control sits on the tracks: over its rows, and over its share of the columns of its run, their gap apart.
+export function span(control: ControlState, controls: ControlState[], layout: Grid): Rect {
+  const [x, width] = share(control, controls, layout.columns, layout.columns.gap)
+  const [y, height] = down(control, layout.rows)
+  return { x, y, width, height }
+}
+
+// `start` and `length` with both ends on whole pixels.
+function whole([start, length]: [number, number]): [number, number] {
+  const first = Math.round(start)
+  return [first, Math.round(start + length) - first]
+}
+
+// The left edge and width of a placed control: in a run its share SEAM apart, which already reaches the seams; alone,
+// its tracks, reaching `left` and `right` into joined gaps.
+function across(control: ControlState, controls: ControlState[], columns: Tracks, [left, right]: number[]) {
+  const [x, width] = whole(share(control, controls, columns, SEAM))
+  if (run(control, controls).length > 1) return [x, width]
+  return [x - left, width + left + right]
+}
+
+// The rectangle and corners of a control, on whole pixels: on a joined side it reaches into the gap up to SEAM from
+// its neighbor, and the corners on that side are the small ones.
 export function place(control: ControlState, controls: ControlState[], layout: Grid): Placed {
   const [top, right, bottom, left] = joints(control, controls).map((joined) => (joined ? (GAP - SEAM) / 2 : 0))
-  const covered = span(control, layout)
-  const x = covered.x - left
-  const width = covered.width + left + right
+  const [x, width] = across(control, controls, layout.columns, [left, right])
+  const [y, height] = whole(down(control, layout.rows))
   const next = after(control, controls)
   const end = next?.size ? place(next, controls, layout).x - SEAM : x + width
   const size = control.size && control.size < end - x ? control.size : end - x
   return {
     x: end - size,
-    y: covered.y - top,
+    y: y - top,
     width: size,
-    height: covered.height + top + bottom,
+    height: height + top + bottom,
     corners: [corner(top, left), corner(top, right), corner(bottom, right), corner(bottom, left)],
     gap: left ? SEAM : GAP,
   }
