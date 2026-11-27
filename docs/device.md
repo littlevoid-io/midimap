@@ -69,7 +69,7 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 - An LED shows a level 0..1 (`core/lights.py`, `level`), by the light of the first binding:
   - toggle, momentary, pulse: 0 or 1 by the value (`Light.index`), not by the control's position
   - int, menu: `index / (steps - 1)`; float: the control's position; action: full
-- Brightness: from `Ledmin<kind>` at level 0 to full at 1 (`devices/lcxl3/driver.py`, `brightness`).
+- Brightness: from `Ledmin<kind>` at level 0 to full at 1 (`drivers/driver.py`, `shade`), for the kinds in `FLOORS`.
 - XL3: LEDs on encoders and buttons; faders have none (`LIT`). Low button levels look dimmer.
 - The generic driver sends positions, not levels.
 
@@ -85,11 +85,13 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 
 ## Drivers
 
-- A driver is a module (`lcxl3`) or an object (`Generic`); messages are tuples of bytes.
-- Members: `NAME`, `HANDSHAKE`, `IDENTIFY`, `start`, `stop`, `decode`, `feedback`, `position`, `title`.
-- `Generic` without a driver table: no start, absolute encoders, no feedback, no display, no SysEx.
-- `Generic` decodes each encoder by its profile `encoding`, else by the table's `encoder`.
+- A driver is a `Driver` (`drivers/driver.py`) on a driver table; messages are tuples of bytes (`drivers/midi.py`).
+- `Driver` does what the table sets up; a device's `driver.py` holds one subclass that overrides hooks.
+- Writing one: [new-device-driver.md](new-device-driver.md).
+- Without a driver table: no start, absolute encoders, no feedback, no display, no SysEx.
+- Each encoder decodes by its profile `encoding`, else by the table's `encoder`; a driver's `input` first.
+- Readiness: a report of the driver (`report`), ready as its `ready` says; the table's `ready` gives `ready` 1.
 - `lcxl3`: Launch Control XL 3 in DAW mode ([notes](../src/midimap/devices/lcxl3/notes.md)).
 - A device is a folder `devices/<id>/`: profile, driver table, notes, an optional `driver.py`.
-- Without `driver.py` the generic driver runs on the device's table; the menu lists it by folder.
+- Without `driver.py`, `Driver` runs on the device's table; the menu lists it by folder.
 - Another controller: a device folder, or a profile on `in_profile` and a driver table on `in_driver` ([formats](formats.md)).

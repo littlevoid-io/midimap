@@ -5,7 +5,6 @@ from typing import Any
 
 import pytest  # type: ignore[import-not-found]
 
-import midimap.devices.lcxl3.driver as xl3
 from midimap.core.automap import (
     Group,
     cleared,
@@ -18,13 +17,15 @@ from midimap.core.events import Input, State
 from midimap.core.params import Param
 from midimap.core.profile import Control, parseProfile
 from midimap.core.rows import Row
-from midimap.drivers import generic
-from midimap.drivers.generic import Generic, Report, bySource
+from midimap.devices.catalog import DEVICES
+from midimap.drivers.driver import Driver, bySource
+from midimap.drivers.midi import Report
 from midimap.drivers.settings import Settings
 
 from .helpers import lcxl3, vectors
 
-BUILTIN = Generic(Settings())
+BUILTIN = Driver(Settings())
+xl3 = DEVICES["lcxl3"]
 CONTROLS = lcxl3()
 SOURCES = bySource(CONTROLS)
 SMALL = parseProfile([["control", "kind", "row", "col", "source", "index"],
@@ -48,7 +49,7 @@ def test_lcxl3_sends_only_changed_feedback(case: dict[str, Any]) -> None:
     current = State(*case["state"])
     before = state(case["previous"])
     previous = {before.control: before} if before else {}
-    assert xl3.feedback(CONTROLS, previous, [current]) == [tuple(message) for message in case["messages"]]
+    assert xl3.feedback(CONTROLS, previous, [current], xl3.FLOORS) == [tuple(message) for message in case["messages"]]
 
 
 def test_lcxl3_start_enables_daw_mode_and_displays() -> None:
@@ -73,11 +74,11 @@ def test_lcxl3_sets_encoder_positions_and_the_title() -> None:
 
 def test_generic_decodes_controllers_and_notes() -> None:
     sources = bySource(SMALL)
-    assert generic.decode(sources, (0xB0, 1, 127)) == Input("k1", 1.0)
-    assert generic.decode(sources, (0x99, 37, 90)) == Input("dark", 1.0)
-    assert generic.decode(sources, (0x89, 37, 64)) == Input("dark", 0.0)
-    assert generic.decode(sources, (0xB0, 9, 127)) is None
-    assert generic.decode(sources, (0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7)) is None
+    assert BUILTIN.decode(sources, (0xB0, 1, 127)) == Input("k1", 1.0)
+    assert BUILTIN.decode(sources, (0x99, 37, 90)) == Input("dark", 1.0)
+    assert BUILTIN.decode(sources, (0x89, 37, 64)) == Input("dark", 0.0)
+    assert BUILTIN.decode(sources, (0xB0, 9, 127)) is None
+    assert BUILTIN.decode(sources, (0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7)) is None
     assert BUILTIN.feedback(SMALL, {}, [State("k1", "X", "1", 1.0, "ffffff", "")], xl3.FLOORS) == []
     assert BUILTIN.decode(sources, (0xB0, 1, 65)) == Input("k1", 65 / 127)
 

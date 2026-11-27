@@ -61,7 +61,8 @@ Modules of `core/`, `drivers/` and `devices/`, which import no TouchDesigner. Ho
 
 | Module | Content |
 |---|---|
-| `generic` | `Generic`: any profile, set up by its `Settings` |
+| `driver` | `Driver`: any profile, set up by its `Settings`; the hooks of a device's `driver.py` ([driver](new-device-driver.md)) |
+| `midi` | `Message`, `Report`, `sysex`, `printable`, `rgb`, `ticks` |
 | `settings` | `Settings`, `parseSettings`, `readSettings`: the driver table ([formats](formats.md#driver-table)) |
 | `identity` | MIDI identity request `REQUEST`; `decode` of requests and answers |
 | `support` | `Support` of each driver (`SUPPORT`); `Naming`: its port names |
@@ -72,7 +73,7 @@ Modules of `core/`, `drivers/` and `devices/`, which import no TouchDesigner. Ho
 |---|---|
 | `catalog` | `DEVICES` found by folder (`discover`), `DRIVERS` of the menu `Driver`, `SUPPORTS`, `DEFAULT`, `RELATIVE`, `FLOORS`, `lit`, `profile` |
 | `<id>/profile.tsv`, `driver.tsv` | Profile and driver table of a device ([formats](formats.md)) |
-| `<id>/driver.py` | Driver module where tables cannot express the device; else `Generic` on its table |
+| `<id>/driver.py` | One subclass of `Driver` where tables cannot express the device; else `Driver` on its table |
 | `<id>/notes.md` | Protocol and probe notes |
 | `lcxl3/` | Launch Control XL 3 ([protocol notes](../src/midimap/devices/lcxl3/notes.md)) |
 

@@ -1,20 +1,21 @@
 """The devices and the drivers of the menu `Driver`, the default first, and what they support (`drivers/support.py`).
 
-A device is a folder here, found by its profile: `<id>/profile.tsv`, its driver table `<id>/driver.tsv` (name, port
-naming, generic settings) and, where the tables cannot express the device, a driver module `<id>/driver.py`. Without a
-module the generic driver runs on its table. After the devices the menu lists the generic driver without a device."""
+A device is a folder here, found by its profile: `<id>/profile.tsv`, its driver table `<id>/driver.tsv` and, where
+the table cannot express the device, a driver module `<id>/driver.py` with one subclass of `Driver`
+(`drivers/driver.py`). Without a module `Driver` runs on its table. After the devices the menu lists `Driver` without a
+device."""
 from __future__ import annotations
 
 import importlib
 import importlib.util
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from types import ModuleType
+from typing import TYPE_CHECKING
 
-from midimap.drivers.generic import Generic
+from midimap.drivers.driver import Driver
 from midimap.drivers.settings import Settings, readSettings
 
 if TYPE_CHECKING:
-    from midimap.core.device import Driver
     from midimap.drivers.support import Support
 
 FOLDER = Path(__file__).parent
@@ -33,11 +34,21 @@ def discover(folder: Path) -> dict[str, Driver]:
 
 
 def driver(folder: Path) -> Driver:
-    """The module of the device in `folder`, else the generic driver on its table."""
+    """The subclass of the module of the device in `folder`, else `Driver`, on its table."""
     if not (folder / TABLE).is_file():
         raise ValueError(f"device {folder.name}: {TABLE} is missing")
     module = f"{__package__}.{folder.name}.{MODULE}"
-    return cast("Driver", importlib.import_module(module)) if coded(module) else Generic(readSettings(folder / TABLE))
+    kind = subclass(importlib.import_module(module)) if coded(module) else Driver
+    return kind(readSettings(folder / TABLE))
+
+
+def subclass(module: ModuleType) -> type[Driver]:
+    """The one subclass of `Driver` that `module` defines. Raises on none or several."""
+    found = [value for value in vars(module).values()
+             if isinstance(value, type) and issubclass(value, Driver) and value.__module__ == module.__name__]
+    if len(found) != 1:
+        raise ValueError(f"{module.__name__}: {len(found)} subclasses of Driver, not one")
+    return found[0]
 
 
 def coded(module: str) -> bool:
@@ -52,7 +63,7 @@ def profile(device: str) -> Path:
 
 
 DEVICES = discover(FOLDER)
-DRIVERS: dict[str, Driver] = {**DEVICES, GENERIC: Generic(Settings(), "Generic (no LEDs)")}
+DRIVERS: dict[str, Driver] = {**DEVICES, GENERIC: Driver(Settings(), "Generic (no LEDs)")}
 SUPPORTS: dict[str, Support] = {name: entry.SUPPORT for name, entry in DRIVERS.items()}
 # The drivers whose encoders switch between positions and ticks.
 RELATIVE = tuple(name for name, support in SUPPORTS.items() if support.relative)

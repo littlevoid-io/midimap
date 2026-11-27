@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
 
-import midimap.devices.lcxl3.driver as lcxl3
 from midimap.core.connection import SETTLE
 from midimap.core.rows import Row
+from midimap.devices.catalog import DEVICES
 
 from .edit_world import DAW_ON, Desk
 
@@ -64,7 +64,7 @@ def test_device_changes_settle_into_one_start(desk: Desk) -> None:
 def test_a_device_off_is_released_and_one_not_connected_gets_nothing(desk: Desk) -> None:
     desk.store.flags["Active"] = False
     restart(desk)
-    assert (desk.device.sent, desk.device.status) == (lcxl3.stop(), "off")
+    assert (desk.device.sent, desk.device.status) == (DEVICES["lcxl3"].stop(), "off")
     desk.store.flags["Active"], desk.device.connected = True, False
     restart(desk)
     assert (desk.device.sent, desk.device.status) == ([], "device not connected")

@@ -7,7 +7,8 @@ import pytest  # type: ignore[import-not-found]
 import midimap.devices.lcxl3.driver as lcxl3
 from midimap.core.connection import SETTLE
 from midimap.core.rows import Row
-from midimap.drivers.settings import Message
+from midimap.devices.catalog import DEVICES
+from midimap.drivers.midi import Message
 
 from .edit_world import DAW_ON, Desk
 
@@ -24,7 +25,7 @@ def positions(desk: Desk) -> list[Message]:
     """The position messages of `k1` and `k2` at the positions of their states."""
     controls = {control.name: control for control in desk.host.controls}
     states = [state for state in desk.host.session.states(desk.host.read) if state.control in ("k1", "k2")]
-    messages = [message for state in states for message in lcxl3.position(controls[state.control], state.position or 0)]
+    messages = [message for state in states for message in DEVICES["lcxl3"].position(controls[state.control], state.position or 0)]
     assert messages == [(lcxl3.ANALOG, 13, 64), (lcxl3.ANALOG, 14, 32)]
     return messages
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from midimap.core.host import Host
 from midimap.core.ports import Ports
-from midimap.drivers.generic import Message
+from midimap.drivers.midi import Message
 from midimap.td.base.extension import Extension
 from midimap.td.comp.device import Device
 from midimap.td.comp.files import FolderFiles, presetFolder

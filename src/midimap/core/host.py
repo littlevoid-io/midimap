@@ -19,13 +19,14 @@ from midimap.core.session import Session
 from midimap.core.tells import Tells
 from midimap.core.undo import Undo
 from midimap.core.writes import acted, applied
-from midimap.drivers.generic import Report, bySource
+from midimap.drivers.driver import bySource
+from midimap.drivers.midi import Report
 
 if TYPE_CHECKING:
     from midimap.core.events import Result
     from midimap.core.ports import Ports
     from midimap.core.profile import Control
-    from midimap.drivers.settings import Message
+    from midimap.drivers.midi import Message
 
 
 class Host(Live):

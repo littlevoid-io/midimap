@@ -18,7 +18,7 @@ from midimap.devices.catalog import (
     lit,
     profile,
 )
-from midimap.drivers.generic import Generic
+from midimap.drivers.driver import Driver
 from midimap.drivers.support import Naming, Support
 
 # A device of tables only: a profile and a driver table that names its ports.
@@ -44,14 +44,14 @@ def test_the_default_device_comes_first_then_the_generic_driver_and_only_devices
     assert SUPPORTS["lcxl3"].naming == Naming("LCXL3", (("MIDIIN2", "MIDIOUT2"), ("DAW", "DAW")),
                                               ("MIDIOUT3", "MIDIOUT4"))
     assert SUPPORTS["generic"].naming is None
-    assert DEVICES["lcxl3"] is lcxl3 and lcxl3.NAME == "Launch Control XL 3"
+    assert type(DEVICES["lcxl3"]) is lcxl3.LaunchControl and DEVICES["lcxl3"].NAME == "Launch Control XL 3"
     assert profile("lcxl3").is_file()
 
 
 def test_a_device_of_tables_only_runs_on_the_generic_driver_found_by_its_folder(tmp_path: Path) -> None:
     found = discover(folder(folder(tmp_path, "desk", DESK), "notes", {"readme.md": ""}))
     (desk,) = found.values()
-    assert list(found) == ["desk"] and isinstance(desk, Generic)
+    assert list(found) == ["desk"] and type(desk) is Driver
     assert desk.SUPPORT == Support("Desk", naming=Naming("DESK", (("DAW", "DAW"),), ("DIN",)))
 
 

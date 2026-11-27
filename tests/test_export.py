@@ -119,7 +119,7 @@ def test_the_pages_of_access_and_loading_are_found_from_files_and_from_the_zip(b
 def test_the_catalog_in_the_zip_finds_the_devices_with_their_tables_and_driver_modules(bundled: Path) -> None:
     catalog = __import__(f"{PRIVATE}.devices.catalog", fromlist=["DRIVERS"])
     assert list(catalog.DRIVERS) == list(DRIVERS) and "lcxl3" in DRIVERS
-    assert catalog.DRIVERS["lcxl3"].__name__ == f"{PRIVATE}.devices.lcxl3.driver"
+    assert type(catalog.DRIVERS["lcxl3"]).__module__ == f"{PRIVATE}.devices.lcxl3.driver"
     assert catalog.profile("lcxl3").is_file() and Path(catalog.FOLDER).is_relative_to(bundled)
 
 

@@ -12,7 +12,8 @@ from midimap.core.drops import Dropped
 from midimap.core.events import Input
 from midimap.core.messages import bindingsOf, receive
 from midimap.core.rows import Row
-from midimap.drivers.generic import Report
+from midimap.devices.catalog import DEVICES
+from midimap.drivers.midi import Report
 
 from .edit_world import Desk
 from .preset_world import World
@@ -48,7 +49,7 @@ def test_device_input_writes_the_target_and_its_feedback_reaches_the_device(desk
     shown = next(state for state in desk.host.session.states(desk.host.read) if state.control == "k1")
     k1 = next(control for control in desk.host.controls if control.name == "k1")
     assert (desk.registry.owners[0].pars["Amp"].value, shown.position) == (0.25, 0.25)
-    assert lcxl3.text(k1.index or 0, 1, shown.text) in desk.device.sent
+    assert lcxl3.field(k1.index or 0, 1, shown.text) in desk.device.sent
     assert next(row for row in desk.surface.cells if row[0] == "k1")[12] == shown.text
 
 
@@ -96,7 +97,7 @@ def test_the_state_message_holds_the_selection_the_mode_and_the_device(desk: Des
     found = state(desk)
     k1 = next(control for control in found["controls"] if control["control"] == "k1")
     assert (found["selected"], found["mode"], found["device"], found["page"]) == (["k2", "k1"], "perform",
-                                                                                    lcxl3.NAME, 1)
+                                                                                    DEVICES["lcxl3"].NAME, 1)
     assert (k1["target"], found["presets"], found["preset"]) == ("noise1:Amp", [], "")
 
 

@@ -16,10 +16,8 @@ if TYPE_CHECKING:
     from midimap.core.device import Device
     from midimap.core.profile import Control
     from midimap.core.storage import Store
-    from midimap.drivers.generic import Report
+    from midimap.drivers.midi import Report
 
-# Device modes in which the host owns the controls (XL3: DAW Mixer, DAW Control).
-HOST_MODES = (1, 2)
 # Seconds without another device change before the ports open again: a device that is plugged in changes several times.
 SETTLE = 0.5
 # The status once every pair found was tried and none answered (`detection.py`).
@@ -87,15 +85,15 @@ class Connection:
         self._show(NO_ANSWER)
 
     def report(self, report: Report, time: float) -> bool:
-        """Applies a device report received at `time`; True when readiness changed. `daw`, `ready`: the answer to the
-        start. `mode`: the device entered or left its host modes. `identity`: to `sharing`. Reports received up to the
-        time of the start are leftovers of an earlier session."""
+        """Applies a device report received at `time`; True when readiness changed. `identity`: to `sharing`; any
+        other: ready as the driver says (`Driver.ready`). Reports received up to the time of the start are leftovers
+        of an earlier session."""
         if time <= self._started:
             return False
         if report.name == IDENTITY:
             self.sharing.report(report.value, time)
             return False
-        ready = report.value in HOST_MODES if report.name == "mode" else bool(report.value)
+        ready = self._device.current().ready(report)
         if ready == self.ready:
             return False
         self.ready = ready

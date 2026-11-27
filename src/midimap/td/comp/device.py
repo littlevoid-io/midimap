@@ -15,7 +15,7 @@ from midimap.td.comp.ports import Ports
 
 if TYPE_CHECKING:
     from midimap.core.candidates import Pair
-    from midimap.drivers.generic import Message
+    from midimap.drivers.midi import Message
     from midimap.drivers.settings import Settings
 
 SYSEX = 0xF0

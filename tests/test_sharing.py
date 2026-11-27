@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
 
-import midimap.devices.lcxl3.driver as lcxl3
 from midimap.core.rows import Row
 from midimap.core.sharing import ANSWER, GONE, PERIOD, SHARED
-from midimap.drivers.generic import Generic, Report
+from midimap.devices.catalog import DEVICES
+from midimap.drivers.driver import Driver
 from midimap.drivers.identity import REQUEST, decode
+from midimap.drivers.midi import Report
 from midimap.drivers.settings import Settings
 
 from .edit_world import Desk
@@ -17,6 +18,7 @@ FRAME = 1 / 60
 # The answer of the XL3 to an identity request, as received in TouchDesigner (2026-11-26).
 ANSWERED = (0xF0, 0x7E, 0x00, 0x06, 0x02, 0x00, 0x20, 0x29, 0x48, 0x01, 0x00, 0x01, 0x01, 0x02, 0x0C, 0x1B, 0xF7)
 SHARING = f"ready, {SHARED}"
+XL3 = DEVICES["lcxl3"]
 
 
 @pytest.fixture
@@ -39,13 +41,13 @@ def requests(desk: Desk) -> int:
 def test_identity_requests_and_answers_decode_with_any_device_id() -> None:
     assert decode(REQUEST) == Report("identity", 1)
     assert decode(ANSWERED) == Report("identity", 2)
-    assert lcxl3.decode({}, ANSWERED) == Report("identity", 2)
+    assert XL3.decode({}, ANSWERED) == Report("identity", 2)
     assert decode((0xF0, 0x7E, 0x7F, 0x06, 0x03, 0xF7)) is None
     assert decode((0xF0, 0x00, 0x20, 0x29, 0x02, 0x15, 0x04, 0x35, 0x7F, 0xF7)) is None
 
 
 def test_the_start_asks_after_the_start_messages_and_its_own_answer_is_not_counted(desk: Desk) -> None:
-    start = lcxl3.start(desk.host.controls)
+    start = XL3.start(desk.host.controls)
     assert desk.device.sent[:len(start) + 1] == [*start, REQUEST]
     assert (desk.device.status, desk.host.connection.sharing.shared) == ("ready", False)
 
@@ -119,7 +121,7 @@ def test_a_sign_received_at_the_start_is_a_leftover(desk: Desk) -> None:
 
 
 def test_a_generic_driver_does_not_ask() -> None:
-    assert Generic(Settings()).IDENTIFY is False
+    assert Driver(Settings()).IDENTIFY is False
 
 
 def test_an_ended_host_asks_no_more(desk: Desk) -> None:

@@ -1,6 +1,6 @@
-"""The device port of `core` (`docs/ports.md`): the controller the host drives, and the interface of its driver
-(`drivers/`). What the device is sent: `feedback.py`; its start, readiness and reconnects: `connection.py`; its ports:
-`detection.py`."""
+"""The device port of `core` (`docs/ports.md`): the controller the host drives, by its driver
+(`drivers/driver.py`). What the device is sent: `feedback.py`; its start, readiness and reconnects: `connection.py`;
+its ports: `detection.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
@@ -8,55 +8,8 @@ from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
     from midimap.core.candidates import Pair
-    from midimap.core.events import Input, State
-    from midimap.core.profile import Control
-    from midimap.drivers.generic import Report
-    from midimap.drivers.settings import Message
-    from midimap.drivers.support import Support
-
-
-class Driver(Protocol):
-    """A driver: a module of `drivers/` (`lcxl3`) or a `Generic` driver set up by its settings."""
-
-    @property
-    def NAME(self) -> str:
-        """The name of the device on the panel."""
-        ...
-
-    @property
-    def HANDSHAKE(self) -> bool:
-        """True when the device answers the start: it is ready once it did."""
-        ...
-
-    @property
-    def IDENTIFY(self) -> bool:
-        """True when the device answers the identity request: the host sees another host on it (`sharing.py`)."""
-        ...
-
-    @property
-    def SUPPORT(self) -> Support:
-        ...
-
-    def start(self, controls: list[Control], relative: bool = False) -> list[Message]:
-        ...
-
-    def stop(self) -> list[Message]:
-        ...
-
-    def decode(self, sources: dict[str, Control], message: Message) -> Input | Report | None:
-        """The control input or the report of a device message, by the controls of each source."""
-        ...
-
-    def feedback(self, controls: list[Control], previous: dict[str, State], states: list[State],
-                 floors: Mapping[str, float]) -> list[Message]:
-        """The messages that bring the device from the `previous` states (by control; empty: unknown) to `states`."""
-        ...
-
-    def position(self, control: Control, value: float) -> list[Message]:
-        ...
-
-    def title(self, top: str, name: str, value: str) -> list[Message]:
-        ...
+    from midimap.drivers.driver import Driver
+    from midimap.drivers.midi import Message
 
 
 class Device(Protocol):

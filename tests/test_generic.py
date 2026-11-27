@@ -8,7 +8,8 @@ import pytest  # type: ignore[import-not-found]
 from midimap.core.events import Input, State
 from midimap.core.paths import collapsed
 from midimap.core.profile import PROFILE_COLUMNS, parseProfile, sourceStatus
-from midimap.drivers.generic import Generic, Report, bySource, ticks
+from midimap.drivers.driver import Driver, bySource
+from midimap.drivers.midi import Report, ticks
 from midimap.drivers.settings import Settings, parseSettings
 from midimap.drivers.support import Naming, Support
 
@@ -30,8 +31,8 @@ def test_port_settings_name_the_ports_and_the_driver_finds_them_by_it() -> None:
     settings = parseSettings([["setting", "value"], *lines])
     naming = Naming("TWISTER", (("MIDIIN2", "MIDIOUT2"), ("DAW", "DAW")), ("DIN",))
     assert settings == Settings(naming=naming)
-    assert Generic(settings).SUPPORT == Support("MIDI controller", naming=naming)
-    assert Generic(Settings(), "Generic").SUPPORT == Support("Generic")
+    assert Driver(settings).SUPPORT == Support("MIDI controller", naming=naming)
+    assert Driver(Settings(), "Generic").SUPPORT == Support("Generic")
 
 
 def test_missing_and_default_settings_keep_their_defaults() -> None:
@@ -71,7 +72,7 @@ def test_relative_encoders_send_ticks_in_their_mode() -> None:
 
 
 def test_the_generic_driver_decodes_by_its_settings() -> None:
-    driver = Generic(parseSettings(TABLE))
+    driver = Driver(parseSettings(TABLE))
     assert (driver.NAME, driver.HANDSHAKE) == ("Twister", True)
     assert driver.decode(SOURCES, (0xF0, 0x7E, 0x00, 0x06, 0x02, 0x00, 0x20, 0xF7)) == Report("ready", 1)
     assert driver.decode(SOURCES, (0xB1, 10, 127)) == Input("k1", -1.0, relative=True)
@@ -79,21 +80,21 @@ def test_the_generic_driver_decodes_by_its_settings() -> None:
     assert driver.decode(SOURCES, (0x99, 37, 100)) == Input("b1", 1.0)
     assert driver.start(PROFILE) == [(0xB0, 0x7F, 1), (0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7)]
     assert driver.stop() == [(0xB0, 0x7F, 0)]
-    assert Generic(Settings()).HANDSHAKE is False
+    assert Driver(Settings()).HANDSHAKE is False
 
 
 def test_an_encoding_of_the_profile_wins_over_the_encoder_of_the_settings() -> None:
     sources = bySource(parseProfile([list(PROFILE_COLUMNS), ["k1", "encoder", "1", "1", "ch1ctrl1", "1"],
                                      ["k2", "encoder", "1", "2", "ch1ctrl2", "2", *["-"] * 7, "offset"]]))
     for encoder in ("absolute", "twos"):
-        driver = Generic(Settings(encoder=encoder))
+        driver = Driver(Settings(encoder=encoder))
         assert driver.decode(sources, (0xB0, 2, 62)) == Input("k2", -2.0, relative=True)
-    assert Generic(Settings()).decode(sources, (0xB0, 1, 127)) == Input("k1", 1.0)
-    assert Generic(Settings(encoder="twos")).decode(sources, (0xB0, 1, 127)) == Input("k1", -1.0, relative=True)
+    assert Driver(Settings()).decode(sources, (0xB0, 1, 127)) == Input("k1", 1.0)
+    assert Driver(Settings(encoder="twos")).decode(sources, (0xB0, 1, 127)) == Input("k1", -1.0, relative=True)
 
 
 def test_value_feedback_echoes_changed_levels_to_controls_with_an_index() -> None:
-    driver = Generic(Settings(feedback="value"))
+    driver = Driver(Settings(feedback="value"))
     states = [State("k1", "X", "", 0.5, "ffffff", ""), State("s1", "Y", "", 1.0, "ffffff", ""),
               State("b1", "", "", None, None, "")]
     assert driver.feedback(PROFILE, {}, states, {}) == [(0xB1, 10, 64), (0x99, 37, 0)]

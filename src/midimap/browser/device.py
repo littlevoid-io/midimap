@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from midimap.core.candidates import Pair
-    from midimap.core.device import Driver
-    from midimap.drivers.settings import Message
+    from midimap.drivers.driver import Driver
+    from midimap.drivers.midi import Message
 
 # A message to the page (`FromWorker` of `web/src/host/messages.ts`), or a timer for the worker runtime (`later`).
 Out = dict[str, Any]

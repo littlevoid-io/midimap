@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest  # type: ignore[import-not-found]
 
 import midimap.devices.catalog as catalog
-from midimap.drivers.generic import Generic
+from midimap.drivers.driver import Driver
 
 from .test_browser import bridge, kinds, run
 
@@ -32,7 +32,7 @@ def desk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.usefixtures("desk")
 def test_a_device_of_tables_only_finds_its_ports_by_name_starts_and_writes_its_target() -> None:
     host = bridge(device="desk")
-    assert isinstance(host.device.driver, Generic) and [control.name for control in host.profile] == ["k1"]
+    assert type(host.device.driver) is Driver and [control.name for control in host.profile] == ["k1"]
     run(host, "load")
     (opening,) = kinds(run(host, "scanned", id=1, inputs=INPUTS, outputs=OUTPUTS, note=""), "open")
     assert opening["ports"] == PAIR

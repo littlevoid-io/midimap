@@ -1,5 +1,6 @@
-"""What a driver supports (`SUPPORT` of each driver): the pars of the `midimap` COMP enable from it, and `Naming` finds
-the ports of the device (`core/detection.py`), from the port settings of its driver table (`settings.py`)."""
+"""What a driver supports (`SUPPORT` of each driver, `driver.py`): the pars of the `midimap` COMP enable from it, and
+`Naming` finds the ports of the device (`core/detection.py`), from the port settings of its driver table
+(`settings.py`)."""
 from __future__ import annotations
 
 from collections.abc import Mapping

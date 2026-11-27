@@ -11,9 +11,9 @@ from midimap.core.storage import Texts
 
 if TYPE_CHECKING:
     from midimap.core.candidates import Pair
-    from midimap.core.device import Driver
     from midimap.core.protocol import Mode
-    from midimap.drivers.settings import Message
+    from midimap.drivers.driver import Driver
+    from midimap.drivers.midi import Message
 
 
 class MemoryStore:

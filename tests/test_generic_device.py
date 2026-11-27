@@ -8,7 +8,7 @@ import pytest  # type: ignore[import-not-found]
 from midimap.core.detection import TRY
 from midimap.core.memory import MemoryDevice, MemoryStore
 from midimap.core.rows import Row, toCells
-from midimap.drivers.generic import Generic
+from midimap.drivers.driver import Driver
 from midimap.drivers.identity import REQUEST
 from midimap.drivers.settings import parseSettings
 
@@ -25,7 +25,7 @@ def rig(*lines: list[str], active: bool = True) -> Rig:
     """A map with `k1` on `noise1:Amp` (0.25) and the generic driver of the driver table `lines` on `PORTS`."""
     settings = parseSettings([["setting", "value"], ["start", "B0 7F 01"], ["stop", "B0 7F 00"], *lines])
     rig = Rig(MemoryStore(toCells([Row("k1", "noise1:Amp")]), Active=active),
-              MemoryDevice(Generic(settings), choice=PORTS))
+              MemoryDevice(Driver(settings), choice=PORTS))
     rig.registry.add("noise1", {"Amp": 0.25})
     rig.start()
     return rig

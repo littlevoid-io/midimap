@@ -13,6 +13,7 @@ from typing import TypeVar
 from midimap.core.presets import textCells
 from midimap.core.profile import ABSOLUTE, ENCODINGS
 from midimap.core.tables import DEFAULT, body
+from midimap.drivers.midi import END, STATUS, SYSEX, Message
 from midimap.drivers.support import Naming
 
 SETTINGS_COLUMNS: tuple[str, ...] = ("setting", "value")
@@ -23,9 +24,7 @@ FEEDBACK = ("none", "value")
 REPEATED = ("start", "stop", "role", "exclude")
 SINGLE = ("name", "ready", "encoder", "feedback", "port")
 NAME = "MIDI controller"
-STATUS, SYSEX, END = 0x80, 0xF0, 0xF7
 HEX = re.compile(r"[0-9A-Fa-f]{2}")
-Message = tuple[int, ...]
 Value = TypeVar("Value")
 Given = dict[str, list[tuple[int, str]]]
 

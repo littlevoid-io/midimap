@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import midimap.td.base.td as td
 from midimap.devices.catalog import DRIVERS
-from midimap.drivers.generic import Generic
+from midimap.drivers import driver
 from midimap.drivers.settings import ABSOLUTE, Settings, parseSettings
 from midimap.td.comp.tables import cells
 
@@ -12,7 +12,7 @@ class Driver:
     def __init__(self, ownerComp: COMP):
         self._comp = ownerComp
         # The driver of the settings of `in_driver`; None: the driver of `Driver`.
-        self._configured: Generic | None = None
+        self._configured: driver.Driver | None = None
 
     def settings(self) -> Settings | None:
         """The driver settings of `in_driver`; None while it is empty. Raises ValueError on an invalid table."""
@@ -22,7 +22,7 @@ class Driver:
     def configure(self, settings: Settings | None) -> bool:
         """Takes the driver `settings` (None: the driver of `Driver`). True when they changed."""
         changed = settings != (None if self._configured is None else self._configured.settings)
-        self._configured = None if settings is None else Generic(settings)
+        self._configured = None if settings is None else driver.Driver(settings)
         return changed
 
     def relative(self) -> bool:
@@ -32,6 +32,6 @@ class Driver:
             return self._configured.settings.encoder != ABSOLUTE
         return self.current().SUPPORT.relative and bool(self._comp.par.Relativeencoders.eval())
 
-    def current(self):
-        """The driver module or `Generic` in use."""
+    def current(self) -> driver.Driver:
+        """The driver in use: of `Driver`, or `Driver` of `drivers/driver.py` on the table of `in_driver`."""
         return DRIVERS[self._comp.par.Driver.eval()] if self._configured is None else self._configured

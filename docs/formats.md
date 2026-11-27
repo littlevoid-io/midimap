@@ -34,7 +34,7 @@ display	display	1	1	-	-	2	1
 - XL3 profile notes: [devices/lcxl3/notes.md](../src/midimap/devices/lcxl3/notes.md).
 - The columns after `index` are optional.
 - `encoding` on another kind than `encoder` is a parse error.
-- `encoding` is read by the generic driver; a driver module decodes its own encoders.
+- `encoding` is read by every driver; a driver module may decode other messages first (`input`).
 - MiniLab 3: main encoder `offset`, knobs absolute ([notes](../src/midimap/devices/minilab3/notes.md)).
 - `[a-b]` expands the line; every range of a line has the same length.
 
@@ -110,7 +110,7 @@ feedback	value
 | `role`, `exclude` | none | In and out text of a preferred port, in order; text of ports never tried; repeat |
 
 - SysEx runs from `F0` to `F7`.
-- A device with a driver module (`driver.py`) reads `name` and the port settings only.
+- A device with a driver module (`driver.py`) reads every setting; the module adds to them ([driver](new-device-driver.md)).
 - `role` and `exclude` need a `port`. XL3 table: [driver.tsv](../src/midimap/devices/lcxl3/driver.tsv).
 - Port detection: [device](device.md#port-detection).
 - `feedback` `value` sends on the source message type, number `index`.

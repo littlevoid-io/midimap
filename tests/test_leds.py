@@ -8,7 +8,8 @@ from midimap.core.flashes import FLASH
 from midimap.core.lights import level
 from midimap.core.params import Binding, Param
 from midimap.core.rows import Row
-from midimap.devices.lcxl3.driver import LED_MIN, lit
+from midimap.devices.lcxl3.driver import LED_MIN
+from midimap.drivers import driver
 
 from .edit_world import Desk
 from .helpers import Host, binding
@@ -53,7 +54,7 @@ def test_the_xl3_lights_a_step_between_the_floor_and_full() -> None:
     menu = binding(low=0.0, high=3.0, stepped=True, options=("A", "B", "C", "D"), style="menu", color="ffffff")
     state = Host([menu], X=1.0).state("k1")
     shade = round(127 * (LED_MIN + (1 - LED_MIN) / 3))
-    assert lit(state, LED_MIN) == (shade, shade, shade)
+    assert driver.shade(state, LED_MIN) == (shade, shade, shade)
 
 
 def test_a_pulse_on_an_encoder_flashes_when_it_crosses_its_middle() -> None:

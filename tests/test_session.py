@@ -14,7 +14,7 @@ from midimap.core.params import (
     Binding,
 )
 from midimap.core.spec import LINEAR
-from midimap.drivers import generic
+from midimap.drivers.driver import echoed
 
 from .helpers import Host, binding, lcxl3, vectors
 
@@ -44,7 +44,7 @@ def test_a_tick_up_and_a_tick_down_return_to_the_start_value(start: float) -> No
 
 def test_the_generic_feedback_of_the_middle_value_is_64() -> None:
     host = Host([binding()], X=0.5)
-    assert (host.state("k1").position, generic.level(host.state("k1"))) == (0.5, 64)
+    assert (host.state("k1").position, echoed(host.state("k1"))) == (0.5, 64)
 
 
 def test_encoders_sync_after_an_edit_outside_midimap() -> None:
