@@ -2,16 +2,17 @@
 
 The npm package `@littlevoid/midimap`, built from `web/`: the browser host, the panel, the adapters and a Vite plugin.
 
-Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers: [web/README.md](../web/README.md). Host: [browser.md](browser.md).
+- Version 0.1.0 (`version` equals `VERSION` of `src/midimap/version.py`); not published yet.
+- Usage for app developers: [web/README.md](../web/README.md). Host: [browser.md](browser.md).
 
 ## Entries
 
 | Export | Source | Content |
 |---|---|---|
 | `.` | `src/index.ts` | `createMidimap`, `FLAGS`, `mountPanel`, `ObjectAdapter`, `startDrag`, `endDrag`, `dragged`, types (`Adapter`, `Action`, `Param`, ...) |
-| `./dialkit` | `src/adapters/dialkit.ts` | `dialkitAdapter(panel, { unsaved })`: controls, the version menu, and the actions save, save as, reset, previous, next ([browser](browser.md#little-dialkit-panel-controls)); types `DialKitOptions`, `Unsaved` |
+| `./dialkit` | `src/adapters/dialkit.ts` | `dialkitAdapter(panel, { unsaved })`, types `DialKitOptions`, `Unsaved` ([adapters](adapters.md#little-dialkit)) |
 | `./lil-gui` | `src/adapters/lilgui.ts` | `lilGuiAdapter` |
-| `./tweakpane` | `src/adapters/tweakpane.ts` | `tweakpaneAdapter(pane, name?)` ([browser](browser.md#tweakpane)) |
+| `./tweakpane` | `src/adapters/tweakpane.ts` | `tweakpaneAdapter(pane, name?)` ([adapters](adapters.md#tweakpane)) |
 | `./testing` | `src/dev/xl3.ts` | `FakeXl3`, `PORTS`: no device, for tests and demos |
 | `./vite` | `build/vite.ts` | Vite plugin `midimap()` (Node) |
 
@@ -34,8 +35,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 - Declarations: `rolldown-plugin-dts` with `vue-tsc` (`tsc.vue`).
 - `midimap.zip`: `archive()` of `build/sources.ts`; paths start at `midimap/`; sorted entries, one fixed time.
 - `midimap.zip` bytes are the same on every platform: the checkout is LF (`.gitattributes`).
-- `version`: equal to `VERSION` of `src/midimap/version.py`; `python tools/version.py` fails otherwise (CI job `python`).
-- CI: job `package` of `midimap.yml` packs and uploads the tarball as artifact `midimap-package`; not run in this repo yet.
+- `python tools/version.py` fails when the versions differ. CI job `package` uploads the tarball ([spec](spec.md#ci)).
 
 ## Bundled and external
 
@@ -65,25 +65,21 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 - Repo dev server (`build/repo.ts`): `worker.js` imports `src/host/worker/worker.ts`; `midimap.zip` packed per request.
 - `mountPanel` calls `Transport.mount(element)`: `WorkerTransport` makes `element` a drop zone (`src/host/zone.ts`).
 
-## Publishing
+## Local development
+
+- In `web/`: `npm link`, then `npm run library:watch`; in the app: `npm link @littlevoid/midimap`.
+- Link the package again after each `npm install` in the app.
+- Two copies of a peer (`lil-gui`, `tweakpane`, `dialkit`) break `instanceof`: list them in `resolve.dedupe` of the app.
+
+## Publishing (planned)
 
 - Blocked: `"private": true`; `npm publish` refuses. `npm pack` works.
-- To publish: remove `private`, add `"publishConfig": { "access": "public" }`, log in to the `@littlevoid` scope.
-- Then: `npm publish` from `web/` (runs `prepack`).
-- Not decided: a publish job in CI (needs an npm token).
+- To publish: remove `private`, add `"publishConfig": { "access": "public" }`, log in to the `@littlevoid` scope, run `npm publish` in `web/`.
 
 ## Consumer check
 
-Record of 2026-11-25: a plain Vite 8 app outside the repo (no Vue, no Tailwind), the tarball, lil-gui, `FakeXl3`; Chrome.
-
-| Check | Dev server | Production build, `vite preview` |
-|---|---|---|
-| `midimap.ready` (worker ms total) | 1274 | 1300 |
-| `midimap.bind`, knob move, LED and display SysEx | Pass | Pass |
-| Alt-drag of a lil-gui row onto the panel (synthetic drag events) | Pass | Pass |
-| Reload restores the map | Pass | Pass |
-| Requests to another origin | None | None |
-
-- Sizes: tarball 331 KB; installed package 691 KB, `pyodide` 13.9 MB; app `dist` 14.1 MB (JS 465 KB).
-- `tsc` 7 type checks the app against the declarations (`skipLibCheck` off).
+- Checked: a plain Vite 8 app (no Vue, no Tailwind), the tarball, lil-gui, `FakeXl3`, Chrome.
+- Dev server and `vite preview`: ready in about 1.3 s, binding, LEDs, display, drags, reload; no other origin.
+- Sizes: tarball 331 KB; installed 691 KB plus `pyodide` 13.9 MB; app JS 465 KB.
+- `tsc` type checks the app against the declarations (`skipLibCheck` off).
 - Not verified: React or Vue apps, Vite 7, a non-root `base`, Firefox, a real XL3.

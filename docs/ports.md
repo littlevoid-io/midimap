@@ -1,14 +1,14 @@
 # Ports
 
-What `core` needs of its host (`core/ports.py`, `storage.py`, `device.py`, `surface.py`).
+What `core` needs of its host: seven ports (`core/ports.py`, `storage.py`, `device.py`, `surface.py`) and their implementations.
 
 ```mermaid
 flowchart TD
-    rules["core `Host`: parts, live path, messages"] --> ports[seven ports]
-    ports --> td["TouchDesigner ports in `comp/`"]
-    ports --> memory[in-memory ports]
-    memory --> tests[pytest, Pyodide]
-    memory --> browser[browser host]
+  host[Core host] --> ports[Seven ports]
+  ports --> td[TouchDesigner ports]
+  ports --> memory[Memory ports]
+  memory --> tests[Tests]
+  memory --> browser[Browser host]
 ```
 
 ## Rules
@@ -18,7 +18,8 @@ flowchart TD
 - Operator handles compare with `==` (same operator); par handles are not compared.
 - Targets are named `<owner path>:<par>`; groups by `<owner path>`.
 - Bulk calls (`find`, `names`) evaluate the root once per call.
-- `core` imports the stdlib, `core` and `drivers` only.
+- `core` imports the standard library, `core` and `drivers` only.
+- Host files that build ports, pars or callbacks stay on the host side ([code-hosts](code-hosts.md)).
 
 ## Methods
 
@@ -90,26 +91,3 @@ flowchart TD
 - `state`: when the message differs from the last one sent, or `Host.sendState` asked.
 - `Tells.publish`: a page connected; both are sent, also unchanged.
 - A host reports only what `core` cannot see: fields (`fields.changed`), a connected page, a save (`Host.save`).
-
-## Files by step
-
-Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` moved into `core`; `H` = host logic moved 2026-11-25.
-
-| Files | Step | Seam |
-|---|---|---|
-| `core/editing`, `groups`, `joins` (`Joins`) | 2A, done | `Mapping`, `Targets`, `Owners` |
-| `core/paging`, `pinning` | 2A, done | `Mapping` (`Store` through it) |
-| `core/presetplans`, `library`, `folder`, `recalls` | 2B, done | `Mapping`, `Store.preset`, `Files` |
-| `core/captures`, `presetmarks` | 2B, done | `Mapping.found`, `Targets`, `Store.flag` |
-| `core/host`, `feedback`, `writes`, `clips` (was `comp/binder`, `hardware`, `clipboard`) | 3, done | All seven ports |
-| `core/messages`, `requests`, `presetrequests`, `hints`, `notes` (were in `panel/`) | 3, done | `Host`, `Store.selected`, `Owners` |
-| `core/drops`, `drags` (were `panel/drops`, `drags`, `dialogs`) | 3, done | `Dropped`, `Owners.drivable`, `own`, `open` |
-| `core/live`, `connection`, `fields`, `clock` (were in `comp/device`, `midimap`, `parexec_midimap`) | H, done | `Device`, `Store` |
-| `comp/store`, `targets`, `owners`, `files`, `undo`, `device`, `surface`, `tables` | stays | The TouchDesigner ports |
-| `comp/binder`, `controls`, `driver`, `ports` | stays | Builds `Host`; MIDI operators, page `Controls` |
-| `comp/pars`, `panelpars`, `pagepars`, `help` | stays | Custom pars of the COMP |
-| `panel/panel`, `view`, `size`, `place`, `stall`, `mouse`, `drops` | stays | `webrender`, window, pointer, drag items |
-| `panel/access`, `share`, `qr`, `rebuild`, `keys` | stays | Web server, key, QR, page build |
-| `panel/*_callbacks`, `*exec_*` | stays | Callbacks of the panel COMP |
-
-- Callbacks call extension methods only: none moves, the toxes reference them.

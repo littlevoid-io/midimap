@@ -1,6 +1,6 @@
 # Protocol
 
-Messages of page and host, the panel server and panel input.
+Messages between the panel page and its host. Server and link in TouchDesigner: [panel-host.md](panel-host.md).
 
 ## Schema
 
@@ -19,7 +19,7 @@ Messages of page and host, the panel server and panel input.
 | `hover`, `leave` | A TouchDesigner drag is over a point, or gone |
 | `locate` | Which control is at this point: a drop |
 | `changes` | Answer to a preview, with a `note` for the footer; `refused`: the edit changes nothing |
-| `keys` | Ctrl and Shift held over the panel; to the panel's page only |
+| `keys` | Ctrl and Shift held over the panel; to the panel's page only ([input](panel-host.md#input)) |
 | `pointer` | The cursor of a held drag, also beyond the panel; to the panel's page only |
 | `building` | `Rebuildpanel` runs |
 
@@ -31,8 +31,7 @@ Messages of page and host, the panel server and panel input.
 - `state` and `bindings`: at most once each per host frame, at its end (`core/tells.py`).
 - `state` is sent when its content changed, or after an event that asks for it (below).
 - `bindings` is sent when the bindings table changed.
-- In `state`: what changes with values, a recall (a `Host.apply`) or a par of `midimap`.
-- So `state` carries `mode`, `presets`, `preset`, `differs`, `note`, `changed` and `warning`.
+- `state` carries what changes with values, a recall or a par of `midimap`.
 - `presets`: the named presets, sorted; with every `state`, so the list never lags the current preset.
 - The preset folder is listed again for each `state`.
 - `preset` empty: the live state; the page shows it as `Live`.
@@ -40,13 +39,11 @@ Messages of page and host, the panel server and panel input.
 - `note`: the last preset note (empty: none).
 - The host sends `state` after each preset file action and after a project save.
 - Also after device input, a page `drive` or a poll that changed `presets`, `preset`, `differs` or `note`.
-- `mode`: par `Panelmode` of `midimap`. Preset fields: `core/presetrequests.py`.
-- `editDrive`: par `Paneldriveinedit` of `midimap`; the page shows its `Edit` hit areas only while on.
-- `positions`: par `Panelhardwarepositions` of `midimap`; encoders and faders show device position and pickup travel.
+- `mode`, `editDrive`, `positions`: pars `Panelmode`, `Paneldriveinedit`, `Panelhardwarepositions`. Preset fields: `core/presetrequests.py`.
 - `draft`: the page shown is past the last page with rows; pinned rows do not count.
 - `layer`: the layer shown, from 1: the active hold's, else `Layer` (the current layer); `layers`: the layer count.
 - `layer` of a control: the layer of its binding, 0 a Shift binding; a layer 1 or Shift binding on another layer falls through.
-- `actions`: what a button's menu offers, `{target, label, source}`: built-in by section, then the flagged pulses of the sources ([mapping](mapping.md#actions)).
+- `actions`: what a button's menu offers, `{target, label, source}` ([mapping](mapping.md#actions)).
 
 ## From the page
 
@@ -71,7 +68,7 @@ Messages of page and host, the panel server and panel input.
 - `move` of a page: to the place `page` of `act` (its new number); `page` is 0 for other actions.
 - A page move needs both numbers on pages with rows; the draft does not move.
 - No page `add`: `+` sends `page` with the step to the draft.
-- Preset `add`: a copy under the next free number ([naming](presets.md#naming)); of `name` empty (live state): a new preset from midimap.
+- Preset `add`: a copy under the next free number ([naming](preset-names.md)); of `name` empty (live state): a new preset from midimap.
 - Preset `remove`: deletes `name`, one undo step; the current one returns to the live state.
 - Preset `recall` of `name` empty: the live state.
 - `reset` of the preset: map and values; of a control, selection, group or auto group: values only.
@@ -93,61 +90,9 @@ Messages of page and host, the panel server and panel input.
 
 - A target without the action does nothing.
 
-## Panel server
+## Link
 
-- A Web Server DAT serves the page on 127.0.0.1 only.
-- Page and socket need the key: `Panelkey` of the midimap COMP, saved with the project.
-- `Panelkeyrequired` off: no key is needed; every machine that reaches the port drives the panel.
-- A change of `Panelkey` or `Panelkeyrequired` closes every socket; a page with the key connects again.
-- Sockets run the web link ([README](../src/midimap/weblink/README.md)): hello, welcome, then the messages above.
-- Link messages (`link.*`) are not in `spec/protocol.json`; the key never appears in them.
-- A page reconnects with backoff: 1 s, growing 1.5 times per try, up to 10 s.
+- Pages connect with the web link first: `link.hello`, `link.welcome`, then these messages.
+- Link messages (`link.*`) are not in `spec/protocol.json`; the key never appears in them ([weblink](../src/midimap/weblink/README.md)).
 - A welcomed page makes the host send `bindings` and `state` to every page (`Tells.publish`).
-- The page in `webrender` claims the role `panel`: it alone gets `pointer` and `keys` and sets the cursor.
-- Key check: `hmac.compare_digest`.
-- No or wrong key: 403. Path other than `/`: 404.
-- Method other than GET: 405 (`Allow: GET`). Built page missing: 500.
-- Error page `panel/error.html`: no scripts, no echo of the request, `Cache-Control: no-store`.
-- `Panelactive` off stops the server and the Web Render TOP browser.
-- The Web Render TOP cooks only while shown and while the page changes.
-
-### Port
-
-- `Panelport` (default 9981) is checked before the server starts: `PanelExt.Claim` (`panel/port.py`).
-- A port another program serves on this machine: `Panelport` moves up to the first free one of 20.
-- Why: a Web Server DAT on a served port shows no error and takes the port from the other server.
-- `webserver` is active with `Panelactive` and `PanelExt.Serving`, which `Claim` sets.
-- `Claim` runs at the start, when the panel opens and when `Panelactive` changes; not when `Panelport` is typed.
-
-## Other machines
-
-- `Panelnetworkaccess` on: the server listens on every network address.
-- Open `Panelurl`: `http://<address>:<Panelport>/?key=<Panelkey>`; without the query while `Panelkeyrequired` is off.
-- `Panelshowqrcode` opens a QR code window of `Panelurl` at the cursor, fully on its display.
-- Below the code (`panel/panel_qr`): `Panelurl` as a link to the default browser, `Copy` to the clipboard.
-- The QR code is drawn on this machine (`panel/script_qr`, OpenCV of TouchDesigner).
-- The image holds the code only; `panel_qr` gives it its quiet zone (`Pad`) and sizes itself and `window_qr` to it.
-- `Panelshowqrcode` does nothing while `Panelurl` is empty.
-- No TLS: key and edits cross the network in plain text; trusted networks only.
-- Pointer events: drags work with mouse, finger and pen.
-
-## Panel input
-
-- `panelexec_panel` -> `PanelExt.Mouse` (`panel/mouse.py`) passes mouse moves, left press and release.
-- Panel values watched: `lselect rselect inside insideu insidev u v wheel dragrollu dragrollv screenw screenh`.
-- A right press inside: `interactMouse(rightClick=1)` at `insideu`, `insidev` (`Mouse.menu`); the page opens the menu on `contextmenu`.
-- `screenw`, `screenh` go to `PanelExt.View` ([size](panel.md#size)), the others to the mouse.
-- A change of `inside` also stores the place of the window ([window](panel.md#window)).
-- `ctrl`, `shift` are read with each move, not watched: a key change shows with the next move.
-- Wheel sign: `interactMouse(wheel=1)` reaches the page as a turn up (more).
-- Edit: moves go to `interactMouse` at `insideu`, `insidev` (held at the panel edge).
-- Left held: moves also go as `pointer` (`u`, `v`, beyond 0..1 outside).
-- Perform, left held: moves go as `pointer` only, not to `interactMouse`.
-- Edit: a drive drag takes `pointer` once one arrives; cell drags and the rectangle take mouse events.
-- Perform release: `interactMouse` releases at the press point, so the page sees no move first.
-- `state/pointer.ts` hands `pointer` to the mouse drag (`perform/gesture.ts`).
-- Wheel: panel value `wheel` -> `interactMouse(wheel=)` at the last mouse point; the page reads `wheel` events.
-- Double click: the page counts two `pointerdown`s; `interactMouse` is not asked for one.
-- A cursor outside the panel without a button goes to the top-left pixel of the page.
-- A drop carries no modifier keys in TouchDesigner.
-- Drag position: panel values `dragrollu` / `dragrollv`; drop callbacks say what is dragged.
+- The browser host passes the same messages through `WorkerTransport` without a link.

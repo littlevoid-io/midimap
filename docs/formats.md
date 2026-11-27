@@ -1,6 +1,6 @@
 # Formats
 
-Tab-separated tables with a header line. `-` or a missing trailing cell = default.
+Tab-separated tables with a header line: profile, map, values, driver table. `-` or a missing trailing cell = default.
 
 ## Profile
 
@@ -29,12 +29,10 @@ display	display	1	1	-	-	2	1
 - `display`: the page number. `fixed`: a printed control that sends nothing (`Mode`).
 - `space`: an empty place; with a `size`, the control joined before it reaches it.
 - A `size` control sits at the end of its tracks.
-- `default`: entries separated by spaces, one per layer at most (`page.previous shift=page.first`).
-- `default`: a new map gets one every-page row per entry; `Restore default` binds those of the layer shown.
-- XL3 defaults: [layers.md](layers.md#defaults).
+- `default`: entries separated by spaces, one per layer at most (`page.previous shift=page.first`); [defaults](layers.md#defaults).
+- XL3 profile notes: [profiles/lcxl3.md](../src/midimap/profiles/lcxl3.md).
 - The columns after `index` are optional.
 - `[a-b]` expands the line; every range of a line has the same length.
-- XL3 protocol notes: [profiles/lcxl3.md](../src/midimap/profiles/lcxl3.md).
 
 ## Map
 
@@ -50,7 +48,7 @@ pagedown	page.last	-	-	-	-	-	-	-	-	-	shift
 
 | Column | Default | Content |
 |---|---|---|
-| `target` | | `<owner>:<parameter>`, `page.<next, previous, first, last>`, `preset.<next, previous, new, save, reset, name>`, `layer.<next, previous, shift, n>` |
+| `target` | | `<owner>:<parameter>`, or an action: `page.*`, `preset.*`, `layer.*` ([actions](actions.md)) |
 | `page` | every page | Page from 1; replaces the every-page rows of its control there, except pinned |
 | `mode` | by parameter | `range`, `toggle` (press flips `min` / `max`), `pulse` (`max` while pressed) |
 | `min`, `max` | parameter range | Output range; `min` above `max` inverts |
@@ -61,21 +59,10 @@ pagedown	page.last	-	-	-	-	-	-	-	-	-	shift
 | `pin` | not pinned | `1`: on every page, no `page`; every layout skips its control |
 | `layer` | 1 (base) | Layer of the row, from 1; `shift`: a Shift binding ([layers.md](layers.md)) |
 
-- No action adds or removes a page: the panel does. `page.add`, `page.remove`: parse errors.
-- An action binds on a button only; a press runs it.
-- An action row on an encoder or fader binds nothing; `Unbound` lists its target.
 - Several rows of one control drive several targets; the first one is shown.
 - Rows of the map win over auto rows on their pages, by control and by target.
 - A file may lack the columns after `target`: the next edit writes them.
 - A `pin` with a `page` is a parse error.
-- `preset.<name>`: recalls that preset; default label `<name>`. `preset.next`, `preset.previous`: by name.
-- `preset.new`: a new preset from midimap. `preset.save`, `preset.reset`: of the current preset.
-- `preset.<next, previous, new, save, reset>` are actions: a preset with such a name cannot be bound.
-- `layer.<n>`: holds layer `n` (from 1) while pressed; default label `Hold layer <n>`.
-- `layer.shift`: Shift Layer, holds the layer above the current one while pressed.
-- `layer.previous`, `layer.next`: step the current layer (`Previous layer`, `Next layer`).
-- An action from a button's menu: one row without `page` on the layer shown, or `shift`; no new column.
-- A flagged pulse of a source (`<owner>:<name>`, [mapping](mapping.md#actions)) on an encoder or fader binds nothing.
 
 ## Values
 
@@ -88,9 +75,8 @@ noise1:Mode	2
 ```
 
 - `value`: par units; a menu as its index, a toggle 0 or 1.
-- Written: whole numbers without a point, else the shortest text that reads back the same.
-- A text read from the file is written back unchanged while it reads as the current value.
-- Parse errors: another header, a line without a target or a finite number, a target named twice.
+- Written: whole numbers without a point, else the shortest text that reads back; a read text is kept while it still matches.
+- Parse errors: another header, no target or finite number, a target twice.
 - A file with errors is left out of the current preset; the status line names the error.
 
 ## Driver table
@@ -114,7 +100,6 @@ feedback	value
 | `encoder` | `absolute` | `absolute`, or ticks: `offset` (64 + ticks), `twos` (127 = -1), `signed` (65 = -1) |
 | `feedback` | `none` | `value`: each control with an `index` gets its position (0-127) |
 
-- SysEx runs from `F0` to `F7`; `start` and `stop` are the only settings that repeat.
+- SysEx runs from `F0` to `F7`.
 - `feedback` `value` sends on the source message type, number `index`.
-- Profile sources: channel 1-16, number 0-127.
-- Errors show in `Status`, like map errors.
+- Profile sources: channel 1-16, number 0-127. Errors show in `Status`, like map errors.

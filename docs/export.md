@@ -1,6 +1,8 @@
 # Export
 
-`midimap.tox`: the midimap COMP as one tox without external files. Spike record: [web-port](web-port.md#spikes-2026-11-25).
+The standalone `midimap.tox`: the midimap COMP as one tox without external files, for projects that only use midimap.
+
+- Planned as a GitHub Release artifact; the wheel leaves the toxes out (`exclude = ["*.tox"]`).
 
 ## Export
 
@@ -9,7 +11,7 @@ Pulse `Exporttox` (page `Dev` of `midimap`).
 - Writes to `Exportpath` (`MidimapExt.Export`).
 - Textport: `midimap.tox written to <path>` (info) or `The export of midimap.tox failed: <error>`.
 - `Exportpath` default: expression `EXPORT_PATH` (`comp/devpars.py`), `dist/midimap.tox` in the folder of `midimap.tox` (git-ignored).
-- In this repo: `src/midimap/dist/midimap.tox`.
+- In this repo: `src/midimap/dist/midimap.tox` (git-ignored).
 - In code: `export(source, path)` in `export/build.py`; `ROOT` there is the midimap folder.
 - The source COMP is only read: no par, file or tox of it changes.
 - The copy is built in `midimap_export` beside the source and destroyed afterwards.
@@ -40,9 +42,8 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 - No XL3 port: `Status` `device not connected`; no pair answered: `no answer from the device`.
 - The first start makes a key (`ensureKey`); no key is in the file.
 - The node shows the panel: operator viewer `./panel`, viewer on.
-- Do not load the tox into this project or a toe in its folder: it shares the map file, presets, device and panel port.
-- Checked 2026-11-26 with `toeexpand` on the output: pars, `table_device`; the key's bytes absent.
-- Checked 2026-11-26 after the pulse: 6 pages, no `Dev`, no `Exporttox`, `Exportpath`, `Rebuildpanel`; `Mapfile` on `Map`.
+- Do not load the tox into the project of its source, or a toe in that folder: they share map file, presets, device and panel port.
+- The saved tox has 6 pages, no `Dev`; `toeexpand` of it shows no key.
 
 ## Contents
 
@@ -55,7 +56,7 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 | Modules: the midimap modules the DATs import | `midimap.zip` in the VFS of `midimap` |
 | Importer | `local/modules/midimap_importer` (`export/importer.py`) |
 
-- Size (2026-11-26, after the rename): tox 385 KB; zip of 133 entries.
+- Size: about 385 KB; a zip of about 130 entries.
 - Private name: `SOURCE` (`midimap`) becomes `PRIVATE` (`_midimap`) in every import (`export/bundle.py`).
 - Zip layout: `_midimap/<package>/<module>.py`, empty package inits, `_midimap/panel/*.html`.
 - Every package init is empty, `_midimap/__init__.py` too: an import of a name from a package init fails the export.
@@ -84,5 +85,5 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 - A second midimap COMP in one project shares the preset folder `presets` unless one is changed.
 - An export run while the timeline is paused: not checked.
 - The extension may start before the copy is destroyed; its delayed start then hits a deleted COMP (textport only).
-- A second midimap COMP on this machine: the panel port moves up from 9981 ([protocol](protocol.md#port)).
-- Checked by the owner 2026-11-26: a project outside the repo, beside `main.toe`. Not checked: macOS.
+- A second midimap COMP on this machine: the panel port moves up from 9981 ([protocol](panel-host.md#port)).
+- Not checked: macOS.

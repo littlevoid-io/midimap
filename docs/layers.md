@@ -1,17 +1,12 @@
 # Layers
 
-Status: built, not checked live.
-
-More than one mapping per page: a layer is a set of rows laid over the base rows while it is shown.
+More than one mapping per page: a layer is a set of rows laid over the base rows while it is shown. Known behaviour: [behaviour.md](behaviour.md#layers).
 
 ## Summary
 
-- Layers are numbered from 1, like pages; layer 1 is the base.
-- Map rows have a `layer` cell; `-` is layer 1, `shift` a Shift binding.
+- Layers are numbered from 1, like pages; layer 1 is the base. Map cell `layer`: `-` is 1, `shift` a Shift binding.
 - A row on a higher layer replaces the base binding of its control; other controls keep theirs (fall through).
-- `Layer` of the midimap COMP is the current layer: panel picks and layer steps set it.
-- The layer shown: that of the active hold, else the current layer. Device and panel show the same.
-- Holds: Shift Layer (`layer.shift`) shows the layer above the current one; `layer.<n>` shows layer `n`.
+- `Layer` holds the current layer; the layer shown is that of the active hold, else the current layer.
 - Shift bindings are live while Shift Layer is held, on whatever layer it lands.
 - A layer change changes no value and writes nothing; edits act on the rows of the layer shown.
 
@@ -30,7 +25,6 @@ flowchart TD
 
 - Layer count: the highest layer a row is on; 1 without rows on other layers. Shift bindings make no layer.
 - One past the last layer is a new layer to fill, as the draft page; it is kept once it gets a binding.
-- `Layer` (page `Map`): Int from 1; picks and steps reach one past the last layer.
 - The last layer goes with its last row; an empty layer below it stays, as an empty page.
 - The auto group (Follow) is on layer 1 only; it falls through.
 
@@ -42,12 +36,10 @@ flowchart TD
 - Shift Layer: current + 1, up to one past the last layer. `layer.<n>`: layer `n`, any layer.
 - A release shows the active hold left, else the current layer.
 - Steps (`layer.previous`, `layer.next`): current - 1 / + 1, from 1 to one past the last layer.
-- A step while Shift Layer is held moves the current layer: the layer shown moves with it.
-- Release after a step: the new current layer.
+- A step while Shift Layer is held moves the current layer and the layer shown; the release shows the new current layer.
 - Pick on the panel (a number or `+`): sets the current layer and pauses the holds until the next hold event.
 - So a pick shows at once, also while a hold is held (a latched Shift); Shift bindings are off while paused.
-- Next hold event (a press or release of any hold): the holds count again.
-- A step does not end a pause.
+- The next hold event (a press or release of any hold) ends the pause; a step does not.
 - Layer events are no undo step and change no row; the page binds again, like a page turn.
 - Page `Perform` drives the same session: a page press of a hold holds, a page press of a step steps.
 - `state` carries the layer shown (`layer`) and the layer count (`layers`).
@@ -58,9 +50,8 @@ flowchart TD
 - Shifted: Shift Layer is the active hold and not paused.
 - Page rules hold inside each layer and inside the Shift bindings: a page row replaces its every-page rows.
 - Pins hold inside each layer; a layer row covers a pinned base control.
-- Soft takeover: a fader bound on the layer waits for pickup of its new target, as on a page turn.
-- LEDs and display texts show the bindings of the layer shown.
-- Device display at rest, third line: `Layer <n>` on a layer above 1, then the page note (`Layer 2 Empty`).
+- Soft takeover, LEDs and display texts follow the bindings of the layer shown, as on a page turn.
+- Device display at rest, third line: `Layer <n>` above layer 1 ([device](device.md#display-text)).
 - Pages count rows of every layer: a layer row on page 3 makes page 3.
 
 ## Held buttons
@@ -97,7 +88,7 @@ flowchart TD
 - Header: one toggle per layer, numbered from 1. A click sends `layer` (a pick).
 - Layer shown: full opacity, rounded outline. Other layers: dimmed (45%), full on hover and focus.
 - `+` after the toggles (in `edit`) picks a new layer past the last one; its outline is dashed while shown.
-- Toggles are 20 px, 4 px apart: targets 24 px apart. The look per toggle: `lookOf` (`web/src/layers.ts`).
+- The look per toggle: `lookOf` (`web/src/layers.ts`).
 - Cells whose binding falls through are dimmed: base bindings, and Shift bindings while shifted (`layer` 0).
 - A drop or bind on a dimmed cell makes a row on the layer shown; it covers the Shift binding there.
 - The tab bar offers only actions that change something on the layer shown (`web/src/tools.ts`).
@@ -111,7 +102,3 @@ flowchart TD
 - A page move or remove renumbers the rows of every layer, Shift bindings included.
 - Undo and redo restore the rows; they do not change the layer shown.
 - A recall replaces the rows of every layer.
-
-## Known behaviour
-
-- Known behaviour of layers: [behaviour.md](behaviour.md#layers).

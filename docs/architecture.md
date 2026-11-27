@@ -1,6 +1,6 @@
 # Architecture
 
-Layers, flows and data of midimap. Setup: [README](../README.md). Terms: [terms.md](terms.md). Code map: [code.md](code.md).
+Layers, flows and data of midimap. Terms: [terms.md](terms.md). Code: [code.md](code.md), [code-hosts.md](code-hosts.md).
 
 ## Layers
 
@@ -8,22 +8,20 @@ Layers, flows and data of midimap. Setup: [README](../README.md). Terms: [terms.
 flowchart TD
   device[Device] <-->|MIDI| host[Host]
   core[Core] -.->|rules| host
-  host <-->|values| pars[(Target pars)]
-  host <-->|rows| map[(Map file)]
-  host -->|tables| panel[Panel]
-  panel <-->|WebSocket| page[Page]
+  host <-->|values| pars[(Targets)]
+  host <-->|rows| map[(Map)]
+  host -->|messages| panel[Panel page]
 ```
 
 | Layer | Code | Owns |
 |---|---|---|
-| Core | `core/`, `drivers/` | Rows, value math, pages, `Session`, host logic (`Host`); no TouchDesigner |
-| Host | `midimap.py`, `comp/`, `base/` | Ports on TouchDesigner: target pars, undo stack, MIDI ports; wires events to `Host` |
-| Browser host | `browser/`, `web/src/host` | Ports in a Pyodide worker and on the page: adapters, Web MIDI, store ([browser.md](browser.md)) |
-| Panel | `panel/`, `weblink/` | Page server, web link, selection, key check |
-| Page | `web/` | Layout, geometry, gestures; receives state, sends intents |
+| Core | `core/`, `drivers/` | Rows, value math, pages, presets, `Session`, host logic (`Host`); no TouchDesigner |
+| TouchDesigner host | `midimap.py`, `comp/`, `base/`, `panel/`, `weblink/` | Ports on TouchDesigner, panel server ([ports.md](ports.md)) |
+| Browser host | `browser/`, `web/src/host` | Ports in a Pyodide worker and on the page ([browser.md](browser.md)) |
+| Page | `web/src` | Layout, geometry, gestures; receives state, sends intents ([web.md](web.md)) |
 
-- `spec/vectors/` and `spec/traces/` hold the cases and event traces every host of Core must pass.
-- The page talks to its host through one `Transport` ([web.md](web.md)); the browser host brings its own (`WorkerTransport`).
+- Every host of `core` passes the cases of `spec/vectors/` and the traces of `spec/traces/` ([spec.md](spec.md)).
+- The page talks to its host through one `Transport`: a WebSocket in TouchDesigner, `WorkerTransport` in the browser.
 - Messages between page and host: [protocol.md](protocol.md).
 
 ## Flows
@@ -48,11 +46,9 @@ The map is edited on the page:
 ```mermaid
 sequenceDiagram
   participant G as Page
-  participant V as Panel
   participant H as Host
-  participant M as Map file
-  G->>V: edit
-  V->>H: plan
+  participant M as Map
+  G->>H: edit
   H->>M: undo step, new rows
   H->>H: bind
   H->>G: bindings, then state
@@ -62,13 +58,13 @@ sequenceDiagram
 - `bindings`: every page, without values; sent at the end of a frame when the bindings table changed.
 - An edit is a `Plan` (map before and after) without side effects.
 - An applied plan writes `table_map` and binds at once; `datexec_tables` then loads nothing.
-- `Undo.commit` applies a plan as one step of the TouchDesigner undo stack.
+- `Undo.commit` applies a plan as one step of the host's undo stack.
 
 ## Where data lives
 
 | Data | Owner | Saved |
 |---|---|---|
-| Map rows: groups, pins, pages, curves, ranges | `table_map` | `Mapfile` tsv |
+| Map rows: groups, pins, pages, layers, curves, ranges | `table_map` | `Mapfile` tsv |
 | Profile | `table_profile`, or a table on `in_profile` | `Profile` tsv |
 | Driver settings | `Driver`, or a table on `in_driver` | toe |
 | Parameter values | The target pars | With the target; midimap stores none |
@@ -76,37 +72,31 @@ sequenceDiagram
 | Copied rows and values | `Clipboard` | Memory; kept across recalls |
 | Pickup, physical positions | `Session` | Memory; faders and buttons kept across `Load` |
 | Presets, live state | `Presets` (`core/presetplans.py`) | `<name>.map.tsv`, `<name>.values.tsv`, `_live.*` in `Presetfolder` |
-| Page, layer, current preset, mode | `Page`, `Layer`, `Preset`, `Panelmode` of `midimap` (`ParStore`) | toe |
+| Page, layer, current preset, mode | `Page`, `Layer`, `Preset`, `Panelmode` (`ParStore`) | toe |
 | Selection | `Selected` of `panel` | toe |
-| Undo steps | TouchDesigner undo stack | Memory; map rows, auto group; `values`, `preset`, `removed` of a `Plan` |
+| Undo steps | TouchDesigner undo stack | Memory: map rows, auto group; `values`, `preset`, `removed` of a `Plan` |
 
-## Network
-
-```
-table_profile, in_profile ── switch_profile ─┐
-in_driver ───────────────────────────────────┼─ datexec_tables ── MidimapExt.Changed ── MidimapExt.Load
-table_map ───────────────────────────────────┘   (not for table_map holding the rows bound: an edit binds at once)
-execute_devices ── MidimapExt.Reconnect ── Host.reconnect ── Host.start (0.5 s after the last change)
-midiin ── midiin_callbacks ── MidimapExt.Receive ── Host.receive ── targets; preset fields changed ── Host.sendState
-parexec_midimap (control, setup pars) ── MidimapExt.Flush / Bind / Load / Relight ── midiout
-parexec_midimap (store and panel fields, Actions) ── fields.changed / Host.act
-parexec_midimap (Presetfolder) ── MidimapExt.StartPresets ── Presets.start
-execute_save (project pre-save) ── MidimapExt.Save ── Host.save
-opexec_targets (target owners) ── MidimapExt.Bind
-lfo_poll ── chopexec_poll ── MidimapExt.Poll ── Host.poll ── Mapping.poll ── Host.bind; Joins.check ── Undo.commit
-                                                 Marks.stale ── Host.flush; preset fields changed ── Host.sendState
-MidimapExt.Flush / Bind ── table_state, table_bindings (shown only)
-Host.flush / bind / sendState ── Tells.ask ── end of frame (run endFrame) ── bindings, state ── PanelExt.Link ── page
-panel webserver (page welcomed) ── Tells.publish
-```
+- Browser host: the same data in a persisted page store ([browser.md](browser.md#store)).
+- TouchDesigner save details: [saving.md](saving.md).
 
 ## Constraints
 
-- One standard for TouchDesigner and web: tsv formats, `spec/protocol.json`, `spec/vectors/`, `spec/traces/`.
+- One standard for both hosts: tsv formats, `spec/protocol.json`, `spec/vectors/`, `spec/traces/`.
 - The parameter owns the value; nothing is added to target COMPs.
 - midimap reads no operator outside its network; outside data enters through inputs.
-- `core` and `drivers` import no TouchDesigner.
+- `core` and `drivers` import the standard library only; no TouchDesigner.
 - No edit depends on a modifier key.
 - No bridge process; no per-frame Python in TouchDesigner (the poll runs 4 times a second).
 - Page messages: at most one `state` and one `bindings` per host frame (`core/tells.py`).
-- The panel server is local by default and needs the key of the midimap COMP (`Panelkey`) while `Panelkeyrequired` is on.
+- The panel server is local by default and needs `Panelkey` while `Panelkeyrequired` is on.
+
+## Design decisions
+
+- Python `core` is the one reference; the browser runs the same files in Pyodide, nothing is ported.
+- Rejected: a rewrite in another language, Python-to-JS transpilers, a TypeScript core in TouchDesigner.
+- The panel is one Vue component with two shells: `panel.html` (TouchDesigner) and `mountPanel` (web apps).
+- Browser storage: a Zustand vanilla store with `persist`; undo stays in Python.
+- Web delivery: one npm package with a Vite plugin; Pyodide comes from npm, never committed.
+- On the web, presets are midimap's own; panel libraries such as little-dialkit are targets.
+- Two hosts on one device: a status note; the last sender still sets the device.
+- Standalone tox: the Python package as a zip in the COMP's VFS, loaded by an importer ([export.md](export.md)).
