@@ -83,7 +83,7 @@
     <h2>TouchDesigner host</h2>
     <figure>
       <div class="scroll">
-        <svg viewBox="0 0 1200 520" role="img" aria-label="In TouchDesigner the Host sits between MIDI DATs, operator parameters, the map table, the preset folder and the web link to the panel page.">
+        <svg viewBox="0 0 1200 520" role="img" aria-label="In TouchDesigner the Host (core, on the ports of td/) sits between MIDI DATs, operator parameters, the map table, the preset folder and the web link to the panel page.">
           <defs>
             <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
           </defs>
@@ -91,8 +91,8 @@
           <text class="z" x="216" y="42">TouchDesigner process</text>
 
           <rect class="box" x="20" y="210" width="110" height="100" rx="6"/>
-          <text class="t" x="75" y="256" text-anchor="middle">XL3</text>
-          <text class="s" x="75" y="274" text-anchor="middle">controller</text>
+          <text class="t" x="75" y="256" text-anchor="middle">Controller</text>
+          <text class="s" x="75" y="274" text-anchor="middle">a device folder</text>
 
           <rect class="box" x="220" y="210" width="140" height="100" rx="6"/>
           <text class="p" x="290" y="233" text-anchor="middle">DEVICE</text>
@@ -101,7 +101,7 @@
 
           <rect class="host" x="450" y="190" width="300" height="140" rx="8"/>
           <text class="big" x="600" y="232" text-anchor="middle">Host</text>
-          <text class="m" x="600" y="254" text-anchor="middle">core/ · Python</text>
+          <text class="m" x="600" y="254" text-anchor="middle">core/ · Python, on td/ ports</text>
           <text class="s" x="600" y="284" text-anchor="middle">session · map · edits · presets · clipboard</text>
           <text class="s" x="600" y="302" text-anchor="middle">panel protocol</text>
 
@@ -149,7 +149,7 @@
           <line class="flow" x1="980" y1="245" x2="1064" y2="245" marker-end="url(#a1)"/>
           <line class="flow" x1="1070" y1="275" x2="986" y2="275" marker-end="url(#a1)"/>
           <text class="l" x="1025" y="237" text-anchor="middle">WebSocket</text>
-          <text class="l" x="1025" y="293" text-anchor="middle">127.0.0.1, key</text>
+          <text class="l" x="1025" y="293" text-anchor="middle">local, key</text>
 
           <line class="flow" x1="520" y1="190" x2="520" y2="116" marker-end="url(#a1)"/>
           <text class="l" x="512" y="155" text-anchor="end">write value</text>
@@ -164,10 +164,14 @@
           <text class="l" x="711" y="374">undo steps</text>
         </svg>
       </div>
-      <figcaption>Everything except the panel page runs inside TouchDesigner. The Host decides; the seven boxes around
-        it only move data. Feedback and state go out once per frame, and only when something changed: the Host decides
-        that too, at the end of each frame (<code>core/tells.py</code>). The panel page
-        is the same file whether a Web Render TOP or an outside browser shows it.</figcaption>
+      <figcaption>Everything except the panel page runs inside TouchDesigner. The Host decides; the boxes around it
+        are its seven ports (<code>td/comp/</code>) and only move data. Device feedback goes out after each change, only
+        what changed. On connect a page gets <code>welcome</code> with the <code>protocolVersion</code>, then
+        <code>bindings</code> and <code>state</code>; after that each goes out at most once per frame, at its end, when it
+        changed (<code>core/tells.py</code>). The server listens on 127.0.0.1 and needs the key; with
+        <code>Panelnetworkaccess</code> on it listens on every address, and <code>state.exposed</code> warns while no key
+        is required. The panel page is the same file whether a Web Render TOP or an outside browser shows it. The device
+        is any device folder: <code>Driver</code> <code>auto</code> picks it by its port names.</figcaption>
     </figure>
   </section>
 
@@ -186,8 +190,8 @@
           <text class="z" x="444" y="182">Web Worker · Pyodide</text>
 
           <rect class="box" x="20" y="210" width="110" height="100" rx="6"/>
-          <text class="t" x="75" y="256" text-anchor="middle">XL3</text>
-          <text class="s" x="75" y="274" text-anchor="middle">controller</text>
+          <text class="t" x="75" y="256" text-anchor="middle">Controller</text>
+          <text class="s" x="75" y="274" text-anchor="middle">a device folder</text>
 
           <rect class="box" x="220" y="210" width="140" height="100" rx="6"/>
           <text class="p" x="290" y="233" text-anchor="middle">DEVICE</text>
@@ -346,10 +350,10 @@
           </defs>
           <rect class="box" x="20" y="30" width="190" height="190" rx="6"/>
           <text class="t" x="115" y="62" text-anchor="middle">Sources</text>
-          <text class="m" x="115" y="92" text-anchor="middle">core/, drivers/</text>
+          <text class="m" x="115" y="92" text-anchor="middle">core/, drivers/, devices/</text>
           <text class="m" x="115" y="112" text-anchor="middle">spec/</text>
           <text class="m" x="115" y="132" text-anchor="middle">web/src</text>
-          <text class="s" x="115" y="166" text-anchor="middle">src/midimap</text>
+          <text class="s" x="115" y="166" text-anchor="middle">src/midimap, td/</text>
 
           <rect class="box" x="340" y="30" width="220" height="70" rx="6"/>
           <text class="t" x="450" y="60" text-anchor="middle">Panel component</text>
@@ -379,7 +383,7 @@
           <text class="m" x="805" y="208" text-anchor="middle">adapters · Vite plugin</text>
           <rect class="box" x="1010" y="150" width="170" height="70" rx="6"/>
           <text class="t" x="1095" y="180" text-anchor="middle">Web app</text>
-          <text class="s" x="1095" y="200" text-anchor="middle">React, Vue or plain</text>
+          <text class="s" x="1095" y="200" text-anchor="middle">Vite app; plain checked</text>
 
           <line class="flow" x1="560" y1="185" x2="684" y2="185" marker-end="url(#a4)"/>
           <text class="l" x="622" y="177" text-anchor="middle">built in CI</text>
@@ -392,7 +396,7 @@
       <figcaption>The panel is one component with two shells. TouchDesigner keeps its single <code>panel.html</code>;
         a web app installs one package and mounts the panel in its own page. Pyodide is a dependency of the package,
         never committed. Adapters are subpath exports with their panel library as an optional peer. The package is
-        <code>@littlevoid/midimap</code>, packed by a CI job; publishing is planned. The standalone tox
+        <code>@littlevoid/midimap</code>, packed by a CI job; the release workflow publishes it (not published yet). The standalone tox
         for TouchDesigner (<code>midimap.tox</code>) embeds its own zip of the Python modules.</figcaption>
     </figure>
   </section>
@@ -403,12 +407,12 @@
       <table>
         <thead><tr><th>Port</th><th>Carries</th><th>TouchDesigner</th><th>Browser</th></tr></thead>
         <tbody>
-          <tr><td><code>Device</code></td><td>MIDI bytes out, ports open and close, status text, host clock (readiness stays in <code>core</code>)</td><td>MIDI In and Out DATs, <code>Status</code>, frame delays</td><td>Web MIDI on the page, opened at the worker's request</td></tr>
+          <tr><td><code>Device</code></td><td>MIDI bytes out, port names scanned, ports open and close, status text, host clock (readiness, detection and the device choice stay in <code>core</code>)</td><td>MIDI In and Out DATs, <code>sysinfo</code> port lists, <code>Status</code>, frame delays</td><td>Web MIDI on the page, scanned and opened at the worker's request</td></tr>
           <tr><td><code>Targets</code>, <code>Owners</code></td><td>Find, read, write a parameter</td><td>Operator parameters below <code>Root</code></td><td>Adapters on the page, mirrored in a Python registry; plain-object, little-dialkit, lil-gui and Tweakpane adapters</td></tr>
-          <tr><td><code>Store</code></td><td>Map rows, page, layer, mode</td><td><code>table_map</code>, custom pars</td><td>In memory in the worker, mirrored to a persisted Zustand vanilla store</td></tr>
+          <tr><td><code>Store</code></td><td>Map rows, page, layer, preset, mode, selection</td><td><code>table_map</code>, custom pars</td><td>In memory in the worker, mirrored to a persisted Zustand vanilla store</td></tr>
           <tr><td><code>Files</code></td><td>Preset and map texts</td><td>Preset folder on disk</td><td>In memory in the worker, mirrored to a persisted Zustand vanilla store</td></tr>
           <tr><td><code>History</code></td><td>Undo steps</td><td><code>ui.undo</code></td><td>In memory, in Python: steps are restore closures</td></tr>
-          <tr><td><code>Surface</code></td><td>State and bindings to the panel; the end of the host frame</td><td>WebLink over a WebSocket; <code>run(endFrame=True)</code></td><td>In-page transport to the mounted panel; a frame of the worker runtime</td></tr>
+          <tr><td><code>Surface</code></td><td><code>welcome</code>, state and bindings to the panel; the end of the host frame</td><td>WebLink over a WebSocket; <code>run(endFrame=True)</code></td><td>In-page transport to the mounted panel; a frame of the worker runtime</td></tr>
         </tbody>
       </table>
     </div>
@@ -417,10 +421,10 @@
   <section>
     <h2>Parts</h2>
     <ol>
-      <li><strong>Spec as data.</strong> Actions, styles and the curve name table move into <code>spec/</code>, read by Python and TypeScript.</li>
+      <li><strong>Spec as data.</strong> Actions, styles and the curve name table live in <code>spec/</code>, read by Python and TypeScript.</li>
       <li><strong>CI.</strong> The checks run on every push, plus <code>npm run fresh</code>, which fails on a stale trace, <code>core/spec.py</code>, <code>protocol.ts</code> or <code>panel.html</code>.</li>
       <li><strong>Panel component.</strong> <code>mountPanel(element, transport, options?)</code>: a web app mounts it in a shadow root with an in-page transport to the worker; <code>panel.html</code> is a shell that mounts it as the whole page (<code>page: true</code>) with the WebSocket transport. The package bundles it.</li>
-      <li><strong>Browser host (not checked with a real XL3).</strong> <code>createMidimap(options)</code>: the Python host in a Pyodide worker, Web MIDI on the page, the panel on an in-page transport; <code>npm run test:bridge</code> replays 11 of the 14 event traces through it.</li>
+      <li><strong>Browser host (not checked with a real XL3).</strong> <code>createMidimap(options)</code>: the Python host in a Pyodide worker, Web MIDI on the page, the panel on an in-page transport; <code>npm run test:bridge</code> replays 11 of the 16 event traces through it.</li>
       <li><strong>Adapters.</strong> One per panel library: list parameters, read, write, watch, open a folder; rows and folders dragged onto the panel by their tab or with Alt, the active folder for Follow, assignment by <code>midimap.bind</code>. Plain object, little-dialkit, lil-gui, Tweakpane.</li>
       <li><strong>Storage.</strong> Map and presets as the same tsv texts in a Zustand vanilla store with <code>persist</code>; localStorage by default, the app can swap the storage. The Python host is its only writer.</li>
       <li><strong>Package (not published yet).</strong> <code>@littlevoid/midimap</code>: <code>createMidimap</code>, <code>mountPanel</code>, adapters as subpath exports, the Vite plugin <code>midimap()</code> that serves and emits the worker, <code>midimap.zip</code> and Pyodide. A CI job packs it.</li>
@@ -438,17 +442,19 @@
           <tr><td>Checks</td><td>CI</td><td>A stale generated file fails the build</td></tr>
           <tr><td>Panel form</td><td>One component, thin shells per host</td><td>One panel source for TouchDesigner and web apps</td></tr>
           <tr><td>Stores</td><td>Zustand vanilla with <code>persist</code>; undo stays in Python</td><td>Undo steps are Python restore closures</td></tr>
-          <tr><td>Packaging</td><td>npm package with a Vite plugin; nothing committed</td><td>One install; the plugin serves the runtime</td></tr>
+          <tr><td>Packaging</td><td>npm package with a Vite plugin; Pyodide never committed</td><td>One install; the plugin serves the runtime</td></tr>
           <tr><td>Assigning a parameter</td><td>Drag a row, Follow the active folder, call on the adapter</td><td>The gestures of TouchDesigner drops and Follow</td></tr>
           <tr><td>Package name</td><td><code>midimap</code>, published as <code>@littlevoid/midimap</code></td><td>Scoped name on npm</td></tr>
           <tr><td>Licence</td><td>MIT</td><td>Open to other developers</td></tr>
           <tr><td>Two hosts on one device</td><td>Warn in the status bar; the last sender still wins</td><td>A host cannot stop another</td></tr>
+          <tr><td>Devices</td><td>One folder per device: profile and driver tables, an optional <code>driver.py</code> subclass of <code>Driver</code>; <code>Driver</code> <code>auto</code> picks one by port names</td><td>Devices as data; a project adds its own folders</td></tr>
           <tr><td>Device time</td><td>Host clock in seconds; a report carries its receive time; 0.5 s settle before a reconnect</td><td>One time model for both hosts</td></tr>
         </tbody>
       </table>
     </div>
     <p>A tox carries the Python package as a zip in its virtual file system, imported through a small importer; the
-      XL3 answers a MIDI identity request, which a host uses to notice a second host.</p>
+      devices whose driver sets <code>IDENTIFY</code> (<code>lcxl3</code>, <code>minilab3</code>) answer a MIDI identity
+      request, which a host uses to notice a second host.</p>
     <p>Not verified: whether the identity reply reaches a second client on the same port.</p>
   </section>
 </main>

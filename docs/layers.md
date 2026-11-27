@@ -1,6 +1,6 @@
 # Layers
 
-More than one mapping per page: a layer is a set of rows laid over the base rows while it is shown. Known behaviour: [behaviour.md](behaviour.md#layers).
+More than one mapping per page: a layer is a set of rows laid over the base rows while it is shown. Actions: [actions.md](actions.md).
 
 ## Summary
 
@@ -51,7 +51,7 @@ flowchart TD
 - Page rules hold inside each layer and inside the Shift bindings: a page row replaces its every-page rows.
 - Pins hold inside each layer; a layer row covers a pinned base control.
 - Soft takeover, LEDs and display texts follow the bindings of the layer shown, as on a page turn.
-- Device display at rest, third line: `Layer <n>` above layer 1 ([device](device.md#display-text)).
+- Device display at rest, third line: `Layer <n>` above layer 1 ([feedback](feedback.md#display-text)).
 - Pages count rows of every layer: a layer row on page 3 makes page 3.
 
 ## Held buttons
@@ -102,3 +102,6 @@ flowchart TD
 - A page move or remove renumbers the rows of every layer, Shift bindings included.
 - Undo and redo restore the rows; they do not change the layer shown.
 - A recall replaces the rows of every layer.
+- A par an operator gets while another layer is shown does not join its group.
+- A dimmed binding does not drag (cell or name); Delete and cut leave it.
+- `+` during a hold picks the new layer; the release then shows it, as the current layer.

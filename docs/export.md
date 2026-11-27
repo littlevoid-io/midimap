@@ -100,5 +100,5 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 - A second midimap COMP in one project shares the preset folder `presets` unless one is changed.
 - An export run while the timeline is paused: not checked.
 - The extension may start before the copy is destroyed; its delayed start then hits a deleted COMP (textport only).
-- A second midimap COMP on this machine: the panel port moves up from 9981 ([protocol](panel-host.md#port)).
+- A second midimap COMP on this machine: the panel port moves up from 9981 ([port](panel-host.md#port)).
 - Not checked: macOS.

@@ -1,6 +1,6 @@
 # Panel in TouchDesigner
 
-The `panel` COMP: server, key, port, window, size, cursor and input. Page: [panel.md](panel.md). Link: [weblink](../src/midimap/td/weblink/README.md).
+The `panel` COMP: server, key, port, window, size, cursor and input. Page: [panel.md](panel.md). Other machines: [panel.md](panel.md#other-machines). Link: [weblink](../src/midimap/td/weblink/README.md).
 
 ## Server
 
@@ -21,19 +21,6 @@ The `panel` COMP: server, key, port, window, size, cursor and input. Page: [pane
 - Reason: a Web Server DAT on a served port shows no error and takes the port.
 - `Claim` runs at the start, when the panel opens and when `Panelactive` changes; not when `Panelport` is typed.
 
-## Other machines
-
-- `Panelnetworkaccess` on: the server listens on every address; off (default): 127.0.0.1 only.
-- `Panelurl`: `http://<address>:<Panelport>/?key=<Panelkey>`; no query while `Panelkeyrequired` is off.
-- `Panelnetworkaccess` on, `Panelkeyrequired` off: access stays allowed, with a warning on both sides.
-- COMP: read-only `Panelwarning` (expression) under `Panelnetworkaccess`; empty otherwise or with `Panelactive` off.
-- Page: `exposed` of `state`; a change of either toggle sends `state` (`core/fields.py`).
-- With several network adapters `Panelurl` takes the last address.
-- `Panelshowqrcode` opens a QR code window (`window_qr`) of `Panelurl`, with a link and `Copy`.
-- The QR code is drawn on this machine (OpenCV of TouchDesigner).
-- `Panelactive` or `Panelnetworkaccess` off closes `window_qr`.
-- No TLS: key and edits cross the network in plain text; trusted networks only.
-
 ## Window
 
 - `Panelopen` opens `window_panel` at `Panelx`, `Panely`, `Panelwidth`, `Panelheight` (panel units, least 200).
@@ -45,6 +32,9 @@ The `panel` COMP: server, key, port, window, size, cursor and input. Page: [pane
 
 ## Size
 
+- Page size in TouchDesigner: 16 to 8192 px per side; a held frame shows while it changes (below).
+- The page renders at the pixel size of its element or window: sharp, not stretched.
+- The page lays out from its element sizes (`useElementSize`): a resize needs no reload.
 - `sizefromwindow` of `panel` is on: its window sets `w`, `h`; `webrender` renders at that size.
 - `dpiscale` of `webrender` keeps its default: a CSS pixel of the page is one panel unit.
 - `View` (`td/panel/view.py`) takes a new size from `panelexec_panel` (`screenw`, `screenh`).

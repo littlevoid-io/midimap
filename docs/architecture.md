@@ -1,13 +1,13 @@
 # Architecture
 
-Layers, flows and data of midimap. Terms: [terms.md](terms.md). Code: [code.md](code.md), [code-hosts.md](code-hosts.md). Detailed figures: [data-flow.html](data-flow.html).
+Layers, flows and data of Midimap. Principles: [principles.md](principles.md). Code: [code.md](code.md). Detailed figures: [data-flow.html](data-flow.html).
 
 ## Layers
 
 | Layer | Code | Owns |
 |---|---|---|
 | Core | `core/`, `drivers/`, `devices/` | Rows, value math, pages, presets, `Session`, host logic (`Host`); no TouchDesigner |
-| TouchDesigner host | `td/`: `midimap.py`, `comp/`, `base/`, `panel/`, `weblink/` | Ports on TouchDesigner, panel server ([ports.md](ports.md)) |
+| TouchDesigner host | `td/`: `midimap.py`, `comp/`, `base/`, `panel/`, `weblink/`, `export/` | Ports on TouchDesigner, panel server ([host-ports.md](host-ports.md)) |
 | Browser host | `browser/`, `web/src/host` | Ports in a Pyodide worker and on the page ([browser.md](browser.md)) |
 | Page | `web/src` | Layout, geometry, gestures; receives state, sends intents ([web.md](web.md)) |
 
@@ -43,8 +43,10 @@ Build: one panel component, two shells.
 
 ![One panel, two shells](diagrams/build.svg)
 
+- `panel.html` (TouchDesigner) and `mountPanel` (web apps) mount the same Vue component.
 - The Vite plugin `midimap()` serves and emits the worker, `midimap.zip` and Pyodide.
 - Adapters are subpath exports; their panel library is an optional peer.
+- The standalone tox carries the Python package as a zip in its VFS ([export.md](export.md)).
 
 The map is edited on the page:
 
@@ -59,7 +61,7 @@ sequenceDiagram
   H->>G: bindings, then state
 ```
 
-- `state`: the page shown, with values; sent at the end of a frame when it changed ([ports](ports.md#seams)).
+- `state`: the page shown, with values; sent at the end of a frame when it changed ([seams](host-ports.md#seams)).
 - `bindings`: every page, without values; sent at the end of a frame when the bindings table changed.
 - An edit is a `Plan` (map before and after) without side effects.
 - An applied plan writes `table_map` and binds at once; `datexec_tables` then loads nothing.
@@ -72,7 +74,7 @@ sequenceDiagram
 | Map rows: groups, pins, pages, layers, curves, ranges | `table_map` | `Mapfile` tsv |
 | Profile | `table_profile`, or a table on `in_profile` | `Profile` tsv |
 | Driver settings | `Driver`, or a table on `in_driver` | toe |
-| Parameter values | The target pars | With the target; midimap stores none |
+| Parameter values | The target pars | With the target; Midimap stores none |
 | Auto group | `Followed` | Memory |
 | Copied rows and values | `Clipboard` | Memory; kept across recalls |
 | Pickup, physical positions | `Session` | Memory; faders and buttons kept across `Load` |
@@ -83,25 +85,4 @@ sequenceDiagram
 
 - Browser host: the same data in a persisted page store ([browser.md](browser.md#store)).
 - TouchDesigner save details: [saving.md](saving.md).
-
-## Constraints
-
-- One standard for both hosts: tsv formats, `spec/protocol.json`, `spec/vectors/`, `spec/traces/`.
-- The parameter owns the value; nothing is added to target COMPs.
-- midimap reads no operator outside its network; outside data enters through inputs.
-- `core`, `drivers` and `devices` import the standard library only; no TouchDesigner.
-- No edit depends on a modifier key.
-- No bridge process; no per-frame Python in TouchDesigner (the poll runs 4 times a second).
-- Page messages: at most one `state` and one `bindings` per host frame (`core/tells.py`).
-- The panel server is local by default and needs `Panelkey` while `Panelkeyrequired` is on.
-
-## Design decisions
-
-- Python `core` is the one reference; the browser runs the same files in Pyodide, nothing is ported.
-- Rejected: a rewrite in another language, Python-to-JS transpilers, a TypeScript core in TouchDesigner.
-- The panel is one Vue component with two shells: `panel.html` (TouchDesigner) and `mountPanel` (web apps).
-- Browser storage: a Zustand vanilla store with `persist`; undo stays in Python.
-- Web delivery: one npm package with a Vite plugin; Pyodide comes from npm, never committed.
-- On the web, presets are midimap's own; panel libraries such as little-dialkit are targets.
-- Two hosts on one device: a status note; the last sender still sets the device.
-- Standalone tox: the Python package as a zip in the COMP's VFS, loaded by an importer ([export.md](export.md)).
+- Midimap reads no operator outside its network but its targets; other data enters through inputs.

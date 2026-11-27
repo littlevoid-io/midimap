@@ -1,25 +1,17 @@
 # Browser host
 
-midimap without TouchDesigner: `core` runs in Pyodide in a worker; Web MIDI, adapters, store and panel run on the page. Package: [package.md](package.md). Adapters: [adapters.md](adapters.md).
+Midimap without TouchDesigner: `core` runs in Pyodide in a worker; Web MIDI, adapters, store and panel run on the page. Package: [package.md](package.md). Adapters: [adapters.md](adapters.md).
 
 ## Parts
 
-```mermaid
-flowchart TD
-  device[Controller] <-->|MIDI| midi[Web MIDI]
-  midi <--> client[Page client]
-  panel[Panel] <-->|protocol| client
-  adapters[Adapters] <-->|values| client
-  client -->|mirror| store[(Page store)]
-  client <-->|postMessage| host[Python host]
-```
+Figure: [architecture](architecture.md#flows).
 
 - Page: `createMidimap`, `Client`, `Midi`, adapters, `Targets`, store, `WorkerTransport`, the panel.
 - Worker: `Server`, `Runtime` (TypeScript) around `Bridge` and `Host` (Python in Pyodide).
 - Page and worker pass JSON messages: `ToWorker`, `FromWorker` (`web/src/host/messages.ts`).
 - Panel messages pass unchanged (`spec/protocol.json`).
 - Each input kind wires one event to `core`, as the COMP callbacks do (`browser/inputs.py`).
-- Code: [code-hosts.md](code-hosts.md#browser-host).
+- Code: [code.md](code.md#browser-host).
 
 ## Ports
 
@@ -46,7 +38,7 @@ flowchart TD
 6. The worker posts `ready` with `Times` (ms): `midimap.ready` resolves; a failed boot rejects it.
 7. The device asks the page to scan (`Midi.scan`) and open a pair ([detection](device.md#port-detection)).
 8. The worker posts `ports` with the pair open, `["", ""]` once closed: the event `ports`.
-9. `mountPanel(element, midimap.transport)`: on `connect` the worker sends `bindings`, then `state`.
+9. `mountPanel(element, midimap.transport)`: on `connect` the worker sends `welcome`, `bindings`, then `state` ([version](protocol.md#version)).
 
 - Option `ports`: the pair set by the app, opened without a scan; default `AUTOMATIC` (`["", ""]`).
 - No Web MIDI: the note shows as the status.
@@ -76,7 +68,7 @@ flowchart TD
 - A broken folder is left out; its error follows the status: `<status>, devices/<id>: <error>`.
 - The plugin warns in the Vite log about what it can see: the id, a missing `driver.tsv`.
 - Parse and import errors show in the status only (they need Python).
-- Dev server: read on each request of `midimap.zip` (each page load); build: once.
+- When they are read and packed: [package](package.md#run-time).
 - `devices` selects shipped devices only; the app's folders are always packed. A name in `devices` must be shipped.
 
 ## Clock

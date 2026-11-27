@@ -23,7 +23,7 @@ Value math of a binding and the one write path to target parameters, from the de
 - A tick up, then down, returns to the start value, up to one float rounding of the tick sum.
 - Curves that overshoot (Back, Elastic, Bounce) have no unique position per value.
 - Curves act on floats, ints and menus on encoders and faders; a button's curve does nothing.
-- LEDs: [device](device.md#led-levels).
+- LEDs: [device](feedback.md#led-levels).
 
 ## Write path
 

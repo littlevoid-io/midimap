@@ -16,7 +16,7 @@ git submodule add https://github.com/littlevoid-io/midimap.git vendor/midimap
 - `TDPyEnvManagerContext.yaml`, `extraPaths`: `./vendor/midimap/src`.
 - Base COMP, `externaltox`: `vendor/midimap/src/midimap/midimap.tox`; `reloadcustom`, `reloadbuiltin` off.
 - `externaltox` as an expression, independent of the working folder: `project.folder + '/vendor/midimap/src/midimap/midimap.tox'`.
-- Device, panel, clone, update: [Setup](../../README.md#setup).
+- Device, panel: [README](../../README.md#touchdesigner); clone, update: [development](../../docs/development.md#setup).
 
 ## Release tox
 

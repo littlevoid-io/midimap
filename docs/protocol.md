@@ -33,6 +33,7 @@ Messages between the panel page and its host. Server and link in TouchDesigner: 
 | `pointer` | The cursor of a held drag, also beyond the panel; to the panel's page only |
 | `building` | `Rebuildpanel` runs |
 
+- A refused edit (`drops.refusal`): `changes` with `refused`; a refused drag of pars: `hover` with `insert` false.
 - `unsorted`: groups a sort would change (`core/hints.py`).
 - `restorable`: controls a restore would change, from `Edits.restore` plans (`core/hints.py`).
 - `unpinnable`: groups of the map whose pin does not fit, from `Pins.group` plans (`core/hints.py`).
@@ -54,7 +55,7 @@ Messages between the panel page and its host. Server and link in TouchDesigner: 
 - `draft`: the page shown is past the last page with rows; pinned rows do not count.
 - `layer`: the layer shown, from 1: the active hold's, else `Layer` (the current layer); `layers`: the layer count.
 - `layer` of a control: the layer of its binding, 0 a Shift binding; a layer 1 or Shift binding on another layer falls through.
-- `actions`: what a button's menu offers, `{target, label, source}` ([mapping](mapping.md#actions)).
+- `actions`: what a button's menu offers, `{target, label, source}` ([mapping](actions.md#button-menu)).
 
 ## From the page
 
@@ -79,7 +80,7 @@ Messages between the panel page and its host. Server and link in TouchDesigner: 
 - `move` of a page: to the place `page` of `act` (its new number); `page` is 0 for other actions.
 - A page move needs both numbers on pages with rows; the draft does not move.
 - No page `add`: `+` sends `page` with the step to the draft.
-- Preset `add`: a copy under the next free number ([naming](preset-names.md)); of `name` empty (live state): a new preset from midimap.
+- Preset `add`: a copy under the next free number ([names](presets.md#names)); of `name` empty (live state): a new preset from midimap.
 - Preset `remove`: deletes `name`, one undo step; the current one returns to the live state.
 - Preset `recall` of `name` empty: the live state.
 - `reset` of the preset: map and values; of a control, selection, group or auto group: values only.

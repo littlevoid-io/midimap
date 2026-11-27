@@ -19,6 +19,9 @@ Pages of the map and pinned rows, which stay on every page. Panel page maps: [pa
 - Rows without a page stay. Pages are added, moved and removed on the panel only, not by actions.
 - Page actions: `page.next`, `page.previous`, `page.first`, `page.last` ([actions](actions.md)); XL3 defaults: [layers](layers.md#defaults).
 - The last page: the last one with rows, not the draft.
+- Removing the only page deletes its page rows; removing a page keeps pinned rows.
+- A group spanning pages can end with its pages out of order; a later sort starts from its earliest page.
+- A row without a page moves on every page: it can land on a control bound on another page.
 
 ## Pins
 
@@ -37,3 +40,5 @@ Pages of the map and pinned rows, which stay on every page. Panel page maps: [pa
 - Pinned bindings and groups do not move or sort; clear, color, remove work.
 - A par joining a pinned group is pinned, or stays out without a free control.
 - Unpin: the rows get the page shown.
+- A group moved to another page by a pin keeps its controls where they are free: it can end with gaps.
+- A dropped par that is pinned elsewhere gets a page row too: both controls drive it.

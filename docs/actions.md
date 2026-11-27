@@ -1,12 +1,12 @@
 # Actions
 
-Targets that run a function instead of setting a value: built-in actions and flagged pulses. Button menu: [mapping.md](mapping.md#actions).
-
-The menu of a button (right click): built-in actions by source, the flagged pulses of `strobe1` under its name:
-
-![The action menu of a button](screenshots/action-menu.png)
+Targets that run a function instead of setting a value: built-in actions and flagged pulses, bound to buttons.
 
 ## Built-in actions
+
+Buttons `b4`, `b6` bound to actions, `b5` to a flagged pulse of `strobe1`, beside parameters:
+
+![Buttons bound to actions](screenshots/actions.png)
 
 | Target | Effect | Default label |
 |---|---|---|
@@ -24,7 +24,23 @@ The menu of a button (right click): built-in actions by source, the flagged puls
 - No action adds or removes a page: `page.add`, `page.remove` are parse errors.
 - `preset.<next, previous, new, save, reset>` are actions: a preset with such a name cannot be bound.
 - Layer actions: [layers.md](layers.md); preset actions: [presets.md](presets.md#actions).
-- A pulse fired and a built-in action run flash their button ([device](device.md#pulse-lights)); a hold stays lit while held.
+- A pulse fired and a built-in action run flash their button ([feedback](feedback.md#pulse-lights)); a hold stays lit while held.
+
+## Button menu
+
+The menu of a button (right click): built-in actions by source, the flagged pulses of `strobe1` under its name:
+
+![The action menu of a button](screenshots/action-menu.png)
+
+- A button's menu (right click in `edit`) binds an action: `update` with `action` (`core/menu.py`).
+- Sections: `Pages`, `Layers` (steps, Shift Layer, `Hold layer <n>`), `Presets`, then one per source.
+- A pick binds every page of the layer shown, in place of that control's rows there; one undo step.
+- `With Shift`: the same on the Shift layer; its `Clear` removes the Shift row, disabled without one.
+- `Clear`: `remove` of the binding of the layer shown.
+- Encoders and faders: one disabled item, `Actions can only be assigned to buttons`; a pinned button: `Pinned: unpin to change`.
+- An item shows the action's label; its tooltip the action's name (`target` after the last `:`).
+- The action of the button on the layer shown is checked, with its source.
+- The Shift action (`state.shifts`: the control's every-page row of the Shift layer) is checked in `With Shift`.
 
 ## Flagged pulses
 

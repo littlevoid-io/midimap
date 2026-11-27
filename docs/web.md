@@ -1,6 +1,6 @@
 # Web page
 
-Stack, mount and code of the panel page in `web/`, and its dev pages. Commands: [README](../README.md#key-commands).
+Stack, mount and code of the panel page in `web/`, and its dev pages. Commands: [development](development.md#key-commands).
 
 ## Stack
 
@@ -38,6 +38,10 @@ Stack, mount and code of the panel page in `web/`, and its dev pages. Commands: 
 - Tooltips: Reka UI, one `PanelTooltip` around any trigger; no native `title` on the page.
 - `TooltipProvider` in `App.vue`: `DELAY_MS`, `SKIP_MS`, `disable-hoverable-content` (the panel pointer can jump).
 - Tooltip content takes no pointer events: `zoneAt` and drops see through it.
+- Every icon button, mode item, page map, preset name, group and binding name has one (`PanelTooltip`).
+- A tooltip opens after 400 ms of hover; a neighbour within 300 ms opens at once.
+- It closes on leave, press and click; none during a drag, the lasso or a drop.
+- Focus opens one from the keyboard only; touch opens none.
 - VueUse measures the grid and the tab.
 - Curves: `src/easing.ts` ports `core/easing`, checked against `spec/vectors/curves.json`; names from `spec/curves.json`.
 - Mode: `src/state/mode.ts` reads `state.mode` and sends `switch`.
@@ -46,7 +50,7 @@ Stack, mount and code of the panel page in `web/`, and its dev pages. Commands: 
 
 ## Code
 
-Modules of `web/src`; the browser host: [code-hosts.md](code-hosts.md#browser-host).
+Modules of `web/src`; the browser host: [code.md](code.md#browser-host).
 
 - `state/`: `host` (sends through the transport), `frame`, `panel`, `lasso`, `preview`, `drag`, `pages`, `reorder`, `messages`, `geometry`, `names`, `keys`, `pointer`, `drive`, `layers`.
 - Tab bar actions per selection and layer: `tools.ts` (`toolsOf`; vitest), `state/tools.ts`.
@@ -81,7 +85,7 @@ Modules of `web/src`; the browser host: [code-hosts.md](code-hosts.md#browser-ho
 - Curves: `k1`, `k8`, `k11`, `s1` not linear; a curve pick applies (`src/dev/curves.ts`).
 - Groups: `noise` (`k1`..`k4`), `grain` (`k7`, `k8`, `k15`, `k16`), `trail` in three islands.
 - Device input: `device('<control>', <position>)` in the console; a button 1 pressed, 0 released (`src/dev/device.ts`).
-- Presets in memory; names (`src/dev/names.ts`) follow the host's [naming](preset-names.md). The build leaves it out.
+- Presets in memory; names (`src/dev/names.ts`) follow the host's [names](presets.md#names). The build leaves it out.
 
 ## Look
 

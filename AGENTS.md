@@ -1,6 +1,6 @@
 # Agent guide
 
-Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README](README.md#docs).
+Use: [README.md](README.md). Setup of a clone, commands, checks: [docs/development.md](docs/development.md). Principles: [docs/principles.md](docs/principles.md).
 
 ## What it is
 
@@ -14,11 +14,30 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 
 ## Concepts
 
-- Terms: [docs/terms.md](docs/terms.md).
+| Term | Meaning |
+|---|---|
+| Midimap | This library and its COMP `midimap`: the hardware side, for any controller |
+| mapping | Controls to parameters and actions: the map, Follow, pages |
+| host | What runs `core` and serves the panel: TouchDesigner, or a browser (Pyodide, Web MIDI) |
+| panel | The web page of Midimap; in TouchDesigner also its COMP `panel` |
+| device | A folder `devices/<id>/`: profile, driver table, notes, optional `driver.py` |
+| driver | IO for one device: `Driver` on its driver table, or a subclass in `driver.py` |
+| profile | The device layout file (`devices/<id>/profile.tsv`) |
+| map | The bindings table: `table_map`, `Mapfile` |
+| target | A parameter, `<owner>:<parameter>`, or an action |
+| page | One full set of bindings for the controller |
+| layer | Rows laid over the base rows while shown ([layers](docs/layers.md)) |
+| group | Rows of the map with the same `group` cell |
+| Follow | Mapping of the selected operator or folder: the auto group (`Followselection`) |
+| manual, auto | Rows from the map; rows made by Follow (in memory, manual wins) |
+| preset | Manual map rows and their values, two tsv files, recalled on demand |
+| live state | Midimap without a current preset (`Live`, files `_live.*`) |
+| plan | An edit as the map before and after; applied by `Undo.commit` as one undo step |
+| action | A target that runs a function: `page.*`, `preset.*`, `layer.*`, a flagged pulse ([actions](docs/actions.md)) |
+
 - Map rows bind a control to a target per page and layer ([formats](docs/formats.md#map)).
-- Every edit is a `Plan` (map before and after), applied by `Undo.commit` as one undo step.
 - `Host.apply` is the one write path for values and actions ([values](docs/values.md#write-path)).
-- `core` reaches its host through seven ports ([ports](docs/ports.md)).
+- `core` reaches its host through seven ports ([host ports](docs/host-ports.md)).
 - `state` and `bindings` go to the pages at most once per host frame (`core/tells.py`).
 
 ## Behaviour rules
@@ -32,14 +51,14 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 - The parameter owns the value; nothing is added to target COMPs; no per-frame Python in TouchDesigner.
 - Callbacks call extension methods only; the toxes reference them by path (`parent().fileFolder + '/td/<file>'`).
 - A moved file needs its `file` par set again in TouchDesigner and the tox saved.
-- `.tox` files are binary: change them in TouchDesigner, then save from a default state ([saving](docs/saving.md#saving-the-toxes)).
+- `.tox` files are binary: change them in TouchDesigner, then save from a default state ([saving the toxes](docs/saving-toxes.md)).
 - No aliases or migration code for renamed pars, files or targets.
 - A custom par is never renamed in TouchDesigner: new par, value copied, old par destroyed (the rename dialog can crash).
 - The version lives in `src/midimap/version.py` and `web/package.json`; change both (`tools/version.py`).
 
 ## Architecture
 
-- Layers, flows, data and decisions: [docs/architecture.md](docs/architecture.md).
+- Layers, flows, data: [docs/architecture.md](docs/architecture.md).
 - Import root `midimap`: `src/midimap` with an empty `__init__.py`; importable once `src` is on `sys.path`.
 - No stand-in package module: `import midimap` loads the real package outside TouchDesigner too.
 - TD globals for imported modules: `midimap.td.base.td` (`td.pyi` for the type checkers).
@@ -54,7 +73,7 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 |---|---|
 | `src/midimap/core`, `drivers` | Rules, value math, host logic, the table driver `Driver` ([code.md](docs/code.md)) |
 | `src/midimap/midimap.tox` | The COMP; its DATs load the files of `td/` |
-| `src/midimap/td/comp`, `td/midimap.py`, `td/*exec_*.py`, `td/*_callbacks.py` | TouchDesigner host of the COMP ([code-hosts.md](docs/code-hosts.md)) |
+| `src/midimap/td/comp`, `td/midimap.py`, `td/*exec_*.py`, `td/*_callbacks.py` | TouchDesigner host of the COMP ([code.md](docs/code.md#touchdesigner-host)) |
 | `src/midimap/td/panel`, `td/weblink` | Panel COMP, panel server, web link |
 | `src/midimap/td/base` | TouchDesigner helpers: extension base, pars, TD globals, threads |
 | `src/midimap/td/export` | Standalone tox export ([export.md](docs/export.md)) |
@@ -66,6 +85,7 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 | `web/build`, `web/scripts`, `web/tests` | Package build, test runners and `fresh`, vitest suite |
 | `web/scripts/screenshots.ts`, `screenshots/` | `docs/screenshots` from the fixture host in Playwright; the shot list is `shots.ts` |
 | `tools/version.py` | Version check |
+| `tools/profilecheck.py`, `probelog.py` | Checks of a new device's profile; summary of a probe log ([new-device.md](docs/new-device.md)) |
 | `tools/tag.py`, `tools/distcheck.py` | Release tag of the version; no tox in the wheel and sdist, run-time files in the wheel |
 | `tools/toxcheck.py`, `tools/hooks` | Project state in the toxes (local only); opt-in git hooks running it ([saving-toxes](docs/saving-toxes.md#check)) |
 | `.github/workflows/midimap.yml` | CI |
@@ -74,12 +94,10 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 
 ## Working conventions
 
-- After a Python change: `uv run ruff check`, `uv run pyright`, `uv run pyrefly check`, `uv run pytest`.
-- After a web change, in `web/`: `npm run lint`, `npx vue-tsc --noEmit`, `npm test`, `npm run fresh`.
+- Checks after a Python or web change: [development.md](docs/development.md#checks).
 - Install npm packages in the root (`npm ci`); a package path in code resolves through Node, never `node_modules/...`.
-- Type checks cover the files that run without TouchDesigner (`include` of `pyproject.toml`).
-- Reload in TouchDesigner after a Python change: [saving](docs/saving.md#reload-after-a-python-change).
-- Docs: README of about 80 lines; `docs/<topic>.md` of about 100 lines, bullets and tables; each fact in one file.
+- Reload in TouchDesigner after a Python change: [development.md](docs/development.md#reload-after-a-python-change).
+- Docs: README for users; `docs/<topic>.md` of about 100 lines, bullets and tables; each fact in one file.
 - Par names: group prefix + label, no spaces, one capital, no abbreviations (`Panelmode`, `Followselection`).
 - Prefixes: `Panel` (the panel), `Follow` (the auto group). Toggles name what is on; pulses start with a verb.
 - Action pulses keep names from their action id (`Presetnext` for `preset.next`).
@@ -87,3 +105,42 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 - No `midimap_` prefix in file names.
 - Size limit exception: `core/protocol.py`, one flat set of typed dicts.
 - Commits: Conventional Commits.
+
+## Docs
+
+Using Midimap:
+
+- [Mapping](docs/mapping.md): drops, colors, groups, Follow, copy and paste, undo.
+- [Pages](docs/pages.md): pages, the draft page, pins.
+- [Layers](docs/layers.md): layers, holds, Shift bindings, defaults.
+- [Actions](docs/actions.md): built-in actions, button menu, flagged pulses, page `Actions`.
+- [Presets](docs/presets.md): model, live state, names, change marks, recall order.
+- [Preset renames](docs/renames.md): target renames applied to preset files.
+- [Panel](docs/panel.md): display, page maps, selection, lights, preset cell, other machines.
+- [Panel edit tools](docs/panel-edit.md): tab bar, control tab, curves, keys, drags.
+- [Perform](docs/perform.md): modes, gestures, fine adjustment, hover.
+- [Component pars](docs/component.md): pars, greyed-out pars, inputs, targets.
+- [Troubleshooting](docs/troubleshooting.md): device status, paused timeline, panel, edits.
+
+Building on Midimap:
+
+- [Principles](docs/principles.md): use, one core, devices as data, panel access, not done.
+- [Development](docs/development.md): setup, key commands, checks, reload, troubleshooting.
+- [Architecture](docs/architecture.md): layers, flows, data; figures in [data-flow.html](docs/data-flow.html).
+- [Code map](docs/code.md): core, TouchDesigner host, browser host modules.
+- [Host ports](docs/host-ports.md): the seven ports of `core`, implementations, seams.
+- [Formats](docs/formats.md): profile, map, values, driver table.
+- [Values](docs/values.md): value math, write path, page input, rate.
+- [Device](docs/device.md): start, port detection, automatic driver, reconnect, device folders.
+- [Device feedback](docs/feedback.md): display text, LED levels, pulse lights.
+- [New device](docs/new-device.md): agent instruction to add a controller; [Python driver](docs/new-device-driver.md).
+- [Protocol](docs/protocol.md): page messages, version, targets; [web link](src/midimap/td/weblink/README.md).
+- [Panel in TouchDesigner](docs/panel-host.md): server, port, window, size, cursor, input.
+- [Saving](docs/saving.md): TouchDesigner storage, project save; [saving the toxes](docs/saving-toxes.md).
+- [Export](docs/export.md): the standalone tox.
+- [Spec and tests](docs/spec.md): spec folder, vectors, suites, CI.
+- [Browser host](docs/browser.md): worker, start, device, store, limits; [adapters](docs/adapters.md).
+- [Web page](docs/web.md): stack, mount, code, dev pages, fixture host.
+- [Package](docs/package.md): npm entries, build, bundled parts, run time; [package README](web/README.md).
+- [Release](docs/release.md): steps, workflow, one-time setup.
+- Examples: [Vite app](examples/web-vite), [TouchDesigner](examples/touchdesigner).

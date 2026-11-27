@@ -4,6 +4,10 @@ Panel modes and the gestures that drive parameters from the panel: a cell acts l
 
 ## Modes
 
+The panel in `perform`: no selection, plate or tab bar:
+
+![The panel in perform mode](screenshots/perform.png)
+
 - One mode for midimap, held by the host, shared by every page.
 - Held in `Panelmode` (`edit`, `perform`); the page sends `switch`; `state` carries `mode`.
 - `edit` (default): change the mapping: select, drag, drop, tab bar.

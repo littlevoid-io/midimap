@@ -38,6 +38,10 @@ Tab bar, control tab, curve indicator, keys and drags of the panel in `edit`. Ed
 
 ## Curve indicator
 
+One control of a group selected, its curve picker open from the control tab:
+
+![The curve picker](screenshots/curve.png)
+
 - `CurveIndicator` draws the curve with `curvePath`, the function of the value math.
 - Not linear: accent color. Linear: muted. Unbound controls, buttons and actions: none.
 - A click opens the curve picker (`CurveMenu`); a pick sets the curve of that control.
@@ -57,8 +61,11 @@ Tab bar, control tab, curve indicator, keys and drags of the panel in `edit`. Ed
 ## Drags
 
 - Drag a bound control onto another: its binding moves, by replace or insert.
-- Map rows and auto rows both move; a row without a page moves on every page.
+- Map rows and auto rows both move; a row without a page moves on every page ([pages](pages.md#pages)).
 - Drag a selection: its bindings move to that control and the next of its kind.
+- A selection moves onto the kind of its target control: mixed kinds land on one kind.
+- Bindings beyond the last control of that kind stay where they are.
+- A drag forward leaves the source control empty: no list reorder closes the gap.
 - The binding or selection name starts the same drag (`DragName`); it reaches cells whose press drives.
 - An insert shows a bar on the left of the control.
 - A point in a grid gap counts for the control right of it or below it.

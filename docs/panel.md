@@ -1,6 +1,6 @@
 # Panel
 
-The panel page: display, page maps, selection, lights and tooltips. Edit tools: [panel-edit.md](panel-edit.md). Gestures: [perform.md](perform.md). TouchDesigner side: [panel-host.md](panel-host.md).
+The panel page: display, page maps, selection, lights, the preset cell and access from other machines. Edit tools: [panel-edit.md](panel-edit.md). Gestures: [perform.md](perform.md). TouchDesigner side: [panel-host.md](panel-host.md).
 
 The panel in `edit`, page 1 of the fixture host (`npm run screenshots`):
 
@@ -37,12 +37,6 @@ The panel in `edit`, page 1 of the fixture host (`npm run screenshots`):
 - Leaving the draft without a binding removes it; pins alone do not keep it.
 - Page rules: [pages.md](pages.md).
 
-## Size
-
-- The page renders at the pixel size of its element or window: sharp, not stretched.
-- The page lays out from its element sizes (`useElementSize`): a resize needs no reload.
-- In TouchDesigner: page size 16 to 8192 px per side; held frame while it changes ([panel-host](panel-host.md#size)).
-
 ## Selection
 
 - Click a control: selected; the footer shows label, value and target.
@@ -57,6 +51,10 @@ The panel in `edit`, page 1 of the fixture host (`npm run screenshots`):
 - Code: `src/state/lasso.ts`, `src/select.ts`.
 
 ## Lights
+
+Soft takeover: `k2`, `s1` wait for pickup at their device positions, `s2` is picked up:
+
+![Pickup](screenshots/pickup.png)
 
 | Type | Light |
 |---|---|
@@ -87,9 +85,15 @@ The panel in `edit`, page 1 of the fixture host (`npm run screenshots`):
 - List rows: duplicate and delete on hover or focus; delete acts at once, undo restores.
 - The `Live` row duplicates into a new preset, then the name field opens.
 
-## Tooltips
+## Other machines
 
-- Every icon button, mode item, page map, preset name, group and binding name has one (`PanelTooltip`).
-- Opens after 400 ms of hover; a neighbour within 300 ms opens at once.
-- Closes on leave, press and click; none during a drag, the lasso or a drop.
-- Focus opens one from the keyboard only; touch opens none.
+- `Panelnetworkaccess` on: the server listens on every address; off (default): 127.0.0.1 only.
+- `Panelurl`: `http://<address>:<Panelport>/?key=<Panelkey>`; no query while `Panelkeyrequired` is off.
+- `Panelnetworkaccess` on, `Panelkeyrequired` off: access stays allowed, with a warning on both sides.
+- COMP: read-only `Panelwarning` (expression) under `Panelnetworkaccess`; empty otherwise or with `Panelactive` off.
+- Page: `exposed` of `state`; a change of either toggle sends `state` (`core/fields.py`).
+- With several network adapters `Panelurl` takes the last address.
+- `Panelshowqrcode` opens a QR code window (`window_qr`) of `Panelurl`, with a link and `Copy`.
+- The QR code is drawn on this machine (OpenCV of TouchDesigner).
+- `Panelactive` or `Panelnetworkaccess` off closes `window_qr`.
+- No TLS: key and edits cross the network in plain text; trusted networks only.

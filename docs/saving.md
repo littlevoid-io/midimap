@@ -1,6 +1,6 @@
 # Saving
 
-What midimap stores in TouchDesigner, what a project save writes, how the toxes are saved, and how to reload code.
+What Midimap stores in TouchDesigner and what a project save writes. Saving the library toxes: [saving-toxes.md](saving-toxes.md). Reload after a Python change: [development.md](development.md#reload-after-a-python-change).
 
 ## Where data lives
 
@@ -73,17 +73,3 @@ sequenceDiagram
 - Writes go to `<file>.tmp`, then `os.replace`; an `OSError` is logged and shown, never raised into the save.
 - Triggers: File > Save, Save As, Ctrl/Cmd+S (native save), `project.save()`, MCP `save_project`.
 - No trigger: tox saves (`COMP.save`, `Save External .tox`, tools that save dirty COMPs); they write no preset.
-
-## Saving the toxes
-
-- A save of the COMP in a consumer project writes that project's state into the library's `midimap.tox`.
-- Steps, saved state, key handling, the check `tools/toxcheck.py` and its git hook: [saving-toxes.md](saving-toxes.md).
-
-## Reload after a Python change
-
-- Remove the `midimap*` entries from `sys.modules`.
-- Force-cook the `.py` DATs of `midimap` and `panel`; pulse `reinitextensions` on both.
-- Use the extensions in a later call. New pars: `MidimapExt.Build`; to move a page, rename the page object first.
-- A stale constant under an expression par (seen on `Exportpath`): set `val = ''`, then restore the expression and `ParMode.EXPRESSION`.
-- Editing a `.py` file re-syncs its DAT and rebuilds the extension with the loaded modules; the auto group is lost.
-- An import of a name the loaded modules lack leaves the COMP without its extension: reload the modules.

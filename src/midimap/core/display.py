@@ -1,4 +1,4 @@
-"""The resting text of a device display (`docs/device.md`): the current preset, the page, the layer and the page note.
+"""The resting text of a device display (`docs/feedback.md`): the current preset, the page, the layer and the page note.
 The name and value of a control on touch or change are the device's own temporary texts; they time out on the
 device."""
 from __future__ import annotations

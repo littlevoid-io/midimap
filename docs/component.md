@@ -1,6 +1,6 @@
 # Component
 
-Pars, inputs and targets of the midimap COMP in TouchDesigner. Network: [code-hosts.md](code-hosts.md#network-of-the-comp).
+Pars, inputs and targets of the midimap COMP in TouchDesigner. Network: [code.md](code.md#network-of-the-comp).
 
 ## Pars
 
@@ -56,7 +56,8 @@ Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions` ([actions.md](actions
 - Each driver declares `SUPPORT` (`drivers/support.py`): menu label, relative encoders, LED floors, port naming.
 - `LED_PARS`: one `Ledmin<kind>` per kind with a floor on any built-in driver (`LIT`).
 - `Driver` lists `auto`, then the device folders, built in and of `Devicefolder` (`lcxl3` first), then `generic`.
-- Default of `Profile`: expression `MidimapExt.ProfileFile()`, the profile of `Driverused`; `generic` has none.
+- Default of `Profile`: expression `MidimapExt.ProfileFile()`, the profile of `Driverused`.
+- `Driver` `generic`: no profile until `Profile` is set or a table is on `in_profile`.
 - Default of `Ledmin<kind>`: expression `MidimapExt.Support().floors.get(<kind>, 0.0)`; a set value wins.
 - Both follow `Driverused` and the device folders (`tdu.Dependency` in `td/comp/driver.py`).
 - A COMP saved without `Devicefolder`, `Driverused` or `auto` builds its pages at start (`outdated`).
@@ -77,6 +78,7 @@ Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions` ([actions.md](actions
 | `Relativeencoders`, `Ledminencoder`, `Ledminbutton` | A driver without that support, or a table on `in_driver` |
 | `Panelmode`, `Panelhardwarepositions`, `Panelopen`, `Panelwidth`, `Panelheight`, `Panelx`, `Panely`, `Panelkeyrequired`, `Rebuildpanel`, `Panelnetworkaccess` | `Panelactive` off |
 | `Paneldriveinedit` | `Panelactive` off, or `Panelmode` `perform` |
+| `Followclosegaps` | `Followselection` off and no followed operator |
 | `Panelkey` | `Panelactive` or `Panelkeyrequired` off |
 | `Panelurl`, `Panelshowqrcode` | `Panelactive` or `Panelnetworkaccess` off |
 

@@ -1,5 +1,5 @@
-"""The state of the map on a `Store` (`docs/ports.md`): its rows and the auto group, the page shown, and the current
-and the shown layer. Binding them: `mapping.py`."""
+"""The state of the map on a `Store` (`docs/host-ports.md`): its rows and the auto group, the page shown,
+and the current and the shown layer. Binding them: `mapping.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable

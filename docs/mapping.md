@@ -1,6 +1,6 @@
 # Mapping
 
-Rules of drops, colors, groups, the auto group, button actions, copy and paste, and undo. Pages and pins: [pages.md](pages.md). Panel tools: [panel-edit.md](panel-edit.md).
+Rules of drops, colors, groups, the auto group (Follow), copy and paste, and undo. Pages and pins: [pages.md](pages.md). Panel tools: [panel-edit.md](panel-edit.md). Button actions: [actions.md](actions.md).
 
 ## Drops
 
@@ -17,22 +17,8 @@ Rules of drops, colors, groups, the auto group, button actions, copy and paste, 
 - A pinned control refuses every drop: footer `Pinned: unpin to change`.
 - A dragged par arrives as `ParGroup` or `Par`; both bind the same.
 - Mode `Perform`: every drop is refused, footer `Perform: switch to Edit to map`.
-- Refusals (`drops.refusal`): a `changes` answer with `refused`; the drop's plan changes nothing.
-- A refused drag of pars sends `hover` with `insert` false: no insert bar.
+- A refused drop changes nothing and shows no insert bar ([protocol](protocol.md#to-the-page)).
 - A new row carries the current page; it replaces rows of that page on its control or target; rows without a page stay covered.
-- Every edit is written to `table_map`, and through it to the map file.
-
-## Actions
-
-- A button's menu (right click in `edit`) binds an action: `update` with `action` (`core/menu.py`).
-- Sections: `Pages`, `Layers` (steps, Shift Layer, `Hold layer <n>`), `Presets`, then one per source ([actions](actions.md)).
-- A pick binds every page of the layer shown, in place of that control's rows there; one undo step.
-- `With Shift`: the same on the Shift layer; its `Clear` removes the Shift row, disabled without one.
-- `Clear`: `remove` of the binding of the layer shown.
-- Encoders and faders: one disabled item, `Actions can only be assigned to buttons`; a pinned button: `Pinned: unpin to change`.
-- An item shows the action's label; its tooltip the action's name (`target` after the last `:`).
-- The action of the button on the layer shown is checked, with its source.
-- The Shift action (`state.shifts`: the control's every-page row of the Shift layer) is checked in `With Shift`.
 
 ## Colors
 
@@ -43,6 +29,10 @@ Rules of drops, colors, groups, the auto group, button actions, copy and paste, 
 - A saved auto group gets a color. Palette: `spec/palette.json` (`PALETTE` of `core/spec.py`).
 
 ## Groups
+
+The group `noise` selected: plate and tab bar ([panel tools](panel-edit.md#tab-bar)):
+
+![A group selected](screenshots/group.png)
 
 - A group: rows with the same `group` cell.
 - A dropped operator names its group by owner path (`geo1/noise1`); renames are followed.
@@ -59,8 +49,21 @@ Rules of drops, colors, groups, the auto group, button actions, copy and paste, 
 - Several groups' rows sort by owner path, then by each parameter dialog.
 - Several operators dropped at once: one group each, in drop order, from the control hit on.
 - Each group skips the controls the groups before took; what finds no control goes to the pages after.
+- `Remove` on a group deletes its rows, also those the map had before the operator was dropped.
+- A new group from a selection gets one color; its name is `group<n>` until renamed.
+- A sort or move of a group made from a selection needs the pars of its rows.
+- Sort and a group move give rows without a page the page shown.
+- Sort starts at the first control the group has on its earliest page; a group spanning pages is laid out from there.
+- A row that moves into a group keeps its color.
+- A color set on a control with only an auto row does nothing; the bar offers no color there.
+- A page with its own row for a target leaves an every-page row of it on another control live: both drive it.
+- Pars added while the extension was not running do not join their group.
 
 ## Auto group
+
+The auto group of a followed operator, selected: blue, dashed edge.
+
+![The auto group](screenshots/follow.png)
 
 - `Followselection` auto-maps the current operator of the network editor: the auto group.
 - Then the operators nested in it (`Owners.nested`): none in TouchDesigner; the folders below a folder in the browser.
@@ -101,3 +104,6 @@ Rules of drops, colors, groups, the auto group, button actions, copy and paste, 
 - Every edit is a step of the host's undo stack: TouchDesigner's (Ctrl+Z, Ctrl+Y), or `MemoryHistory` in the browser.
 - A step brings back the map rows and the auto group; page edits also the page.
 - Steps from before an extension reload do nothing.
+- In TouchDesigner the steps sit between its other steps (par edits, MCP calls); Ctrl+Z undoes the top one.
+- A par that joins a group is a step of its own; an undo removes it for good.
+- An undo of a page edit shows the page from before; any other undo leaves the page.

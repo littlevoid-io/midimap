@@ -1,4 +1,4 @@
-"""The ports of what the host keeps for `core` (`docs/ports.md`): its state, the preset files and the undo stack.
+"""The ports of what the host keeps for `core` (`docs/host-ports.md`): its state, the preset files and the undo stack.
 The targets and their operators: `ports.py`."""
 from __future__ import annotations
 

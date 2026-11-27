@@ -1,16 +1,6 @@
 # Spec and tests
 
-The shared standard both hosts must pass, and the test suites. Commands: [README](../README.md#key-commands).
-
-```mermaid
-flowchart TD
-  spec[spec folder] --> core[Python core]
-  spec --> page[Panel page]
-  core --> td[TouchDesigner host]
-  core --> browser[Browser host]
-  page --> td
-  page --> browser
-```
+The shared standard both hosts must pass, and the test suites. How the spec feeds both hosts: [architecture](architecture.md#flows). Commands: [development](development.md#key-commands).
 
 ## spec/
 
@@ -41,7 +31,7 @@ flowchart TD
 |---|---|---|
 | `tests/` (`test_<topic>.py`) | `uv run pytest`, CPython | `core`, `drivers`, `browser`, host parts through stand-ins, vectors, traces |
 | `tests/` in Pyodide | `npm run test:python` | The suite under Node, without the TouchDesigner-only files |
-| Bridge | `npm run test:bridge` | 11 of the 16 traces through the browser host; not `device`, `fields`, `program`, `tables`, `minilab` (the fake device is an XL3) |
+| Bridge | `npm run test:bridge` | 11 of the 16 traces through the browser host (not `device`, `fields`, `program`, `tables`, `minilab`: inputs of a host program, or a device other than the fake XL3); a device of tables only; the automatic device of an app device folder |
 | `web/tests/` | `npm test` (vitest) | Page logic, adapters, browser host, weblink, files of `midimap.zip` and the Vite plugin |
 | Package | `npm run test:package [folder]` | Tarball installed outside the repo: exports, types, app build, Pyodide start |
 | Freshness | `npm run fresh` | Fails when a generated file differs from a fresh build |
@@ -62,10 +52,11 @@ Workflow `.github/workflows/midimap.yml`, on every push and pull request:
 
 | Job | Steps |
 |---|---|
-| `python` | `uv sync --locked`, ruff, pyright, pyrefly, pytest, `tools/version.py`, `uv build`, wheel import check |
+| `python` | `uv sync --locked`, ruff, pyright, pyrefly, pytest, `tools/version.py`, `uv build`, `tools/distcheck.py`, wheel import check |
 | `pyodide` | `npm ci` (root), `test:python`, `test:bridge` |
 | `web` | `npm ci` (root), `types`, `lint`, `vue-tsc`, `npm test` (needs `uv`), `fresh` |
 | `package` | `npm pack` (needs `uv`), example build, `test:package`, publint, attw; artifact `midimap-package` |
+| `screenshots` | `npm run screenshots -- --check` in Chromium; artifact `screenshots` ([release](release.md#workflow)) |
 
 - Python 3.11 (TouchDesigner's version); Pyodide runs 3.14.
 - Artifacts: `midimap-wheel`, `midimap-package`.

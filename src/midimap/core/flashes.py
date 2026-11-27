@@ -1,4 +1,4 @@
-"""The lights of pulses and actions (`docs/device.md#pulse-lights`). A pulse keeps no value: a light that only followed
+"""The lights of pulses and actions (`docs/feedback.md`). A pulse keeps no value: a light that only followed
 it would show for no time (a press shorter than a flush, TouchDesigner's pulse within one cook). A control bound to a
 pulse or an action is lit (`Light.index` 1) while its button is held (`Session.down`; a hold of a layer too) or its
 pulse reads on (a press in the panel of a library), and at least `FLASH` seconds from when it came on or was fired

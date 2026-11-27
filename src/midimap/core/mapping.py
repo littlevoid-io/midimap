@@ -1,5 +1,5 @@
-"""The map on its ports (`docs/ports.md`): the targets the rows and the auto group name, and their bindings per page.
-The rows, the auto group and the page shown: `state.py`."""
+"""The map on its ports (`docs/host-ports.md`): the targets the rows and the auto group name, and their bindings per
+page. The rows, the auto group and the page shown: `state.py`."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

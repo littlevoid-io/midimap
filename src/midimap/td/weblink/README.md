@@ -49,7 +49,7 @@ flowchart TD
 - `link.size`: the CSS size (`innerWidth`, `innerHeight`) and `devicePixelRatio` the page painted at.
 - Sent two animation frames after the last `resize` (the second runs after a frame at that size was painted).
 - Panel role only; the host gets device pixels: `round(width * ratio)`, `round(height * ratio)` (`painted`).
-- midimap uses it to show its live page again and to detect a stalled browser ([panel](../../../docs/panel.md#size)).
+- midimap uses it to show its live page again and to detect a stalled browser ([panel](../../../../docs/panel-host.md#size)).
 
 ## Repaint
 
@@ -91,7 +91,7 @@ flowchart TD
 - Web Server DAT callbacks: `onWebSocketOpen`, `onWebSocketReceiveText`, `onWebSocketClose`, `onServerStop` -> `open`, `receive`, `close`, `stopped`.
 - `send(message)`: every welcomed page. `sendPanel(message)`: the page holding the role.
 - `closeAll()`: e.g. after the host's key changed. `inside(over)`: from the Panel Execute value `inside`.
-- `PanelCursor` writes `panel.par.cursor` only on a change; the arrow outside the panel ([mapping](../../../docs/panel-host.md#cursor)).
+- `PanelCursor` writes `panel.par.cursor` only on a change; the arrow outside the panel ([cursor](../../../../docs/panel-host.md#cursor)).
 - The link logs nothing; it never reads or sends the socket address or a key.
 - Tests: `tests/test_weblink_claims.py`, `tests/test_weblink_link.py` (fake server, render and panel).
 

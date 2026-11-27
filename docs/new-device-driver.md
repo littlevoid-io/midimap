@@ -42,7 +42,7 @@ A `driver.py` for a device its tables cannot express. For coding agents. Tables:
 - `index`: the profile `index`; a control without one gets no `light`, `label`, `value`.
 - The base diffs the states sent against the new ones: a hook runs only for a changed field.
 - Order per control: table value echo, `light`, `label`, `value`; then positions, then `title`.
-- `color` is at its brightness already: `Ledmin<kind>` at level 0, full at 1 ([LED levels](device.md#led-levels)).
+- `color` is at its brightness already: `Ledmin<kind>` at level 0, full at 1 ([LED levels](feedback.md#led-levels)).
 - `sources`: profile controls by source name (`ch1ctrl86`); `Input(control, value)`: 0..1, or ticks with `relative=True`.
 - Report names are the driver's own; the host reads only `ready(report)` and `identity`.
 
@@ -100,7 +100,7 @@ class AcmePads(Driver):
 - Device test `tests/test_<id>.py` as `tests/test_minilab3.py`: `MemoryDevice(DEVICES["<id>"], choice=("", ""))`, `Rig`, `host.receive`, `device.sent`.
 - A device with a test already: extend that file. Other tests the driver breaks: [step 8](new-device.md#step-8-checks-and-done).
 - Assert whole messages copied from `notes.md`, not ones built with the driver's helpers.
-- Checks: the Python checks of the [README](../README.md#key-commands); `npm run test:python` (the suite in Pyodide).
+- Checks: the Python checks of [development](development.md#checks); `npm run test:python` (the suite in Pyodide).
 
 ## Limits
 

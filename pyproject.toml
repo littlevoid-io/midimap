@@ -29,7 +29,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/littlevoid-io/midimap"
-Documentation = "https://github.com/littlevoid-io/midimap#docs"
+Documentation = "https://github.com/littlevoid-io/midimap/tree/main/docs"
 Source = "https://github.com/littlevoid-io/midimap"
 Issues = "https://github.com/littlevoid-io/midimap/issues"
 Changelog = "https://github.com/littlevoid-io/midimap/blob/main/CHANGELOG.md"

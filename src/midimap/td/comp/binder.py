@@ -16,7 +16,7 @@ from midimap.td.comp.undo import UndoStack
 
 
 class Binder(Extension):
-    """`Host` runs `core` on the ports of this COMP (`docs/ports.md`): `ParStore`, `ParTargets`, `NetworkOwners`,
+    """`Host` runs `core` on the ports of this COMP (`docs/host-ports.md`): `ParStore`, `ParTargets`, `NetworkOwners`,
     `FolderFiles`, `UndoStack`, `Device` and `CompSurface`. Its parts are promoted as `Map`, `Edits`, `Groups`,
     `Pages`, `Pins`, `Presets`, `Undo` and `Clipboard`. `Bind`, `Drive`, `Poll` and `Flush` run the host;
     `Receive` takes the device messages."""

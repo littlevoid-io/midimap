@@ -1,4 +1,4 @@
-// Preset names of the fixture host, as in `core/names.py` (`docs/presets.md`, Naming): the order of the list, the
+// Preset names of the fixture host, as in `core/names.py` (`docs/presets.md`, Names): the order of the list, the
 // first free `preset01` and the name of a duplicate. Case is ignored, as by the file system. Numbers are BigInts:
 // a suffix of any length counts up exactly.
 

@@ -1,4 +1,4 @@
-"""`Host`: `core` on the ports of its program (`docs/ports.md`): its parts and entries. What the device and the
+"""`Host`: `core` on the ports of its program (`docs/host-ports.md`): its parts and entries. What the device and the
 pages show: `live.py`; the messages of the pages: `messages.py`."""
 from __future__ import annotations
 

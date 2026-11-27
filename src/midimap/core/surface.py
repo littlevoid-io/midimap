@@ -1,5 +1,5 @@
-"""The surface port of `core` (`docs/ports.md`): what the host shows of midimap besides the device, and the pages of the
-panel."""
+"""The surface port of `core` (`docs/host-ports.md`): what the host shows of midimap besides the device,
+and the pages of the panel."""
 from __future__ import annotations
 
 from collections.abc import Callable

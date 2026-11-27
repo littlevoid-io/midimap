@@ -1,6 +1,6 @@
-# Ports
+# Host ports
 
-What `core` needs of its host: seven ports (`core/ports.py`, `storage.py`, `device.py`, `surface.py`) and their implementations.
+What `core` needs of its host: seven ports (`core/ports.py`, `storage.py`, `device.py`, `surface.py`) and their implementations. MIDI ports: [device.md](device.md#port-detection).
 
 ```mermaid
 flowchart TD
@@ -19,7 +19,7 @@ flowchart TD
 - Targets are named `<owner path>:<par>`; groups by `<owner path>`.
 - Bulk calls (`find`, `names`) evaluate the root once per call.
 - `core` imports the standard library, `core` and `drivers` only.
-- Host files that build ports, pars or callbacks stay on the host side ([code-hosts](code-hosts.md)).
+- Host files that build ports, pars or callbacks stay on the host side ([code map](code.md#touchdesigner-host)).
 
 ## Methods
 
