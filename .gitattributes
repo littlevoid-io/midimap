@@ -3,4 +3,4 @@
 * text=auto eol=lf
 *.tox binary
 # The built page, byte for byte as the build writes it.
-src/midimap/panel/panel.html -text
+src/midimap/td/panel/panel.html -text

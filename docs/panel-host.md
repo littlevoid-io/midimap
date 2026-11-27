@@ -1,6 +1,6 @@
 # Panel in TouchDesigner
 
-The `panel` COMP: server, key, port, window, size, cursor and input. Page: [panel.md](panel.md). Link: [weblink](../src/midimap/weblink/README.md).
+The `panel` COMP: server, key, port, window, size, cursor and input. Page: [panel.md](panel.md). Link: [weblink](../src/midimap/td/weblink/README.md).
 
 ## Server
 
@@ -16,7 +16,7 @@ The `panel` COMP: server, key, port, window, size, cursor and input. Page: [pane
 
 ## Port
 
-- `Panelport` (default 9981) is checked before the server starts: `PanelExt.Claim` (`panel/port.py`).
+- `Panelport` (default 9981) is checked before the server starts: `PanelExt.Claim` (`td/panel/port.py`).
 - A port another program serves: `Panelport` moves up to the first free one of 20.
 - Reason: a Web Server DAT on a served port shows no error and takes the port.
 - `Claim` runs at the start, when the panel opens and when `Panelactive` changes; not when `Panelport` is typed.
@@ -47,7 +47,7 @@ The `panel` COMP: server, key, port, window, size, cursor and input. Page: [pane
 
 - `sizefromwindow` of `panel` is on: its window sets `w`, `h`; `webrender` renders at that size.
 - `dpiscale` of `webrender` keeps its default: a CSS pixel of the page is one panel unit.
-- `View` (`panel/view.py`) takes a new size from `panelexec_panel` (`screenw`, `screenh`).
+- `View` (`td/panel/view.py`) takes a new size from `panelexec_panel` (`screenw`, `screenh`).
 - Pace (`Resize`): the first change at once, then at most one every `THROTTLE` (100 ms), then the last.
 - `panel` shows `null_view`: `switch_view` picks the live `webrender` or the held frame.
 - Held frame: `cache_hold`, blurred, stretched to the panel; taken from the live frame at a new size.
@@ -60,7 +60,7 @@ The `panel` COMP: server, key, port, window, size, cursor and input. Page: [pane
 - TouchDesigner 2025.33230 (CEF) can stall after a drag of the window edge: `webrender` stays without a frame.
 - A repaint of the page ends it; cooking or resizing `webrender` does not.
 - The page repaints itself after every `resize`, before its `link.size`.
-- Host (`Release`, `panel/stall.py`): no release 100 ms (`WAIT`) after the size: `link.repaint`, then every 100 ms.
+- Host (`Release`, `td/panel/stall.py`): no release 100 ms (`WAIT`) after the size: `link.repaint`, then every 100 ms.
 - 3 s (`LIMIT`) without a release: one warning; checks end, the held frame stays.
 
 ## Cursor
@@ -86,7 +86,7 @@ The `panel` COMP: server, key, port, window, size, cursor and input. Page: [pane
 
 ## Input
 
-- `panelexec_panel` -> `PanelExt.Mouse` (`panel/mouse.py`): moves, left press and release, wheel.
+- `panelexec_panel` -> `PanelExt.Mouse` (`td/panel/mouse.py`): moves, left press and release, wheel.
 - `edit`: moves go to `interactMouse` at `insideu`, `insidev`; left held, also as `pointer` messages.
 - `perform`, left held: moves go as `pointer` only; the release goes to the press point.
 - `pointer` carries `u`, `v`, beyond 0..1 outside the panel: drags go on outside.
@@ -94,6 +94,6 @@ The `panel` COMP: server, key, port, window, size, cursor and input. Page: [pane
 - Wheel: `interactMouse(wheel=)` at the last mouse point; up is more.
 - Double click: the page counts two `pointerdown`s.
 - `ctrl`, `shift` are read with each move: a key change shows with the next move (`keys` message).
-- `keyboardin` passes keys while the panel has focus; a key with Ctrl reaches the page as its own `keydown` (`panel/keys.py`).
+- `keyboardin` passes keys while the panel has focus; a key with Ctrl reaches the page as its own `keydown` (`td/panel/keys.py`).
 - A drop carries no modifier keys. Drag position: `dragrollu`, `dragrollv`.
 - `Mouse Wheel` of `panel` off: no wheel on the panel.

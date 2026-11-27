@@ -5,13 +5,13 @@ Stack, mount and code of the panel page in `web/`, and its dev pages. Commands: 
 ## Stack
 
 - Vite, TypeScript, Vue 3, Reka UI, Tailwind 4.
-- `panel/panel.html` is the build: one file, scripts inlined, committed; styles travel as strings in the script.
+- `td/panel/panel.html` is the build: one file, scripts inlined, committed; styles travel as strings in the script.
 - Components compile in custom element mode only to get their styles as strings (`vite.config.ts`).
 - Tailwind scans the panel sources only: `src/` without `dev`, `host`, `adapters` (`@source` in `styles.css`).
 - A project needs no Node.
 - The Web Render TOP of TouchDesigner 2025.33230 is Chromium 132.
 - TypeScript is pinned to 6: `vue-tsc` 3.3 and `typescript-eslint` 8 do not support 7.
-- Generated, not in git: `src/protocol.ts` (`npm run types`), `web/generated/`. Built, committed: `panel/panel.html`.
+- Generated, not in git: `src/protocol.ts` (`npm run types`), `web/generated/`. Built, committed: `td/panel/panel.html`.
 
 ## Mount
 

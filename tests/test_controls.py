@@ -7,14 +7,14 @@ from typing import Any, cast
 import pytest  # type: ignore[import-not-found]
 
 import __main__
-from midimap.comp.controls import (
+from midimap.core.profile import Control
+from midimap.td.comp.controls import (
     Listed,
     bindControls,
     bindExpression,
     controlLayout,
     laidOut,
 )
-from midimap.core.profile import Control
 
 from .helpers import binding
 from .stand_ins import ParMode, Value

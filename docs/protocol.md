@@ -104,6 +104,6 @@ Messages between the panel page and its host. Server and link in TouchDesigner: 
 ## Link
 
 - Pages connect with the web link first: `link.hello`, `link.welcome`, then these messages.
-- Link messages (`link.*`) are not in `spec/protocol.json`; the key never appears in them ([weblink](../src/midimap/weblink/README.md)).
+- Link messages (`link.*`) are not in `spec/protocol.json`; the key never appears in them ([weblink](../src/midimap/td/weblink/README.md)).
 - A welcomed page makes the host send `bindings` and `state` to every page (`Tells.publish`).
 - The browser host passes the same messages through `WorkerTransport` without a link.

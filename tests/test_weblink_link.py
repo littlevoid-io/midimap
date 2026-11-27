@@ -83,7 +83,7 @@ def test_close_all_closes_every_socket_and_releases_the_panel() -> None:
 
 
 def test_move_and_resize_cursors_map_to_the_arrow_cursors_and_unknown_ones_to_the_arrow() -> None:
-    from midimap.weblink.cursor import ARROW, cursorOf
+    from midimap.td.weblink.cursor import ARROW, cursorOf
 
     assert [cursorOf(name) for name in ("move", "ns-resize", "ew-resize")] == ["arrowAll", "arrowUpDown", "arrowLeftRight"]
     assert cursorOf("not-allowed") == ARROW

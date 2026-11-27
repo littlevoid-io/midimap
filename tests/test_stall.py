@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, cast
 
-from midimap.panel.stall import (
+from midimap.td.panel.stall import (
     INTERVAL,
     LIMIT,
     WAIT,

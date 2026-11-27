@@ -57,7 +57,7 @@ pattern = '\]\((?![a-z]+:|#)([^)\s]+)\)'
 replacement = '](https://github.com/littlevoid-io/midimap/blob/v$HFPR_VERSION/\1)'
 
 # Every file below `src/midimap` that git tracks, without the toxes: the hosts read `devices/*/*.tsv` and
-# `panel/*.html` at run time. The tox is a release artifact (`Exporttox`). `tools/distcheck.py` checks both archives.
+# `td/panel/*.html` at run time. The tox is a release artifact (`Exporttox`). `tools/distcheck.py` checks both archives.
 [tool.hatch.build.targets.wheel]
 packages = ["src/midimap"]
 exclude = ["*.tox"]
@@ -78,7 +78,7 @@ ignore = [
   "BLE001",
   # Invalid file content raises `ValueError`; callers and tests rely on it.
   "TRY004",
-  # `import midimap.base.td as td`: TD resolves a bare package name to a DAT of `local/modules` first.
+  # `import midimap.td.base.td as td`: TD resolves a bare package name to a DAT of `local/modules` first.
   "PLR0402",
   # `getattr`/`setattr` with a constant name reach members the TD stubs do not declare (promoted extension members,
   # storage, mocks).

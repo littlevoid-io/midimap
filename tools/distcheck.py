@@ -1,5 +1,5 @@
 """Fails when the archives of `uv build` in `dist/` hold a tox, or when the wheel lacks a run-time file the hosts read:
-the device folders (`devices/<id>/`: tables, driver modules) and the panel pages (`panel/*.html`). Run after
+the device folders (`devices/<id>/`: tables, driver modules) and the panel pages (`td/panel/*.html`). Run after
 `uv build`: `python tools/distcheck.py`."""
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 PACKAGE = REPO / "src" / "midimap"
 DIST = REPO / "dist"
-RUNTIME = ["devices/*/*.tsv", "devices/*/*.py", "panel/*.html"]
+RUNTIME = ["devices/*/*.tsv", "devices/*/*.py", "td/panel/*.html"]
 
 
 def required() -> list[str]:

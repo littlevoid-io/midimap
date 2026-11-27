@@ -6,7 +6,8 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 
 - A MIDI controller mapping library: controls of a device bound to parameters, with pages, layers, presets and a panel.
 - One Python core (`src/midimap/core`, `drivers`) runs in two hosts: TouchDesigner and a browser (Pyodide).
-- TouchDesigner host: `src/midimap/midimap.tox` with `comp/`, `panel/`, `base/`, `weblink/`, `export/`.
+- TouchDesigner host: `src/midimap/td/` (`midimap.py`, callbacks, `comp/`, `panel/`, `base/`, `weblink/`, `export/`).
+- Its tox stays at `src/midimap/midimap.tox`: the path consumers load (`externaltox`), beside `devices/` of `Profile`.
 - Browser host: `src/midimap/browser/` in a worker, the npm package `@littlevoid/midimap` in `web/`.
 - The panel page (Vue, `web/src`) serves both: `panel.html` in TouchDesigner, `mountPanel` in web apps.
 - The Python package has no runtime dependencies; Python 3.11 or later (TouchDesigner's version).
@@ -27,9 +28,10 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 - A behaviour shared by both hosts lives in `core`, with a vector in `spec/vectors/` or a trace in `spec/traces/`.
 - A new page message: change `spec/protocol.json` and `core/protocol.py`; a test compares them.
 - Tables of actions, styles, curves, palette: edit `spec/*.json`, then run `spec/generate.py`.
-- Generated files (`core/spec.py`, `spec/curves.json`, `spec/traces`, `panel/panel.html`) are rebuilt, never edited.
+- Generated files (`core/spec.py`, `spec/curves.json`, `spec/traces`, `td/panel/panel.html`) are rebuilt, never edited.
 - The parameter owns the value; nothing is added to target COMPs; no per-frame Python in TouchDesigner.
-- Callbacks call extension methods only; the toxes reference them by file name, so they do not move.
+- Callbacks call extension methods only; the toxes reference them by path (`parent().fileFolder + '/td/<file>'`).
+- A moved file needs its `file` par set again in TouchDesigner and the tox saved.
 - `.tox` files are binary: change them in TouchDesigner, then save from a default state ([saving](docs/saving.md#saving-the-toxes)).
 - No aliases or migration code for renamed pars, files or targets.
 - A custom par is never renamed in TouchDesigner: new par, value copied, old par destroyed (the rename dialog can crash).
@@ -40,9 +42,10 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 - Layers, flows, data and decisions: [docs/architecture.md](docs/architecture.md).
 - Import root `midimap`: `src/midimap` with an empty `__init__.py`; importable once `src` is on `sys.path`.
 - No stand-in package module: `import midimap` loads the real package outside TouchDesigner too.
-- TD globals for imported modules: `midimap.base.td` (`td.pyi` for the type checkers).
+- TD globals for imported modules: `midimap.td.base.td` (`td.pyi` for the type checkers).
 - The wheel (hatchling, `uv build`) holds `src/midimap` without the toxes; the tox is a release artifact.
 - `midimap.zip` of the browser host: the wheel's `core`, `drivers`, `browser`, `devices` files, one rule (`web/build/sources.ts`).
+- `midimap.zip` of the exported tox: the wheel's files but `browser/`, one rule (`TOUCHDESIGNER`, `td/export/bundle.py`).
 - npm workspaces in the root `package.json`: `web`, `examples/web-vite`; one lock file, in the root.
 
 ## Code map
@@ -50,10 +53,11 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 | Path | Content |
 |---|---|
 | `src/midimap/core`, `drivers` | Rules, value math, host logic, the generic driver ([code.md](docs/code.md)) |
-| `src/midimap/comp`, `midimap.py`, `*exec_*.py`, `*_callbacks.py` | TouchDesigner host of the COMP ([code-hosts.md](docs/code-hosts.md)) |
-| `src/midimap/panel`, `weblink` | Panel COMP, panel server, web link |
-| `src/midimap/base` | TouchDesigner helpers: extension base, pars, TD globals, threads |
-| `src/midimap/export` | Standalone tox export ([export.md](docs/export.md)) |
+| `src/midimap/midimap.tox` | The COMP; its DATs load the files of `td/` |
+| `src/midimap/td/comp`, `td/midimap.py`, `td/*exec_*.py`, `td/*_callbacks.py` | TouchDesigner host of the COMP ([code-hosts.md](docs/code-hosts.md)) |
+| `src/midimap/td/panel`, `td/weblink` | Panel COMP, panel server, web link |
+| `src/midimap/td/base` | TouchDesigner helpers: extension base, pars, TD globals, threads |
+| `src/midimap/td/export` | Standalone tox export ([export.md](docs/export.md)) |
 | `src/midimap/browser` | Browser host ports and bridge (Python) |
 | `src/midimap/devices` | One folder per device: profile, notes, driver table, driver module; the catalog |
 | `spec/` | Protocol schema, tables, vectors, traces ([spec.md](docs/spec.md)) |

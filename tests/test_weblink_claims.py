@@ -2,7 +2,7 @@
 single-use codes that expire, the last claim, a reload."""
 from __future__ import annotations
 
-from midimap.weblink.codes import LIFETIME
+from midimap.td.weblink.codes import LIFETIME
 
 from .weblink_helpers import World
 

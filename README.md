@@ -49,7 +49,7 @@ Python and `npm ci` in the repo root (npm workspaces `web`, `examples/web-vite`)
 | `python tools/version.py` | Fails when `web/package.json` and `src/midimap/version.py` differ |
 | `uv build` | Wheel and sdist in `dist/`, without the toxes |
 | `npm ci` (root), `npm run dev` | Packages of both workspaces; dev server on port 5183 ([dev pages](docs/web.md#dev-pages)) |
-| `npm run build` | `src/midimap/panel/panel.html`; then pulse `reloadsrc` on `panel/webrender` |
+| `npm run build` | `src/midimap/td/panel/panel.html`; then pulse `reloadsrc` on `panel/webrender` |
 | `npm test`, `npm run test:python`, `npm run test:bridge` | vitest; pytest in Pyodide; traces through the browser host |
 | `npm run test:package [folder]` | The tarball installed, type checked, built and started in an app outside the repo |
 | `npm run lint`, `npm run format` | ESLint; Prettier |
@@ -78,7 +78,7 @@ Python and `npm ci` in the repo root (npm workspaces `web`, `examples/web-vite`)
 - New device: [method](docs/new-device.md), [probe](docs/new-device-probe.md), [dialogue](docs/new-device-dialogue.md), [profile and driver](docs/new-device-profile.md), [notes and report](docs/new-device-notes.md), [agent brief](docs/new-device-brief.md).
 - Mapping: [drops, groups, Follow, copy](docs/mapping.md), [pages and pins](docs/pages.md), [layers](docs/layers.md), [actions](docs/actions.md).
 - Presets: [model, recall, marks](docs/presets.md), [names](docs/preset-names.md), [target renames](docs/renames.md).
-- Panel: [display, selection, lights](docs/panel.md), [edit tools](docs/panel-edit.md), [perform gestures](docs/perform.md), [protocol](docs/protocol.md), [web link](src/midimap/weblink/README.md).
+- Panel: [display, selection, lights](docs/panel.md), [edit tools](docs/panel-edit.md), [perform gestures](docs/perform.md), [protocol](docs/protocol.md), [web link](src/midimap/td/weblink/README.md).
 - Web: [browser host](docs/browser.md), [adapters](docs/adapters.md), [web page](docs/web.md), [npm package](docs/package.md), [package README](web/README.md).
 - Code: [ports](docs/ports.md), [core modules](docs/code.md), [host modules](docs/code-hosts.md), [spec, tests, CI](docs/spec.md).
 - Release: [steps, workflow, one-time setup](docs/release.md); examples: [Vite app](examples/web-vite), [TouchDesigner](examples/touchdesigner).

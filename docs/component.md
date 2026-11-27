@@ -58,7 +58,7 @@ Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions` ([actions.md](actions
 - `Panelwidth`, `Panelheight`, `Panelx`, `Panely`: read by `Panelopen`, written from the open window.
 - `Panelmode`, `Paneldriveinedit`, `Panelhardwarepositions`, `Preset`, `Changemarks` set by hand send the state.
 - `Pollalways` off: the poll runs while `Followselection` is on or an operator is followed.
-- `Exportpath` default: expression `EXPORT_PATH` (`comp/devpars.py`); no path is stored.
+- `Exportpath` default: expression `EXPORT_PATH` (`td/comp/devpars.py`); no path is stored.
 - `Rebuildpanel` needs Node; the page header shows `Rebuilding`; a failed build is logged.
 - `Build` adds missing pars; a par found on another page comes back at its default.
 - `Build` destroys no undeclared par: a removed par stays until destroyed by hand.

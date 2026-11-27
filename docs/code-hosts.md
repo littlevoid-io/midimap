@@ -2,14 +2,17 @@
 
 Modules of the TouchDesigner host and the browser host. Core: [code.md](code.md). Page: [web.md](web.md#code).
 
-## Root of `src/midimap`
+- The TouchDesigner host lives in `src/midimap/td/`; paths below are relative to it.
+- `midimap.tox` stays in `src/midimap`: the path consumers load; its DATs load `td/<file>`.
+
+## Root of `td/`
 
 - `midimap.py`: `MidimapExt(Binder)`: `Load`, `Changed`, `Reconnect`, `Relight`, `StartPresets`, `Save`, `Export`.
 - `Load`: `Host.load`, then `Host.connect`; an invalid table shows in `Status` (`Connection.note`).
 - `Changed`: a table of `datexec_tables`; `table_map` holding the rows bound loads nothing.
 - `MidimapExt` members: `Host`; its parts as `Map`, `Edits`, `Groups`, `Pages`, `Pins`, `Presets`, `Undo`, `Clipboard`.
 - Callbacks of the COMP: `midiin_callbacks.py`, `chopexec_poll.py`, `datexec_tables.py`, `execute_devices.py`, `execute_save.py`, `opexec_targets.py`, `parexec_midimap.py`.
-- Callbacks call extension methods only; the toxes reference them by file.
+- Callbacks call extension methods only; the toxes reference them by path (`parent().fileFolder + '/td/<file>'`).
 
 ## Network of the COMP
 
@@ -40,7 +43,7 @@ Host.flush, bind, sendState ── Tells ── end of frame ── bindings, st
 | `controls` | Page `Controls`: one par per control, `bindExpression`, `bindControls` |
 | `help` | Help texts of the pars |
 
-## panel/ (panel COMP)
+## panel/ (panel COMP, `td/panel/panel.tox`)
 
 | Module | Content |
 |---|---|
@@ -63,8 +66,8 @@ Host.flush, bind, sendState ── Tells ── end of frame ── bindings, st
 
 ## weblink/, export/
 
-- `weblink/`: `WebLink`, `Codes`, `PanelCursor`, `painted` ([README](../src/midimap/weblink/README.md)).
-- `export/bundle.py`: no TouchDesigner; `rename`, `embedded`, `closure`, `archive`; `PRIVATE`.
+- `weblink/`: `WebLink`, `Codes`, `PanelCursor`, `painted` ([README](../src/midimap/td/weblink/README.md)).
+- `export/bundle.py`: no TouchDesigner; `TOUCHDESIGNER`, `touchdesigner`, `tree`, `packed`, `rename`, `embedded`, `archive`; `PRIVATE`.
 - `export/importer.py`: standard library only; `ZipFinder`, `install`, `uninstall`.
 - `export/build.py`: `export`: the inert copy, `save`, `discard` ([export.md](export.md)).
 - `export/defaults.py`, `library.py`: pars reset in the saved file; `fileFolder` expressions cleared.

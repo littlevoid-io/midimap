@@ -9,7 +9,7 @@ from typing import Any, cast
 import pytest  # type: ignore[import-not-found]
 
 import __main__
-from midimap.panel.mouse import Mouse
+from midimap.td.panel.mouse import Mouse
 
 REST = (0.0, 1.0)
 

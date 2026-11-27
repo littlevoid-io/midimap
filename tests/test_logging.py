@@ -8,7 +8,7 @@ from collections.abc import Iterator
 
 import pytest  # type: ignore[import-not-found]
 
-from midimap.base import extension
+from midimap.td.base import extension
 
 
 @pytest.fixture

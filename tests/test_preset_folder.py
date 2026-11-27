@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from midimap.comp.files import FolderFiles, readText, writeText
+from midimap.td.comp.files import FolderFiles, readText, writeText
 
 if TYPE_CHECKING:
     from pathlib import Path

@@ -8,7 +8,7 @@ from typing import cast
 import pytest  # type: ignore[import-not-found]
 
 import __main__
-from midimap.panel.share import Share
+from midimap.td.panel.share import Share
 
 
 class Window:

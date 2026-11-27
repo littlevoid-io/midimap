@@ -60,7 +60,7 @@ flowchart TD
 
 ## Implementations
 
-| Port | TouchDesigner (`comp/`) | Memory (`core/`) | Browser (`browser/`, [browser.md](browser.md#ports)) |
+| Port | TouchDesigner (`td/comp/`) | Memory (`core/`) | Browser (`browser/`, [browser.md](browser.md#ports)) |
 |---|---|---|---|
 | `Store` | `store.ParStore`: `table_map`, pars `Page`, `Pages`, `Layer`, `Preset` | `memory.MemoryStore` | `MemoryStore`, mirrored to the page store (`mirror.Mirror`) |
 | `Targets` | `targets.ParTargets`: below `Root` | `registry.Registry` | `targets.BrowserTargets`: params of the page adapters |

@@ -1,6 +1,6 @@
 // Runs the midimap pytest suite inside Pyodide under Node, on the repo files (mounted, not copied). pytest comes from
 // Pyodide's package set, downloaded at test time; it is not part of the page bundle. Arguments go to pytest.
-// Left out: the tests of code that runs only in TouchDesigner (`comp`, `panel`, `base`, `weblink`, `export`); CPython
+// Left out: the tests of code that runs only in TouchDesigner (`src/midimap/td`); CPython
 // runs them (`uv run pytest`). A name that is no file of `tests/` stops the run, so the list cannot go stale.
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'

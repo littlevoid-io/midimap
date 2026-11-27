@@ -51,7 +51,7 @@ flowchart TD
 - TouchDesigner-only files (`comp`, `panel`, `base`, `weblink`, `export`): listed in `web/scripts/pytest.ts`.
 - A name there that is no file of `tests/` stops `test:python`.
 - `test:package` folder: default `<temp>/midimap-consumer`, emptied first; refused inside the repo.
-- `fresh` rebuilds `core/spec.py`, `spec/curves.json`, `spec/traces`, `src/protocol.ts`, `panel/panel.html`.
+- `fresh` rebuilds `core/spec.py`, `spec/curves.json`, `spec/traces`, `src/protocol.ts`, `td/panel/panel.html`.
 - A bridge `reconnect` step unplugs and plugs the fake XL3.
 - After the start, the page messages of each bridge step must equal the trace exactly.
 - `tests/test_browser.py`: the bridge on CPython.

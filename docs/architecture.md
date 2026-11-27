@@ -7,7 +7,7 @@ Layers, flows and data of midimap. Terms: [terms.md](terms.md). Code: [code.md](
 | Layer | Code | Owns |
 |---|---|---|
 | Core | `core/`, `drivers/`, `devices/` | Rows, value math, pages, presets, `Session`, host logic (`Host`); no TouchDesigner |
-| TouchDesigner host | `midimap.py`, `comp/`, `base/`, `panel/`, `weblink/` | Ports on TouchDesigner, panel server ([ports.md](ports.md)) |
+| TouchDesigner host | `td/`: `midimap.py`, `comp/`, `base/`, `panel/`, `weblink/` | Ports on TouchDesigner, panel server ([ports.md](ports.md)) |
 | Browser host | `browser/`, `web/src/host` | Ports in a Pyodide worker and on the page ([browser.md](browser.md)) |
 | Page | `web/src` | Layout, geometry, gestures; receives state, sends intents ([web.md](web.md)) |
 

@@ -4,16 +4,17 @@ from __future__ import annotations
 
 from typing import Any, cast
 
-from midimap.comp.help import HELP
-from midimap.comp.pagepars import DEVICE_PARS, MAP_PARS
-from midimap.comp.panelpars import (
+from midimap.core.actions import ACTION_PARS
+from midimap.td.comp.help import HELP
+from midimap.td.comp.pagepars import DEVICE_PARS, MAP_PARS
+from midimap.td.comp.panelpars import (
     ACCESS_PARS,
     PANEL_ENABLED,
     PANEL_PARS,
     START_PARS,
     buildPanel,
 )
-from midimap.comp.pars import (
+from midimap.td.comp.pars import (
     ACTION_OWNERS,
     ACTIONS_HEADER,
     PAGES,
@@ -22,7 +23,6 @@ from midimap.comp.pars import (
     USED,
     buildPages,
 )
-from midimap.core.actions import ACTION_PARS
 
 from .stand_ins import Value
 

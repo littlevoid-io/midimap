@@ -10,8 +10,8 @@ from typing import Any, cast
 
 import pytest
 
-from midimap.comp.devpars import DEVELOPMENT, INFO, TOOLS, stampVersion, versionNote
-from midimap.export.revision import revision
+from midimap.td.comp.devpars import DEVELOPMENT, INFO, TOOLS, stampVersion, versionNote
+from midimap.td.export.revision import revision
 from midimap.version import VERSION
 
 from .test_pars import builtPages

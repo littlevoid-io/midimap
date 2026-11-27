@@ -8,11 +8,11 @@ from typing import cast
 import pytest  # type: ignore[import-not-found]
 
 import __main__
-from midimap.comp.targets import ParTargets, read
 from midimap.core.events import Input
 from midimap.core.params import ACTION
 from midimap.core.session import Session
 from midimap.core.writes import applied
+from midimap.td.comp.targets import ParTargets, read
 
 from .helpers import binding, lcxl3
 

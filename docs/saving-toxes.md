@@ -1,6 +1,6 @@
 # Saving the toxes
 
-How `midimap.tox` and `panel/panel.tox` are saved without project state, and the check that guards them. What a save writes: [saving](saving.md#where-data-lives).
+How `midimap.tox` and `td/panel/panel.tox` are saved without project state, and the check that guards them. What a save writes: [saving](saving.md#where-data-lives).
 
 - A save of the COMP in a consumer project writes that project's state into the library's `midimap.tox`.
 - So save the toxes only from a development instance of `midimap`, in a default state: no project paths, no key.
@@ -41,8 +41,8 @@ Run each step in its own script call:
 5. Turn `Panelkeyrequired` on; set `Panelkey` empty and `Mapfile` empty (detaches `table_map`).
 6. Clear `table_map`: `Load` fills it with the default rows of the profile.
 7. Set `Presetfolder` to its default `presets`; `Preset` stays empty.
-8. Check: no errors, `Panelurl` empty, `Followedoperator` empty, default rows in `table_map` and `table_bindings`, `window_qr` and `window_panel` closed, `Changemarks` on, `mousewheel` and `sizefromwindow` of `panel` on.
-9. Move the map file out of its folder. Save `panel`; then, in one call: clear `table_map`, set `Mapfile` to its default, `Panelport` to 9981, `Actionowners`, `Status` and `Versionnote` empty, close the ports (`Ports(<midimap>).close()` of `comp/ports.py`, as the export does), save `midimap`, set `Panelport` and `Actionowners` back, `Mapfile` empty.
+8. Check: no errors, `Panelurl` empty, `Followedoperator` empty, default rows in `table_map` and `table_bindings`, `window_qr` and `window_panel` closed, `Changemarks` on, `mousewheel` and `sizefromwindow` of `panel` on, every DAT `file` par and `externaltox` of `panel` evaluate to a file below `td/`.
+9. Move the map file out of its folder. Save `panel`; then, in one call: clear `table_map`, set `Mapfile` to its default, `Panelport` to 9981, `Actionowners`, `Status` and `Versionnote` empty, close the ports (`Ports(<midimap>).close()` of `td/comp/ports.py`, as the export does), save `midimap`, set `Panelport` and `Actionowners` back, `Mapfile` empty.
 10. Move the map file back; set `Mapfile` back; compare the map file with its copy.
 11. Set `Presetfolder` to the folder without presets, then `Preset` (finds no files, recalls nothing), then `Presetfolder` (current without a recall).
 12. Set the other pars back, also `Changemarks`, `Inport`, `Outport`, `Panelkey`; pulse `Reload` (writes `Status`, opens the ports); pulse `Panelopen` only when `window_panel` was open; delete the copy and the notes.

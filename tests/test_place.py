@@ -8,7 +8,7 @@ from typing import Any, cast
 import pytest  # type: ignore[import-not-found]
 
 import __main__
-from midimap.panel.place import Place
+from midimap.td.panel.place import Place
 
 from .stand_ins import Value
 

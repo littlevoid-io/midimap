@@ -7,7 +7,7 @@ import re
 from types import SimpleNamespace
 from typing import Any, cast
 
-from midimap.weblink.link import WebLink
+from midimap.td.weblink.link import WebLink
 
 HELLO = json.dumps({"type": "link.hello", "version": 1})
 ACCEPTED = "/?key=right"

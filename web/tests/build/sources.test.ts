@@ -15,7 +15,7 @@ const BRIDGE = 'midimap/browser/bridge.py'
 const DEVICE = ['midimap/devices/lcxl3/profile.tsv', 'midimap/devices/lcxl3/driver.tsv']
 // The driver modules of the devices: the catalog imports them by name.
 const DRIVER = /^midimap\/devices\/[^/]+\/driver\.py$/
-const TOUCHDESIGNER = /^midimap\/(comp|panel|base|weblink|export)\//
+const TOUCHDESIGNER = /^midimap\/td\//
 // `from midimap.a import (b, c)`, `from midimap.a import b`, `import midimap.a.b`; also inside functions.
 const IMPORT = /^\s*(?:from\s+(midimap(?:\.\w+)+)\s+import\s+(\([^)]*\)|[^\n#]+)|import\s+(midimap(?:\.\w+)+))/gm
 
@@ -73,9 +73,9 @@ test('the rule keeps the files of the browser host from the entries of a wheel',
   const kept = ['midimap/core/host.py', 'midimap/devices/catalog.py', 'midimap/devices/lcxl3/profile.tsv']
   const dropped = [
     'midimap/__init__.py',
-    'midimap/midimap.py',
-    'midimap/comp/host.py',
-    'midimap/panel/panel.html',
+    'midimap/td/midimap.py',
+    'midimap/td/comp/host.py',
+    'midimap/td/panel/panel.html',
     'midimap/devices/lcxl3/notes.md',
     'midimap-0.1.0.dist-info/METADATA',
   ]

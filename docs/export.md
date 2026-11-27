@@ -10,9 +10,9 @@ Pulse `Exporttox` (page `Dev` of `midimap`).
 
 - Writes to `Exportpath` (`MidimapExt.Export`).
 - Textport: `midimap.tox written to <path>` (info) or `The export of midimap.tox failed: <error>`.
-- `Exportpath` default: expression `EXPORT_PATH` (`comp/devpars.py`), `dist/midimap.tox` in the folder of `midimap.tox` (git-ignored).
+- `Exportpath` default: expression `EXPORT_PATH` (`td/comp/devpars.py`), `dist/midimap.tox` in the folder of `midimap.tox` (git-ignored).
 - In this repo: `src/midimap/dist/midimap.tox` (git-ignored).
-- In code: `export(source, path)` in `export/build.py`; `ROOT` there is the midimap folder.
+- In code: `export(source, path)` in `td/export/build.py`; `ROOT` there is the midimap folder (`src/midimap`).
 - The source COMP is only read: no par, file or tox of it changes.
 - The copy is built in `midimap_export` beside the source and destroyed afterwards.
 - An existing `midimap_export` stops the export: destroy it first.
@@ -35,7 +35,7 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 
 - `NEUTRAL`: `Active`, `Panelactive`, `Followselection`, `Pollalways` off; `Driver` `generic`; `Inport`, `Outport`, `Panelkey`, `Mapfile`, `Profile`, `Preset` empty.
 - Empty ports are found by name; the generic driver finds none: no port opens, nothing is sent.
-- The saved file then gets `Active`, `Driver`, `Panelactive`, `Mapfile`, `Panelkey` back at their defaults (`export/defaults.py`).
+- The saved file then gets `Active`, `Driver`, `Panelactive`, `Mapfile`, `Panelkey` back at their defaults (`td/export/defaults.py`).
 - Each of them must differ from its default in the copy: the file holds a line only for those.
 - That step edits the file with `toeexpand` and `toecollapse`: the staged copy never holds these values.
 - A load of the tox: `Active` on, driver `lcxl3`, ports found by name, panel on, map file `presets/_working.map.tsv`.
@@ -43,7 +43,7 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 - The first start makes a key (`ensureKey`); no key is in the file.
 - The node shows the panel: operator viewer `./panel`, viewer on.
 - Do not load the tox into the project of its source, or a toe in that folder: they share map file, presets, device and panel port.
-- The saved tox has 6 pages, no `Dev`; `toeexpand` of it shows no key.
+- The saved tox keeps page `Dev` with `Version`, `Versionnote`, `Build` only; `toeexpand` of it shows no key.
 
 ## Contents
 
@@ -53,15 +53,18 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 | Python files of the DATs | Their text; sync off, `file` empty; imports renamed |
 | `panel.html` | `panel/text_page` |
 | Profile | `table_profile`: the XL3 profile; `Profile` empty |
-| Modules: the midimap modules the DATs import | `midimap.zip` in the VFS of `midimap` |
-| Importer | `local/modules/midimap_importer` (`export/importer.py`) |
+| The wheel's files by `TOUCHDESIGNER`, but `panel.html` | `midimap.zip` in the VFS of `midimap` |
+| Importer | `local/modules/midimap_importer` (`td/export/importer.py`) |
 
-- Size: about 385 KB; a zip of about 130 entries.
-- Private name: `SOURCE` (`midimap`) becomes `PRIVATE` (`_midimap`) in every import (`export/bundle.py`).
-- Zip layout: `_midimap/<package>/<module>.py`, empty package inits, `_midimap/panel/*.html`.
-- Every package init is empty, `_midimap/__init__.py` too: an import of a name from a package init fails the export.
-- The module set: imports of the DAT texts, followed through the files (`bundle.closure`).
-- File expressions: pars whose expression or default names `fileFolder`, found and cleared (`export/library.py`).
+- Size: about 400 KB; a zip of about 200 KB, 160 entries.
+- Private name: `SOURCE` (`midimap`) becomes `PRIVATE` (`_midimap`) in every import (`td/export/bundle.py`).
+- Zip layout: `_midimap/<path>` of each file; an empty package init in each folder of a module without one.
+- `TOUCHDESIGNER`: `.py`, `.tsv`, `.html` below `midimap/` but `browser/`; no notes, no stubs.
+- The set: that rule on the source tree (`bundle.tree`, `bundle.packed`); a DAT file outside it fails the export.
+- `panel.html` is the text of `text_page`, not in the zip; the Python files of the DATs are in both (modules import them).
+- Same list as the wheel: `tests/test_export.py` builds it (`uv build`) and compares both by the rule.
+- No `uv build` at export time: TouchDesigner may lack `uv`; a first build fetches the backend from the network.
+- File expressions: pars whose expression or default names `fileFolder`, found and cleared (`td/export/library.py`).
 - These are DAT `file` pars, `externaltox` of `panel` and the `Profile` default.
 
 ## Importer
@@ -70,20 +73,20 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 - TouchDesigner finds that DAT in `local/modules` from any DAT inside `midimap`.
 - The DAT registers a finder first in `sys.meta_path` with the zip from the VFS.
 - The same zip again: nothing changes. Another zip replaces the finder and its loaded modules.
-- `error.html`, `loading.html` are written once to `%TEMP%/midimap/<digest>`; `__file__` points there.
+- Files that are no modules (`error.html`, `loading.html`, device tables) are written once to `%TEMP%/midimap/<digest>`; `__file__` points there.
 - `access.py` and `loading.py` read them next to `__file__` at import.
 
 ## Limits
 
 - One version of `midimap.tox` per TouchDesigner session: modules are shared under `_midimap`.
 - The tox holds the built page (one HTML file with scripts, styles, fonts), not its sources in `web/`.
-- Page `Dev` is removed from the tox: its pars (`DEVELOPMENT` in `comp/devpars.py`), then the page (`dropDev`).
+- Page `Dev` keeps `INFO` (`Version`, `Versionnote`, `Build`); `dropTools` destroys `TOOLS` (`td/comp/devpars.py`).
 - `dropTools` raises when page `Dev` holds a par not in `DEVELOPMENT`.
-- `Build` is the short git commit, with `+dirty` when tracked files are changed (`export/revision.py`).
-- The zip holds the export modules: `midimap.py` imports `export/build.py` for `Export`.
-- The copy loads `panel` from the saved `panel.tox`: save it before an export when its operators changed.
+- `Build` is the short git commit, with `+dirty` when tracked files are changed (`td/export/revision.py`).
+- The zip holds every module of `td/`, the export modules too.
+- The copy loads `panel` from the saved `td/panel/panel.tox`: save it before an export when its operators changed.
 - `Profile` default `me.fileFolder + '/devices/' + me.par.Driver.eval() + '/profile.tsv'`: cleared in the copy; `table_profile` holds the profile.
-- The zip holds every device: driver modules (the catalog imports them by name) and tables (`export/bundle.py`).
+- The zip holds every device: driver modules (the catalog imports them by name) and tables.
 - A second midimap COMP in one project shares the preset folder `presets` unless one is changed.
 - An export run while the timeline is paused: not checked.
 - The extension may start before the copy is destroyed; its delayed start then hits a deleted COMP (textport only).

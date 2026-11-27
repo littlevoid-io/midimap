@@ -1,4 +1,4 @@
-# midimap.tox, written by the export script (src/midimap/export/build.py); the wheel and sdist of `uv build`
+# midimap.tox, written by the export script (src/midimap/td/export/build.py); the wheel and sdist of `uv build`
 dist/
 node_modules/
 .venv/

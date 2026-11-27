@@ -7,7 +7,7 @@ from typing import Any, cast
 import pytest  # type: ignore[import-not-found]
 
 import __main__
-from midimap.panel.size import (
+from midimap.td.panel.size import (
     MAXIMUM,
     MINIMUM,
     THROTTLE,

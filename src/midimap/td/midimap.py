@@ -1,0 +1,96 @@
+from __future__ import annotations
+
+import midimap.td.base.td as td
+from midimap.core.profile import bindable, parseProfile
+from midimap.td.comp.binder import Binder
+from midimap.td.comp.controls import buildControls
+from midimap.td.comp.devpars import exportPath, stampVersion
+from midimap.td.comp.files import collapse
+from midimap.td.comp.panelpars import ensureKey
+from midimap.td.comp.pars import buildPages
+from midimap.td.comp.tables import cells
+from midimap.td.export.build import export
+from midimap.version import VERSION
+
+# The table of `datexec_tables` that an edit writes and binds at once.
+MAP_TABLE = "table_map"
+
+
+class MidimapExt(Binder):
+    """MIDI controller mapped to parameters (`docs/code.md`). `Load` reads the profile, driver and map tables and
+    starts the device or binds (`Host.connect`); `Reconnect` and `Relight` run the device; `Export` writes
+    `midimap.tox`. The host, its parts, `Bind`, `Drive`, `Receive`, `Poll` and `Flush`: `comp/binder.py`."""
+
+    def onInitTD(self) -> None:
+        self._version()
+        collapse(self.ownerComp.par.Mapfile)
+        ensureKey(self.ownerComp.par.Panelkey)
+        self.Load()
+        self.StartPresets()
+
+    def _version(self) -> None:
+        """`Version` follows the running code; a COMP saved with another version: `Versionnote` and a warning."""
+        before = stampVersion(self._params)
+        if before not in ("", VERSION):
+            self._logger.warning("midimap %s runs in a COMP saved with %s", VERSION, before)
+
+    def onDestroyTD(self) -> None:
+        self.Host.connection.sharing.end()
+
+    def Build(self) -> None:
+        self.ownerComp.currentPage = buildPages(self._params)
+        self.Load()
+
+    def Load(self, restart: bool = False) -> None:
+        """Reads the tables (an invalid one: `Status`, no change); starts the device if needed, else binds the page.
+        The profile (`switch_profile`) becomes current: its controls get their pars and a new session."""
+        device = self._device
+        try:
+            profile = parseProfile(cells(self.ownerComp.opex("switch_profile").asType(td.DAT)))
+            settings = device.driver.settings()
+            controls = bindable(profile)
+            self.Host.load(profile, controls)
+        except ValueError as error:
+            self.Host.connection.note(str(error))
+            return
+        buildControls(self._params, controls)
+        self.Host.connect(device.configure(settings) or restart)
+
+    def Changed(self, table: str) -> None:
+        """A table of `datexec_tables` changed: `Load`. Not for `table_map` holding the rows of the map: an edit binds
+        them at once."""
+        if table != MAP_TABLE or not self.Map.unchanged():
+            self.Load()
+
+    def DeviceName(self) -> str:
+        """The name of the device, for the panel."""
+        return self._device.driver.current().NAME
+
+    def Reconnect(self) -> None:
+        """A device was connected or disconnected (`execute_devices`): the device starts again, keeping the map
+        (`Host.reconnect`)."""
+        self.Host.reconnect()
+
+    def StartPresets(self) -> None:
+        """At start and when `Presetfolder` changes: the folder is stored relative to the project folder and listed,
+        the files of the stored `Preset` read (`Presets.start`)."""
+        collapse(self.ownerComp.par.Presetfolder)
+        self.Presets.start()
+
+    def Save(self) -> None:
+        """The project is saved (`execute_save`): the files of the current preset, or of the live state, are written
+        where they changed; the pages get the note (`Host.save`)."""
+        self.Host.save()
+
+    def Relight(self) -> None:
+        """Sends every LED, display text and position again (an `Ledmin<kind>` par changed; `Host.relight`)."""
+        self.Host.relight()
+
+    def Export(self) -> None:
+        """`Exporttox`: writes `midimap.tox` to `Exportpath` (`export/build.py`); logs the file or the failure."""
+        try:
+            path = export(self.ownerComp, exportPath(self.ownerComp))
+        except (OSError, RuntimeError, ValueError) as error:
+            self._logger.error("The export of midimap.tox failed: %s", error)
+            return
+        self._logger.info("midimap.tox written to %s", path)

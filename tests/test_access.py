@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from midimap.panel.access import (
+from midimap.td.panel.access import (
     NO_KEY,
     NOT_ALLOWED,
     NOT_BUILT,
