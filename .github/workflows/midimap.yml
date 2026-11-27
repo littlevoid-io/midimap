@@ -1,6 +1,6 @@
 # midimap: the Python checks that run without TouchDesigner, pytest, the version check and the wheel; the pytest suite
 # and the traces through the browser host in Pyodide; the panel checks and the staleness check of the generated files
-# (`web/scripts/fresh.ts`); the npm package `@littlevoid/midimap`, built and packed (not published: `"private": true`).
+# (`web/scripts/fresh.ts`); the npm package `@littlevoid/midimap`, built, packed and checked. Publishing: `release.yml`.
 name: midimap
 
 on:
@@ -31,6 +31,8 @@ jobs:
       # Not here: `tools/toxcheck.py` reads the toxes with `toeexpand` of a TouchDesigner install, so it runs locally
       # only (`docs/saving-toxes.md#check`); pytest covers its rules (`tests/test_toxcheck.py`).
       - run: uv build
+      # No tox in the wheel or the sdist; the profiles and panel pages in the wheel.
+      - run: python tools/distcheck.py
       # The wheel in an environment of its own: the package and its run-time files, no repo on `sys.path`.
       - name: Install the wheel
         run: |
@@ -38,7 +40,7 @@ jobs:
           uv pip install --python "$RUNNER_TEMP/wheel" dist/midimap-*.whl
           cd "$RUNNER_TEMP"
           wheel/bin/python -I -c "import midimap.core.host; from importlib.resources import files; assert (files('midimap') / 'panel/panel.html').is_file()"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: midimap-wheel
           path: dist/midimap-*.whl
@@ -102,8 +104,14 @@ jobs:
       - run: npm ci
       # `prepack` runs `npm run library`: the browser entries, the worker, `midimap.zip`, the Vite plugin, the types.
       - run: npm pack
-      - uses: actions/upload-artifact@v6
+      # The tarball consumed by an app outside the repo: install, type check, Vite build, Pyodide start.
+      - run: npm run test:package -- "$RUNNER_TEMP/consumer"
+      - uses: actions/upload-artifact@v7
         with:
           name: midimap-package
           path: web/littlevoid-midimap-*.tgz
           if-no-files-found: error
+      # `exports` and `types` as npm and TypeScript resolve them (ESM only: no CommonJS, no node10 resolution). After
+      # the upload: `attw --pack` packs into `web/` and deletes the tarball afterwards.
+      - run: npm run publint
+      - run: npm run attw

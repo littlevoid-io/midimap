@@ -59,7 +59,11 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 | `web/src` | Panel page, browser host (`host/`), adapters (`adapters/`), dev pages (`dev/`) |
 | `web/build`, `web/scripts`, `web/tests` | Package build, test runners and `fresh`, vitest suite |
 | `tools/version.py` | Version check |
+| `tools/tag.py`, `tools/distcheck.py` | Release tag of the version; no tox in the wheel and sdist, run-time files in the wheel |
+| `tools/toxcheck.py`, `tools/hooks` | Project state in the toxes (local only); opt-in git hooks running it ([saving-toxes](docs/saving-toxes.md#check)) |
 | `.github/workflows/midimap.yml` | CI |
+| `.github/workflows/release.yml` | Draft release, npm and PyPI by trusted publishing ([release.md](docs/release.md)) |
+| `examples/` | A Vite app with the npm package; a TouchDesigner project with the tox |
 
 ## Working conventions
 

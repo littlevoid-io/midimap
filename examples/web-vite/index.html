@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>midimap with Vite</title>
+    <style>
+      body { margin: 0; display: grid; grid-template-columns: 1fr 1fr; height: 100vh; background: #111; }
+      #stage { width: 240px; height: 240px; place-self: center; }
+      #panel { min-height: 0; }
+      .lil-gui.autoPlace { left: 15px; right: auto; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="panel"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

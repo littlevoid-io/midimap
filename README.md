@@ -51,6 +51,7 @@ Python in the repo root, npm in `web/`:
 | `npm ci`, `npm run dev` | Packages; dev server on port 5183 ([dev pages](docs/web.md#dev-pages)) |
 | `npm run build` | `src/midimap/panel/panel.html`; then pulse `reloadsrc` on `panel/webrender` |
 | `npm test`, `npm run test:python`, `npm run test:bridge` | vitest; pytest in Pyodide; traces through the browser host |
+| `npm run test:package [folder]` | The tarball installed, type checked, built and started in an app outside the repo |
 | `npm run lint`, `npm run format` | ESLint; Prettier |
 | `npm run library`, `npm pack`, `npm run library:watch` | The package in `web/dist/`; the tarball; the package on each change |
 | `npm run fresh` | Fails when a generated file differs from a fresh build |
@@ -78,3 +79,4 @@ Python in the repo root, npm in `web/`:
 - Panel: [display, selection, lights](docs/panel.md), [edit tools](docs/panel-edit.md), [perform gestures](docs/perform.md), [protocol](docs/protocol.md), [web link](src/midimap/weblink/README.md).
 - Web: [browser host](docs/browser.md), [adapters](docs/adapters.md), [web page](docs/web.md), [npm package](docs/package.md), [package README](web/README.md).
 - Code: [ports](docs/ports.md), [core modules](docs/code.md), [host modules](docs/code-hosts.md), [spec, tests, CI](docs/spec.md).
+- Release: [steps, workflow, one-time setup](docs/release.md); examples: [Vite app](examples/web-vite), [TouchDesigner](examples/touchdesigner).

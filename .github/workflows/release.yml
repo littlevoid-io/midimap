@@ -1,0 +1,139 @@
+# Release (docs/release.md): builds the wheel, the sdist and the npm tarball from one checkout and puts them in a draft
+# GitHub release. On a tag `v*`, publishes them to npm and PyPI by trusted publishing (OIDC, no tokens in secrets), each
+# job behind its own environment. Run by hand on a branch: build and draft only. `midimap.tox` is exported in
+# TouchDesigner and attached to the draft by hand; the draft keeps it when the workflow runs again.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  PYTHON: '3.11'
+  # Trusted publishing needs npm 11.5.1 or later and Node 22.14 or later.
+  NODE: '26'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON }}
+      # No cache in a release build.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE }}
+          package-manager-cache: false
+      - run: python -m pip install uv
+      - run: python tools/version.py
+      # A pushed tag must be `v<version>`; on a branch, the tag of the version names the draft.
+      - id: tag
+        env:
+          PUSHED: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          tag=$(python tools/tag.py $PUSHED)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - run: uv build
+      - run: python tools/distcheck.py
+      - run: npm ci
+        working-directory: web
+      # `prepack` builds the package.
+      - run: npm pack
+        working-directory: web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python
+          path: dist/midimap-*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm
+          path: web/littlevoid-midimap-*.tgz
+          if-no-files-found: error
+      # After the upload: `attw --pack` deletes the tarball of `web/`. A failure here stops the release.
+      - run: npm run publint
+        working-directory: web
+      - run: npm run attw
+        working-directory: web
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: assets
+          merge-multiple: true
+      # A published release is never changed; an existing draft (with `midimap.tox`) gets the built files.
+      - name: Draft release
+        run: |
+          draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$draft" = false ]; then echo "::error::$TAG is already published"; exit 1; fi
+          if [ "$draft" = true ]; then
+            gh release upload "$TAG" assets/* --clobber
+          else
+            gh release create "$TAG" assets/* --draft --title "$TAG" --target "$GITHUB_SHA" \
+              --notes "Changes: [CHANGELOG.md](https://github.com/$GH_REPO/blob/$TAG/CHANGELOG.md)"
+          fi
+      - name: Check midimap.tox
+        run: |
+          if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx midimap.tox; then
+            echo "::warning::midimap.tox is not attached: export it in TouchDesigner, attach it to the draft"
+          fi
+
+  npm:
+    needs: [build, release]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@littlevoid/midimap
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE }}
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      # The tarball of the draft release; `publishConfig`: public access, provenance.
+      - run: npm publish littlevoid-midimap-*.tgz
+
+  pypi:
+    needs: [build, release]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/midimap/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python
+          path: dist
+      # PyPA's ref for v1 is the branch `release/v1`; it uploads attestations too.
+      - uses: pypa/gh-action-pypi-publish@release/v1

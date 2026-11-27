@@ -10,8 +10,30 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Benjamin Bojko" }]
+maintainers = [{ name = "Little Void" }]
 requires-python = ">=3.11"
 dependencies = []
+keywords = ["midi", "midi-controller", "midi-mapping", "touchdesigner", "pyodide", "launch-control-xl"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Artistic Software",
+  "Topic :: Multimedia :: Sound/Audio :: MIDI",
+]
+
+[project.urls]
+Homepage = "https://github.com/littlevoid-io/midimap"
+Documentation = "https://github.com/littlevoid-io/midimap#docs"
+Source = "https://github.com/littlevoid-io/midimap"
+Issues = "https://github.com/littlevoid-io/midimap/issues"
+Changelog = "https://github.com/littlevoid-io/midimap/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = ["pyrefly>=1.5.0", "pyright>=1.1.414", "pytest>=9.2.0", "ruff>=0.17.6"]
@@ -20,13 +42,14 @@ dev = ["pyrefly>=1.5.0", "pyright>=1.1.414", "pytest>=9.2.0", "ruff>=0.17.6"]
 path = "src/midimap/version.py"
 
 # Every file below `src/midimap` that git tracks, without the toxes: the hosts read `profiles/*.tsv` and
-# `panel/*.html` at run time. The tox is a release artifact (`Exporttox`).
+# `panel/*.html` at run time. The tox is a release artifact (`Exporttox`). `tools/distcheck.py` checks both archives.
 [tool.hatch.build.targets.wheel]
 packages = ["src/midimap"]
 exclude = ["*.tox"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src/midimap", "tests", "spec", "tools", "README.md", "LICENSE"]
+exclude = ["*.tox"]
 
 [tool.ruff]
 target-version = "py311"

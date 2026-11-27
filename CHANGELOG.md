@@ -8,3 +8,6 @@
 - TouchDesigner host: `midimap.tox` with an editing and performing panel, served locally with a key.
 - Browser host in Pyodide and the npm package `@littlevoid/midimap` with adapters for lil-gui, Tweakpane and little-dialkit.
 - Standalone tox export (`Exporttox`) and a wheel without the toxes (`uv build`).
+- Release workflow: draft GitHub release with wheel, sdist, npm tarball and `midimap.tox`; npm and PyPI by trusted publishing.
+- Package checks: publint, attw, the tarball in an app outside the repo, no tox in the wheel or sdist.
+- Examples: a Vite app, a TouchDesigner project.
