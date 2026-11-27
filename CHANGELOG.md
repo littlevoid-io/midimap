@@ -10,4 +10,5 @@
 - Standalone tox export (`Exporttox`) and a wheel without the toxes (`uv build`).
 - Release workflow: draft GitHub release with wheel, sdist, npm tarball and `midimap.tox`; npm and PyPI by trusted publishing.
 - Package checks: publint, attw, the tarball in an app outside the repo, no tox in the wheel or sdist.
+- Doc screenshots of the panel from the fixture host (`npm run screenshots`), taken again in CI and the release workflow.
 - Examples: a Vite app, a TouchDesigner project.

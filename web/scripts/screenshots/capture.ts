@@ -1,0 +1,107 @@
+// One shot (`shots.ts`): a browser context of its own with a fixed viewport, scale, colour scheme, locale and time
+// zone, reduced motion; the page in its fixture state, the bundled fonts loaded, the steps taken, then a PNG with
+// animations stopped and the caret hidden. Breaches of the page rules (`guard.ts`) fail the shot.
+import type { Browser, BrowserContextOptions, Page } from 'playwright'
+import type { ToHost } from '../../src/protocol.ts'
+import { denyMidi, guard } from './guard.ts'
+import type { Shot, Step } from './shots.ts'
+
+export const PAGE = '/scripts/screenshots/page.html'
+const SCALE = 2
+// ms for the answers of the fixture host (each a `setTimeout`) and the layout after them.
+const SETTLE_MS = 100
+// A point of the header padding: the pointer rests there, over nothing that hovers.
+const REST = { x: 1, y: 1 }
+// px around the elements of an area.
+const MARGIN = 8
+const FONTS = [
+  '400 12px "IBM Plex Sans"',
+  '500 12px "IBM Plex Sans"',
+  '12px "IBM Plex Mono"',
+  '24px "Material Symbols Rounded"',
+]
+
+function optionsOf(shot: Shot): BrowserContextOptions {
+  const fixed = { locale: 'en-US', timezoneId: 'UTC', reducedMotion: 'reduce', serviceWorkers: 'block' } as const
+  return { ...fixed, viewport: shot.viewport, deviceScaleFactor: SCALE, colorScheme: shot.scheme }
+}
+
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(
+    (ms) =>
+      new Promise<void>((done) =>
+        setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => done())), ms),
+      ),
+    SETTLE_MS,
+  )
+}
+
+// Loads the fonts of the panel, which are bundled; fails on one that does not load.
+async function loadFonts(page: Page): Promise<void> {
+  const missing = await page.evaluate(async (fonts) => {
+    await Promise.all(fonts.map((font) => document.fonts.load(font)))
+    await document.fonts.ready
+    return fonts.filter((font) => !document.fonts.check(font))
+  }, FONTS)
+  if (missing.length) throw new Error(`fonts not loaded: ${missing.join(', ')}`)
+}
+
+async function open(page: Page, origin: string, shot: Shot): Promise<void> {
+  const query = new URLSearchParams(shot.query)
+  query.set('variant', shot.variant)
+  await page.goto(`${origin}${PAGE}?${query}`)
+  await page.locator('[data-control="k1"]').waitFor()
+  await loadFonts(page)
+  await page.mouse.move(REST.x, REST.y)
+  await settle(page)
+}
+
+async function take(page: Page, step: Step): Promise<void> {
+  if ('host' in step)
+    await page.evaluate(
+      (message) => (globalThis as unknown as { host(message: ToHost): void }).host(message),
+      step.host,
+    )
+  else {
+    await page.click(step.click)
+    await page.mouse.move(REST.x, REST.y)
+  }
+  await settle(page)
+}
+
+// The box around the elements of `selectors`, in whole CSS px, with MARGIN.
+async function boxOf(
+  page: Page,
+  selectors: string[],
+): Promise<{ x: number; y: number; width: number; height: number }> {
+  const boxes = await Promise.all(selectors.map((selector) => page.locator(selector).boundingBox()))
+  if (boxes.some((box) => !box)) throw new Error(`no box for ${selectors.join(', ')}`)
+  const found = boxes.filter((box) => box !== null)
+  const x = Math.floor(Math.min(...found.map((box) => box.x)) - MARGIN)
+  const y = Math.floor(Math.min(...found.map((box) => box.y)) - MARGIN)
+  const right = Math.ceil(Math.max(...found.map((box) => box.x + box.width)) + MARGIN)
+  const bottom = Math.ceil(Math.max(...found.map((box) => box.y + box.height)) + MARGIN)
+  return { x, y, width: right - x, height: bottom - y }
+}
+
+async function shoot(page: Page, shot: Shot): Promise<Buffer> {
+  const clip = shot.area === 'page' ? undefined : await boxOf(page, shot.area)
+  return page.screenshot({ clip, animations: 'disabled', caret: 'hide', scale: 'device' })
+}
+
+// The PNG of `shot`, from the page at `origin`.
+export async function capture(browser: Browser, origin: string, shot: Shot): Promise<Buffer> {
+  const context = await browser.newContext(optionsOf(shot))
+  try {
+    const breaches = await guard(context, origin)
+    const page = await context.newPage()
+    await denyMidi(page)
+    await open(page, origin, shot)
+    for (const step of shot.steps) await take(page, step)
+    const image = await shoot(page, shot)
+    if (breaches.length) throw new Error(`${shot.name}: ${breaches.join('; ')}`)
+    return image
+  } finally {
+    await context.close()
+  }
+}

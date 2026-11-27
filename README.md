@@ -55,6 +55,7 @@ Python in the repo root, npm in `web/`:
 | `npm run lint`, `npm run format` | ESLint; Prettier |
 | `npm run library`, `npm pack`, `npm run library:watch` | The package in `web/dist/`; the tarball; the package on each change |
 | `npm run fresh` | Fails when a generated file differs from a fresh build |
+| `npm run screenshots` | Panel images in `docs/screenshots` from the fixture host, in Chromium ([release](docs/release.md#steps)) |
 | Pulse `Rebuildpanel` (page `Dev`) | `npm run build` from TouchDesigner, then reload the page (needs Node) |
 | Pulse `Exporttox` (page `Dev`) | Standalone tox in `src/midimap/dist/` ([export](docs/export.md)) |
 

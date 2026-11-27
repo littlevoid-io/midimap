@@ -58,6 +58,7 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 | `tests/` | pytest suite |
 | `web/src` | Panel page, browser host (`host/`), adapters (`adapters/`), dev pages (`dev/`) |
 | `web/build`, `web/scripts`, `web/tests` | Package build, test runners and `fresh`, vitest suite |
+| `web/scripts/screenshots.ts`, `screenshots/` | `docs/screenshots` from the fixture host in Playwright; the shot list is `shots.ts` |
 | `tools/version.py` | Version check |
 | `tools/tag.py`, `tools/distcheck.py` | Release tag of the version; no tox in the wheel and sdist, run-time files in the wheel |
 | `tools/toxcheck.py`, `tools/hooks` | Project state in the toxes (local only); opt-in git hooks running it ([saving-toxes](docs/saving-toxes.md#check)) |

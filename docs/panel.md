@@ -2,6 +2,10 @@
 
 The panel page: display, page maps, selection, lights and tooltips. Edit tools: [panel-edit.md](panel-edit.md). Gestures: [perform.md](perform.md). TouchDesigner side: [panel-host.md](panel-host.md).
 
+The panel in `edit`, page 1 of the fixture host (`npm run screenshots`):
+
+![The panel in edit mode](screenshots/edit.png)
+
 ## Display
 
 - The panel draws the profile's controls with label, value, position and color of the current page.

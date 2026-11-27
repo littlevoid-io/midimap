@@ -1,7 +1,8 @@
 # Release (docs/release.md): builds the wheel, the sdist and the npm tarball from one checkout and puts them in a draft
 # GitHub release. On a tag `v*`, publishes them to npm and PyPI by trusted publishing (OIDC, no tokens in secrets), each
 # job behind its own environment. Run by hand on a branch: build and draft only. `midimap.tox` is exported in
-# TouchDesigner and attached to the draft by hand; the draft keeps it when the workflow runs again.
+# TouchDesigner and attached to the draft by hand; the draft keeps it when the workflow runs again. The images of the
+# docs are taken again into an artifact for review.
 name: release
 
 on:
@@ -68,6 +69,30 @@ jobs:
       - run: npm run attw
         working-directory: web
 
+  # The images of the docs taken again at the release commit (`npm run screenshots`), as an artifact to compare with
+  # those committed by eye: Chromium rasterises text on Linux unlike on the machine that took them, so the bytes differ.
+  # Not on the release; gates nothing.
+  screenshots:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      # No cache in a release build.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE }}
+          package-manager-cache: false
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run screenshots -- --check --out "$RUNNER_TEMP/screenshots"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: error
+
   release:
     needs: build
     runs-on: ubuntu-latest
@@ -78,9 +103,11 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: ${{ needs.build.outputs.tag }}
     steps:
+      # The files of `build` only: the artifact `screenshots` stays off the release.
       - uses: actions/download-artifact@v8
         with:
           path: assets
+          pattern: '{python,npm}'
           merge-multiple: true
       # A published release is never changed; an existing draft (with `midimap.tox`) gets the built files.
       - name: Draft release

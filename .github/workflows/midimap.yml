@@ -1,6 +1,7 @@
 # midimap: the Python checks that run without TouchDesigner, pytest, the version check and the wheel; the pytest suite
 # and the traces through the browser host in Pyodide; the panel checks and the staleness check of the generated files
-# (`web/scripts/fresh.ts`); the npm package `@littlevoid/midimap`, built, packed and checked. Publishing: `release.yml`.
+# (`web/scripts/fresh.ts`); the npm package `@littlevoid/midimap`, built, packed and checked; the images of the docs.
+# Publishing: `release.yml`.
 name: midimap
 
 on:
@@ -115,3 +116,30 @@ jobs:
       # the upload: `attw --pack` packs into `web/` and deletes the tarball afterwards.
       - run: npm run publint
       - run: npm run attw
+
+  # The images of the docs (`npm run screenshots`), taken again from the fixture host. Fails when a shot cannot be
+  # taken, when the page requests another origin or Web MIDI, or when `docs/screenshots` has an image without a shot or
+  # a shot without an image (`--check`). The bytes are not compared: Chromium rasterises text on Linux unlike on the
+  # Windows machine that took the committed images, so a byte check would always fail. The images go to an artifact
+  # for review.
+  screenshots:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      # Chromium's headless shell and its system packages only.
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run screenshots -- --check --out "$RUNNER_TEMP/screenshots"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: error
