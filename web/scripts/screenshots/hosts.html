@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- The canvas of `hosts.png` (`hosts.ts`): drawn frames of a node editor, a desktop browser and a phone; each `img`
+     gets the panel shot of its frame. Generic frames, no product art. Dev server only. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Midimap Hosts</title>
+    <link rel="stylesheet" href="./hosts.css" />
+  </head>
+  <body>
+    <main class="canvas">
+      <figure class="host">
+        <div class="editor frame">
+          <div class="bar"><span>Network</span><span class="path">/project1</span></div>
+          <div class="grid">
+            <svg class="nodes" viewBox="0 0 500 448" aria-hidden="true">
+              <path
+                class="wire"
+                d="M92 46 C120 46 120 46 148 46 M212 46 C240 46 240 46 268 46 M332 46 C360 46 360 46 388 46"
+              />
+              <path class="wire" d="M82 170 C100 170 100 200 120 200" />
+              <g transform="translate(28 26)">
+                <rect class="node" width="64" height="40" />
+                <rect class="view" x="6" y="6" width="52" height="28" />
+                <text x="0" y="56">noise1</text>
+              </g>
+              <g transform="translate(148 26)">
+                <rect class="node" width="64" height="40" />
+                <rect class="view" x="6" y="6" width="52" height="28" />
+                <text x="0" y="56">level1</text>
+              </g>
+              <g transform="translate(268 26)">
+                <rect class="node" width="64" height="40" />
+                <rect class="view" x="6" y="6" width="52" height="28" />
+                <text x="0" y="56">comp1</text>
+              </g>
+              <g transform="translate(388 26)">
+                <rect class="node" width="64" height="40" />
+                <rect class="view" x="6" y="6" width="52" height="28" />
+                <text x="0" y="56">out1</text>
+              </g>
+              <g transform="translate(18 150)">
+                <rect class="node" width="64" height="40" />
+                <rect class="view" x="6" y="6" width="52" height="28" />
+                <text x="0" y="56">lfo1</text>
+              </g>
+              <g transform="translate(18 290)">
+                <rect class="node current" width="64" height="40" />
+                <rect class="view" x="6" y="6" width="52" height="28" />
+                <text x="0" y="56">midimap1</text>
+              </g>
+            </svg>
+            <div class="floating">
+              <div class="bar"><span>midimap1</span><span class="path">panel</span><span class="close">×</span></div>
+              <img data-panel="editor" alt="" />
+            </div>
+          </div>
+        </div>
+        <figcaption>In TouchDesigner</figcaption>
+      </figure>
+      <figure class="host">
+        <div class="browser frame">
+          <div class="tabs">
+            <span class="tab"><i class="icon"></i>midimap<span class="close">×</span></span
+            ><span>+</span>
+          </div>
+          <div class="toolbar">
+            <svg class="arrows" viewBox="0 0 72 16" aria-hidden="true">
+              <path d="M10 8 H2 M6 4 L2 8 L6 12 M30 8 H38 M34 4 L38 8 L34 12 M66 5 A5 5 0 1 0 67 9 M66 2 V5 H63" />
+            </svg>
+            <span class="address">localhost</span>
+          </div>
+          <img data-panel="browser" alt="" />
+        </div>
+        <figcaption>In a browser</figcaption>
+      </figure>
+      <figure class="host overlaps">
+        <div class="phone frame">
+          <div class="screen">
+            <div class="status"><span>12:00</span><i class="camera"></i><i class="battery"></i></div>
+            <div class="address">localhost</div>
+            <img data-panel="phone" alt="" />
+            <div class="home"><i></i></div>
+          </div>
+        </div>
+        <figcaption>On a phone</figcaption>
+      </figure>
+    </main>
+  </body>
+</html>

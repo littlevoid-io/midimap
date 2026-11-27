@@ -1,0 +1,55 @@
+/* The frames of `hosts.html`, in the tokens and fonts of the panel (`@theme` of `styles.css`). Widths only: the
+   height of each frame follows the aspect of its panel shot (`HOSTS` of `shots.ts`). Here the canvas and what the
+   frames share; the node editor in `editor.css`, the browser and the phone in `devices.css`. */
+@import '../../src/styles.css';
+@import './editor.css';
+@import './devices.css';
+
+body {
+  margin: 0;
+  background: var(--color-ground);
+  font-family: var(--font-sans);
+  color: var(--color-ink-2);
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 22px;
+  box-sizing: border-box;
+  height: 100vh;
+  padding-bottom: 42px;
+  background: radial-gradient(ellipse 70% 80% at 50% 35%, var(--color-card), var(--color-ground) 75%);
+}
+.host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+}
+.overlaps {
+  z-index: 1;
+  margin-left: -62px;
+}
+figcaption {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
+.frame {
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px var(--color-hair-2),
+    0 24px 56px rgb(0 0 0 / 0.6);
+}
+img {
+  display: block;
+  width: 100%;
+}
+.close {
+  margin-left: auto;
+  color: var(--color-ink-3);
+}

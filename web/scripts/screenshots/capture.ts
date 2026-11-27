@@ -1,6 +1,7 @@
 // One shot (`shots.ts`): a browser context of its own with a fixed viewport, scale, colour scheme, locale and time
 // zone, reduced motion; the page in its fixture state, the bundled fonts loaded, the steps taken, then a PNG with
-// animations stopped and the caret hidden. Breaches of the page rules (`guard.ts`) fail the shot.
+// animations stopped and the caret hidden. Breaches of the page rules (`guard.ts`) fail the shot. `hosts.ts` takes
+// its composition the same way (`guarded`, `still`).
 import type { Browser, BrowserContextOptions, Page } from 'playwright'
 import type { ToHost } from '../../src/protocol.ts'
 import { denyMidi, guard } from './guard.ts'
@@ -17,6 +18,8 @@ const REST = { x: 1, y: 1 }
 const MENU_AT = { x: 8, y: 4 }
 // px around the elements of an area.
 const MARGIN = 8
+// A box in CSS px.
+type Rectangle = { x: number; y: number; width: number; height: number }
 const FONTS = [
   '400 12px "IBM Plex Sans"',
   '500 12px "IBM Plex Sans"',
@@ -24,12 +27,12 @@ const FONTS = [
   '24px "Material Symbols Rounded"',
 ]
 
-function optionsOf(shot: Shot): BrowserContextOptions {
+function optionsOf({ viewport, scheme }: Pick<Shot, 'viewport' | 'scheme'>): BrowserContextOptions {
   const fixed = { locale: 'en-US', timezoneId: 'UTC', reducedMotion: 'reduce', serviceWorkers: 'block' } as const
-  return { ...fixed, viewport: shot.viewport, deviceScaleFactor: SCALE, colorScheme: shot.scheme }
+  return { ...fixed, viewport, deviceScaleFactor: SCALE, colorScheme: scheme }
 }
 
-async function settle(page: Page): Promise<void> {
+export async function settle(page: Page): Promise<void> {
   await page.evaluate(
     (ms) =>
       new Promise<void>((done) =>
@@ -40,7 +43,7 @@ async function settle(page: Page): Promise<void> {
 }
 
 // Loads the fonts of the panel, which are bundled; fails on one that does not load.
-async function loadFonts(page: Page): Promise<void> {
+export async function loadFonts(page: Page): Promise<void> {
   const missing = await page.evaluate(async (fonts) => {
     await Promise.all(fonts.map((font) => document.fonts.load(font)))
     await document.fonts.ready
@@ -75,10 +78,7 @@ async function take(page: Page, step: Step): Promise<void> {
 }
 
 // The box around the elements of `selectors`, in whole CSS px, with MARGIN.
-async function boxOf(
-  page: Page,
-  selectors: string[],
-): Promise<{ x: number; y: number; width: number; height: number }> {
+async function boxOf(page: Page, selectors: string[]): Promise<Rectangle> {
   const boxes = await Promise.all(selectors.map((selector) => page.locator(selector).boundingBox()))
   if (boxes.some((box) => !box)) throw new Error(`no box for ${selectors.join(', ')}`)
   const found = boxes.filter((box) => box !== null)
@@ -89,24 +89,37 @@ async function boxOf(
   return { x, y, width: right - x, height: bottom - y }
 }
 
-async function shoot(page: Page, shot: Shot): Promise<Buffer> {
-  const clip = shot.area === 'page' ? undefined : await boxOf(page, shot.area)
+// The PNG of the page, or of `clip` in it, animations stopped and the caret hidden.
+export async function still(page: Page, clip?: Rectangle): Promise<Buffer> {
   return page.screenshot({ clip, animations: 'disabled', caret: 'hide', scale: 'device' })
 }
 
-// The PNG of `shot`, from the page at `origin`.
-export async function capture(browser: Browser, origin: string, shot: Shot): Promise<Buffer> {
+// The PNG `work` takes of a page in a browser context of its own, guarded (`guard.ts`), at the viewport and colour
+// scheme of `shot`.
+export async function guarded(
+  browser: Browser,
+  origin: string,
+  shot: Pick<Shot, 'name' | 'viewport' | 'scheme'>,
+  work: (page: Page) => Promise<Buffer>,
+): Promise<Buffer> {
   const context = await browser.newContext(optionsOf(shot))
   try {
     const breaches = await guard(context, origin)
     const page = await context.newPage()
     await denyMidi(page)
-    await open(page, origin, shot)
-    for (const step of shot.steps) await take(page, step)
-    const image = await shoot(page, shot)
+    const image = await work(page)
     if (breaches.length) throw new Error(`${shot.name}: ${breaches.join('; ')}`)
     return image
   } finally {
     await context.close()
   }
+}
+
+// The PNG of `shot`, from the page at `origin`.
+export async function capture(browser: Browser, origin: string, shot: Shot): Promise<Buffer> {
+  return guarded(browser, origin, shot, async (page) => {
+    await open(page, origin, shot)
+    for (const step of shot.steps) await take(page, step)
+    return still(page, shot.area === 'page' ? undefined : await boxOf(page, shot.area))
+  })
 }

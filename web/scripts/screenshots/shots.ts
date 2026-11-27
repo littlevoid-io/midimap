@@ -30,12 +30,14 @@ function driven(control: string, value: number): Step {
   return { host: { type: 'drive', control, value } }
 }
 
+// The whole group `noise` selected: plate and tab bar.
+const GROUP: Shot = { ...STATE, name: 'group', steps: [selected('k1', 'k2', 'k3', 'k4')] }
+
 export const SHOTS: Shot[] = [
   // Edit mode, page 1 of 2 mapped: groups, pickup, a missing target.
   { ...STATE, name: 'edit', steps: [] },
   { ...STATE, name: 'perform', steps: [{ host: { type: 'switch', mode: 'perform' } }] },
-  // The whole group `noise` selected: plate and tab bar.
-  { ...STATE, name: 'group', steps: [selected('k1', 'k2', 'k3', 'k4')] },
+  GROUP,
   // One control of a group selected, its curve picker open from the control tab.
   { ...STATE, name: 'curve', steps: [selected('k1'), { click: '[aria-label="Curve of Amplitude"]' }] },
   // Values changed from the preset `intro`: change marks, the preset differs; the preset list open.
@@ -61,3 +63,27 @@ export const SHOTS: Shot[] = [
     steps: [{ menu: '[data-control="b5"]' }, { hover: '[role="menuitem"]:has-text("strobe1")' }],
   },
 ]
+
+// The frames of `hosts.html`, each with the panel at its own viewport.
+export type Frame = 'editor' | 'browser' | 'phone'
+
+export interface Composition {
+  name: string
+  shot: Shot
+  viewport: Shot['viewport']
+  frames: Record<Frame, Shot['viewport']>
+}
+
+// The image at the top of the README (`hosts.ts`): the state of `group` taken at the viewport of each frame, placed
+// in a drawn node editor (a floating panel window), a desktop browser and a phone, on one canvas. The phone is
+// portrait: below about 500 px of height (a landscape phone) the rows of the panel overlap their labels.
+export const HOSTS: Composition = {
+  name: 'hosts',
+  shot: GROUP,
+  viewport: { width: 1200, height: 600 },
+  frames: {
+    editor: { width: 760, height: 560 },
+    browser: { width: 880, height: 620 },
+    phone: { width: 430, height: 820 },
+  },
+}
