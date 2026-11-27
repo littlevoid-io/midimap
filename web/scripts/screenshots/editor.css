@@ -1,6 +1,9 @@
-/* A node editor: title bar, grid, plain nodes and a floating panel window over them. */
+/* A node editor at the back: title bar, grid, plain nodes in a row and a floating panel window below them, on the
+   part the browser leaves free. */
 .editor {
-  width: 500px;
+  top: 16px;
+  left: 24px;
+  width: 440px;
   border-radius: var(--radius-control);
   background: var(--color-card);
 }
@@ -19,7 +22,7 @@
 }
 .grid {
   position: relative;
-  height: 448px;
+  height: 380px;
   background:
     linear-gradient(var(--color-hair-2) 1px, transparent 1px) 0 0 / 100px 100px,
     linear-gradient(90deg, var(--color-hair-2) 1px, transparent 1px) 0 0 / 100px 100px,
@@ -29,8 +32,8 @@
 }
 .nodes {
   display: block;
-  width: 500px;
-  height: 448px;
+  width: 440px;
+  height: 380px;
   font-family: var(--font-mono);
   font-size: var(--text-legend);
   fill: var(--color-ink-3);
@@ -54,9 +57,9 @@
 }
 .floating {
   position: absolute;
-  top: 112px;
-  left: 100px;
-  width: 384px;
+  top: 96px;
+  left: 14px;
+  width: 300px;
   overflow: hidden;
   border-radius: var(--radius-control);
   background: var(--color-card);
