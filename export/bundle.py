@@ -1,5 +1,6 @@
-"""The Python package of `midimap.tox` (`docs/export.md`): the littlelib modules the DATs of the mapper import, under the
-private name `PRIVATE`, zipped. No TouchDesigner: the export script (`build.py`) hands in the DAT texts."""
+"""The Python package of `midimap.tox` (`docs/export.md`): the modules the DATs of the mapper import (all in the mapper,
+below the import root `littlelib`), under the private name `PRIVATE`, zipped. No TouchDesigner: the export script
+(`build.py`) hands in the DAT texts."""
 from __future__ import annotations
 
 import ast
@@ -17,17 +18,6 @@ IMPORTER = "midimap_importer"
 ZIP = "midimap.zip"
 # Files the bundled modules read next to themselves (`Path(__file__).parent`).
 RESOURCES = ("midi/mapper/panel/error.html", "midi/mapper/panel/loading.html")
-# The private package in place of `littlelib/__init__.py`, which loads every littlelib module and needs `op.LOGGER`.
-ROOT = '''"""Littlelib modules of midimap.tox (`midi/mapper/export/bundle.py`)."""
-from __future__ import annotations
-
-import logging
-
-
-def getLogger(name: str | None = None) -> logging.Logger:
-    logger = logging.getLogger("midimap")
-    return logger.getChild(name) if name else logger
-'''
 IMPORT_LINE = re.compile(rf"^(\s*(?:from|import)\s+){SOURCE}(?=[.\s])", re.MULTILINE)
 PRIVATE_LINE = re.compile(rf"^(?:from|import)\s+{PRIVATE}(?=[.\s])", re.MULTILINE)
 # Fixed time stamps: the same sources give the same zip.
@@ -77,12 +67,11 @@ def imported(source: str, root: Path) -> set[str]:
 
 
 def member(root: Path, module: str, name: str) -> str:
-    """`module.name` when it is a module; empty for a name of a module. Raises for a name of a package init other
-    than the root (`getLogger`)."""
+    """`module.name` when it is a module; empty for a name of a module. Raises for a name of a package init."""
     full = f"{module}.{name}"
     if exists(root, full):
         return full
-    if package(root, module) and module != SOURCE:
+    if package(root, module):
         raise ValueError(f"from {module} import {name}: names of package inits are not bundled")
     return ""
 
@@ -108,9 +97,9 @@ def exists(root: Path, name: str) -> bool:
 
 
 def archive(names: Iterable[str], root: Path) -> bytes:
-    """The zip of the modules `names` (from `closure`) under the private name, their package inits and
+    """The zip of the modules `names` (from `closure`) under the private name, their package inits (all empty) and
     `RESOURCES`."""
-    files = {f"{PRIVATE}/__init__.py": ROOT}
+    files = {f"{PRIVATE}/__init__.py": ""}
     for name in names:
         held = package(root, name)
         files.update(inits(parts(name), held))

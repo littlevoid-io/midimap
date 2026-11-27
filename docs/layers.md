@@ -112,14 +112,6 @@ flowchart TD
 - Undo and redo restore the rows; they do not change the layer shown.
 - A recall replaces the rows of every layer.
 
-## Not built
-
-- Editing Shift bindings on the panel (no `shift` lens), except an action: menu `With Shift` ([mapping.md](mapping.md#actions)); others in the map file or `table_map`.
-- Remove, move or reorder a layer. A `Layers` par with the count.
-- A profile `role` column: Shift and the page buttons are known by their defaults only.
-
 ## Known behaviour
 
-- A par an operator gets while another layer is shown does not join its group.
-- A dimmed binding does not drag (cell or name), and Delete and cut leave it.
-- `+` during a hold picks the new layer; the release then shows it, as the current layer.
+- Known behaviour of layers: [behaviour.md](behaviour.md#layers).

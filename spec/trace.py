@@ -1,7 +1,7 @@
 """Event traces of the core host (`core/host.py`) on the ports in memory: a `Player` builds a host from the setup of a
 scenario (`scenarios.py`) and plays its inputs. Each input returns what it changed: device messages, messages to the
 pages and to the panel, rows of the state table, par values, the store, the device status and clock, the preset
-files and the map (`observer.py`). `record.py` writes the traces; `tests/test_mapper_traces.py` plays them again, on
+files and the map (`observer.py`). `record.py` writes the traces; `tests/test_traces.py` plays them again, on
 CPython and in Pyodide."""
 from __future__ import annotations
 

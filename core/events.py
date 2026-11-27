@@ -43,7 +43,7 @@ class State(NamedTuple):
     pinned: bool = False
     # How the panel lights the first binding; None when unbound.
     light: Light | None = None
-    # Mapping curve of the first binding (a name of `utils/easing`); empty when unbound or an action.
+    # Mapping curve of the first binding (a name of `core/easing`); empty when unbound or an action.
     curve: str = ""
     # Where the control is at the device (0..1; a button: 1 pressed), bound or not; None until it sent or was sent one.
     physical: float | None = None

@@ -6,12 +6,11 @@ import { REPO } from '../build/paths.ts'
 const MOUNT = '/repo'
 
 const RUN = `
-import glob, os, sys
+import os, sys
 import pytest
 sys.dont_write_bytecode = True
 os.chdir(${JSON.stringify(MOUNT)})
-files = sorted(glob.glob("modules/littlelib/tests/test_mapper_*.py"))
-code = int(pytest.main(["-q", "-p", "no:cacheprovider", "-rfEs", *ARGUMENTS, *files]))
+code = int(pytest.main(["-q", "-p", "no:cacheprovider", "-rfEs", *ARGUMENTS, "modules/littlelib/midi/mapper/tests"]))
 `
 
 const started = performance.now()

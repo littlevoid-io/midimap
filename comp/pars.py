@@ -4,6 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from littlelib.midi.mapper.base.params import (
+    orderPages,
+    requirePar,
+    setIfChanged,
+    sortPage,
+    sortPages,
+)
 from littlelib.midi.mapper.comp.devpars import DEV_PAGE, buildDev
 from littlelib.midi.mapper.comp.help import HELP
 from littlelib.midi.mapper.comp.pagepars import (
@@ -24,16 +31,9 @@ from littlelib.midi.mapper.comp.panelpars import (
 from littlelib.midi.mapper.core.actions import ACTION_PARS, LAYER, PRESET
 from littlelib.midi.mapper.core.spec import ACTIONS
 from littlelib.midi.mapper.drivers.catalog import RELATIVE, SUPPORTS, lit
-from littlelib.utils.params.params import (
-    orderPages,
-    requirePar,
-    setIfChanged,
-    sortPage,
-    sortPages,
-)
 
 if TYPE_CHECKING:
-    from littlelib.utils.params.params import ParamManager
+    from littlelib.midi.mapper.base.params import ParamManager
 
 MAPPER_PAGE = "Mapper"
 # The read-only pars of the ports open, with their labels: those set, or those found while both are empty.

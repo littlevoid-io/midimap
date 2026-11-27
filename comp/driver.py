@@ -1,7 +1,7 @@
 """The driver of the `mapper` COMP: the one `Driver` names, or a generic driver set up by the table on `in_driver`."""
 from __future__ import annotations
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
 from littlelib.midi.mapper.comp.tables import cells
 from littlelib.midi.mapper.drivers.catalog import DRIVERS
 from littlelib.midi.mapper.drivers.generic import Generic

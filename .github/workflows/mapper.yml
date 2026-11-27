@@ -8,9 +8,6 @@ on:
   push:
     paths:
       - modules/littlelib/midi/mapper/**
-      - modules/littlelib/tests/**
-      - modules/littlelib/utils/easing/**
-      - modules/littlelib/utils/weblink/**
       - pyproject.toml
       - pyrefly.toml
       - pytest.ini
@@ -18,9 +15,6 @@ on:
   pull_request:
     paths:
       - modules/littlelib/midi/mapper/**
-      - modules/littlelib/tests/**
-      - modules/littlelib/utils/easing/**
-      - modules/littlelib/utils/weblink/**
       - pyproject.toml
       - pyrefly.toml
       - pytest.ini
@@ -46,7 +40,7 @@ jobs:
       - name: Type check the files that run without TouchDesigner
         run: |
           mapper="$LITTLELIB/midi/mapper"
-          free="$mapper/core $mapper/drivers $mapper/spec $mapper/browser $LITTLELIB/tests/test_mapper_traces.py $LITTLELIB/tests/test_mapper_browser.py"
+          free="$mapper/core $mapper/drivers $mapper/spec $mapper/browser $mapper/tests/test_traces.py $mapper/tests/test_browser.py"
           uvx pyright --pythonpath "$(command -v python)" $free
           uvx pyrefly check --python-interpreter-path "$(command -v python)" $free
       - run: python -m pytest

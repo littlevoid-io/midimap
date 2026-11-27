@@ -7,7 +7,7 @@ import math
 import time
 from collections.abc import Callable
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
 
 Size = tuple[int, int]
 # The least time between two sizes handed to the browser while the panel is resized, in ms. Each one lays the page

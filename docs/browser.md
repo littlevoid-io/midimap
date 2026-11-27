@@ -208,10 +208,10 @@ interface Adapter {
 - The demo shows the ports in use under the status.
 - `npm test`: vitest, also `tests/host` (client, MIDI, runtime, store, targets, fake XL3).
 - `npm run test:python`: the mapper pytest suite in Pyodide under Node.
-- `npm run test:bridge`: 10 of the 13 traces through the browser host in Node; not `device`, `fields`, `program`.
+- `npm run test:bridge`: 11 of the 14 traces through the browser host in Node; not `device`, `fields`, `program`.
 - A trace `reconnect` step unplugs and plugs the fake XL3 (`detect`).
 - After the start, the page messages of each step must equal the trace exactly.
-- `tests/test_mapper_browser.py`: the bridge on CPython. CI: job `pyodide` of `mapper.yml`.
+- `tests/test_browser.py`: the bridge on CPython. CI: job `pyodide` of `mapper.yml`.
 
 ## Code
 
@@ -221,7 +221,7 @@ interface Adapter {
 | `web/src/host/` | `createMapper` (`mapper.ts`), `Client`, `WorkerTransport` (`link.ts`), `DropZone` (`zone.ts`), `drags.ts`, `Midi`, store, `Targets`, `Adapter`, `ObjectAdapter`, messages |
 | `web/src/adapters/` | `dialkitAdapter` (`Versions`: the version menu and actions), `lilGuiAdapter`, `tweakpaneAdapter` (`tweakpane/blades.ts`: tree, params; `tweakpane/values.ts`: read, write), `RowListener` (`rows.ts`: drag starts, active folder, `folderOwners`), `Hover`, `Overlay`, `frame`, `Marks`, `holdPresses`, `Tracker` |
 | `web/src/host/worker/` | `worker.ts`, `Server` (`serve.ts`), `Runtime` (`runtime.ts`), `bridgeOf` (`python.ts`) |
-| `web/build/sources.ts` | Files of `mapper.zip` (`core`, `drivers`, `browser`, littlelib modules they import, `profiles/lcxl3.tsv`); `archive()` |
+| `web/build/sources.ts` | Files of `mapper.zip`: `core`, `drivers`, `browser`, `profiles/lcxl3.tsv`; imports not followed; `archive()` |
 | `web/build/runtime.ts` | `runtimePlugin`: serves `midimap/` in dev, emits it on build; `pyodideFiles` |
 | `web/build/vite.ts`, `web/build/repo.ts` | `midimap()` of the package; `repoRuntime()` of this repo's dev server ([package](package.md#run-time)) |
 | `web/vite.config.ts` | Adds `repoRuntime()` on the dev server only: the panel build has none of it |

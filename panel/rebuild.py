@@ -10,10 +10,10 @@ from collections.abc import Callable
 from logging import Logger
 from pathlib import Path
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
+from littlelib.midi.mapper.base.threads import getThreadManager
 from littlelib.midi.mapper.core.protocol import ToPage
 from littlelib.midi.mapper.panel.loading import Loading
-from littlelib.threading.utils import getThreadManager
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 # Frames from the written file to the restart (`text_page` reads it first).

@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-import littlelib.td as td
-from littlelib.utils.params.params import requirePar, setIfChanged
+import littlelib.midi.mapper.base.td as td
+from littlelib.midi.mapper.base.params import requirePar, setIfChanged
 
 
 class Place:

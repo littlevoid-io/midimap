@@ -14,12 +14,11 @@ LITTLELIB = Path(__file__).resolve().parents[3]
 
 
 def standalone() -> None:
-    """Makes `littlelib` importable without its package init, which needs TouchDesigner (as `tests/conftest.py`)."""
+    """Makes `littlelib` importable without its package init, which needs TouchDesigner (as the mapper's `tests/conftest.py`)."""
     sys.path.insert(0, str(LITTLELIB.parent))
-    for name, path in (("littlelib", LITTLELIB), ("littlelib.utils", LITTLELIB / "utils")):
-        package = types.ModuleType(name)
-        package.__path__ = [str(path)]
-        sys.modules.setdefault(name, package)
+    package = types.ModuleType("littlelib")
+    package.__path__ = [str(LITTLELIB)]
+    sys.modules.setdefault("littlelib", package)
 
 
 def text(name: str, scenario: dict[str, Any], start: Any, outputs: list[Any]) -> str:

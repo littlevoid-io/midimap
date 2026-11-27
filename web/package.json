@@ -47,8 +47,8 @@
     "test:python": "node scripts/pytest.ts",
     "test:bridge": "node scripts/bridge.ts",
     "fresh": "node scripts/fresh.ts",
-    "lint": "eslint . && cd ../../../utils/weblink && eslint --config ../../midi/mapper/web/eslint.config.js .",
-    "format": "prettier --write . && prettier --config .prettierrc.json --write ../../../utils/weblink",
+    "lint": "eslint .",
+    "format": "prettier --write .",
     "library": "npm run types && vite build --config vite.library.ts && rolldown -c rolldown.config.ts",
     "prepack": "npm run library"
   },

@@ -17,9 +17,9 @@ flowchart TD
 | Layer | Code | Owns |
 |---|---|---|
 | Core | `core/`, `drivers/` | Rows, value math, pages, `Session`, host logic (`Host`); no TouchDesigner |
-| Host | `mapper.py`, `comp/` | Ports on TouchDesigner: target pars, undo stack, MIDI ports; wires events to `Host` |
+| Host | `mapper.py`, `comp/`, `base/` | Ports on TouchDesigner: target pars, undo stack, MIDI ports; wires events to `Host` |
 | Browser host | `browser/`, `web/src/host` | Ports in a Pyodide worker and on the page: adapters, Web MIDI, store ([browser.md](browser.md)) |
-| Panel | `panel/` | Page server, selection, key check |
+| Panel | `panel/`, `weblink/` | Page server, web link, selection, key check |
 | Page | `web/` | Layout, geometry, gestures; receives state, sends intents |
 
 - `spec/vectors/` and `spec/traces/` hold the cases and event traces every host of Core must pass.
@@ -75,8 +75,10 @@ sequenceDiagram
 | Auto group | `Followed` | Memory |
 | Copied rows and values | `Clipboard` | Memory; kept across recalls |
 | Pickup, physical positions | `Session` | Memory; faders and buttons kept across `Load` |
-| Page shown, selection | `Page` of `mapper`, `Selected` of `panel` | toe |
-| Undo steps | TouchDesigner undo stack | Memory; map rows and auto group only |
+| Presets, live state | `Presets` (`core/presetplans.py`) | `<name>.map.tsv`, `<name>.values.tsv`, `_live.*` in `Presetfolder` |
+| Page, layer, current preset, mode | `Page`, `Layer`, `Preset`, `Panelmode` of `mapper` (`ParStore`) | toe |
+| Selection | `Selected` of `panel` | toe |
+| Undo steps | TouchDesigner undo stack | Memory; map rows, auto group; `values`, `preset`, `removed` of a `Plan` |
 
 ## Network
 
@@ -88,6 +90,8 @@ execute_devices ── MapperExt.Reconnect ── Host.reconnect ── Host.sta
 midiin ── midiin_callbacks ── MapperExt.Receive ── Host.receive ── targets; preset fields changed ── Host.sendState
 parexec_mapper (control, setup pars) ── MapperExt.Flush / Bind / Load / Relight ── midiout
 parexec_mapper (store and panel fields, Actions) ── fields.changed / Host.act
+parexec_mapper (Presetfolder) ── MapperExt.StartPresets ── Presets.start
+execute_save (project pre-save) ── MapperExt.Save ── Host.save
 opexec_targets (target owners) ── MapperExt.Bind
 lfo_poll ── chopexec_poll ── MapperExt.Poll ── Host.poll ── Mapping.poll ── Host.bind; Joins.check ── Undo.commit
                                                  Marks.stale ── Host.flush; preset fields changed ── Host.sendState

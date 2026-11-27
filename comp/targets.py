@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import cast
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
 from littlelib.midi.mapper.core.actions import PARAMETER
 from littlelib.midi.mapper.core.params import Param
 

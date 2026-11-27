@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+from littlelib.midi.mapper.base.extension import requireExtension
 from littlelib.midi.mapper.panel.panel import PanelExt
-from littlelib.utils.extensions.extensions import requireExtension
 
 # Where the cursor of the page goes when it left the panel: its top left pixel, which holds nothing. What it hovered
 # is released (a point outside the page is not passed on).

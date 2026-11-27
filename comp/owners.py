@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import cast
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
 from littlelib.midi.mapper.comp.targets import (
     ROOT,
     ParTargets,

@@ -2,6 +2,7 @@
 and the device lifecycle: `mapper.py`."""
 from __future__ import annotations
 
+from littlelib.midi.mapper.base.extension import Extension
 from littlelib.midi.mapper.comp.device import Device
 from littlelib.midi.mapper.comp.files import FolderFiles, presetFolder
 from littlelib.midi.mapper.comp.owners import NetworkOwners
@@ -12,10 +13,9 @@ from littlelib.midi.mapper.comp.undo import UndoStack
 from littlelib.midi.mapper.core.host import Host
 from littlelib.midi.mapper.core.ports import Ports
 from littlelib.midi.mapper.drivers.generic import Message
-from littlelib.utils.extensions.little_ext import LittleExt
 
 
-class Binder(LittleExt):
+class Binder(Extension):
     """`Host` runs the mapper on the ports of this COMP (`docs/ports.md`): `ParStore`, `ParTargets`, `NetworkOwners`,
     `FolderFiles`, `UndoStack`, `Device` and `CompSurface`. Its parts are promoted as `Map`, `Edits`, `Groups`,
     `Pages`, `Pins`, `Presets`, `Undo` and `Clipboard`. `Bind`, `Drive`, `Poll` and `Flush` run the host;

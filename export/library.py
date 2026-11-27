@@ -1,18 +1,19 @@
-"""Pars of the export copy (`build.py`) that name littlelib on disk, and their clearing."""
+"""Pars of the export copy (`build.py`) that name files beside the tox of the mapper, and their clearing."""
 from __future__ import annotations
 
-import littlelib.td as td
-from littlelib.utils.params.params import setIfChanged
+import littlelib.midi.mapper.base.td as td
+from littlelib.midi.mapper.base.params import setIfChanged
 
-# Expressions that name littlelib on disk: file pars of synced DATs, `externaltox`, the `Profile` default.
-LIBRARY_EXPRESSION = "op.LITTLELIB"
+# Expressions that name files beside the tox of the mapper: file pars of synced DATs, `externaltox` of `panel`, the
+# `Profile` default.
+FILE_EXPRESSION = "fileFolder"
 
 
 def expressions(copy: COMP) -> list[Par]:
-    """The pars of `copy` and its operators whose expression or default expression names littlelib, in any mode: a
-    constant par keeps its expression text."""
+    """The pars of `copy` and its operators whose expression or default expression names a file of the mapper, in any
+    mode: a constant par keeps its expression text."""
     return [par for operator in [copy, *copy.findChildren()] for par in operator.pars("*")
-            if LIBRARY_EXPRESSION in f"{par.expr or ''} {par.defaultExpr if par.isCustom else ''}"]
+            if FILE_EXPRESSION in f"{par.expr or ''} {par.defaultExpr if par.isCustom else ''}"]
 
 
 def clear(par: Par) -> None:

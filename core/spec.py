@@ -79,9 +79,9 @@ CAPTURED = (
 # The curve of a binding without a curve of its own.
 LINEAR = "Linear.None"
 
-# Every mapping curve by its `utils/easing` name (`<Family>.<In|Out|InOut|OutIn>`, `Linear.None`), and its little-
-# dialkit name if it has one. The names and their order are written from `utils/easing` by `spec/generate.py`; edit the
-# little-dialkit names only. Binding curves and DialKit slider curves stay independent: the table only names the
+# Every mapping curve by its `core/easing` name (`<Family>.<In|Out|InOut|OutIn>`, `Linear.None`), and its little-dialkit
+# name if it has one. The names and their order are written from `core/easing` by `spec/generate.py`; edit the little-
+# dialkit names only. Binding curves and DialKit slider curves stay independent: the table only names the
 # correspondence.
 CURVES = {
     "Linear.None": "linear",

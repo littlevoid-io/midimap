@@ -99,7 +99,7 @@ class Edits:
         return plan(self._map, "Color binding", before, colored(self._map.rows, self._live(controls), color))
 
     def curve(self, controls: list[str], curve: str) -> Plan:
-        """Sets the curve of the rows the map has for `controls` (a name of `utils/easing`). An auto row has none."""
+        """Sets the curve of the rows the map has for `controls` (a name of `core/easing`). An auto row has none."""
         before = self._map.state()
         return plan(self._map, "Curve binding", before, curved(self._map.rows, self._live(controls), curve))
 

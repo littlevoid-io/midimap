@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
+from littlelib.midi.mapper.base.params import setIfChanged
 from littlelib.midi.mapper.comp.tables import fill
-from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.candidates import Pair

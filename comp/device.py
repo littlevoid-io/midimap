@@ -7,11 +7,11 @@ from collections.abc import Callable, Mapping
 from functools import partial
 from typing import TYPE_CHECKING
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
+from littlelib.midi.mapper.base.params import requirePar, setIfChanged
 from littlelib.midi.mapper.comp.driver import Driver
 from littlelib.midi.mapper.comp.pagepars import LED_PARS
 from littlelib.midi.mapper.comp.ports import Ports
-from littlelib.utils.params.params import requirePar, setIfChanged
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.candidates import Pair

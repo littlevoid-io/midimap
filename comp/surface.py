@@ -6,17 +6,17 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, cast
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
+from littlelib.midi.mapper.base.params import setIfChanged
 from littlelib.midi.mapper.comp.controls import bindControls
 from littlelib.midi.mapper.comp.tables import fill
 from littlelib.midi.mapper.core.pages import missing
-from littlelib.utils.params.params import setIfChanged
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core.host import Host
     from littlelib.midi.mapper.core.params import Binding
     from littlelib.midi.mapper.core.protocol import ToPage
-    from littlelib.utils.weblink.link import WebLink
+    from littlelib.midi.mapper.weblink.link import WebLink
 
 BINDINGS, STATE = "table_bindings", "table_state"
 

@@ -5,12 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
+from littlelib.midi.mapper.base.params import requirePar, sortPage
 from littlelib.midi.mapper.comp.help import HELP
-from littlelib.utils.params.params import requirePar, sortPage
 
 if TYPE_CHECKING:
-    from littlelib.utils.params.params import ParamManager
+    from littlelib.midi.mapper.base.params import ParamManager
 
 DEV_PAGE = "Dev"
 # The pars of page `Dev` in order; the export destroys them and the page on its copy (`dropDev`).

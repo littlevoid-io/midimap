@@ -10,7 +10,7 @@ from collections.abc import Callable
 from logging import Logger
 from typing import Any
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
 from littlelib.midi.mapper.panel.place import Place
 from littlelib.midi.mapper.panel.size import Resize, Size, milliseconds
 from littlelib.midi.mapper.panel.stall import Release, framed

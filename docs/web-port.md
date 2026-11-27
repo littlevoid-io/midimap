@@ -49,14 +49,14 @@ flowchart TD
 ## Shared steps (either route)
 
 1. Move plan, page, edit, group, pin and preset logic from `comp/` into `core`, behind ports: `Store` (rows), `Targets` (find, read, write, describe), `Files` (preset texts), `History` (undo). Done 2026-11-24: seven ports, one `core/host.py` ([ports](ports.md)), checked in TouchDesigner.
-2. Move `ACTIONS`, styles and the curve name table (with the little-dialkit names) into `spec/` as data. Done 2026-11-25: `spec/*.json`, generated into `core/spec.py` by `spec/generate.py`; TypeScript imports the JSON; curve names come from `utils/easing`.
-3. Conformance suite: vectors split by kind, event traces recorded from Python (`spec/record.py`), a check that fails on stale traces, stale `protocol.ts` or a stale `panel.html`. Done 2026-11-25: `spec/vectors/`, `spec/traces/`, `npm run fresh`, workflow `mapper.yml` (not run on GitHub yet).
+2. Move `ACTIONS`, styles and the curve name table (with the little-dialkit names) into `spec/` as data. Done 2026-11-25: `spec/*.json`, generated into `core/spec.py` by `spec/generate.py`; TypeScript imports the JSON; curve names come from `core/easing` (`utils/easing` until 2026-11-26).
+3. Conformance suite: vectors split by kind, event traces recorded from Python (`spec/record.py`), a check that fails on stale traces, stale `protocol.ts` or a stale `panel.html`. Done 2026-11-25: `spec/vectors/`, `spec/traces/`, `npm run fresh`, workflow `mapper.yml` (green on GitHub 2026-11-26).
 4. Panel as one component, `mountPanel(element, transport, options?)`: `panel.html` is a shell with the socket transport; a web app mounts it in its page with a transport to the worker. Done 2026-11-25 ([mount](web.md#mount)): shadow root by default, `page: true` in TouchDesigner; TouchDesigner check pending; library build in the package (step 7).
 5. Adapter per panel library: `params()`, `read(target)`, `write(target, value)`, `watch(changed)`, `open(owner)`. Done 2026-11-25: plain object, little-dialkit, lil-gui (`web/src/adapters/`; [adapter contract](browser.md#adapter-contract)).
    - Target `<owner>:<name>`; the plan said `<panelId>:<path>` (open).
    - Assigning: rows Alt-dragged onto the panel, the active folder as the followed owner, `mapper.bind(targets, control)`.
 6. Map and presets as the same tsv texts in a Zustand vanilla store with `persist`: localStorage by default, the app swaps the storage. Done 2026-11-25 with the browser host ([store](browser.md#store)).
-7. One npm package built in CI: `createMapper`, `mountPanel`, adapters as subpath exports, a Vite plugin that serves and emits the worker, Pyodide and `mapper.zip`. Done 2026-11-25: `@littlevoid/midimap` 0.1.0, packed, not published ([package.md](package.md)); CI job not run on GitHub.
+7. One npm package built in CI: `createMapper`, `mountPanel`, adapters as subpath exports, a Vite plugin that serves and emits the worker, Pyodide and `mapper.zip`. Done 2026-11-25: `@littlevoid/midimap` 0.1.0, packed, not published ([package.md](package.md)); CI job `package` green 2026-11-26.
 
 Diagram of both hosts and the build: [data-flow.html](data-flow.html).
 
@@ -102,7 +102,7 @@ Record of 2026-11-24, `web/spike` (removed 2026-11-25; its pytest runner is `npm
 | Home | td-littlelib; own repo | Local for now; own repo later (owner, 2026-11-25) |
 | Tox without external files | Unsynced DATs; zip in the tox | Zip in the VFS of the COMP with an importer ([spikes](#spikes-2026-11-25)) |
 | Two hosts on one device | Ignore; warn; arbitrate | Warn in the status bar (owner, 2026-11-25) |
-| Standalone tox build | By hand; export script run in TouchDesigner | Export script: bakes `midimap` and the used littlelib modules into a copy (owner, 2026-11-25); built 2026-11-26 ([export](export.md)) |
+| Standalone tox build | By hand; export script run in TouchDesigner | Export script: bakes `midimap` and the mapper modules it imports into a copy (owner, 2026-11-25); built 2026-11-26 ([export](export.md)) |
 
 ## Spikes (2026-11-25)
 

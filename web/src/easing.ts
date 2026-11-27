@@ -1,4 +1,4 @@
-// The easing curves of `utils/easing` (Penner, by tween.js name `<Family>.<In|Out|InOut|OutIn>`, and `Linear.None`),
+// The easing curves of `core/easing` (Penner, by tween.js name `<Family>.<In|Out|InOut|OutIn>`, and `Linear.None`),
 // ported; the names and their order are those of `spec/curves.json`. `spec/vectors/curves.json` holds their values
 // from Python.
 import spec from '../../spec/curves.json'

@@ -1,7 +1,7 @@
 """Writes the generated tables: `core/spec.py`, the tables of the json files here as Python constants (a table `name`
 as `NAME`, a list as a tuple), so `core` reads no file at runtime; and the curve names of `curves.json`, which
-`utils/easing` owns: its `EASINGS`, in their order, each with the little-dialkit name `curves.json` gives it (a new
-curve gets none). Run after a change of a json file here or of the curves of `utils/easing`:
+`core/easing` owns: its `EASINGS`, in their order, each with the little-dialkit name `curves.json` gives it (a new
+curve gets none). Run after a change of a json file here or of the curves of `core/easing`:
 `python modules/littlelib/midi/mapper/spec/generate.py`; the output is the same on every platform."""
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ SPEC = Path(__file__).resolve().parent
 OUTPUT = SPEC.parent / "core" / "spec.py"
 CURVE_NAMES = SPEC / "curves.json"
 # Read as a file, not imported: the package `littlelib` needs TouchDesigner.
-EASING = SPEC.parents[2] / "utils" / "easing" / "easing.py"
+EASING = SPEC.parent / "core" / "easing.py"
 SOURCES = ("actions", "styles", "curves", "palette")
 # Key of each source with the comment of each table; not a table.
 COMMENTS = "$comments"
@@ -52,7 +52,7 @@ def module(contents: dict[str, dict]) -> str:
 
 
 def named(content: dict) -> dict:
-    """`content` of `curves.json` with the curve names of `utils/easing`. Raises when `linear` is not one of them."""
+    """`content` of `curves.json` with the curve names of `core/easing`. Raises when `linear` is not one of them."""
     names = list(runpy.run_path(str(EASING))["EASINGS"])
     if content["linear"] not in names:
         raise ValueError(f"linear curve {content['linear']!r} is not one of {names}")

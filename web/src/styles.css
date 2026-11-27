@@ -1,10 +1,12 @@
-/* Classes come from the panel sources only: words in the demo, tests, the browser host or the adapters change nothing. */
+/* Classes come from the panel sources only: words in the demo, tests, the browser host, the adapters or the web link
+change nothing. */
 @import 'tailwindcss' source(none);
 @import './lights.css';
 @source '.';
 @source not './dev';
 @source not './host';
 @source not './adapters';
+@source not './weblink';
 
 /* Fonts are bundled into the page: it makes no network request. Latin, the weights the panel uses. */
 @font-face {

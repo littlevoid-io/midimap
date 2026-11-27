@@ -47,8 +47,13 @@ Intended or accepted behaviour that can surprise, and known issues. Rules: [mapp
 - A rename of a target owner shows no error and rebuilds no extension.
 - XL3 display: a long preset name is cropped.
 
+## Layers
+
+- A par an operator gets while another layer is shown does not join its group.
+- A dimmed binding does not drag (cell or name), and Delete and cut leave it.
+- `+` during a hold picks the new layer; the release then shows it, as the current layer.
+
 ## Known issues
 
-- Then `evalExpression()` gives `''`; a force cook or a `Panelkey` change updates it.
 - Windows MIDI Services (Windows 11) can rename ports by naming mode: a stored `Inport` / `Outport` goes stale; empty ports are found by name.
 - loopMIDI ports can be missing under Windows MIDI Services ([known issues](https://devblogs.microsoft.com/windows-music-dev/windows-midi-services-rollout-known-issues-and-workarounds)).

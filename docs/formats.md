@@ -54,7 +54,7 @@ pagedown	page.last	-	-	-	-	-	-	-	-	-	shift
 | `page` | every page | Page from 1; replaces the every-page rows of its control there, except pinned |
 | `mode` | by parameter | `range`, `toggle` (press flips `min` / `max`), `pulse` (`max` while pressed) |
 | `min`, `max` | parameter range | Output range; `min` above `max` inverts |
-| `curve` | `Linear.None` | `utils/easing` name `<Family>.<In, Out, InOut, OutIn>` |
+| `curve` | `Linear.None` | `core/easing` name `<Family>.<In, Out, InOut, OutIn>` |
 | `label` | parameter label; action name | Display name (`Next page`, `Save preset`) |
 | `color` | white; auto rows blue | `rrggbb` |
 | `group` | none | Name of the group of the row |

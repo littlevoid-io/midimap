@@ -1,17 +1,20 @@
 # Export
 
-`midimap.tox`: the mapper as one tox without littlelib and without external files. Spike record: [web-port](web-port.md#spikes-2026-11-25).
+`midimap.tox`: the mapper as one tox without external files. Spike record: [web-port](web-port.md#spikes-2026-11-25).
 
 ## Export
 
 Pulse `Exporttox` (page `Dev` of `mapper`).
 
-- Writes to `Exportpath` and logs the file or the failure (`MapperExt.Export`).
+- Writes to `Exportpath` (`MapperExt.Export`).
+- Textport: `midimap.tox written to <path>` (info) or `The export of midimap.tox failed: <error>`.
 - `Exportpath` default: expression `EXPORT_PATH` (`comp/devpars.py`), `dist/midimap.tox` in the folder of the mapper tox (git-ignored).
 - In code: `export(source, path)` in `export/build.py`.
 - The source COMP is only read: no par, file or tox of it changes.
 - The copy is built in `midimap_export` beside the source and destroyed afterwards.
 - An existing `midimap_export` stops the export: destroy it first.
+- `midimap_export` gets a placeholder `externaltox` in the mapper folder: never loaded or saved.
+- With it, the `fileFolder` expressions of the copy name the source's files while staged.
 - After a Python change of the export: reload the module (`importlib.reload`).
 
 ## Inert copy
@@ -48,14 +51,16 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 | Python files of the DATs | Their text; sync off, `file` empty; imports renamed |
 | `panel.html` | `panel/text_page` |
 | Profile | `table_profile`: the XL3 profile; `Profile` empty |
-| Modules: mapper and the littlelib modules it imports | `midimap.zip` in the VFS of `midimap` |
+| Modules: the mapper modules the DATs import | `midimap.zip` in the VFS of `midimap` |
 | Importer | `local/modules/midimap_importer` (`export/importer.py`) |
 
-- Size: tox 378 KB with the export modules (2026-11-26); before: tox 355 KB; zip 164 KB with 114 modules, 13 package inits, 2 HTML files (2026-11-26).
+- Size before the littlelib cut (2026-11-26): tox 378 KB; zip 164 KB with 114 modules, 13 package inits, 2 HTML files.
+- Closure after the cut: 124 modules, all in the mapper folder (2026-11-26).
 - Private name: `littlelib` becomes `_midimap` in every import; the zip holds `_midimap/...`.
-- `_midimap/__init__.py` is generated: `getLogger` on Python `logging` (littlelib uses `op.LOGGER`).
-- Other package inits are empty: an import of a name from a package init fails the export.
+- Every package init is empty, `_midimap/__init__.py` too: an import of a name from a package init fails the export.
 - The module set: imports of the DAT texts, followed through the files (`bundle.closure`).
+- File expressions: pars whose expression or default names `fileFolder`, found and cleared (`export/library.py`).
+- These are DAT `file` pars, `externaltox` of `panel` and the `Profile` default.
 
 ## Importer
 
@@ -74,7 +79,7 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 - `dropDev` raises when page `Dev` holds a par not in `DEVELOPMENT`.
 - The zip holds the export modules: `mapper.py` imports `export/build.py` for `Export`.
 - The copy loads `panel` from the saved `panel.tox`: save it before an export when its operators changed.
-- `Build` sets the `Profile` default to a littlelib path: not for the tox.
+- `Profile` default `me.fileFolder + '/profiles/lcxl3.tsv'`: cleared in the copy; `table_profile` holds the profile.
 - A second mapper in one project shares the preset folder `presets` unless one is changed.
 - An export run while the timeline is paused: not checked.
 - The extension may start before the copy is destroyed; its delayed start then hits a deleted COMP (textport only).

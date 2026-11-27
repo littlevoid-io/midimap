@@ -12,7 +12,7 @@ class ControlState(TypedDict):
     """A row of the profile with its first binding on the page shown; unbound or of a fixed kind (`display`, `fixed`, `space`):
     empty cells. Layout: `width` x `height` grid cells from `row`, `column`; rows with the same `join` form one body;
     `legend` and `icon` (a name of `web/src/icons.ts`) are printed on the device; `size`: its width in px where it is narrower than
-    its cells (0: its cells). `pinned`: that binding is pinned. `curve`: its mapping curve, a name of `utils/easing`
+    its cells (0: its cells). `pinned`: that binding is pinned. `curve`: its mapping curve, a name of `core/easing`
     (empty: unbound or an action). `layer`: the layer of that binding, from 1 (1: the base layer; 0: a Shift binding,
     live while Shift Layer is held; on another layer shown, a base binding or a Shift binding falls through). Light: `type`
     (`float`, `int`, `menu`, `toggle`, `momentary`, `pulse`, `action`), `steps` of an `int` or a `menu` (else 0) with
@@ -261,7 +261,7 @@ class Act(TypedDict):
 class Properties(TypedDict, total=False):
     """Cells of map rows. `color`: `rrggbb`, empty for the default color. `group`: the new name of a group; only a
     group has it. `pin`: pinned on every page on their controls, or unpinned onto the page shown; the auto group
-    has none. `curve`: the mapping curve of the parameter rows, a name of `utils/easing` (`Linear.None`: the
+    has none. `curve`: the mapping curve of the parameter rows, a name of `core/easing` (`Linear.None`: the
     default). `name`: the new name of a preset, a file stem; only a preset has it. `action`: the action a button
     takes, one row on every page of the layer shown in place of its rows there (only a control has it; `Actions can
     only be assigned to buttons` for another kind); with `shift` on the Shift layer instead, where an empty `action` removes its row."""

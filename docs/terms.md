@@ -19,11 +19,12 @@ Terms of the module and the design rules behind its behaviour. Layers: [architec
 | preset | Manual map rows and their values, two tsv files, recalled on demand |
 | live state | The mapper without a current preset (`Live`, files `_live.*`) |
 | plan | An edit as the map before and after; applied by `Undo.commit` as one undo step |
-| host | What the panel talks to: TouchDesigner over the socket (the web link) |
+| host | What runs `core` and serves the panel: TouchDesigner, or a browser (Pyodide, Web MIDI) |
 
 ## Scope
 
 - Code in `modules/littlelib/midi/mapper`, import path `littlelib.midi.mapper`.
+- No imports from the rest of littlelib: TouchDesigner helpers in `base/` ([code](code.md#base-touchdesigner-host-helpers)).
 - No aliases or migration code for renamed pars, files or targets.
 - The mapper uses no parameter of `config.defaults.json`.
 - Input: MIDI In DAT callbacks; value math in Python per event; no smoothing.
@@ -34,6 +35,7 @@ Terms of the module and the design rules behind its behaviour. Layers: [architec
 ## Code
 
 - `comp`: parts of `MapperExt`. `panel`: the panel COMP.
+- `base`: TouchDesigner helpers. `weblink`: the web link, host side.
 - No `mapper_` prefix in file names.
 - Size limit exception: `core/protocol.py`, one flat set of typed dicts.
 

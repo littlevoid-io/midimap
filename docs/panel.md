@@ -73,7 +73,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - One: the page keeps an older `innerWidth`; `webrender` stays black and stops cooking.
 - Two: the page reported the new size; `webrender` stays without a frame for seconds.
 - Cooking `webrender` or setting its resolution again ends neither; damage to the page (a repaint) does.
-- The page repaints itself after every `resize`, before its `link.size` (`utils/weblink/repaint.ts`).
+- The page repaints itself after every `resize`, before its `link.size` (`web/src/weblink/repaint.ts`).
 - Host (`Release`, `panel/stall.py`): no release yet 100 ms (`WAIT`) after the size: `link.repaint`.
 - Then a repaint request at most every 100 ms (`INTERVAL`).
 - Each new size starts those bounds again.
@@ -93,7 +93,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 
 ## Cursor
 
-- The page in `webrender` reports its CSS cursor; `panel` shows it ([web link](../../../utils/weblink/README.md)).
+- The page in `webrender` reports its CSS cursor; `panel` shows it ([web link](../weblink/README.md)).
 - Only that page sets it: it claims the role with a one-time code from `executeJavaScript`.
 - Shown: hand (`pointer`, `grab`, `grabbing`), text, cross (`crosshair`), busy; others the arrow.
 - Drive cursors (`move`, `ns-resize`) have no TouchDesigner cursor: the arrow.
@@ -245,7 +245,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - `keyboardin` of `panel` passes keys to the page while the panel has focus.
 - A key with Ctrl reaches the page as a `keydown` event of its own (`panel/keys.py`): `sendKey` drops the Ctrl flag.
 - Pin: binding, selection, group; hover marks the bindings it would move.
-- Curve: a popover of `utils/easing` curves that rise 0 to 1 without turning back.
+- Curve: a popover of `core/easing` curves that rise 0 to 1 without turning back.
 - Curve picker: families across; In, Out, InOut, OutIn down; Linear below.
 - The curve button draws the curve; accent color when not linear.
 - Curves: floats, ints, menus on encoders and faders. A button's curve does nothing (`core/drive.py`).

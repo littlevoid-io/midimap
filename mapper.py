@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
 from littlelib.midi.mapper.comp.binder import Binder
 from littlelib.midi.mapper.comp.controls import buildControls
 from littlelib.midi.mapper.comp.devpars import exportPath

@@ -3,9 +3,14 @@
 Maps the controls of a MIDI controller (Novation Launch Control XL 3) to the params of a web app: ranges, curves, pages, presets, LED feedback and a panel. The mapper logic is Python, run in Pyodide in a worker.
 
 - Version 0.1.0, alpha. Not published: `"private": true` blocks `npm publish`.
-- Built in the TouchDesigner mapper of littlelib (`modules/littlelib/midi/mapper`); docs there: `docs/browser.md`, `docs/web.md`.
+- Built in the TouchDesigner mapper of littlelib (`modules/littlelib/midi/mapper`).
+- Docs: [browser host](../docs/browser.md), [web page](../docs/web.md), [package](../docs/package.md).
 
 ## Install
+
+- Node `^20.19.0 || >=22.12.0` (`engines` of `package.json`).
+- The tarball: in `web/`, `npm run library`, then `npm pack` ([build](../docs/package.md#build)).
+- Devices: the browser host drives the Launch Control XL 3 only (driver `lcxl3`).
 
 ```sh
 npm install ./littlevoid-midimap-0.1.0.tgz
@@ -69,6 +74,7 @@ mapper.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto t
 - A watched adapter adds `<midimap-drag>` (outline and drag tab) to `<body>` and a document sheet for `[data-midimap-drag]`.
 - A folder dragged onto the panel maps as one group per folder in it, the folder's own params included.
 - Follow maps the active folder and the folders in it, one after another, as one auto group.
-- little-dialkit: the panel's own controls map too, under `<id>/versions`: `version` (menu), `save`, `duplicate`, `reset`, `previous`, `next`.
+- little-dialkit: the panel's own controls map too, on owner `<id>`, group `Versions` ([controls](../docs/browser.md#little-dialkit-panel-controls)).
+- Targets: `<id>:version.active` (menu); actions `version.save`, `version.saveAs`, `version.reset`, `version.previous`, `version.next`.
 - Edits when the mapper switches versions or resets: `dialkitAdapter(panel, { unsaved: 'discard' | 'save' | 'confirm' })`; default `discard`, no prompt.
 - The store keeps the map and presets in `localStorage` (key `midimap`; option `storage`).

@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import littlelib.midi.mapper.base.td as td
 import littlelib.midi.mapper.export.importer as importer
-import littlelib.td as td
+from littlelib.midi.mapper.base.params import requirePar, setIfChanged
 from littlelib.midi.mapper.comp.devpars import dropDev
 from littlelib.midi.mapper.comp.ports import Ports
 from littlelib.midi.mapper.export.bundle import (
@@ -22,7 +23,6 @@ from littlelib.midi.mapper.export.bundle import (
 )
 from littlelib.midi.mapper.export.defaults import unset
 from littlelib.midi.mapper.export.library import clear, expressions
-from littlelib.utils.params.params import requirePar, setIfChanged
 
 LIBRARY = Path(__file__).resolve().parents[3]
 # The temporary COMP beside the source that holds the copy; `Root` of the copy points at it, so nothing binds.
@@ -56,7 +56,11 @@ def stage(source: COMP) -> COMP:
     parent = source.parent().asType(td.COMP)
     if parent.op(STAGE) is not None:
         raise RuntimeError(f"{STAGE} exists beside {source.name}: destroy it first")
-    copy = parent.create(td.baseCOMP, STAGE).asType(td.COMP).create(td.baseCOMP, NAME).asType(td.COMP)
+    holder = parent.create(td.baseCOMP, STAGE).asType(td.COMP)
+    # The file expressions of the copy (`parent().fileFolder`, `me.fileFolder`) then name the files of the source while
+    # staged; nothing is loaded from or saved to this path.
+    requirePar(holder, "externaltox").val = f"{source.fileFolder}/{STAGE}.tox"
+    copy = holder.create(td.baseCOMP, NAME).asType(td.COMP)
     neutralize(copy, source)
     duplicate(copy, source)
     dats = [par.owner.asType(td.DAT) for par in expressions(copy) if par.name == "file"]

@@ -76,7 +76,6 @@
   <div class="legend" aria-label="Legend">
     <span><i class="key core"></i>Host: the shared Python rules</span>
     <span><i class="key"></i>Built</span>
-    <span><i class="key plan"></i>Planned</span>
     <span><i class="key zone"></i>Process or thread boundary</span>
   </div>
 
@@ -228,7 +227,7 @@
 
           <rect class="box" x="450" y="40" width="300" height="70" rx="6"/>
           <text class="p" x="600" y="63" text-anchor="middle">TARGETS · OWNERS</text>
-          <text class="t" x="600" y="86" text-anchor="middle">Adapters: DialKit, lil-gui, object</text>
+          <text class="t" x="600" y="86" text-anchor="middle">Adapters: DialKit, lil-gui, Tweakpane</text>
 
           <rect class="box" x="450" y="410" width="93" height="70" rx="6"/>
           <text class="p" x="496.5" y="431" text-anchor="middle">STORE</text>
@@ -241,7 +240,7 @@
           <text class="l" x="548" y="496" text-anchor="middle">mirror of the worker's store, persisted to localStorage; the app can swap the storage</text>
 
           <polyline class="flow" points="750,75 1125,75 1125,204" marker-end="url(#a2)"/>
-          <text class="l" x="940" y="67" text-anchor="middle">drag a row onto the panel</text>
+          <text class="l" x="940" y="67" text-anchor="middle">drag a row or folder onto the panel</text>
           <text class="l" x="940" y="93" text-anchor="middle">active folder to Follow</text>
 
           <line class="flow" x1="750" y1="245" x2="834" y2="245" marker-end="url(#a2)"/>
@@ -261,15 +260,15 @@
           <line class="flow" x1="600" y1="336" x2="600" y2="404" marker-start="url(#a2)" marker-end="url(#a2)"/>
           <text class="l" x="608" y="374">texts</text>
 
-          <text class="l" x="600" y="102" text-anchor="middle">Alt-drag a row, active folder, bind()</text>
+          <text class="l" x="600" y="102" text-anchor="middle">drag tab or Alt, active folder, bind()</text>
         </svg>
       </div>
       <figcaption>The Host box is unchanged: the same Python files, packed at build time. Only it runs in the worker;
         every arrow that crosses the worker boundary is a <code>postMessage</code>, because Web MIDI, storage and the
         panel live on the page thread. Built 2026-11-25: the worker, Web MIDI on the page, the in-page transport, the
-        adapters (plain object, little-dialkit, lil-gui) and the mirrored store; not yet checked with a real XL3.
+        adapters (plain object, little-dialkit, lil-gui; Tweakpane 2026-11-26) and the mirrored store; not yet checked with a real XL3.
         Presets stay the mapper's own; little-dialkit is a target the mapper drives. A parameter reaches a control by a
-        row Alt-dragged onto the mapper panel, by Follow on the active folder or by <code>mapper.bind</code>.</figcaption>
+        row or folder dragged onto the mapper panel (its drag tab, or Alt), by Follow on the active folder or by <code>mapper.bind</code>.</figcaption>
     </figure>
   </section>
 
@@ -332,7 +331,7 @@
       </div>
       <figcaption>Each host consumes both the core and the panel UI (the crossing arrows). Nothing is ported by hand:
         the browser runs the Python files, and the panel reads its message types from the spec. The checks run as
-        local commands and in a CI workflow on every push, which fails on a stale build; the workflow has not run on GitHub yet.</figcaption>
+        local commands and in a CI workflow on every push, which fails on a stale build; the workflow is green on GitHub since 2026-11-26.</figcaption>
     </figure>
   </section>
 
@@ -393,7 +392,7 @@
       <figcaption>The panel is one component with two shells. TouchDesigner keeps its single <code>panel.html</code>;
         a web app installs one package and mounts the panel in its own page. Pyodide is a dependency of the package,
         never committed. Adapters are subpath exports with their panel library as an optional peer. The package is
-        <code>@littlevoid/midimap</code>, packed by a CI job (not run on GitHub yet) and not published. A standalone tox
+        <code>@littlevoid/midimap</code>, packed by a CI job and not published. A standalone tox
         for TouchDesigner can embed the same <code>mapper.zip</code>.</figcaption>
     </figure>
   </section>
@@ -405,7 +404,7 @@
         <thead><tr><th>Port</th><th>Carries</th><th>TouchDesigner</th><th>Browser</th></tr></thead>
         <tbody>
           <tr><td><code>Device</code></td><td>MIDI bytes out, ports open and close, status text, host clock (readiness stays in <code>core</code>)</td><td>MIDI In and Out DATs, <code>Status</code>, frame delays</td><td>Web MIDI on the page, opened at the worker's request</td></tr>
-          <tr><td><code>Targets</code>, <code>Owners</code></td><td>Find, read, write a parameter</td><td>Operator parameters below <code>Root</code></td><td>Adapters on the page, mirrored in a Python registry; plain-object, little-dialkit and lil-gui adapters</td></tr>
+          <tr><td><code>Targets</code>, <code>Owners</code></td><td>Find, read, write a parameter</td><td>Operator parameters below <code>Root</code></td><td>Adapters on the page, mirrored in a Python registry; plain-object, little-dialkit, lil-gui and Tweakpane adapters</td></tr>
           <tr><td><code>Store</code></td><td>Map rows, page, layer, mode</td><td><code>table_map</code>, custom pars</td><td>In memory in the worker, mirrored to a persisted Zustand vanilla store</td></tr>
           <tr><td><code>Files</code></td><td>Preset and map texts</td><td>Preset folder on disk</td><td>In memory in the worker, mirrored to a persisted Zustand vanilla store</td></tr>
           <tr><td><code>History</code></td><td>Undo steps</td><td><code>ui.undo</code></td><td>In memory, in Python: steps are restore closures</td></tr>
@@ -419,12 +418,12 @@
     <h2>Steps</h2>
     <ol>
       <li><strong>Spec as data (done).</strong> Actions, styles and the curve name table move into <code>spec/</code>, read by Python and TypeScript.</li>
-      <li><strong>CI (done, not yet run on GitHub).</strong> The checks run on every push, plus <code>npm run fresh</code>, which fails on a stale trace, <code>core/spec.py</code>, <code>protocol.ts</code> or <code>panel.html</code>.</li>
+      <li><strong>CI (done, green on GitHub 2026-11-26).</strong> The checks run on every push, plus <code>npm run fresh</code>, which fails on a stale trace, <code>core/spec.py</code>, <code>protocol.ts</code> or <code>panel.html</code>.</li>
       <li><strong>Panel component (done, TouchDesigner check pending).</strong> <code>mountPanel(element, transport, options?)</code>: a web app mounts it in a shadow root with an in-page transport to the worker; <code>panel.html</code> is a shell that mounts it as the whole page (<code>page: true</code>) with the WebSocket transport. The package bundles it (step 7).</li>
-      <li><strong>Browser host (built 2026-11-25, real XL3 check pending).</strong> <code>createMapper(options)</code>: the Python host in a Pyodide worker, Web MIDI on the page, the panel on an in-page transport; <code>npm run test:bridge</code> replays 7 event traces through it.</li>
-      <li><strong>Adapters (built 2026-11-25).</strong> One per panel library: list parameters, read, write, watch, open a folder; rows Alt-dragged onto the panel, the active folder for Follow, assignment by <code>mapper.bind</code>. Plain object, little-dialkit, lil-gui.</li>
+      <li><strong>Browser host (built 2026-11-25, real XL3 check pending).</strong> <code>createMapper(options)</code>: the Python host in a Pyodide worker, Web MIDI on the page, the panel on an in-page transport; <code>npm run test:bridge</code> replays 11 of the 14 event traces through it.</li>
+      <li><strong>Adapters (built 2026-11-25).</strong> One per panel library: list parameters, read, write, watch, open a folder; rows and folders dragged onto the panel by their tab or with Alt, the active folder for Follow, assignment by <code>mapper.bind</code>. Plain object, little-dialkit, lil-gui; Tweakpane 2026-11-26.</li>
       <li><strong>Storage (built 2026-11-25).</strong> Map and presets as the same tsv texts in a Zustand vanilla store with <code>persist</code>; localStorage by default, the app can swap the storage. The Python host is its only writer.</li>
-      <li><strong>Package (built 2026-11-25, not published).</strong> <code>@littlevoid/midimap</code>: <code>createMapper</code>, <code>mountPanel</code>, adapters as subpath exports, the Vite plugin <code>midimap()</code> that serves and emits the worker, <code>mapper.zip</code> and Pyodide. A CI job packs it; the job has not run on GitHub.</li>
+      <li><strong>Package (built 2026-11-25, not published).</strong> <code>@littlevoid/midimap</code>: <code>createMapper</code>, <code>mountPanel</code>, adapters as subpath exports, the Vite plugin <code>midimap()</code> that serves and emits the worker, <code>mapper.zip</code> and Pyodide. A CI job packs it.</li>
     </ol>
   </section>
 
@@ -443,13 +442,14 @@
           <tr><td>Assigning a parameter</td><td>Drag a row, Follow the active folder, call on the adapter</td><td>2026-11-25</td></tr>
           <tr><td>Package name</td><td><code>midimap</code>, published as <code>@littlevoid/midimap</code></td><td>2026-11-25</td></tr>
           <tr><td>Home</td><td>Local for now; an own repo later, outside td-littlelib</td><td>2026-11-25</td></tr>
+          <tr><td>Own repo</td><td><code>littlevoid-io/midimap</code>, no littlelib dependency</td><td>2026-11-26</td></tr>
           <tr><td>Two hosts on one device</td><td>Warn in the status bar; the last sender still wins</td><td>2026-11-25</td></tr>
-          <tr><td>Device time</td><td>Host clock in seconds; a report carries its receive time; 0.5 s settle before a reconnect. Chosen by the agent session, owner review pending</td><td>2026-11-25</td></tr>
+          <tr><td>Device time</td><td>Host clock in seconds; a report carries its receive time; 0.5 s settle before a reconnect. Chosen by the agent session, confirmed by the owner 2026-11-26</td><td>2026-11-25</td></tr>
         </tbody>
       </table>
     </div>
     <p>Spiked on 2026-11-25: a tox can carry the Python package as a zip in its virtual file system, imported through
       a small importer; the XL3 answers a MIDI identity request, which a host can use to notice a second host.</p>
-    <p>Open: whether the identity reply reaches a second client on the same port, and the layout of the own repo.</p>
+    <p>Open: whether the identity reply reaches a second client on the same port.</p>
   </section>
 </main>

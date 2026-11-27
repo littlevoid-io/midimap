@@ -6,12 +6,12 @@ import secrets
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, get_args
 
+from littlelib.midi.mapper.base.params import sortPage
 from littlelib.midi.mapper.comp.help import HELP
 from littlelib.midi.mapper.core.protocol import Mode
-from littlelib.utils.params.params import sortPage
 
 if TYPE_CHECKING:
-    from littlelib.utils.params.params import ParamManager
+    from littlelib.midi.mapper.base.params import ParamManager
 
 PANEL_PAGE = "Panel"
 # The pars of the section `Panel` of page `Mapper`.

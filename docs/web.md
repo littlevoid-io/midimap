@@ -39,7 +39,7 @@ Stack and build of the panel page in `web/`. Commands: [README](../README.md#key
 - `TooltipProvider` in `App.vue`: `DELAY_MS`, `SKIP_MS`, `disable-hoverable-content` (the panel pointer can jump).
 - Tooltip content takes no pointer events: `zoneAt` and drops see through it.
 - VueUse measures the grid and the tab.
-- Curves: `src/easing.ts` ports `utils/easing`, checked against `spec/vectors/curves.json`; names from `spec/curves.json`.
+- Curves: `src/easing.ts` ports `core/easing`, checked against `spec/vectors/curves.json`; names from `spec/curves.json`.
 - Mode: `src/state/mode.ts` reads `state.mode` and sends `switch`.
 - Gestures: one component per kind in `src/components/perform`, travel, fine, wheel and double-click constants on top.
 - Fader and encoder share `Gesture` (`perform/gesture.ts`): drag, wheel, double click, host `pointer` moves.

@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
+from littlelib.midi.mapper.base.params import requirePar, setIfChanged, sortPage
 from littlelib.midi.mapper.comp.pars import CONTROLS_PAGE, sortMapperPages
 from littlelib.midi.mapper.core.params import ACTION
-from littlelib.utils.params.params import requirePar, setIfChanged, sortPage
 
 if TYPE_CHECKING:
+    from littlelib.midi.mapper.base.params import ParamManager
     from littlelib.midi.mapper.core.params import Binding
     from littlelib.midi.mapper.core.profile import Control
-    from littlelib.utils.params.params import ParamManager
 
 KINDS = {"encoder": "Encoders", "fader": "Faders", "button": "Buttons"}
 # The pars of the page in order: name, header label (None: the par of a control), separator above.

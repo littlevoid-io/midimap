@@ -15,6 +15,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `holds` | `Holds`: held holds (`press`), the active one, a pick's pause, the layer shown (`shown`) |
 | `events` | `Input`, `Write`, `Action`, `Result`, `State` |
 | `params`, `values` | `Param`, `Binding`; value math |
+| `easing` | `EASINGS`: the mapping curves by name (`<Family>.<In, Out, InOut, OutIn>`, `Linear.None`) |
 | `pages` | `bindings`, `binds` (actions on buttons only), `missing`, `layered`, `composed` (a layer over the base), `shown`, `pageNote`, `shownAfterRemoval` |
 | `paging` | `Pages`: `turn`, `move`, `remove`, `act` (`page.next`, `previous`, `first`, `last`) as plans |
 | `display` | `titleLines`: resting text of the device display; `LIVE` |
@@ -121,7 +122,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 | Module | Content |
 |---|---|
-| `panel.py` | `PanelExt`: sockets through `Link` (`utils/weblink`); messages to and from the host (`core/messages`) |
+| `panel.py` | `PanelExt`: sockets through `Link` (`WebLink`, `weblink/`); messages to and from the host (`core/messages`) |
 | `access.py` | No TouchDesigner: the HTTP answer, the key check |
 | `mouse.py` | `Mouse`: mouse, wheel and right click (`menu`) of the panel COMP for the page; `pointer` while held |
 | `drops.py` | `dropped`: TouchDesigner drag items as core `Dropped` |
@@ -135,6 +136,22 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `place.py` | `Place`: `window_panel` opened at `Panelx`, `Panely`, `Panelwidth`, `Panelheight`; its place stored back |
 | `panel.html`, `error.html` | The built page; the error page |
 
+## base/ (TouchDesigner host helpers)
+
+The mapper imports nothing from the rest of littlelib; import root `littlelib.midi.mapper`.
+
+| Module | Content |
+|---|---|
+| `extension` | `Extension`: base of `Binder` and `PanelExt` (`ownerComp`, logger `midimap.<class>`, `ParamManager`); `getExtension`, `requireExtension` |
+| `params` | `setIfChanged`, `requirePar`, `sortPage`, `orderPages`, `sortPages`; `ParamManager` (custom pars created once, updated on a difference) |
+| `td`, `td.pyi` | TD globals for modules loaded with `import`, resolved from `__main__` |
+| `threads` | `getThreadManager`: the ThreadManager of `TDResources`, typed |
+
+## weblink/ (web link, host side)
+
+- `WebLink` (`link.py`), `Codes`, `PanelCursor`, `painted`: [README](../weblink/README.md).
+- Page side: `web/src/weblink/`; tests `web/tests/weblink/`.
+
 ## export/ (standalone tox)
 
 | Module | Content |
@@ -142,7 +159,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `bundle` | No TouchDesigner: `rename`, `embedded` (DAT texts), `closure` (modules imported), `archive` (the zip); `PRIVATE` |
 | `importer` | Standard library only: `ZipFinder`, `install`, `uninstall`; copied into the tox as a Text DAT |
 | `build` | `export`: the inert copy (`stage`, page `Dev` dropped), `save`, `discard` ([export.md](export.md)) |
-| `defaults`, `library` | Pars put back to their defaults in the saved file; pars that name littlelib on disk |
+| `defaults`, `library` | Pars put back to their defaults in the saved file; file expressions (`fileFolder`) found and cleared |
 
 ## web/ and browser/
 
@@ -154,14 +171,14 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 - `profiles/`: device profiles. `spec/protocol.json`: messages.
 - `spec/actions.json`, `styles.json`, `curves.json`, `palette.json`: tables; `spec/generate.py` writes them into `core/spec.py`.
-- Curve names of `curves.json` come from `utils/easing` (written by `generate.py`); the little-dialkit names are hand-kept.
+- Curve names of `curves.json` come from `core/easing` (written by `generate.py`); the little-dialkit names are hand-kept.
 - `spec/vectors/<kind>.json`: cases shared with the web port.
 - `spec/traces/<scenario>.json`: event traces recorded by `spec/record.py` from `spec/scenarios.py` (`spec/trace.py`, `spec/observer.py`).
-- 13 scenarios; input kinds `midi`, `panel`, `drop`, `history`, `follow`, `field`, `act`, `relight`, `wait`, `load`, `reconnect`.
+- 14 scenarios; input kinds `midi`, `panel`, `drop`, `history`, `follow`, `field`, `act`, `relight`, `wait`, `load`, `reconnect`.
 - `web/scripts/fresh.ts` (`npm run fresh`): fails on a stale generated file.
 - Vector keys: values, curves, texts, session, XL3 bytes, titles, auto-map, shifts, paste, edits, snapshot, bindings, preview, messages.
 - Preset keys: `presetValues`, `presetDiffers`, `presetNames`, `presetSteps`, `presetRenames`.
-- `session`: a case has `bindings`, `values` and `steps`; a binding lists only cells unlike `binding()` of `tests/mapper_helpers.py`.
+- `session`: a case has `bindings`, `values` and `steps`; a binding lists only cells unlike `binding()` of `tests/helpers.py`.
 - A step: `input` (control, value, relative) or `drive` (control, position), optional `set` (values first), `results`, optional `pickup`.
 - A result: `[target, value]` a write, `[name]` an action; writes update `values`.
-- Python tests: `modules/littlelib/tests/test_mapper_*.py`.
+- Python tests: `tests/` (`test_<topic>.py`).

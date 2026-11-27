@@ -116,7 +116,7 @@ export function assign(control: string, target: string, shift = false): void {
   send({ type: 'update', target: { kind: 'control', name: control }, properties: { action: target, shift } })
 }
 
-// Sets the mapping curve of the rows of `target` (a name of `utils/easing`).
+// Sets the mapping curve of the rows of `target` (a name of `core/easing`).
 export function recurve(target: Target, curve: string): void {
   send({ type: 'update', target, properties: { curve } })
 }

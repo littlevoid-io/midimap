@@ -33,7 +33,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 - Declarations: `rolldown-plugin-dts` with `vue-tsc` (`tsc.vue`).
 - `mapper.zip`: `archive()` of `build/sources.ts`; sorted entries, one fixed time.
 - `mapper.zip` bytes follow the line endings of the checkout (CRLF on Windows).
-- CI: job `package` of `mapper.yml` packs and uploads the tarball as artifact `midimap-package`.
+- CI: job `package` of `mapper.yml` packs and uploads the tarball as artifact `midimap-package`; green 2026-11-26.
 
 ## Bundled and external
 
@@ -84,4 +84,4 @@ Record of 2026-11-25: a plain Vite 8 app outside the repo (no Vue, no Tailwind),
 
 - Sizes: tarball 331 KB; installed package 691 KB, `pyodide` 13.9 MB; app `dist` 14.1 MB (JS 465 KB).
 - `tsc` 7 type checks the app against the declarations (`skipLibCheck` off).
-- Not verified: React or Vue apps, Vite 7, a non-root `base`, Firefox, a real XL3, the CI job on GitHub.
+- Not verified: React or Vue apps, Vite 7, a non-root `base`, Firefox, a real XL3.

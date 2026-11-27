@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from littlelib.midi.mapper.base.extension import requireExtension
 from littlelib.midi.mapper.panel.panel import PanelExt
-from littlelib.utils.extensions.extensions import requireExtension
 
 
 def onHTTPRequest(dat: webserverDAT, request: dict[str, Any], response: dict[str, Any]) -> dict[str, Any]:

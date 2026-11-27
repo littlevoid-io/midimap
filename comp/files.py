@@ -6,11 +6,11 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
+from littlelib.midi.mapper.base.params import setIfChanged
 from littlelib.midi.mapper.core.names import SUFFIXES
 from littlelib.midi.mapper.core.paths import collapsed
 from littlelib.midi.mapper.core.storage import Texts
-from littlelib.utils.params.params import setIfChanged
 
 
 def collapse(par: Par) -> None:

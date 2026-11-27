@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-import littlelib.td as td
+import littlelib.midi.mapper.base.td as td
 import TDFunctions as tdf
+from littlelib.midi.mapper.base.extension import Extension, requireExtension
 from littlelib.midi.mapper.core.messages import receive
 from littlelib.midi.mapper.mapper import MapperExt
 from littlelib.midi.mapper.panel.access import answer, keyed, respond, socketKey
@@ -13,9 +14,7 @@ from littlelib.midi.mapper.panel.port import free
 from littlelib.midi.mapper.panel.rebuild import Rebuild
 from littlelib.midi.mapper.panel.share import Share
 from littlelib.midi.mapper.panel.view import View
-from littlelib.utils.extensions.extensions import requireExtension
-from littlelib.utils.extensions.little_ext import LittleExt
-from littlelib.utils.weblink.link import WebLink
+from littlelib.midi.mapper.weblink.link import WebLink
 
 if TYPE_CHECKING:
     from littlelib.midi.mapper.core import drags
@@ -27,9 +26,9 @@ HELP = {
 }
 
 
-class PanelExt(LittleExt):
+class PanelExt(Extension):
     """The panel of the mapper: a page in `webrender`, served by `webserver`. The messages are those of
-    `core/protocol.py`, over the web link (`Link`, `utils/weblink`): the page of `webrender` claims the role `panel`,
+    `core/protocol.py`, over the web link (`Link`, `weblink/`): the page of `webrender` claims the role `panel`,
     sets the cursor of this COMP and alone gets `pointer` and `keys`. A page the link welcomes makes the host tell
     every page the bindings and the state (`Tells.publish`); `_receive` applies their messages. `Drags`: the items
     dragged over the panel and dropped on it, held by the host. `Mouse` hands the page of `webrender` the mouse and

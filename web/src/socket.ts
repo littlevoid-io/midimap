@@ -1,7 +1,7 @@
-// The transport to TouchDesigner: the web link (`utils/weblink`) to the address of the page, whose query carries the
+// The transport to TouchDesigner: the web link (`src/weblink`) to the address of the page, whose query carries the
 // key of the session. The link reconnects with backoff, and in the panel's Web Render TOP it reports the cursor and
 // the size of the page.
-import { PageLink } from '../../../../utils/weblink/weblink'
+import { PageLink } from './weblink/weblink'
 import type { ToHost, ToPage } from './protocol'
 import type { Transport, TransportEvents } from './transport'
 
