@@ -6,21 +6,13 @@ from __future__ import annotations
 from midimap.core.connection import NO_ANSWER, SETTLE
 from midimap.core.detection import TRY
 from midimap.core.host import Host
-from midimap.core.memory import (
-    MemoryDevice,
-    MemoryFiles,
-    MemoryHistory,
-    MemoryStore,
-)
-from midimap.core.memorysurface import MemorySurface
-from midimap.core.ports import Ports
-from midimap.core.registry import Registry
+from midimap.core.memory import MemoryDevice, MemoryStore
 from midimap.drivers.catalog import DRIVERS
 from midimap.drivers.generic import Generic
 from midimap.drivers.identity import REQUEST
 from midimap.drivers.settings import Settings
 
-from .helpers import lcxl3
+from .rig import Rig
 from .test_candidates import DAW, INPUTS, OUTPUTS, PLAIN, WINDOWS
 
 DAW_ON = (0x9F, 12, 127)
@@ -34,13 +26,7 @@ def started(device: MemoryDevice, inputs: list[str] = INPUTS, outputs: list[str]
             active: bool = True) -> Host:
     """A host on `device`, which sees `inputs` and `outputs`, loaded with the XL3 profile and started (`active`)."""
     device.inputs, device.outputs = inputs, outputs
-    registry = Registry()
-    host = Host(Ports(MemoryStore(Active=active), registry, registry, MemoryFiles(), MemoryHistory(), device,
-                      MemorySurface()))
-    controls = lcxl3()
-    host.load(controls, controls)
-    host.connect(restart=False)
-    return host
+    return Rig(MemoryStore(Active=active), device).start()
 
 
 def wait(device: MemoryDevice, tries: int) -> None:

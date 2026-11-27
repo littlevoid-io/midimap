@@ -10,6 +10,7 @@ import __main__
 from midimap.comp.controls import (
     Listed,
     bindControls,
+    bindExpression,
     controlLayout,
     laidOut,
 )
@@ -63,3 +64,13 @@ def test_an_unbound_control_par_keeps_no_bind_expression(monkeypatch: pytest.Mon
     assert (par.mode, "op(7).par.Seed" in par.bindExpr) == (ParMode.BIND, True)
     bindControls(comp, controls, [], {})
     assert (par.mode, par.bindExpr, par.val, par.label) == (ParMode.CONSTANT, "", 0.0, "k1")
+
+
+def test_a_bind_expression_finds_its_owner_by_id_at_its_path() -> None:
+    geo = SimpleNamespace(path="/project/geo1", par=SimpleNamespace(Tx=object()))
+    expression = bindExpression(7, "/project/geo1", "Tx")
+    lookup = {7: geo}.get
+    assert eval(expression, {"op": lookup}) is geo.par.Tx
+    geo.path = "/project/geo2"
+    assert eval(expression, {"op": lookup}) is None
+    assert eval(expression, {"op": {}.get}) is None

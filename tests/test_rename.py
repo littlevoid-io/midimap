@@ -1,13 +1,10 @@
 """A rename of a target owner, as `opexec_targets` reports it: `onNameChange`, then `onPathChange`, each binding again
-before `datexec_tables` loads the rewritten `table_map`; the bind expression in between; the default rows of a new
-map. `Mapping` runs on the ports in memory."""
+before `datexec_tables` loads the rewritten `table_map`; the default rows of a new map. `Mapping` runs on the ports
+in memory."""
 from __future__ import annotations
-
-from types import SimpleNamespace
 
 import pytest  # type: ignore[import-not-found]
 
-from midimap.comp.controls import bindExpression
 from midimap.core.actions import SHIFTED
 from midimap.core.holds import Holds
 from midimap.core.layers import within
@@ -84,16 +81,6 @@ def test_a_renamed_owner_is_moved_until_bound_again(world: tuple[Mapping, Owner,
     mapping.retarget()
     mapping.resolve()
     assert not mapping.moved()
-
-
-def test_a_bind_expression_finds_its_owner_by_id_at_its_path() -> None:
-    geo = SimpleNamespace(path="/project/geo1", par=SimpleNamespace(Tx=object()))
-    expression = bindExpression(7, "/project/geo1", "Tx")
-    lookup = {7: geo}.get
-    assert eval(expression, {"op": lookup}) is geo.par.Tx
-    geo.path = "/project/geo2"
-    assert eval(expression, {"op": lookup}) is None
-    assert eval(expression, {"op": {}.get}) is None
 
 
 def test_a_new_map_gets_the_default_rows_of_the_profile(world: tuple[Mapping, Owner, Store]) -> None:

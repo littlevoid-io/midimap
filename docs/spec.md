@@ -40,11 +40,17 @@ flowchart TD
 | Suite | Runs | Covers |
 |---|---|---|
 | `tests/` (`test_<topic>.py`) | `uv run pytest`, CPython | `core`, `drivers`, `browser`, host parts through stand-ins, vectors, traces |
-| `tests/` in Pyodide | `npm run test:python` | The same suite under Node |
+| `tests/` in Pyodide | `npm run test:python` | The suite under Node, without the TouchDesigner-only files |
 | Bridge | `npm run test:bridge` | 11 of the 14 traces through the browser host; not `device`, `fields`, `program` |
-| `web/tests/` | `npm test` (vitest) | Page logic, adapters, browser host, weblink |
+| `web/tests/` | `npm test` (vitest) | Page logic, adapters, browser host, weblink, files of `midimap.zip` and the Vite plugin |
+| Package | `npm run test:package [folder]` | Tarball installed outside the repo: exports, types, app build, Pyodide start |
 | Freshness | `npm run fresh` | Fails when a generated file differs from a fresh build |
 
+- Host rig: `tests/rig.py`, the core host on the ports in memory; `Desk`, `World` build on it.
+- Session rules: vectors (`session`) first; a `test_*.py` only for what no vector covers.
+- TouchDesigner-only files (`comp`, `panel`, `base`, `weblink`, `export`): listed in `web/scripts/pytest.ts`.
+- A name there that is no file of `tests/` stops `test:python`.
+- `test:package` folder: default `<temp>/midimap-consumer`, emptied first; refused inside the repo.
 - `fresh` rebuilds `core/spec.py`, `spec/curves.json`, `spec/traces`, `src/protocol.ts`, `panel/panel.html`.
 - A bridge `reconnect` step unplugs and plugs the fake XL3.
 - After the start, the page messages of each bridge step must equal the trace exactly.
@@ -67,5 +73,7 @@ Workflow `.github/workflows/midimap.yml`, on every push and pull request:
 ## Not covered
 
 - Web MIDI timing and permissions.
+- Port names on macOS and Linux: no recordings of the device yet.
+- Vue components and gestures: checked in the browser, not in vitest.
 - Adapter behaviour (step rounding, change events): vitest only, no vectors.
 - TouchDesigner-only behaviour: `bindExpr`, the undo stack, renames, the 4 Hz poll.

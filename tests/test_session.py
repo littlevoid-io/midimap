@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest  # type: ignore[import-not-found]
 
-from midimap.core.events import Action, Result, State, Write
+from midimap.core.events import Result, State, Write
 from midimap.core.lights import Light
 from midimap.core.params import (
     ACTION,
@@ -16,64 +16,6 @@ from midimap.core.params import (
 from midimap.core.spec import LINEAR
 
 from .helpers import Host, binding, lcxl3, vectors
-
-
-def test_absolute_encoder_writes_the_curved_range() -> None:
-    host = Host([binding(low=0.1, high=0.6, curve="Quadratic.In")], X=0.1)
-    assert host.send("k1", 0.5) == [("a:X", pytest.approx(0.225))]
-    assert host.send("k9", 0.5) == []
-
-
-def test_relative_encoder_steps_from_the_parameter() -> None:
-    host = Host([binding(low=0.0, high=127.0)], X=64.0)
-    assert host.send("k1", 3.0, relative=True) == [("a:X", pytest.approx(67.0))]
-    host.values["a:X"] = 10.0
-    assert host.send("k1", -1.0, relative=True) == [("a:X", pytest.approx(9.0))]
-    assert host.send("k1", -50.0, relative=True) == [("a:X", pytest.approx(0.0))]
-
-
-def test_one_control_drives_every_bound_target() -> None:
-    host = Host([binding(), binding(target="a:Y", low=10.0, high=20.0)], X=0.0, Y=10.0)
-    assert host.send("k1", 1.0) == [Write("a:X", 1.0), Write("a:Y", 20.0)]
-
-
-def test_buttons_toggle_pulse_and_run_actions() -> None:
-    host = Host([binding("b1", "a:On", "toggle", stepped=True), binding("b2", "a:Fire", "pulse", stepped=True),
-                 binding("pagedown", "page.next", ACTION)], On=0.0, Fire=0.0)
-    assert host.send("b1", 1.0) == [Write("a:On", 1.0)]
-    assert host.send("b1", 0.0) == []
-    assert host.send("b1", 1.0) == [Write("a:On", 0.0)]
-    assert [host.send("b2", 1.0), host.send("b2", 0.0)] == [[Write("a:Fire", 1.0)], [Write("a:Fire", 0.0)]]
-    assert [host.send("pagedown", 1.0), host.send("pagedown", 0.0)] == [[Action("page.next")], []]
-
-
-def test_button_steps_a_menu_once_per_press_and_wraps() -> None:
-    host = Host([binding("b1", "a:Shape", low=0.0, high=2.0, stepped=True, options=("Sine", "Saw", "Square"),
-                         style="menu")], Shape=0.0)
-    assert host.send("b1", 1.0) == [Write("a:Shape", 1.0)]
-    assert host.send("b1", 0.0) == []
-    assert host.values["a:Shape"] == 1.0
-    assert [host.send("b1", 1.0), host.send("b1", 0.0)] == [[Write("a:Shape", 2.0)], []]
-    assert host.send("b1", 1.0) == [Write("a:Shape", 0.0)]
-
-
-def test_button_steps_an_int_in_its_range_either_way_round() -> None:
-    host = Host([binding("b1", "a:N", low=3.0, high=1.0, stepped=True, style="int")], N=2.0)
-    assert [host.send("b1", 1.0), host.send("b1", 0.0), host.send("b1", 1.0)] == [[Write("a:N", 3.0)], [],
-                                                                                  [Write("a:N", 1.0)]]
-    host.values["a:N"] = 7.0
-    assert host.send("b1", 1.0) == [Write("a:N", 1.0)]
-
-
-def test_fader_waits_until_it_reaches_or_crosses_the_value() -> None:
-    host = Host([binding("s1")], X=0.5)
-    assert host.send("s1", 0.1) == []
-    assert host.send("s1", 0.3) == []
-    assert host.send("s1", 0.49) == [Write("a:X", 0.49)]
-    assert host.send("s1", 0.9) == [Write("a:X", 0.9)]
-    host.values["a:X"] = 0.2
-    assert host.send("s1", 0.8) == []
-    assert host.send("s1", 0.1) == [Write("a:X", 0.1)]
 
 
 def test_fader_needs_pickup_again_on_another_page() -> None:

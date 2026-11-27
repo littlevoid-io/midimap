@@ -1,5 +1,5 @@
-"""What each mapper driver supports (`SUPPORT`): the driver settings of the `midimap` COMP enable from it, and the
-default driver gives the default profile; a driver with `naming` finds its ports."""
+"""The driver settings of the `midimap` COMP from what each driver supports (`SUPPORT`): they enable from it, the LED
+pars come from its floors, and the default driver gives the default profile. The catalog itself: `test_catalog.py`."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -8,15 +8,6 @@ from typing import cast
 from midimap.comp.driver import Driver
 from midimap.comp.help import HELP
 from midimap.comp.pagepars import DEVICE_PARS, LED_PARS, PROFILE
-from midimap.drivers.catalog import (
-    DEFAULT,
-    FLOORS,
-    RELATIVE,
-    SUPPORTS,
-    lit,
-)
-from midimap.drivers.generic import Generic
-from midimap.drivers.support import Support
 
 from .stand_ins import Value
 from .test_pars import builtPages
@@ -28,21 +19,15 @@ def test_driver_settings_enable_from_what_each_driver_supports() -> None:
     params = builtPages()
     enabled = {params.ownerComp.par[name].enableExpr for name in ("Relativeencoders", *LED_PARS.values())}
     assert enabled == {SUPPORTED}
-    assert (RELATIVE, lit("encoder"), lit("button"), lit("fader")) == (("lcxl3",), ("lcxl3",), ("lcxl3",), ())
     assert params.made["Driver"][1]["menuLabels"] == ["Launch Control XL 3", "Generic (no LEDs)"]
     assert params.made["Driver"][1]["menuNames"] == ["lcxl3", "generic"]
 
 
 def test_led_pars_come_from_the_floors_of_the_drivers() -> None:
     assert LED_PARS == {"encoder": "Ledminencoder", "button": "Ledminbutton"}
-    assert FLOORS == {"encoder": 0.15, "button": 0.15}
-    assert Generic.SUPPORT == Support("Generic (no LEDs)")
 
 
-def test_the_default_driver_gives_the_default_profile_and_only_it_finds_its_ports() -> None:
-    assert next(iter(SUPPORTS)) == "lcxl3"
-    assert DEFAULT.naming is not None and DEFAULT.naming.token == "LCXL3"
-    assert SUPPORTS["generic"].naming is None
+def test_the_default_driver_gives_the_default_profile() -> None:
     assert PROFILE == "me.fileFolder + '/profiles/lcxl3.tsv'"
 
 

@@ -1,53 +1,27 @@
-"""A map on the ports in memory (`core/memory.py`, `core/registry.py`): `Desk` runs the core host (`core/host.py`) as
-`MidimapExt` does, over the controls of the XL3: the device is started and answers one frame later. Presets over fixed owners: `preset_world.py`."""
+"""A map on the ports in memory (`rig.py`): `Desk` runs the core host over the controls of the XL3: the device is started
+and answers one frame later. Presets over fixed owners: `preset_world.py`."""
 from __future__ import annotations
 
-from midimap.core.holds import Holds
-from midimap.core.host import Host
-from midimap.core.memory import (
-    MemoryDevice,
-    MemoryFiles,
-    MemoryHistory,
-    MemoryStore,
-)
-from midimap.core.memorysurface import MemorySurface
-from midimap.core.ports import Ports
-from midimap.core.registry import Parameter, Registry
+from midimap.core.memory import MemoryStore
+from midimap.core.registry import Parameter
 from midimap.core.rows import Row, toCells
-from midimap.drivers.catalog import DRIVERS
 
-from .helpers import lcxl3
+from .rig import Rig
 
 # The answer of the XL3 to its start: DAW mode on.
 DAW_ON = (0x9F, 12, 127)
 
 
-class Desk:
+class Desk(Rig):
     """A map of `rows` over the operators of `owners` (owner path: par values in dialog order)."""
 
     def __init__(self, rows: list[Row], **owners: dict[str, float]):
-        self.registry = Registry()
+        super().__init__(MemoryStore(toCells(rows), Active=True))
         for path, values in owners.items():
             self.registry.add(path, values)
-        self.store = MemoryStore(toCells(rows), Active=True)
-        self.files, self.history = MemoryFiles(), MemoryHistory()
-        self.device, self.surface = MemoryDevice(DRIVERS["lcxl3"]), MemorySurface()
-        self.host = Host(Ports(self.store, self.registry, self.registry, self.files, self.history, self.device,
-                               self.surface))
-        self.map, self.undo = self.host.map, self.host.undo
-        controls = lcxl3()
-        self.host.load(controls, controls)
-        self.host.connect(restart=False)
+        self.start()
         self.device.advance(1 / 60)
         self.host.receive(DAW_ON, self.device.now())
-
-    @property
-    def holds(self) -> Holds:
-        """The layer holds of the device session."""
-        return self.host.session.holds
-
-    def bind(self) -> None:
-        self.host.bind()
 
     def grow(self, path: str, name: str, value: float = 0.0) -> Parameter:
         """Gives the operator `path` the new par `name`, last in dialog order."""
