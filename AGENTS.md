@@ -52,7 +52,7 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 
 | Path | Content |
 |---|---|
-| `src/midimap/core`, `drivers` | Rules, value math, host logic, the generic driver ([code.md](docs/code.md)) |
+| `src/midimap/core`, `drivers` | Rules, value math, host logic, the table driver `Driver` ([code.md](docs/code.md)) |
 | `src/midimap/midimap.tox` | The COMP; its DATs load the files of `td/` |
 | `src/midimap/td/comp`, `td/midimap.py`, `td/*exec_*.py`, `td/*_callbacks.py` | TouchDesigner host of the COMP ([code-hosts.md](docs/code-hosts.md)) |
 | `src/midimap/td/panel`, `td/weblink` | Panel COMP, panel server, web link |

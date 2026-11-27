@@ -1,6 +1,6 @@
 """Summarises a probe log: every message a device sent, every message sent to it and every answer of the person at the
 controls, by request label. Per label, each source in the order it first arrived, with its values and a guess of its
-kind and encoding. Method: `docs/new-device-probe.md`.
+kind and encoding. Method: `docs/new-device.md`.
 
 Log: tab-separated, header `port gesture seconds bytes`, one row per message, append-only for a whole probe run.
 `port`: `<n>` received on input n, `out<n>` sent on output n, `human` an answer (its text in `bytes`). Bytes in hex.

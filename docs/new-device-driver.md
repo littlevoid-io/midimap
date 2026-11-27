@@ -5,7 +5,7 @@ A `driver.py` for a device its tables cannot express. For coding agents. Tables:
 ## When
 
 - Table first ([driver table](formats.md#driver-table), profile `encoding`); a driver only for what it cannot hold: RGB LEDs, SysEx feedback, display text, readiness by device mode, a message on another number than its source.
-- Brief rule "Python driver only if the lead agreed": with that agreement, follow this page.
+- Ask the user first ([new-device.md](new-device.md#step-6-driver)); with that agreement, follow this page.
 
 ## Shape
 

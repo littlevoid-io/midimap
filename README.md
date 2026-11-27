@@ -75,7 +75,7 @@ Python and `npm ci` in the repo root (npm workspaces `web`, `examples/web-vite`)
 - Basics: [architecture](docs/architecture.md), [terms](docs/terms.md), [known behaviour](docs/behaviour.md), [data flow](docs/data-flow.html).
 - TouchDesigner: [component pars](docs/component.md), [saving and reload](docs/saving.md), [saving the toxes](docs/saving-toxes.md), [tox export](docs/export.md), [panel server and window](docs/panel-host.md).
 - Device: [start, detection, feedback](docs/device.md), [table formats](docs/formats.md), [value math](docs/values.md), [XL3 notes](src/midimap/devices/lcxl3/notes.md).
-- New device: [method](docs/new-device.md), [probe](docs/new-device-probe.md), [dialogue](docs/new-device-dialogue.md), [profile and driver](docs/new-device-profile.md), [notes and report](docs/new-device-notes.md), [agent brief](docs/new-device-brief.md).
+- New device: [agent instruction](docs/new-device.md), [Python driver](docs/new-device-driver.md).
 - Mapping: [drops, groups, Follow, copy](docs/mapping.md), [pages and pins](docs/pages.md), [layers](docs/layers.md), [actions](docs/actions.md).
 - Presets: [model, recall, marks](docs/presets.md), [names](docs/preset-names.md), [target renames](docs/renames.md).
 - Panel: [display, selection, lights](docs/panel.md), [edit tools](docs/panel-edit.md), [perform gestures](docs/perform.md), [protocol](docs/protocol.md), [web link](src/midimap/td/weblink/README.md).
