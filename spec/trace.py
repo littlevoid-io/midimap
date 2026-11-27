@@ -25,10 +25,10 @@ from midimap.core.profile import bindable, parseProfile
 from midimap.core.registry import Registry
 from midimap.core.rows import Row, toCells
 from midimap.drivers.catalog import DRIVERS
-from midimap.spec.observer import Json, Observer
-from midimap.spec.scenarios import FRAME
+from spec.observer import Json, Observer
+from spec.scenarios import FRAME
 
-PROFILES = Path(__file__).parents[1] / "profiles"
+PROFILES = Path(__file__).parents[1] / "src" / "midimap" / "profiles"
 # No port set: the host finds them by name (`core/detection.py`).
 AUTOMATIC = ("", "")
 # The reported fields (`core/fields.py`) that are properties of the store; the others are its flags.

@@ -1,4 +1,4 @@
-// Runs the mapper pytest suite inside Pyodide under Node, on the repo files (mounted, not copied). pytest comes from
+// Runs the midimap pytest suite inside Pyodide under Node, on the repo files (mounted, not copied). pytest comes from
 // Pyodide's package set, downloaded at test time; it is not part of the page bundle. Arguments go to pytest.
 import { loadPyodide } from 'pyodide'
 import { REPO } from '../build/paths.ts'
@@ -10,7 +10,7 @@ import os, sys
 import pytest
 sys.dont_write_bytecode = True
 os.chdir(${JSON.stringify(MOUNT)})
-code = int(pytest.main(["-q", "-p", "no:cacheprovider", "-rfEs", *ARGUMENTS, "modules/midimap/tests"]))
+code = int(pytest.main(["-q", "-p", "no:cacheprovider", "-rfEs", *ARGUMENTS, "tests"]))
 `
 
 const started = performance.now()

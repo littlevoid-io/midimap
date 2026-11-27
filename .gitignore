@@ -1,2 +1,7 @@
-# midimap.tox, written by the export script (export/build.py)
-/dist/
+# midimap.tox, written by the export script (src/midimap/export/build.py); the wheel and sdist of `uv build`
+dist/
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

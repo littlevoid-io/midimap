@@ -25,7 +25,7 @@ from midimap.export.importer import (
     uninstall,
 )
 
-ROOT = Path(__file__).parents[1]
+ROOT = Path(__file__).parents[1] / "src" / "midimap"
 # DATs of midimap: the extensions and two callbacks.
 DATS = ("midimap.py", "chopexec_poll.py", "panel/panel.py", "panel/webserver_callbacks.py")
 

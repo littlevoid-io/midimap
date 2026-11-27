@@ -13,9 +13,9 @@ from midimap.core.preview import changes
 from midimap.core.rows import Row
 from midimap.core.snapshot import bindingCells, bound
 
-from .helpers import MIDIMAP, binding, vectors
+from .helpers import REPO, binding, vectors
 
-SCHEMA: dict[str, Any] = json.loads((MIDIMAP / "spec" / "protocol.json").read_text(encoding="utf-8"))["$defs"]
+SCHEMA: dict[str, Any] = json.loads((REPO / "spec" / "protocol.json").read_text(encoding="utf-8"))["$defs"]
 PLAIN = {str: "string", int: "integer", float: "number", bool: "boolean"}
 UNIONS = {"ToPage": protocol.ToPage, "ToHost": protocol.ToHost, "Edit": protocol.Edit}
 

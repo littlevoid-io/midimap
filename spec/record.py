@@ -1,6 +1,6 @@
 """Records the event traces: plays each scenario of `scenarios.py` on the Python host (`trace.py`) and writes
 `traces/<scenario>.json`, one step per line; traces of scenarios that are gone are removed. The same scenarios give
-the same bytes. Run: `uv run --no-project python modules/midimap/spec/record.py`."""
+the same bytes. Run: `uv run --no-project python spec/record.py`."""
 from __future__ import annotations
 
 import json
@@ -9,12 +9,12 @@ from pathlib import Path
 from typing import Any
 
 TRACES = Path(__file__).resolve().parent / "traces"
-MODULES = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[1]
 
 
 def importable() -> None:
-    """Puts the folder of the import root `midimap` on `sys.path`."""
-    sys.path.insert(0, str(MODULES))
+    """Puts the repo root (`spec`) and `src` (the import root `midimap`) on `sys.path`."""
+    sys.path[:0] = [str(REPO), str(REPO / "src")]
 
 
 def text(name: str, scenario: dict[str, Any], start: Any, outputs: list[Any]) -> str:
@@ -28,9 +28,9 @@ def text(name: str, scenario: dict[str, Any], start: Any, outputs: list[Any]) ->
 
 def main() -> None:
     importable()
-    from midimap.spec.observer import plain
-    from midimap.spec.scenarios import SCENARIOS
-    from midimap.spec.trace import Player
+    from spec.observer import plain
+    from spec.scenarios import SCENARIOS
+    from spec.trace import Player
 
     TRACES.mkdir(exist_ok=True)
     for old in TRACES.glob("*.json"):

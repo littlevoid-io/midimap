@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest  # type: ignore[import-not-found]
 
 from midimap.core.spec import CURVES
-from midimap.spec.generate import outputs
+from spec.generate import outputs
 
 GENERATED = outputs()
 

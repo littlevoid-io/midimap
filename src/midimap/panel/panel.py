@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-import midimap.base.td as td
 import TDFunctions as tdf
+
+import midimap.base.td as td
 from midimap.base.extension import Extension, requireExtension
 from midimap.core.messages import receive
 from midimap.midimap import MidimapExt

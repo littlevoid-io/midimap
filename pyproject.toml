@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling>=1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "midimap"
+dynamic = ["version"]
+description = "MIDI controller mapping: one Python core for TouchDesigner, the browser (Pyodide) and headless tests"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Benjamin Bojko" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pyrefly>=1.5.0", "pyright>=1.1.414", "pytest>=9.2.0", "ruff>=0.17.6"]
+
+[tool.hatch.version]
+path = "src/midimap/version.py"
+
+# Every file below `src/midimap` that git tracks: the hosts read `profiles/*.tsv`, `panel/*.html` and the toxes at
+# run time.
+[tool.hatch.build.targets.wheel]
+packages = ["src/midimap"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/midimap", "tests", "spec", "tools", "README.md", "LICENSE"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+ignore = [
+  # TD globals (`op`, `COMP`, ...) are injected by TouchDesigner; ruff knows no stubs for them.
+  "F821",
+  # TD callbacks and worker threads catch `Exception` at the boundary and report it, so one failing callback does
+  # not stop the cook.
+  "BLE001",
+  # Invalid file content raises `ValueError`; callers and tests rely on it.
+  "TRY004",
+  # `import midimap.base.td as td`: TD resolves a bare package name to a DAT of `local/modules` first.
+  "PLR0402",
+  # `getattr`/`setattr` with a constant name reach members the TD stubs do not declare (promoted extension members,
+  # storage, mocks).
+  "B009",
+  "B010",
+]
+
+# The files that run without TouchDesigner. The others need TouchDesigner's library to type check.
+[tool.pyright]
+include = [
+  "src/midimap/core",
+  "src/midimap/drivers",
+  "src/midimap/browser",
+  "src/midimap/version.py",
+  "spec",
+  "tools",
+  "tests/test_traces.py",
+  "tests/test_browser.py",
+]
+extraPaths = ["src"]
+pythonVersion = "3.11"
+
+[tool.pyrefly]
+search-path = ["src", "."]
+project-includes = [
+  "src/midimap/core",
+  "src/midimap/drivers",
+  "src/midimap/browser",
+  "src/midimap/version.py",
+  "spec",
+  "tools",
+  "tests/test_traces.py",
+  "tests/test_browser.py",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

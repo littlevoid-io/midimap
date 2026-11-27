@@ -15,7 +15,8 @@ from midimap.base.threads import getThreadManager
 from midimap.core.protocol import ToPage
 from midimap.panel.loading import Loading
 
-WEB = Path(__file__).resolve().parent.parent / "web"
+# The repo root: `src/midimap/panel` up three folders; `resolve` follows a junction to the repo.
+WEB = Path(__file__).resolve().parents[3] / "web"
 # Frames from the written file to the restart (`text_page` reads it first).
 SETTLE = 2
 # Windows: no console window for the build.

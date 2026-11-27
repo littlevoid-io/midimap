@@ -7,10 +7,10 @@ import { fileURLToPath } from 'node:url'
 
 // The command that builds the files (run in `web/`), and the files or folders it writes, relative to `web/`.
 const BUILDS: [string, string[]][] = [
-  ['uv run --no-project python ../spec/generate.py', ['../spec/curves.json', '../core/spec.py']],
+  ['uv run --no-project python ../spec/generate.py', ['../spec/curves.json', '../src/midimap/core/spec.py']],
   ['uv run --no-project python ../spec/record.py', ['../spec/traces']],
   ['npm run types', ['src/protocol.ts']],
-  ['npm run build', ['../panel/panel.html']],
+  ['npm run build', ['../src/midimap/panel/panel.html']],
 ]
 
 const WEB = fileURLToPath(new URL('..', import.meta.url))

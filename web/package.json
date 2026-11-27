@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "MIDI controller mapper for web apps: the Python core in Pyodide, Web MIDI, a panel, adapters for DialKit, lil-gui and Tweakpane",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": {
@@ -50,6 +51,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "library": "npm run types && vite build --config vite.library.ts && rolldown -c rolldown.config.ts",
+    "library:watch": "npm run library && node scripts/watch.ts",
     "prepack": "npm run library"
   },
   "dependencies": {

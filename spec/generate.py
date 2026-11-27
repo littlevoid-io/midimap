@@ -2,7 +2,7 @@
 as `NAME`, a list as a tuple), so `core` reads no file at runtime; and the curve names of `curves.json`, which
 `core/easing` owns: its `EASINGS`, in their order, each with the little-dialkit name `curves.json` gives it (a new
 curve gets none). Run after a change of a json file here or of the curves of `core/easing`:
-`python modules/midimap/spec/generate.py`; the output is the same on every platform."""
+`python spec/generate.py`; the output is the same on every platform."""
 from __future__ import annotations
 
 import json
@@ -11,10 +11,11 @@ import textwrap
 from pathlib import Path
 
 SPEC = Path(__file__).resolve().parent
-OUTPUT = SPEC.parent / "core" / "spec.py"
+PACKAGE = SPEC.parent / "src" / "midimap"
+OUTPUT = PACKAGE / "core" / "spec.py"
 CURVE_NAMES = SPEC / "curves.json"
-# Read as a file, not imported: the script runs without `modules` on `sys.path`.
-EASING = SPEC.parent / "core" / "easing.py"
+# Read as a file, not imported: the script runs without `src` on `sys.path`.
+EASING = PACKAGE / "core" / "easing.py"
 SOURCES = ("actions", "styles", "curves", "palette")
 # Key of each source with the comment of each table; not a table.
 COMMENTS = "$comments"

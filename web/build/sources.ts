@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { zipSync, type Zippable } from 'fflate'
-import { MIDIMAP, MODULES } from './paths.ts'
+import { MIDIMAP, SRC } from './paths.ts'
 
 const ROOTS = ['core', 'drivers', 'browser']
 const PROFILE = 'profiles/lcxl3.tsv'
@@ -28,7 +28,7 @@ function pythonFiles(folder: string): string[] {
 }
 
 function archivePath(file: string): string {
-  return relative(MODULES, file).replaceAll('\\', '/')
+  return relative(SRC, file).replaceAll('\\', '/')
 }
 
 // `midimap.zip`.

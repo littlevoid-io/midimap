@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { loadPyodide } from 'pyodide'
-import { MIDIMAP } from '../build/paths.ts'
+import { REPO } from '../build/paths.ts'
 import { archive } from '../build/sources.ts'
 import { SOURCES, unpack } from '../src/host/worker/python.ts'
 import { Observer, type Observed } from './bridge/observer.ts'
@@ -67,7 +67,7 @@ unpack(pyodide, files)
 const mapText = pyodide.runPython(MAP) as (text: string) => string
 let failed = 0
 for (const name of TRACES) {
-  const trace = JSON.parse(readFileSync(resolve(MIDIMAP, 'spec/traces', `${name}.json`), 'utf8'))
+  const trace = JSON.parse(readFileSync(resolve(REPO, 'spec/traces', `${name}.json`), 'utf8'))
   const player = new Player(pyodide, files, trace.setup as Setup, mapText(JSON.stringify(trace.setup)))
   const observer = new Observer(player)
   await player.start(trace.setup.answer)

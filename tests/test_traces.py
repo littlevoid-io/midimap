@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest  # type: ignore[import-not-found]
 
-from midimap.spec.scenarios import SCENARIOS
-from midimap.spec.trace import Player
+from spec.scenarios import SCENARIOS
+from spec.trace import Player
 
-from .helpers import MIDIMAP
+from .helpers import REPO
 
-TRACES = sorted((MIDIMAP / "spec" / "traces").glob("*.json"))
+TRACES = sorted((REPO / "spec" / "traces").glob("*.json"))
 
 
 def test_every_scenario_has_a_trace() -> None:

@@ -3,11 +3,15 @@
 import { defineConfig, type Plugin } from 'rolldown'
 import { dts } from 'rolldown-plugin-dts'
 import { ENTRIES, EXTERNAL } from './build/entries.ts'
-import { archive } from './build/sources.ts'
+import { archive, sources } from './build/sources.ts'
 
-// `midimap.zip` beside the worker: the Python files, packed the same way each time.
+// `midimap.zip` beside the worker: the Python files, packed the same way each time. In watch mode a change of one of
+// them builds the zip again.
 const python: Plugin = {
   name: 'midimap-zip',
+  buildStart() {
+    for (const file of sources().values()) this.addWatchFile(file)
+  },
   generateBundle() {
     this.emitFile({ type: 'asset', fileName: 'midimap.zip', source: archive() })
   },

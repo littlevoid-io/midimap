@@ -12,7 +12,8 @@ from midimap.core.profile import Control, bindable, parseProfile
 from midimap.core.session import Session
 from midimap.core.spec import LINEAR, STEPS
 
-MIDIMAP = Path(__file__).parents[1]
+REPO = Path(__file__).parents[1]
+MIDIMAP = REPO / "src" / "midimap"
 
 
 def table(path: Path) -> list[list[str]]:
@@ -26,7 +27,7 @@ def lcxl3() -> list[Control]:
 
 def vectors(kind: str) -> list[dict[str, Any]]:
     """The cases of one kind (`spec/vectors/<kind>.json`), shared with the web port."""
-    return json.loads((MIDIMAP / "spec" / "vectors" / f"{kind}.json").read_text(encoding="utf-8"))
+    return json.loads((REPO / "spec" / "vectors" / f"{kind}.json").read_text(encoding="utf-8"))
 
 
 def binding(control: str = "k1", target: str = "a:X", mode: str = "range", low: float = 0.0, high: float = 1.0,
