@@ -10,7 +10,7 @@ import pytest  # type: ignore[import-not-found]
 
 from midimap.core.events import Input
 from midimap.core.profile import sourceName
-from midimap.devices.catalog import DEVICES
+from midimap.devices.catalog import DEVICES, FOLDER
 from midimap.drivers.driver import bySource
 from midimap.drivers.identity import IDENTITY
 from midimap.drivers.midi import Message, Report
@@ -37,7 +37,7 @@ def test_every_probe_log_belongs_to_a_device() -> None:
 
 @pytest.mark.parametrize("log", LOGS, ids=[path.stem for path in LOGS])
 def test_each_logged_message_of_a_profile_source_decodes_to_its_control(log: Path) -> None:
-    found, sources = DEVICES[log.stem], bySource(controls(log.stem))
+    found, sources = DEVICES[log.stem], bySource(controls(FOLDER / log.stem))
     replayed = [message for message in messages(log) if profiled(message, set(sources))]
     wrong = []
     for message in replayed:
@@ -51,6 +51,6 @@ def test_each_logged_message_of_a_profile_source_decodes_to_its_control(log: Pat
 @pytest.mark.parametrize("log", LOGS, ids=[path.stem for path in LOGS])
 def test_a_device_that_answers_the_start_has_the_answer_in_its_log(log: Path) -> None:
     found = DEVICES[log.stem]
-    events = [found.decode(bySource(controls(log.stem)), message) for message in messages(log)]
+    events = [found.decode(bySource(controls(FOLDER / log.stem)), message) for message in messages(log)]
     reports = [event for event in events if isinstance(event, Report) and event.name != IDENTITY]
     assert any(found.ready(report) for report in reports) == found.HANDSHAKE

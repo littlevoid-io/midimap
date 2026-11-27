@@ -35,11 +35,13 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 
 - `NEUTRAL`: `Active`, `Panelactive`, `Followselection`, `Pollalways` off; `Driver` `generic`; `Inport`, `Outport`, `Panelkey`, `Mapfile`, `Profile`, `Preset` empty.
 - Empty ports are found by name; the generic driver finds none: no port opens, nothing is sent.
-- The saved file then gets `Active`, `Driver`, `Panelactive`, `Mapfile`, `Panelkey` back at their defaults (`td/export/defaults.py`).
+- The saved file then gets `Active`, `Driver`, `Panelactive`, `Mapfile`, `Panelkey`, `Profile` back at their defaults (`td/export/defaults.py`).
 - Each of them must differ from its default in the copy: the file holds a line only for those.
 - That step edits the file with `toeexpand` and `toecollapse`: the staged copy never holds these values.
-- A load of the tox: `Active` on, driver `lcxl3`, ports found by name, panel on, map file `presets/_working.map.tsv`.
-- No XL3 port: `Status` `device not connected`; no pair answered: `no answer from the device`.
+- A load of the tox: `Active` on, `Driver` `auto` ([automatic driver](device.md#automatic-driver)), ports found by name, panel on, map file `presets/_working.map.tsv`.
+- `Profile` at its default: the profile of the device in use, from the files extracted from the zip.
+- No device of the menu present: `generic`, which has no profile; `Status` shows the profile error until one is plugged in.
+- No pair answered: `no answer from the device`.
 - The first start makes a key (`ensureKey`); no key is in the file.
 - The node shows the panel: operator viewer `./panel`, viewer on.
 - Do not load the tox into the project of its source, or a toe in that folder: they share map file, presets, device and panel port.
@@ -52,7 +54,7 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 | Network of `midimap` and `panel` | The COMP `midimap`; `externaltox` empty |
 | Python files of the DATs | Their text; sync off, `file` empty; imports renamed |
 | `panel.html` | `panel/text_page` |
-| Profile | `table_profile`: the XL3 profile; `Profile` empty |
+| Profile | `table_profile`, synced to `Profile`: the profile of the device in use |
 | The wheel's files by `TOUCHDESIGNER`, but `panel.html` | `midimap.zip` in the VFS of `midimap` |
 | Importer | `local/modules/midimap_importer` (`td/export/importer.py`) |
 
@@ -65,7 +67,7 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 - Same list as the wheel: `tests/test_export.py` builds it (`uv build`) and compares both by the rule.
 - No `uv build` at export time: TouchDesigner may lack `uv`; a first build fetches the backend from the network.
 - File expressions: pars whose expression or default names `fileFolder`, found and cleared (`td/export/library.py`).
-- These are DAT `file` pars, `externaltox` of `panel` and the `Profile` default.
+- These are DAT `file` pars and `externaltox` of `panel`.
 
 ## Importer
 
@@ -85,8 +87,16 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 - `Build` is the short git commit, with `+dirty` when tracked files are changed (`td/export/revision.py`).
 - The zip holds every module of `td/`, the export modules too.
 - The copy loads `panel` from the saved `td/panel/panel.tox`: save it before an export when its operators changed.
-- `Profile` default `me.fileFolder + '/devices/' + me.par.Driver.eval() + '/profile.tsv'`: cleared in the copy; `table_profile` holds the profile.
+- `Profile` default `MidimapExt.ProfileFile()`: no file expression; empty in the copy (`NEUTRAL`), default in the file.
 - The zip holds every device: driver modules (the catalog imports them by name) and tables.
+
+## Project devices
+
+- The tox reads `Devicefolder` (default `devices`) of the project that loads it ([device folders](device.md#device-folders)).
+- A project `driver.py` writes `from midimap.drivers.driver import Driver`, as in the repo.
+- It runs from its file with its `midimap` imports under `_midimap`: its class subclasses the zip's `Driver`.
+- So one folder works with the exported tox and with a checkout (`vendor/midimap`).
+- Not checked yet: an export with the `Profile` line in `DEFAULTS` (run `Exporttox` once and load the tox).
 - A second midimap COMP in one project shares the preset folder `presets` unless one is changed.
 - An export run while the timeline is paused: not checked.
 - The extension may start before the copy is destroyed; its delayed start then hits a deleted COMP (textport only).

@@ -65,8 +65,10 @@ class Device:
         return self.driver.relative()
 
     def floors(self) -> Mapping[str, float]:
-        """The LED brightness at position 0 per kind: the `Ledmin<kind>` pars."""
-        return {kind: float(requirePar(self._comp, name).eval()) for kind, name in LED_PARS.items()}
+        """The LED brightness at position 0 per kind: the `Ledmin<kind>` pars (default: the floor of the driver in
+        use); a kind without a par (only a project driver lights it): the driver's floor."""
+        pars = {kind: float(requirePar(self._comp, name).eval()) for kind, name in LED_PARS.items()}
+        return {**self.current().FLOORS, **pars}
 
     def show(self, status: str) -> None:
         setIfChanged(self._comp.par.Status, "val", status)

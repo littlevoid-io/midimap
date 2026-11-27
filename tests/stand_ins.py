@@ -17,3 +17,10 @@ class Value:
 
     def eval(self) -> Any:
         return self.val
+
+
+class Dependency:
+    """`tdu.Dependency`: a value; nothing depends on it outside TouchDesigner."""
+
+    def __init__(self, val: Any = None):
+        self.val = val

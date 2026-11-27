@@ -6,6 +6,8 @@ import re
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from midimap.drivers.support import Naming
 
 # An in and an out port name.
@@ -24,6 +26,12 @@ def pairs(naming: Naming, inputs: list[str], outputs: list[str]) -> list[Pair]:
              for outUnit, outRole, outName in candidates(naming, outputs, OUT) if outUnit == unit]
     found.sort(key=lambda pair: (pair[0], pair[1] != pair[2], pair[1] + pair[2], pair[1]))
     return [(pair[3], pair[4]) for pair in found]
+
+
+def matching(namings: Mapping[str, Naming | None], inputs: list[str], outputs: list[str]) -> list[str]:
+    """The devices of `namings` (by id, in order) with a port pair among the port names: the automatic driver
+    (`Driver` `auto`) takes the first. A device without naming never matches."""
+    return [device for device, naming in namings.items() if naming is not None and pairs(naming, inputs, outputs)]
 
 
 def candidates(naming: Naming, names: list[str], side: int) -> list[Candidate]:

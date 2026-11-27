@@ -2,8 +2,8 @@
 its MIDI message and encoding, and lists errors (parse errors, grid cells or feedback addresses taken twice) and warnings (numbers
 missing in a run, unknown icons, controls without an index). Method: `docs/new-device.md`.
 
-Run from the repo root: `uv run python -m tools.profilecheck <profile.tsv> [--driver <driver.tsv>] [--log <probe.tsv>]`.
-Exit code 1 on an error."""
+Run from the repo root: `uv run python -m tools.profilecheck <profile.tsv> [--driver <driver.tsv>] [--log <probe.tsv>]`;
+the profile may be in any folder (a project device). Exit code 1 on an error."""
 from __future__ import annotations
 
 import argparse
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from midimap.core.presets import textCells
 from midimap.core.profile import Control, parseProfile
-from midimap.devices.catalog import MODULE, driver
+from midimap.devices.loader import MODULE, run, subclass
 from midimap.drivers.settings import Settings, parseSettings
 from tools.probelog import parseLog, received
 from tools.profilefindings import (
@@ -73,10 +73,10 @@ def findings(controls: list[Control], settings: Settings | None,
 
 
 def lights(profile: Path) -> tuple[str, ...]:
-    """The kinds the Python driver of the device folder of `profile` lights (its `FLOORS`, loaded as the catalog
-    loads it); none without a `driver.py`."""
-    folder = profile.parent
-    return tuple(driver(folder).FLOORS) if (folder / f"{MODULE}.py").is_file() else ()
+    """The kinds the Python driver of the device folder of `profile` lights (its `FLOORS`, run from its file as for a
+    project device, `devices/loader.py`); none without a `driver.py`. Any folder, in the repo or not."""
+    script = profile.parent / f"{MODULE}.py"
+    return tuple(subclass(run(script, profile.parent.name)).FLOORS) if script.is_file() else ()
 
 
 def report(profile: Path, driver: Path | None, log: Path | None = None) -> tuple[str, int]:

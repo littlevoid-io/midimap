@@ -59,7 +59,7 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 | `src/midimap/td/base` | TouchDesigner helpers: extension base, pars, TD globals, threads |
 | `src/midimap/td/export` | Standalone tox export ([export.md](docs/export.md)) |
 | `src/midimap/browser` | Browser host ports and bridge (Python) |
-| `src/midimap/devices` | One folder per device: profile, notes, driver table, driver module; the catalog |
+| `src/midimap/devices` | One folder per device: profile, notes, driver table, driver module; the catalog, the loader of project device folders |
 | `spec/` | Protocol schema, tables, vectors, traces ([spec.md](docs/spec.md)) |
 | `tests/` | pytest suite |
 | `web/src` | Panel page, browser host (`host/`), adapters (`adapters/`), dev pages (`dev/`) |

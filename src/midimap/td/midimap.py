@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import midimap.td.base.td as td
 from midimap.core.profile import bindable, parseProfile
 from midimap.td.comp.binder import Binder
@@ -7,25 +9,30 @@ from midimap.td.comp.controls import buildControls
 from midimap.td.comp.devpars import exportPath, stampVersion
 from midimap.td.comp.files import collapse
 from midimap.td.comp.panelpars import ensureKey
-from midimap.td.comp.pars import buildPages
+from midimap.td.comp.pars import buildPages, outdated
 from midimap.td.comp.tables import cells
 from midimap.td.export.build import export
 from midimap.version import VERSION
+
+if TYPE_CHECKING:
+    from midimap.drivers.support import Support
 
 # The table of `datexec_tables` that an edit writes and binds at once.
 MAP_TABLE = "table_map"
 
 
 class MidimapExt(Binder):
-    """MIDI controller mapped to parameters (`docs/code.md`). `Load` reads the profile, driver and map tables and
-    starts the device or binds (`Host.connect`); `Reconnect` and `Relight` run the device; `Export` writes
-    `midimap.tox`. The host, its parts, `Bind`, `Drive`, `Receive`, `Poll` and `Flush`: `comp/binder.py`."""
+    """MIDI controller mapped to parameters (`docs/code.md`). `Reload` reads the device folders, `Load` the driver in
+    use, the profile, driver and map tables, and starts the device or binds (`Host.connect`); `Reconnect` and
+    `Relight` run the device; `Export` writes `midimap.tox`. `ProfileFile` and `Support` serve par expressions. The host, its parts, `Bind`, `Drive`, `Receive`, `Poll` and `Flush`: `comp/binder.py`."""
 
     def onInitTD(self) -> None:
+        if outdated(self.ownerComp):
+            buildPages(self._params)
         self._version()
         collapse(self.ownerComp.par.Mapfile)
         ensureKey(self.ownerComp.par.Panelkey)
-        self.Load()
+        self.Reload()
         self.StartPresets()
 
     def _version(self) -> None:
@@ -39,13 +46,29 @@ class MidimapExt(Binder):
 
     def Build(self) -> None:
         self.ownerComp.currentPage = buildPages(self._params)
-        self.Load()
+        self.Reload()
+
+    def Reload(self) -> None:
+        """At start, `Build`, `Reload` and a change of `Devicefolder`: the device folders are read again
+        (`Driver.refresh`), the project folders left out shown after the status and logged, then `Load` restarts."""
+        folder = self.ownerComp.par.Devicefolder
+        collapse(folder)
+        catalog = self._device.driver.refresh()
+        for name in catalog.replaced:
+            self._logger.info("The device %s of %s replaces the built-in one", name, folder.eval())
+        errors = [f"{folder.eval()}/{name}: {error}" for name, error in catalog.errors.items()]
+        for error in errors:
+            self._logger.warning("Device left out: %s", error)
+        self.Host.connection.remark("; ".join(errors))
+        self.Load(restart=True)
 
     def Load(self, restart: bool = False) -> None:
-        """Reads the tables (an invalid one: `Status`, no change); starts the device if needed, else binds the page.
-        The profile (`switch_profile`) becomes current: its controls get their pars and a new session."""
+        """Takes the driver in use (`Driverused`) and reads the tables (an invalid one: `Status`, no change); starts the
+        device if needed, else binds the page. The profile (`switch_profile`) becomes current: its controls get their
+        pars and a new session."""
         device = self._device
         try:
+            changed = self._resolve()
             profile = parseProfile(cells(self.ownerComp.opex("switch_profile").asType(td.DAT)))
             settings = device.driver.settings()
             controls = bindable(profile)
@@ -54,7 +77,16 @@ class MidimapExt(Binder):
             self.Host.connection.note(str(error))
             return
         buildControls(self._params, controls)
-        self.Host.connect(device.configure(settings) or restart)
+        self.Host.connect(device.configure(settings) or restart or changed)
+
+    def _resolve(self) -> bool:
+        """`Driverused` from `Driver` (`Driver.resolve`); a new choice of `auto` logs the other devices found. True
+        when the driver changed."""
+        changed, others = self._device.driver.resolve()
+        if changed and others:
+            self._logger.info("Driver auto uses %s; also found: %s", self.ownerComp.par.Driverused.eval(),
+                              ", ".join(others))
+        return changed
 
     def Changed(self, table: str) -> None:
         """A table of `datexec_tables` changed: `Load`. Not for `table_map` holding the rows of the map: an edit binds
@@ -66,10 +98,29 @@ class MidimapExt(Binder):
         """The name of the device, for the panel."""
         return self._device.driver.current().NAME
 
+    def ProfileFile(self) -> str:
+        """The default of `Profile`: the profile of the device in use."""
+        return self._device.driver.profile()
+
+    def Support(self) -> Support:
+        """What the driver in use supports: the enable expressions and `Ledmin<kind>` defaults."""
+        return self._device.driver.support()
+
     def Reconnect(self) -> None:
-        """A device was connected or disconnected (`execute_devices`): the device starts again, keeping the map
-        (`Host.reconnect`)."""
-        self.Host.reconnect()
+        """A device was connected or disconnected (`execute_devices`): once the changes settled the device starts
+        again, keeping the map (`Connection.reconnect`); another driver in use (`auto`) loads its profile first."""
+        self.Host.connection.reconnect(self._reopen)
+
+    def _reopen(self) -> None:
+        try:
+            changed = self._resolve()
+        except ValueError as error:
+            self.Host.connection.note(str(error))
+            return
+        if changed:
+            self.Load(restart=True)
+        else:
+            self.Host.start()
 
     def StartPresets(self) -> None:
         """At start and when `Presetfolder` changes: the folder is stored relative to the project folder and listed,

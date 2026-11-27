@@ -4,23 +4,38 @@ Exempt from the ~100-line doc limit: this one file is the whole agent instructio
 
 You are a coding agent asked to add a MIDI controller to Midimap. This file is your task and method.
 
-- A device is one folder `src/midimap/devices/<id>/`: profile (its controls), notes (its protocol), driver table.
+- A device is one folder `devices/<id>/` ([where](#step-0-where-to-work)): profile (its controls), notes (its protocol), driver table.
 - Find every input and output of the device, then write those files.
 - Read first: `AGENTS.md`, [formats](formats.md) (profile, driver table), [device](device.md) (start, ports, drivers).
 - Then the files of the reference devices ([files](#files)). Work through the steps in order.
 
 ## Step 0: where to work
 
-- Work in the checkout the prompt named: `vendor/midimap` (a submodule of the user's project) or `./midimap`.
+Two cases; the project shows which.
+
+(a) The project has the checkout: `vendor/midimap` (a submodule) or a clone `./midimap`.
+
+- Work in that checkout; the device folder is `src/midimap/devices/<id>/` ([files](#files)).
 - Never make a second clone. Run every command from the root of that checkout.
-- Write only the device folder, the probe log and the device test ([files](#files)).
-- No other repo file; other tests: [step 8](#step-8-checks-and-done).
-- No git commit, stash, checkout or reset unless the user asks.
-- Never change the parent project's `.venv`.
-- `uv run` warns that `VIRTUAL_ENV` does not match while the parent project's venv is active: harmless.
+- Write only the device folder, the probe log and the device test; other tests: [step 8](#step-8-checks-and-done).
 - In a submodule, end the report with these two lines:
   - "The new device lives in the submodule `vendor/midimap`, not in your project's history."
   - "To contribute it: in `vendor/midimap`, branch, commit, push, open a pull request to littlevoid-io/midimap."
+
+(b) The project uses the released `midimap.tox` (no checkout).
+
+- Write `<project>/devices/<id>/` (the `Devicefolder` of the COMP); the probe log beside it as `probe.tsv`.
+- No device test. Read the docs by URL: `https://github.com/littlevoid-io/midimap/tree/main/docs`.
+- Tools: a temporary clone in your scratchpad, `git clone --depth 1 https://github.com/littlevoid-io/midimap`.
+- Run `tools.profilecheck` and the conformance tests from that clone on the project folder ([step 8](#step-8-checks-and-done)).
+- Delete the clone at the end. In TouchDesigner: pulse `Reload` on the COMP; the device joins the menu `Driver`.
+- End the report with: "To contribute it: a pull request to littlevoid-io/midimap copying the folder to `src/midimap/devices/<id>/`."
+
+Both cases:
+
+- No git commit, stash, checkout or reset unless the user asks.
+- Never change the parent project's `.venv`.
+- `uv run` warns that `VIRTUAL_ENV` does not match while the parent project's venv is active: harmless.
 
 ## Step 1: hardware or not
 
@@ -43,13 +58,13 @@ No-hardware path:
 
 | What | Path |
 |---|---|
-| Device folder | `src/midimap/devices/<id>/`: the catalog finds it by its profile; no registration |
+| Device folder | `src/midimap/devices/<id>/`, case (b) `<project>/devices/<id>/`: the catalog finds it by its profile; no registration |
 | Profile | `src/midimap/devices/<id>/profile.tsv` |
 | Notes | `src/midimap/devices/<id>/notes.md` |
 | Driver table (name, ports; generic settings) | `src/midimap/devices/<id>/driver.tsv` |
 | Python driver | `src/midimap/devices/<id>/driver.py` |
 | Device test | `tests/test_<id>.py`: one file per device, with or without a driver |
-| Probe log | `tests/probes/<id>.tsv` |
+| Probe log | `tests/probes/<id>.tsv`; case (b) `<project>/devices/<id>/probe.tsv` |
 | Driver menu | `src/midimap/devices/catalog.py`: one item per device folder, added by itself |
 | Reference devices | `devices/lcxl3/`, `devices/minilab3/` (probed, Python drivers); tables only: `devices/mft/` |
 
@@ -435,6 +450,7 @@ Sections in this order; one without content stays, with "None found" or "Not pro
 - With `--log`: received sources missing from the profile, profile sources the log never saw.
 - Done: 0 errors; every warning explained in the notes or the report.
 - `uv run pytest` passes; it checks every device folder, with its driver table and probe log.
+- Case (b), from the clone: `uv run pytest tests/test_conformance.py --devices <project>/devices`.
 - With Python code also `uv run ruff check`, `uv run pyright`, `uv run pyrefly check`.
 - Device test `tests/test_<id>.py`: a driver added to a device with one updates that file.
 - A generated trace or catalog test the new driver breaks: report it; edit it only when the user agrees.

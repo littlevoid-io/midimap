@@ -26,10 +26,10 @@ NAME = "midimap"
 # are found by name, and `Active` off would release the device found: the generic driver finds none.
 NEUTRAL = {"Active": False, "Panelactive": False, "Driver": "generic", "Inport": "", "Outport": "", "Panelkey": "",
            "Mapfile": "", "Profile": "", "Followselection": False, "Pollalways": False, "Preset": ""}
-# Pars the saved tox holds at their defaults: on, the default driver (its ports found by name), the panel on, the map
-# file of the project that loads it, no key (the first start makes one, `ensureKey`). Each must differ from its
-# default in the copy (`unset`).
-DEFAULTS = ("Active", "Driver", "Panelactive", "Mapfile", "Panelkey")
+# Pars the saved tox holds at their defaults: on, the automatic driver, the panel on, the map file of the project that
+# loads it, no key (the first start makes one, `ensureKey`), the profile of the device in use. Each must differ from
+# its default in the copy (`unset`).
+DEFAULTS = ("Active", "Driver", "Panelactive", "Mapfile", "Panelkey", "Profile")
 # Tables copied and emptied before the operators that read them: ports, map rows, state of this project.
 TABLES = ("table_device", "table_map", "table_state", "table_bindings")
 # Set last: the extension starts with the copy complete and neutral.

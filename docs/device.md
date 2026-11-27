@@ -1,6 +1,6 @@
 # Device
 
-Device start, port detection, reconnect, feedback and drivers. Value math: [values.md](values.md). Driver table: [formats.md](formats.md#driver-table).
+Device start, port detection, the automatic driver, reconnect, feedback, drivers and device folders. Value math: [values.md](values.md). Driver table: [formats.md](formats.md#driver-table).
 
 ## Start and ready
 
@@ -33,6 +33,18 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 - `Active` off: the stop goes to the best pair; no other pair is tried.
 - A driver without naming (no `port`): no automatic pick.
 - Ports in use: `Inportused`, `Outportused`; browser event `ports`. Detection never writes `Inport`, `Outport`.
+
+## Automatic driver
+
+- `Driver` `auto` (Automatic, the default): the device is chosen by the port names present.
+- Rule: the first device in menu order with a port pair by its `port`, `exclude` (`core/candidates.py`, `matching`).
+- None found: `generic`. Several: the first; the log names the others.
+- Code: `Catalog.choose` (`devices/catalog.py`); TouchDesigner reads `sysinfo.MIDIInputs`, `MIDIOutputs`.
+- Chosen again at start, `Reload`, a `Driver` change and after a reconnect settled.
+- Another device after a reconnect: its profile loads, the device restarts; the same: as [reconnect](#reconnect).
+- `Driverused` (read-only): the device in use, also for an explicit `Driver`.
+- `Profile`, `Ledmin<kind>` defaults and the panel's device name follow `Driverused`.
+- Browser host: not yet; `createMidimap({ device })` without `device` takes the first device shipped.
 
 ## Another host
 
@@ -71,6 +83,8 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
   - toggle, momentary, pulse: 0 or 1 by the value (`Light.index`), not by the control's position
   - int, menu: `index / (steps - 1)`; float: the control's position; action: full
 - Brightness: from `Ledmin<kind>` at level 0 to full at 1 (`drivers/driver.py`, `shade`), for the kinds in `FLOORS`.
+- Default of `Ledmin<kind>`: the driver's own floor (`FLOORS`), in every host; a value set on the par wins.
+- A kind without a par (only a project driver lights it): the driver's floor.
 - XL3: LEDs on encoders and buttons; faders have none (`LIT`). Low button levels look dimmer.
 - MiniLab 3: the RGB LEDs of pads 1-8.
 - The generic driver sends positions, not levels.
@@ -98,3 +112,20 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 - A device is a folder `devices/<id>/`: profile, driver table, notes, an optional `driver.py`.
 - Without `driver.py`, `Driver` runs on the device's table; the menu lists it by folder.
 - Another controller: a device folder, or a profile on `in_profile` and a driver table on `in_driver` ([formats](formats.md)).
+
+## Device folders
+
+- `Devicefolder` (page `Device`, default `devices`, from the project folder): the project's devices.
+- A device there: `<Devicefolder>/<id>/` with `profile.tsv` and `driver.tsv`; `driver.py` optional.
+- `<id>`: lowercase letters and digits; not `auto` or `generic`.
+- Menu `Driver`: `auto`, then built-in and project devices (`lcxl3` first, then sorted), then `generic`.
+- Same id in both: the project folder wins; the log names it.
+- Read at start, at `Reload` and when `Devicefolder` changes; never polled.
+- Code: `merged` (`devices/catalog.py`), `load` (`devices/loader.py`); host-neutral.
+- A folder that fails (parse error, not one `Driver` subclass, import error) is left out.
+- Its error follows `Status`: `<status>, devices/<id>: <error>`; also in the log. The other devices stay.
+- `driver.py` runs from its file, a new module each read (`<package>.devices.loaded.<id>`).
+- Its `midimap` imports run under the package in use: `_midimap` in the exported tox ([export](export.md)).
+- Security: a `driver.py` is code of the project folder. It loads only from `Devicefolder`, never from a table, message or the network.
+- An explicit `Driver` whose folder is gone: TouchDesigner sets the menu to `auto` at the next `Reload`.
+- Browser host: the device folders `midimap({ devices })` ships only; no project folder yet.

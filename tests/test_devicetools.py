@@ -3,6 +3,9 @@ Every device folder in `devices/` passes the check, with its probe log where one
 `test_probelog.py`."""
 from __future__ import annotations
 
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest  # type: ignore[import-not-found]
@@ -112,3 +115,26 @@ def test_every_device_passes_the_check_with_its_driver_table_and_probe_log(path:
     driver, log = path.with_name(DRIVER), PROBES / f"{path.parent.name}.tsv"
     text, code = report(path, driver if driver.is_file() else None, log if log.is_file() else None)
     assert code == 0, text
+
+
+def outside(tmp_path: Path) -> Path:
+    """A project's device folder outside the repo: the MiniLab 3, with its Python driver, under the id `pads`."""
+    shutil.copytree(MIDIMAP / "devices" / "minilab3", tmp_path / "devices" / "pads")
+    return tmp_path / "devices"
+
+
+def test_the_check_runs_on_a_device_folder_outside_the_repo_with_its_python_driver(tmp_path: Path) -> None:
+    folder = outside(tmp_path) / "pads"
+    text, code = report(folder / "profile.tsv", folder / DRIVER, PROBES / "minilab3.tsv")
+    assert code == 0, text
+    assert lights(folder / "profile.tsv") == ("button",)
+    assert "p[1-8]" not in text.split("Warnings")[1]
+
+
+# Pyodide (`npm run test:python`) starts no process.
+@pytest.mark.skipif(sys.platform == "emscripten", reason="no subprocess in Pyodide")
+def test_the_conformance_tests_run_on_a_device_folder_outside_the_repo(tmp_path: Path) -> None:
+    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_conformance.py",
+               "--devices", str(outside(tmp_path))]
+    done = subprocess.run(command, cwd=REPO, capture_output=True, text=True, check=False)
+    assert done.returncode == 0 and "4 passed" in done.stdout, done.stdout + done.stderr

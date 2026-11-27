@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from midimap.devices.catalog import FLOORS, FOLDER
-from midimap.devices.catalog import PROFILE as PROFILE_FILE
+import midimap.td.base.td as td
+from midimap.devices.catalog import LIT
 from midimap.td.base.params import setIfChanged, sortPage
 from midimap.td.comp.help import HELP
 
@@ -13,15 +13,19 @@ if TYPE_CHECKING:
 
 MAP_PAGE = "Map"
 DEVICE_PAGE = "Device"
-# The par of the LED brightness at position 0 of each kind with an LED on any driver (`Ledminencoder`).
-LED_PARS = {kind: f"Ledmin{kind}" for kind in FLOORS}
+# The par of the LED brightness at position 0 of each kind with an LED on any built-in driver (`Ledminencoder`).
+LED_PARS = {kind: f"Ledmin{kind}" for kind in LIT}
 MAP_PARS = ("Mapfile", "Root", "Page", "Pages", "Layer", "Unbound", "Preset", "Changemarks", "Builtinpars", "Pollalways",
             "Followclosegaps")
-DEVICE_PARS = ("Profile", "Relativeencoders", *LED_PARS.values())
+DEVICE_PARS = ("Devicefolder", "Profile", "Relativeencoders", *LED_PARS.values())
 # The default map file, relative to the project folder: the working copy of the map, beside the stored states.
 MAP_FILE = "presets/_working.map.tsv"
-# The profile of the device `Driver` names, in the folder of `midimap.tox` (`devices/<id>/profile.tsv`).
-PROFILE = f"me.fileFolder + '/{FOLDER.name}/' + me.par.Driver.eval() + '/{PROFILE_FILE}'"
+# The default folder of the project's devices, relative to the project folder (`docs/device.md#device-folders`).
+DEVICE_FOLDER = "devices"
+# The profile of the device in use (`Driverused`), built-in or of `Devicefolder` (`comp/driver.py`).
+PROFILE = "me.ext.MidimapExt.ProfileFile()"
+# The default of `Ledmin<kind>`: the floor of the driver in use; 0 where it lights no LED of the kind.
+FLOOR = "me.ext.MidimapExt.Support().floors.get({kind!r}, 0.0)"
 # The items of the menu `Preset`: the live state and the presets in the folder (`Presets.menu`).
 PRESETS = "me.ext.MidimapExt.Presets.menu"
 
@@ -50,12 +54,18 @@ def buildMap(params: ParamManager) -> None:
 
 
 def buildDevice(params: ParamManager) -> None:
-    """Page `Device`: the profile and the settings of supported devices."""
+    """Page `Device`: the device folder of the project, the profile and the settings of supported devices. The
+    defaults of `Profile` and `Ledmin<kind>` follow the driver in use."""
     page = params.ensurePage(DEVICE_PAGE, setToCurrent=False)
     ensure = params.ensureParameter
-    ensure(page, "Profile", "File", defaultExpr=PROFILE, help=HELP["Profile"])
+    folder = ensure(page, "Devicefolder", "Folder", DEVICE_FOLDER, label="Device Folder", help=HELP["Devicefolder"])
+    setIfChanged(folder, "default", DEVICE_FOLDER)
+    defaults = {"Profile": PROFILE, **{name: FLOOR.format(kind=kind) for kind, name in LED_PARS.items()}}
+    pars = [ensure(page, "Profile", "File", defaultExpr=PROFILE, help=HELP["Profile"])]
     ensure(page, "Relativeencoders", "Toggle", False, label="Relative Encoders", help=HELP["Relativeencoders"])
-    for kind, name in LED_PARS.items():
-        ensure(page, name, "Float", FLOORS[kind], label=f"LED Min {kind.capitalize()}", min=0, max=1, clampMin=True,
-               clampMax=True, help=HELP[name])
+    pars += [ensure(page, name, "Float", defaultExpr=defaults[name], label=f"LED Min {kind.capitalize()}", min=0,
+                    max=1, clampMin=True, clampMax=True, help=HELP[name]) for kind, name in LED_PARS.items()]
+    for par in pars:
+        setIfChanged(par, "defaultExpr", defaults[par.name])
+        setIfChanged(par, "defaultMode", td.ParMode.EXPRESSION)
     sortPage(page, *DEVICE_PARS)

@@ -12,6 +12,7 @@ A `driver.py` for a device its tables cannot express. For coding agents. Tables:
 - `devices/<id>/driver.py`: one subclass of `Driver` (`midimap.drivers.driver`); the catalog finds it.
 - It runs on `devices/<id>/driver.tsv`: name, ports, `start`, `stop`, `ready`, `encoder`, `feedback` all apply.
 - Imports: standard library, `midimap.core`, `midimap.drivers`; no TouchDesigner (it runs in both hosts).
+- The same in a project's `Devicefolder`: the imports run under the package in use ([device folders](device.md#device-folders)).
 - One instance serves every session: no state in it. A hook returns a list of messages (tuples of ints).
 
 ## Class attributes
@@ -21,7 +22,7 @@ A `driver.py` for a device its tables cannot express. For coding agents. Tables:
 | `HANDSHAKE` | `False` | `report` answers the start; the table's `ready` sets it too |
 | `IDENTIFY` | `False` | The device answers `F0 7E 7F 06 01 F7` (probed); the host then sees another host |
 | `RELATIVE` | `False` | The host can switch the encoders to ticks (`connect` gets `relative`) |
-| `FLOORS` | `{}` | Kinds with an RGB LED, each with its brightness at level 0: `dict.fromkeys(["button"], 0.15)` (ruff RUF012 refuses a literal); TouchDesigner's `Ledmin<kind>` default: the menu's first driver with the kind |
+| `FLOORS` | `{}` | Kinds with an RGB LED, each with its brightness at level 0: `dict.fromkeys(["button"], 0.15)` (ruff RUF012 refuses a literal); the default of `Ledmin<kind>` while this driver is in use |
 
 ## Hooks
 

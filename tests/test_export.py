@@ -12,13 +12,13 @@ from pathlib import Path
 import pytest  # type: ignore[import-not-found]
 
 from midimap.devices.catalog import DRIVERS
+from midimap.devices.loader import renamed
 from midimap.td.export.bundle import (
     IMPORTER,
     PRIVATE,
     archive,
     embedded,
     packed,
-    rename,
     touchdesigner,
     tree,
 )
@@ -51,7 +51,7 @@ def bundled(paths: list[str], tmp_path: Path) -> Iterator[Path]:
 def test_rename_moves_midimap_imports_only() -> None:
     source = 'import midimap.td as td\nfrom midimap import getLogger\n    from midimap.x import (y,\n'
     text = 'NAME = "midimap"\nimport midimapping\nimport _midimap\n'
-    assert rename(source + text) == (f"import {PRIVATE}.td as td\nfrom {PRIVATE} import getLogger\n"
+    assert renamed(source + text, PRIVATE) == (f"import {PRIVATE}.td as td\nfrom {PRIVATE} import getLogger\n"
                                      f"    from {PRIVATE}.x import (y,\n") + text
 
 
@@ -121,6 +121,21 @@ def test_the_catalog_in_the_zip_finds_the_devices_with_their_tables_and_driver_m
     assert list(catalog.DRIVERS) == list(DRIVERS) and "lcxl3" in DRIVERS
     assert type(catalog.DRIVERS["lcxl3"]).__module__ == f"{PRIVATE}.devices.lcxl3.driver"
     assert catalog.profile("lcxl3").is_file() and Path(catalog.FOLDER).is_relative_to(bundled)
+
+
+def test_a_project_driver_from_the_zip_subclasses_the_driver_of_the_zip(bundled: Path, tmp_path: Path) -> None:
+    folder = tmp_path / "devices" / "desk"
+    folder.mkdir(parents=True)
+    files = {"profile.tsv": "control\tkind\trow\tcol\tsource\tindex\nk1\tbutton\t1\t1\tch1n1\t1\n",
+             "driver.tsv": "setting\tvalue\nname\tDesk\n",
+             "driver.py": "from midimap.drivers.driver import Driver\n\n\nclass Desk(Driver):\n    IDENTIFY = True\n"}
+    for name, text in files.items():
+        (folder / name).write_text(text, encoding="utf-8")
+    catalog = __import__(f"{PRIVATE}.devices.catalog", fromlist=["merged"])
+    zipped = __import__(f"{PRIVATE}.drivers.driver", fromlist=["Driver"])
+    found, desk = catalog.merged(folder.parent), catalog.load(folder)
+    assert found.errors == {} and isinstance(found.drivers["desk"], zipped.Driver) and desk.IDENTIFY
+    assert type(desk).__module__ == f"{PRIVATE}.devices.loaded.desk"
 
 
 def test_install_of_the_same_zip_keeps_the_modules_another_replaces_them(paths: list[str], bundled: Path) -> None:

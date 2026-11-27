@@ -41,10 +41,12 @@ class Page:
 
 
 class Made(Value):
-    """A par made by `ensureParameter`: a value, a default and an enable expression."""
+    """A par made by `ensureParameter`: a name, a value, a default, an enable expression, menu items."""
 
-    default = ""
-    enableExpr = ""
+    name = default = enableExpr = defaultExpr = ""
+    defaultMode = 0
+    menuNames: tuple[str, ...] = ()
+    menuLabels: tuple[str, ...] = ()
 
 
 class Comp:
@@ -78,6 +80,7 @@ class Params:
         self.made[name] = (type, kwargs)
         page.made.append(name)
         self.ownerComp.par[name] = Made("key")
+        self.ownerComp.par[name].name = name
         return self.ownerComp.par[name]
 
 
@@ -124,8 +127,8 @@ def test_the_window_place_follows_the_port_under_a_separator_and_greys_out_with_
 
 def test_the_start_page_holds_the_primary_setup_in_sections() -> None:
     params = builtPages()
-    assert SETUP_PARS == ("Devicehead", "Active", "Driver", "Inport", "Outport", "Reload", "Status", "Inportused",
-                          "Outportused", "Presetshead", "Presetfolder",
+    assert SETUP_PARS == ("Devicehead", "Active", "Driver", "Inport", "Outport", "Reload", "Status", "Driverused",
+                          "Inportused", "Outportused", "Presetshead", "Presetfolder",
                           "Followhead", "Followselection", "Followedoperator",
                           "Panelhead", *START_PARS)
     assert START_PARS == ("Panelactive", "Panelopen", "Panelshowqrcode")

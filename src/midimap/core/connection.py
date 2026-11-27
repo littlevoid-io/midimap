@@ -1,7 +1,6 @@
 """The life of the device on its port (`device.py`): start, readiness, reconnect and the status text; the ports of a
-start: `detection.py`. Time is the host
-clock in seconds (`Device.now`): each report carries the time it was received, delays are requests to the host
-(`Device.later`). This file is the one place of that time model."""
+start: `detection.py`. Time is the host clock in seconds (`Device.now`): each report carries the time it was received,
+delays are requests to the host (`Device.later`). This file is the one place of that time model."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -26,8 +25,8 @@ NO_ANSWER = "no answer from the device"
 
 class Connection:
     """`ready`: feedback reaches the device and its input counts. `status`: the text shown (`Device.show`): a note of
-    the host in place of the device status while it lasts, then `SHARED` while another host uses the device
-    (`sharing`). `changed` is called when the status changes."""
+    the host in place of the device status while it lasts, then a remark of the host, then `SHARED` while another
+    host uses the device (`sharing`). `changed` is called when the status changes."""
 
     def __init__(self, device: Device, store: Store, changed: Callable[[], None]):
         self._device = device
@@ -37,9 +36,9 @@ class Connection:
         self.status = ""
         self.sharing = Sharing(device, self._update)
         self.detection = Detection(device, self._begin, self._failed)
-        # The status of the device, shown again after a note; the note of the host, until the next device status;
-        # the time of the last start; device changes so far.
-        self._state = self._note = ""
+        # The status of the device, shown again after a note; the note of the host, until the next device status; its
+        # remark, until the next; the time of the last start; device changes so far.
+        self._state = self._note = self._remark = ""
         self._started = float("-inf")
         self._changes = 0
         # The controls of the start, and what it calls after the first pair opened.
@@ -123,6 +122,11 @@ class Connection:
         self._render()
         self._changed()
 
+    def remark(self, text: str) -> None:
+        """Shows `text` of the host (device folders left out) after the status until the next remark; empty: none."""
+        self._remark = text
+        self._update()
+
     def clear(self) -> None:
         """Shows the device status again, in place of a note."""
         self._show(self._state)
@@ -136,10 +140,10 @@ class Connection:
             self._changed()
 
     def _render(self) -> bool:
-        """Shows the note or the device status, with `SHARED` after it while another host uses the device; True when
+        """Shows the note or the device status, the remark, and `SHARED` while another host uses the device; True when
         the text changed."""
-        text = self._note or self._state
-        text = f"{text}, {SHARED}" if self.sharing.shared else text
+        shared = SHARED if self.sharing.shared else ""
+        text = ", ".join(part for part in (self._note or self._state, self._remark, shared) if part)
         changed = text != self.status
         self.status = text
         self._device.show(text)

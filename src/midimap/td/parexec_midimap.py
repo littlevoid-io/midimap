@@ -16,11 +16,11 @@ ACCESS = ("Panelactive", "Panelnetworkaccess")
 
 
 def onPulse(par: Par) -> None:
-    """`Reload` restarts the device; `Exporttox` writes `midimap.tox`. A par of page `Actions` runs its action as a
+    """`Reload` reads the device folders and restarts the device; `Exporttox` writes `midimap.tox`. A par of page `Actions` runs its action as a
     device button does (`Host.act`)."""
     midimap = requireExtension(par.owner, MidimapExt)
     if par.name == "Reload":
-        midimap.Load(restart=True)
+        midimap.Reload()
     elif par.name == "Exporttox":
         midimap.Export()
     elif par.name in ACTION_PARS:
@@ -47,6 +47,8 @@ def onValueChange(par: Par, prev) -> None:
         collapse(par)
     elif par.name == "Presetfolder":
         midimap.StartPresets()
+    elif par.name == "Devicefolder":
+        midimap.Reload()
 
 
 def access(par: Par) -> None:

@@ -5,13 +5,19 @@ PORT = ("MIDI port name. Both empty (default): the driver finds the ports of the
         "pair that answers. Set: used as set; one set and the other empty: no port there. The menu lists the ports "
         "TouchDesigner sees, also after a device is plugged in. Any name can be typed.")
 USED = "The port open now: the one set, or the one found while both ports are empty. Empty: none."
-LED_MIN = "On supported devices only. LED brightness at the lowest value, or of a button that is off."
+LED_MIN = ("On supported devices only. LED brightness at the lowest value, or of a button that is off. Default: that "
+           "of the driver in use.")
 HELP = {
     "Active": "Off: the device is released (it leaves its host mode) and input is ignored.",
-    "Driver": "How midimap talks to the device: one item per folder of `devices`. Generic: any controller its "
+    "Driver": "How midimap talks to the device. Automatic (default): the first device whose ports are present, else "
+              "Generic. Then one item per device folder, built in or in `Devicefolder`. Generic: any controller its "
               "profile describes, without LEDs. A table on `in_driver` replaces it.",
+    "Driverused": "The device in use: the one `Driver` names, or the one Automatic found.",
+    "Devicefolder": "Folder of the project's devices: a folder `<id>` each with `profile.tsv`, `driver.tsv` and an "
+                    "optional `driver.py`, read at start and at `Reload`. One of a built-in id replaces it. A relative "
+                    "path starts at the project folder (default `devices`).",
     "Profile": "The device's controls as a tsv file: kind, grid position, MIDI message, LED. Default: the profile of "
-               "the `Driver` device. A table on `in_profile` replaces it.",
+               "the device in use (`Driverused`). A table on `in_profile` replaces it.",
     "Inport": PORT,
     "Outport": PORT,
     "Inportused": USED,
@@ -20,8 +26,8 @@ HELP = {
                         "their positions.",
     "Ledminencoder": LED_MIN,
     "Ledminbutton": LED_MIN,
-    "Reload": "Read the profile and the map again and restart the device. Plugging a device in or out also restarts "
-              "it.",
+    "Reload": "Read the device folders, the profile and the map again and restart the device. Plugging a device in "
+              "or out also restarts it.",
     "Status": "What the device is doing, or the last table error.",
     "Mapfile": "The map as a tsv file, kept in step with `table_map`. A relative path starts at the project folder. "
                "Empty: the map lives only in `table_map`.",

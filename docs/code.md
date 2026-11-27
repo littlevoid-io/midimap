@@ -48,7 +48,7 @@ Modules of `core/`, `drivers/` and `devices/`, which import no TouchDesigner. Ho
 | `memory`, `memorysurface`, `registry`, `clock` | In-memory ports for tests and the browser; `Clock` moved by `advance` |
 | `live`, `host` | `Live`: `bind`, `flush`, `relight`, `sendState`; `Host(Live)`: the entries ([ports](ports.md#seams)) |
 | `connection`, `sharing` | Start, readiness, reconnect, status; another host on the device ([device](device.md)) |
-| `detection`, `candidates` | Port pairs tried in turn (`TRY`); `pairs` ranked by `Naming` |
+| `detection`, `candidates` | Port pairs tried in turn (`TRY`); `pairs` ranked by `Naming`; `matching` devices for `auto` |
 | `fields` | `FIELDS`, `changed`: a store field the host program set |
 | `feedback`, `writes` | States, positions, title to the device; `applied`: the write loop of `Host.apply` |
 | `messages`, `tells` | Page messages applied to the host; `state` and `bindings` at the end of a frame |
@@ -71,7 +71,8 @@ Modules of `core/`, `drivers/` and `devices/`, which import no TouchDesigner. Ho
 
 | Path | Content |
 |---|---|
-| `catalog` | `DEVICES` found by folder (`discover`), `DRIVERS` of the menu `Driver`, `SUPPORTS`, `DEFAULT`, `RELATIVE`, `FLOORS`, `lit`, `profile` |
+| `catalog` | `DEVICES` found by folder (`discover`), `DRIVERS`, `SUPPORTS`, `DEFAULT`, `AUTOMATIC`, `LIT`, `profile`; `Catalog` with project devices (`merged`), `choose` |
+| `loader` | A device folder from its files (`load`), `driver.py` run with renamed imports (`renamed`) |
 | `<id>/profile.tsv`, `driver.tsv` | Profile and driver table of a device ([formats](formats.md)) |
 | `<id>/driver.py` | One subclass of `Driver` where tables cannot express the device; else `Driver` on its table |
 | `<id>/notes.md` | Protocol and probe notes |

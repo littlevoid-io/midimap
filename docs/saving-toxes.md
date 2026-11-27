@@ -19,6 +19,7 @@ What a clean save leaves in the toxes:
 | `Panelport` | 9981 (default) | It moves up when another program serves it |
 | `Actionowners` | Empty | Operators of this project |
 | `Status`, `Inportused`, `Outportused`, `table_device` | Empty | Device state of this machine |
+| `Driver`, `Profile`, `Ledmin<kind>` | Their defaults | `auto`; the profile and floors of the device in use |
 | `Preset`, `Page`, `Layer` | Empty, 1, 1 | The live state; no preset recalled |
 | `Version`, `Build` | `src/midimap/version.py`, `source` | Read-only pars of page `Dev` |
 | `Versionnote` | Empty | Written at each start; set only while the saved version differs |

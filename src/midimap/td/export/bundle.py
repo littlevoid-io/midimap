@@ -10,34 +10,29 @@ from collections.abc import Iterable
 from io import BytesIO
 from pathlib import Path, PurePosixPath
 
+from midimap.devices.loader import SOURCE, renamed
+
 # The top-level name of the bundled modules; `midimap` itself may be loaded beside it.
 PRIVATE = "_midimap"
-SOURCE = "midimap"
 # The Text DAT in `local/modules` of the tox that registers the importer (`importer.py`).
 IMPORTER = "midimap_importer"
 ZIP = "midimap.zip"
 # The files of the wheel the TouchDesigner host loads: modules, device tables, panel pages. Not the browser host
 # (`web/build/sources.ts` packs it), notes or stubs. Paths start at `midimap/`, as in the wheel.
 TOUCHDESIGNER = re.compile(rf"^{SOURCE}/(?!browser/)(?:[^/]+/)*[^/]+\.(py|tsv|html)$")
-IMPORT_LINE = re.compile(rf"^(\s*(?:from|import)\s+){SOURCE}(?=[.\s])", re.MULTILINE)
 PRIVATE_LINE = re.compile(rf"^(?:from|import)\s+{PRIVATE}(?=[.\s])", re.MULTILINE)
 INIT = "__init__.py"
 # Fixed time stamps: the same sources give the same zip.
 STAMP = (1980, 1, 1, 0, 0, 0)
 
 
-def rename(source: str) -> str:
-    """`source` with its midimap imports under the private name; other text stays."""
-    return IMPORT_LINE.sub(rf"\g<1>{PRIVATE}", source)
-
-
 def embedded(source: str) -> str:
     """The text of a DAT in the tox: renamed, and the importer imported before the first private import."""
-    renamed = rename(source)
-    first = PRIVATE_LINE.search(renamed)
+    text = renamed(source, PRIVATE)
+    first = PRIVATE_LINE.search(text)
     if first is None:
-        return renamed
-    return f"{renamed[:first.start()]}import {IMPORTER}  # registers the importer of {ZIP}\n{renamed[first.start():]}"
+        return text
+    return f"{text[:first.start()]}import {IMPORTER}  # registers the importer of {ZIP}\n{text[first.start():]}"
 
 
 def touchdesigner(paths: Iterable[str]) -> list[str]:
@@ -73,7 +68,7 @@ def archive(paths: Iterable[str], root: Path) -> bytes:
 
 def text(file: Path) -> str:
     content = file.read_text(encoding="utf-8")
-    return rename(content) if file.suffix == ".py" else content
+    return renamed(content, PRIVATE) if file.suffix == ".py" else content
 
 
 def zipPath(path: str) -> str:

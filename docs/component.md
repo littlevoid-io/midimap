@@ -9,10 +9,11 @@ Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions` ([actions.md](actions
 | Page | Par | Purpose |
 |---|---|---|
 | `Midimap` | `Active` | Off: the device is released (the XL3 leaves DAW mode) |
-| `Midimap` | `Driver` | Device protocol; a table on `in_driver` replaces it |
+| `Midimap` | `Driver` | Device protocol; `auto` (default): by the ports present ([auto](device.md#automatic-driver)); a table on `in_driver` replaces it |
 | `Midimap` | `Inport`, `Outport` | MIDI port names; both empty (default): found by name ([detection](device.md#port-detection)) |
-| `Midimap` | `Reload` | Read the tables again and restart the device |
-| `Midimap` | `Status` | Device state, or a table error |
+| `Midimap` | `Reload` | Read the device folders and tables again and restart the device |
+| `Midimap` | `Status` | Device state, or a table error; then device folders left out |
+| `Midimap` | `Driverused` | Read-only: the device in use |
 | `Midimap` | `Inportused`, `Outportused` | Read-only: the ports open; empty while closed |
 | `Midimap` | `Presetfolder` | Preset folder, default `presets`; empty: the project folder |
 | `Midimap` | `Followselection`, `Followedoperator` | Map the current operator (auto group); the followed operator |
@@ -33,15 +34,16 @@ Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions` ([actions.md](actions
 | `Map` | `Builtinpars` | On (default): Follow and operator drops also map built-in pars |
 | `Map` | `Pollalways` | Poll 4 times a second also without Follow, for pars joining groups |
 | `Map` | `Followclosegaps` | Lay out the auto group again without gaps (default on) |
+| `Device` | `Devicefolder` | The project's device folders, default `devices` ([device folders](device.md#device-folders)) |
 | `Device` | `Profile` | Profile table, synced with its file; a table on `in_profile` replaces it |
 | `Device` | `Relativeencoders` | Encoders send ticks; only on a driver that supports it |
-| `Device` | `Ledminencoder`, `Ledminbutton` | LED level at position 0 or button off (0..1, default 0.15) |
+| `Device` | `Ledminencoder`, `Ledminbutton` | LED level at position 0 or button off (0..1); default: the floor of the driver in use |
 | `Dev` | `Version`, `Build` | Read-only: version of the running code; `source` or the commit of an exported tox |
 | `Dev` | `Versionnote` | Read-only: the version the COMP was saved with, while it differs from `Version` |
 | `Dev` | `Exporttox`, `Exportpath` | Write the standalone tox ([export.md](export.md)) |
 | `Dev` | `Rebuildpanel` | `npm run build` in `web/`, then reload the Web Render TOP |
 
-- Paths of `Mapfile` and `Presetfolder`: relative inside the project folder (forward slashes), else absolute.
+- Paths of `Mapfile`, `Presetfolder`, `Devicefolder`: relative inside the project folder (forward slashes), else absolute.
 - `Inport`, `Outport`: menus of the ports TouchDesigner sees, read each time a menu opens; free text kept.
 - One port set by hand: that pair, as set; the other side has no port.
 - A port par change restarts the device (`parexec_midimap`, `Load`).
@@ -52,9 +54,12 @@ Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions` ([actions.md](actions
 - A pick of the current preset is ignored; a pick of empty or `_live` recalls the live state.
 - Start and a `Presetfolder` change list the folder again, clear the note and send the state.
 - Each driver declares `SUPPORT` (`drivers/support.py`): menu label, relative encoders, LED floors, port naming.
-- `LED_PARS`: one `Ledmin<kind>` per kind with a floor on any driver.
-- `Driver` lists the device folders (`devices/catalog.py`), `lcxl3` first, then `generic`.
-- Default of `Profile`: `devices/<Driver>/profile.tsv`; `generic` has none: set `Profile` or `in_profile`.
+- `LED_PARS`: one `Ledmin<kind>` per kind with a floor on any built-in driver (`LIT`).
+- `Driver` lists `auto`, then the device folders, built in and of `Devicefolder` (`lcxl3` first), then `generic`.
+- Default of `Profile`: expression `MidimapExt.ProfileFile()`, the profile of `Driverused`; `generic` has none.
+- Default of `Ledmin<kind>`: expression `MidimapExt.Support().floors.get(<kind>, 0.0)`; a set value wins.
+- Both follow `Driverused` and the device folders (`tdu.Dependency` in `td/comp/driver.py`).
+- A COMP saved without `Devicefolder`, `Driverused` or `auto` builds its pages at start (`outdated`).
 - `Panelwidth`, `Panelheight`, `Panelx`, `Panely`: read by `Panelopen`, written from the open window.
 - `Panelmode`, `Paneldriveinedit`, `Panelhardwarepositions`, `Preset`, `Changemarks` set by hand send the state.
 - `Pollalways` off: the poll runs while `Followselection` is on or an operator is followed.
