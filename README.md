@@ -71,7 +71,7 @@ Python in the repo root, npm in `web/`:
 ## Docs
 
 - Basics: [architecture](docs/architecture.md), [terms](docs/terms.md), [known behaviour](docs/behaviour.md), [data flow](docs/data-flow.html).
-- TouchDesigner: [component pars](docs/component.md), [saving and reload](docs/saving.md), [tox export](docs/export.md), [panel server and window](docs/panel-host.md).
+- TouchDesigner: [component pars](docs/component.md), [saving and reload](docs/saving.md), [saving the toxes](docs/saving-toxes.md), [tox export](docs/export.md), [panel server and window](docs/panel-host.md).
 - Device: [start, detection, feedback](docs/device.md), [table formats](docs/formats.md), [value math](docs/values.md), [XL3 notes](src/midimap/profiles/lcxl3.md).
 - Mapping: [drops, groups, Follow, copy](docs/mapping.md), [pages and pins](docs/pages.md), [layers](docs/layers.md), [actions](docs/actions.md).
 - Presets: [model, recall, marks](docs/presets.md), [names](docs/preset-names.md), [target renames](docs/renames.md).

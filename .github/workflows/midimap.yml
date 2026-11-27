@@ -28,6 +28,8 @@ jobs:
       - run: uv run pyrefly check
       - run: uv run pytest
       - run: python tools/version.py
+      # Not here: `tools/toxcheck.py` reads the toxes with `toeexpand` of a TouchDesigner install, so it runs locally
+      # only (`docs/saving-toxes.md#check`); pytest covers its rules (`tests/test_toxcheck.py`).
       - run: uv build
       # The wheel in an environment of its own: the package and its run-time files, no repo on `sys.path`.
       - name: Install the wheel

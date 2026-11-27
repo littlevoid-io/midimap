@@ -77,23 +77,7 @@ sequenceDiagram
 ## Saving the toxes
 
 - A save of the COMP in a consumer project writes that project's state into the library's `midimap.tox`.
-- So save the toxes only from a development instance of `midimap`, in a default state: no project paths, no key.
-- `Rebuildpanel` finds `web/` beside `src/` of the clone (submodule or junction); an exported tox has none.
-
-Steps for `midimap.tox` and `panel/panel.tox`; run each step in its own script call:
-
-1. Copy the map file. Note `Mapfile`, `Followselection`, `Page`, `Layer`, `Panelnetworkaccess`, `Panelmode`, `Paneldriveinedit`, `Presetfolder`, `Preset`, `Changemarks`, `Panelkey`, `Panelkeyrequired`, `Selected` of `panel`.
-2. Close `window_panel`; set `w`, `h` of `panel` and `winw`, `winh` of `window_panel` to 1100 x 600, `winoffsetx`, `winoffsety` to 410, 240, and `Panelx`, `Panely`, `Panelwidth`, `Panelheight` to their defaults. Set `Panelmode` `edit`, `Paneldriveinedit` on, `Presetfolder` to a folder without presets (empty is the project folder).
-3. Set `Preset` empty (the live state; the pick recalls nothing).
-4. Turn `Followselection` and `Panelnetworkaccess` off, remove the auto group, set `Page` 1, `Layer` 1, `Selected` empty.
-5. Turn `Panelkeyrequired` on; set `Panelkey` empty (a new key is made at the next start) and `Mapfile` empty (detaches `table_map`).
-6. Clear `table_map`: `Load` fills it with the default rows of the profile.
-7. Set `Presetfolder` to its default `presets`; `Preset` stays empty.
-8. Check: no errors, `Panelurl` empty, default rows in `table_map` and `table_bindings`, `window_qr` and `window_panel` closed, `Changemarks` on, `mousewheel` and `sizefromwindow` of `panel` on.
-9. Move the map file out of its folder. Save `panel`; then, in one call: clear `table_map`, set `Mapfile` to its default, save `midimap`, set `Mapfile` empty (saved empty, with the default path; `Load` refills the table a frame later).
-10. Move the map file back; set `Mapfile` back; compare the map file with its copy.
-11. Set `Presetfolder` to the folder without presets, then `Preset` (finds no files, recalls nothing), then `Presetfolder` (current without a recall).
-12. Set the other pars back, also `Changemarks`; pulse `Reload`; open the panel again (`Panelopen`); delete the copy.
+- Steps, saved state, key handling, the check `tools/toxcheck.py` and its git hook: [saving-toxes.md](saving-toxes.md).
 
 ## Reload after a Python change
 

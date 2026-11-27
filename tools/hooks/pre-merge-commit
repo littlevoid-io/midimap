@@ -1,0 +1,7 @@
+#!/usr/bin/env python
+"""Opt-in git hook: `tools/toxcheck.py --staged` before a merge commit (docs/saving-toxes.md#hook)."""
+import runpy
+import sys
+
+sys.argv = ["tools/toxcheck.py", "--staged"]
+runpy.run_path("tools/toxcheck.py", run_name="__main__")
