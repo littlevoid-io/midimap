@@ -1,12 +1,13 @@
 // The images of the panel in the docs (`npm run screenshots`): one shot per file `docs/screenshots/<name>.png`. Each
 // starts the page afresh in the fixture state of `variant` (`variants.ts`) and `query` (`?editdrive=0`,
 // `?positions=0`, `?pages=<n>`, `?exposed=1`), then takes its steps. Steps: `host`, a message of the page to the
-// fixture host; `click`, a click on the element of a selector. `area`: the whole page, or the box around the elements
-// of the selectors. The panel has one theme: dark.
+// fixture host; `click`, `menu`: a click, a right click on the element of a selector, then the pointer rests in the
+// header; `hover`: the pointer moves onto the element and stays (a submenu opens). `area`: the whole page, or the box
+// around the elements of the selectors. The panel has one theme: dark.
 import type { ToHost } from '../../src/protocol.ts'
 import type { VariantName } from './variants.ts'
 
-export type Step = { host: ToHost } | { click: string }
+export type Step = { host: ToHost } | { click: string } | { menu: string } | { hover: string }
 
 export interface Shot {
   name: string
@@ -49,4 +50,14 @@ export const SHOTS: Shot[] = [
   { ...STATE, name: 'pickup', steps: [], area: ['[data-control="k1"]', '[data-control="s4"]'] },
   // No device yet, no map, no presets.
   { ...STATE, name: 'empty', variant: 'empty', steps: [] },
+  // The button rows: `b4`, `b6` bound to actions, `b5` to a flagged pulse of `strobe1`, beside parameters.
+  { ...STATE, name: 'actions', variant: 'actions', steps: [], area: ['[data-control="b1"]', '[data-control="b16"]'] },
+  // The menu of `b5` (right click): the actions by source, the submenu of the action owner `strobe1` open over the
+  // unbound buttons.
+  {
+    ...STATE,
+    name: 'action-menu',
+    variant: 'actions',
+    steps: [{ menu: '[data-control="b5"]' }, { hover: '[role="menuitem"]:has-text("strobe1")' }],
+  },
 ]

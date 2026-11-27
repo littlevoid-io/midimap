@@ -12,6 +12,9 @@ const SCALE = 2
 const SETTLE_MS = 100
 // A point of the header padding: the pointer rests there, over nothing that hovers.
 const REST = { x: 1, y: 1 }
+// Where a `menu` step clicks in its element: a menu opens at the pointer, so from the top left corner it covers less
+// of the row it was opened from.
+const MENU_AT = { x: 8, y: 4 }
 // px around the elements of an area.
 const MARGIN = 8
 const FONTS = [
@@ -62,8 +65,10 @@ async function take(page: Page, step: Step): Promise<void> {
       (message) => (globalThis as unknown as { host(message: ToHost): void }).host(message),
       step.host,
     )
+  else if ('hover' in step) await page.hover(step.hover)
   else {
-    await page.click(step.click)
+    if ('click' in step) await page.click(step.click)
+    else await page.click(step.menu, { button: 'right', position: MENU_AT })
     await page.mouse.move(REST.x, REST.y)
   }
   await settle(page)

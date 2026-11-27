@@ -2,6 +2,10 @@
 
 Targets that run a function instead of setting a value: built-in actions and flagged pulses. Button menu: [mapping.md](mapping.md#actions).
 
+The menu of a button (right click): built-in actions by source, the flagged pulses of `strobe1` under its name:
+
+![The action menu of a button](screenshots/action-menu.png)
+
 ## Built-in actions
 
 | Target | Effect | Default label |

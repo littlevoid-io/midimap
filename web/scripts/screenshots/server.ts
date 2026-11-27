@@ -1,5 +1,5 @@
-// The Vite dev server of the shots: a node process of its own on `PORT` (`--strictPort`), stopped by its PID; the
-// port must be free before the start and after the stop.
+// The Vite dev server of the shots (`serve.ts`): a node process of its own on `PORT` (strict port), stopped by its
+// PID; the port must be free before the start and after the stop.
 import { spawn, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
 import { createServer } from 'node:net'
@@ -10,7 +10,7 @@ import { WEB } from '../../build/paths.ts'
 const HOST = '127.0.0.1'
 const PORT = 5191
 export const ORIGIN = `http://${HOST}:${PORT}`
-const VITE = resolve(WEB, 'node_modules/vite/bin/vite.js')
+const SERVE = resolve(WEB, 'scripts/screenshots/serve.ts')
 const START_MS = 60_000
 
 // `once` rejects on an `error` event: EADDRINUSE while the port is taken.
@@ -48,8 +48,10 @@ async function answering(server: ChildProcess, page: string): Promise<void> {
 // Starts the server; it answers for `page` once it resolves.
 export async function startServer(page: string): Promise<ChildProcess> {
   await checkFree()
-  const args = [VITE, '--host', HOST, '--port', String(PORT), '--strictPort', '--clearScreen', 'false']
-  const server = spawn(process.execPath, args, { cwd: WEB, stdio: ['ignore', 'ignore', 'inherit'] })
+  const server = spawn(process.execPath, [SERVE, HOST, String(PORT)], {
+    cwd: WEB,
+    stdio: ['ignore', 'ignore', 'inherit'],
+  })
   await answering(server, page)
   return server
 }

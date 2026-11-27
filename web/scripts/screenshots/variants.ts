@@ -1,11 +1,13 @@
 // The fixture states of the shots that the fixture host does not reach: each variant rewrites the messages of the
 // host before the panel gets them (`page.ts`). `fixture`: the messages as they are. `follow`: an auto group of six
 // encoders in the third row, as Follow maps an operator. `empty`: a first start, the device not found yet, no map
-// and no presets.
+// and no presets. `actions`: the actions a button can take as the host lists them, with the flagged pulses of an
+// action owner, and three buttons bound to actions.
+import actions from '../../../spec/actions.json'
 import { LINEAR } from '../../src/curves'
 import { LAYOUT } from '../../src/dev/layout'
 import { numberText } from '../../src/dev/text'
-import type { ControlState, ToPage } from '../../src/protocol'
+import type { Assignable, ControlState, Snapshot, ToPage } from '../../src/protocol'
 
 type Variant = (message: ToPage) => ToPage
 
@@ -40,6 +42,45 @@ const empty: Variant = (message) => {
   return { ...message, ...unmapped, status: 'waiting for the device' }
 }
 
-export const VARIANTS = { fixture: (message: ToPage) => message, follow, empty } satisfies Record<string, Variant>
+// An operator in `Actionowners` and its pulses, flagged as actions; their source is the operator name.
+const OWNER = 'strobe1'
+const PULSES = ['Strobe', 'Restart', 'Randomize']
+// The sources of the built-in actions by the first part of their target, in the order of the menu.
+const SECTIONS: Record<string, string> = { page: 'Pages', layer: 'Layers', preset: 'Presets' }
+const ORDER = Object.values(SECTIONS)
+// The buttons bound to actions; a flagged pulse binds as a pulse of its operator. No color: white (`MANUAL_COLOR`).
+const ACTION_BINDINGS: Record<string, Partial<ControlState>> = {
+  b4: { target: 'page.next', label: actions.actions['page.next'], type: 'action' },
+  b5: { target: `${OWNER}:Restart`, label: 'Restart', type: 'pulse' },
+  b6: { target: 'preset.next', label: actions.actions['preset.next'], type: 'action' },
+}
+
+// The actions of the menu of a button, as `available` of `core/actions.py` lists them: the built-in ones by source
+// (a hold of each layer up to one past the last, a recall of each preset), then the pulses of the owner.
+function actionsOf({ layers, presets }: Snapshot): Assignable[] {
+  const holds = Array.from({ length: layers + 1 }, (_, i) => [`layer.${i + 1}`, `Hold layer ${i + 1}`])
+  const recalls = presets.map((name) => [`preset.${name}`, name])
+  const built = [...Object.entries(actions.actions), ...Object.entries(actions.holds), ...holds, ...recalls]
+  const listed = built.map(([target, label]) => ({ target, label, source: SECTIONS[target.split('.')[0]] }))
+  const sorted = listed.sort((first, second) => ORDER.indexOf(first.source) - ORDER.indexOf(second.source))
+  return [...sorted, ...PULSES.map((pulse) => ({ target: `${OWNER}:${pulse}`, label: pulse, source: OWNER }))]
+}
+
+function actionBound(control: ControlState): ControlState {
+  const binding = ACTION_BINDINGS[control.control]
+  return binding ? { ...control, ...binding, color: 'ffffff', curve: '', text: '', position: null } : control
+}
+
+const withActions: Variant = (message) =>
+  message.type === 'state'
+    ? { ...message, actions: actionsOf(message), controls: message.controls.map(actionBound) }
+    : message
+
+export const VARIANTS = {
+  fixture: (message: ToPage) => message,
+  follow,
+  empty,
+  actions: withActions,
+} satisfies Record<string, Variant>
 
 export type VariantName = keyof typeof VARIANTS
