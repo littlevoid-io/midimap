@@ -1,4 +1,4 @@
-"""Custom pages of the mapper, built on a stand-in of `ParamManager`. Run from the repo root:
+"""Custom pages of midimap, built on a stand-in of `ParamManager`. Run from the repo root:
 `python -m pytest modules/midimap/tests`."""
 from __future__ import annotations
 

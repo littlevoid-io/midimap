@@ -31,8 +31,8 @@ def test_an_operator_maps_as_a_group_in_one_color_and_its_edits_are_undo_steps()
     assert groups.rename("fx", "") is None
 
 
-def test_a_mapped_operator_takes_its_rows_along_and_the_mapper_is_left_out() -> None:
-    desk = Desk([Row("k1", "geo1:Tx", 1)], noise1=NOISE, geo1={"Tx": 0.0}, mapper={"Page": 1.0})
+def test_a_mapped_operator_takes_its_rows_along_and_midimap_is_left_out() -> None:
+    desk = Desk([Row("k1", "geo1:Tx", 1)], noise1=NOISE, geo1={"Tx": 0.0}, midimap={"Page": 1.0})
     desk.registry.owners[-1].inside = True
     desk.store.page = 2
     planned = Groups(desk.map).add(desk.registry.owners, "k3")

@@ -58,8 +58,9 @@ class Snapshot(TypedDict):
     """The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the
     mode of midimap, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control).
     `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too. `positions`: bound
-    encoders and faders show where their control is at the device and the travel left until pickup. `draft`: the page
-    shown is the empty page after the last one, gone once it is left without a binding (pinned rows do not count).
+    encoders and faders show where their control is at the device and the travel left until pickup. `exposed`: other
+    machines reach the page without a key (TouchDesigner: `Panelnetworkaccess` on, `Panelkeyrequired` off); the page
+    warns. `draft`: the page shown is the empty page after the last one, gone once it is left without a binding (pinned rows do not count).
     `presets`: the names of the named presets in the preset folder, sorted. `preset`: the name of the current preset
     (empty: the live state). `differs`: a value or the map rows differ from the current preset (false in the live state
     and while change marks are off). `status`: the status of the device. `note`: the last thing to tell about presets,
@@ -80,6 +81,7 @@ class Snapshot(TypedDict):
     mode: Mode
     editDrive: bool
     positions: bool
+    exposed: bool
     draft: bool
     presets: list[str]
     preset: str
@@ -192,6 +194,15 @@ class Pointer(TypedDict):
     v: float
 
 
+class Welcome(TypedDict):
+    """The first message to a page that connected, before `bindings` and `state`: the version of the messages the
+    host speaks (`protocolVersion` of `spec/protocol.json`). A page built for another version shows an error and
+    applies no other message."""
+
+    type: Literal["welcome"]
+    protocolVersion: int
+
+
 class Building(TypedDict):
     """The page is being built again (`Rebuildpanel`): `running` until the build ends; a build that worked loads the
     page again."""
@@ -200,7 +211,7 @@ class Building(TypedDict):
     running: bool
 
 
-ToPage = Snapshot | Bindings | Hover | Leave | Locate | Changes | Keys | Pointer | Building
+ToPage = Welcome | Snapshot | Bindings | Hover | Leave | Locate | Changes | Keys | Pointer | Building
 
 
 class Select(TypedDict):

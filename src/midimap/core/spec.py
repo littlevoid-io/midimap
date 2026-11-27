@@ -143,3 +143,6 @@ PALETTE = (
     "ff00ff",
     "ff0080",
 )
+
+# The version of the page messages (`protocolVersion` of `protocol.json`), sent in `welcome`.
+PROTOCOL_VERSION = 1

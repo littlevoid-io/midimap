@@ -16,6 +16,7 @@ const view = {
   selected: [] as string[],
   editDrive: new URLSearchParams(location.search).get('editdrive') !== '0',
   positions: new URLSearchParams(location.search).get('positions') !== '0',
+  exposed: new URLSearchParams(location.search).get('exposed') === '1',
 }
 
 // The binding of `name`: its Shift binding while shifted, else its binding.
@@ -54,7 +55,7 @@ const ACTIONS: Snapshot['actions'] = [
 
 export function snapshotOf(): Snapshot {
   const controls = LAYOUT.map(stateOf)
-  const { mode, editDrive, positions, selected } = view
+  const { mode, editDrive, positions, exposed, selected } = view
   const presets = [...store.presets.keys()].sort(byName)
   const differs = controls.some((control) => control.changed)
   return {
@@ -68,6 +69,7 @@ export function snapshotOf(): Snapshot {
     mode,
     editDrive,
     positions,
+    exposed,
     draft: pages.page > pages.count,
     presets,
     preset: store.preset,

@@ -33,7 +33,7 @@ def test_a_momentary_press_is_released_on_the_binding_it_was_pressed_on(rebinds:
 
 
 def test_the_release_of_a_target_removed_from_the_map_is_skipped() -> None:
-    """The session still releases the removed target; the mapper has no par for it and skips the write."""
+    """The session still releases the removed target; midimap has no par for it and skips the write."""
     assert applied([Write("a:Fire", 0.0)], {}, Registry(), lambda name: None) == ["a:Fire"]
 
 

@@ -6,9 +6,9 @@ import math
 from midimap.core.easing import EASINGS
 from midimap.core.params import Binding
 
-# Bisection steps of `toPosition`: 2^-40 of the control's travel.
-STEPS = 40
 TOLERANCE = 1e-6
+# Bisection steps of `toPosition`: down to neighbouring floats from 2^-12 up, 2^-64 of the travel below.
+STEPS = 64
 
 
 def clamp(value: float) -> float:
@@ -22,23 +22,30 @@ def nearest(value: float) -> int:
 
 def toValue(position: float, binding: Binding) -> float:
     """The parameter value at a control position: the curve over `low`..`high`, rounded for stepped parameters."""
-    value = binding.low + (binding.high - binding.low) * EASINGS[binding.curve](clamp(position))
+    value = _unrounded(clamp(position), binding)
     return float(nearest(value)) if binding.stepped else value
 
 
 def toPosition(value: float, binding: Binding) -> float:
-    """The control position of a parameter value, by bisection. Curves that overshoot (Back, Elastic, Bounce) have
-    several positions per value: one of them is returned."""
-    span = binding.high - binding.low
+    """The control position of a parameter value: of two neighbouring floats, the one whose unrounded value is nearer
+    (the upper on a tie). A value that a position from 2^-12 up produces maps back to a position that produces it
+    again (`Linear.None` over 0..1: the value itself). Curves that overshoot (Back, Elastic, Bounce) have several positions per value: one of them is returned."""
+    curve, low, span = EASINGS[binding.curve], binding.low, binding.high - binding.low
     if span == 0:
         return 0.0
-    unit = clamp((value - binding.low) / span)
-    curve = EASINGS[binding.curve]
-    low, high = 0.0, 1.0
+    value = min(max(value, min(low, binding.high)), max(low, binding.high))
+    lower, upper = 0.0, 1.0
     for _ in range(STEPS):
-        middle = (low + high) / 2
-        low, high = (middle, high) if curve(middle) < unit else (low, middle)
-    return (low + high) / 2
+        middle = (lower + upper) / 2
+        if middle in (lower, upper):
+            break
+        reached = low + span * curve(middle)
+        lower, upper = (middle, upper) if (reached < value if span > 0 else reached > value) else (lower, middle)
+    return lower if abs(_unrounded(lower, binding) - value) < abs(_unrounded(upper, binding) - value) else upper
+
+
+def _unrounded(position: float, binding: Binding) -> float:
+    return binding.low + (binding.high - binding.low) * EASINGS[binding.curve](position)
 
 
 def matches(position: float, value: float, binding: Binding) -> bool:

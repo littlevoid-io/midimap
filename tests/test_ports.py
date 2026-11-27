@@ -1,4 +1,4 @@
-"""The ports of the mapper in memory (`core/memory.py`, `core/registry.py`): the store, the preset files, the undo stack,
+"""The ports of midimap in memory (`core/memory.py`, `core/registry.py`): the store, the preset files, the undo stack,
 and the targets and their operators."""
 from __future__ import annotations
 
@@ -81,18 +81,18 @@ def test_a_target_is_described_read_and_written_as_a_par_of_its_style() -> None:
         False, False, 0.25)
 
 
-def test_an_operator_offers_its_free_pars_in_order_and_the_mapper_offers_none() -> None:
+def test_an_operator_offers_its_free_pars_in_order_and_midimap_offers_none() -> None:
     registry = Registry()
     owners: Owners = registry
     geo = registry.add("geo1", {"Tx": 0.0, "Ty": 0.0, "Tz": 0.0})
-    mapper = registry.add("mapper", {"Page": 1.0}, inside=True)
+    midimap = registry.add("midimap", {"Page": 1.0}, inside=True)
     geo.pars["Ty"].offered = False
     geo.pars["Tz"].driven = True
-    assert (list(owners.offers(geo)), owners.offers(mapper)) == (["geo1:Tx"], {})
+    assert (list(owners.offers(geo)), owners.offers(midimap)) == (["geo1:Tx"], {})
     assert owners.present(geo) == frozenset({"geo1:Tx", "geo1:Ty", "geo1:Tz"})
-    assert (owners.owner("geo1"), owners.owner("mapper"), owners.owner("gone")) == (geo, None, None)
-    assert (owners.inside(mapper.pars["Page"]), owners.inside(geo.pars["Tx"])) == (True, False)
+    assert (owners.owner("geo1"), owners.owner("midimap"), owners.owner("gone")) == (geo, None, None)
+    assert (owners.inside(midimap.pars["Page"]), owners.inside(geo.pars["Tx"])) == (True, False)
     assert sorted(["geo1:Tz", "geo1:Tx"], key=lambda name: owners.order(geo.pars[name[5:]])) == ["geo1:Tx", "geo1:Tz"]
     registry.selected = geo
     registry.owners.remove(geo)
-    assert (owners.current(), owners.key(geo), owners.key(mapper)) == (geo, None, "mapper")
+    assert (owners.current(), owners.key(geo), owners.key(midimap)) == (geo, None, "midimap")

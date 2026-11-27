@@ -25,7 +25,7 @@ def positions(desk: Desk) -> list[Message]:
     controls = {control.name: control for control in desk.host.controls}
     states = [state for state in desk.host.session.states(desk.host.read) if state.control in ("k1", "k2")]
     messages = [message for state in states for message in lcxl3.position(controls[state.control], state.position or 0)]
-    assert messages == [(lcxl3.ANALOG, 13, 63), (lcxl3.ANALOG, 14, 32)]
+    assert messages == [(lcxl3.ANALOG, 13, 64), (lcxl3.ANALOG, 14, 32)]
     return messages
 
 

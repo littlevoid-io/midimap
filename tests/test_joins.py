@@ -55,15 +55,15 @@ def test_a_check_adds_a_new_par_of_a_grouped_operator_as_one_undo_step() -> None
     assert desk.targets() == [("k1", "noise1:Amp", 1, "noise1")]
 
 
-def test_a_group_of_two_operators_or_of_the_mapper_gets_no_new_par() -> None:
+def test_a_group_of_two_operators_or_of_midimap_gets_no_new_par() -> None:
     rows = [Row("k1", "noise1:Amp", 1, group="noise1"), Row("k2", "geo1:Tx", 1, group="noise1"),
-            Row("k3", "mapper:Page", 1, group="mapper")]
+            Row("k3", "midimap:Page", 1, group="midimap")]
     desk = Desk(rows, noise1={"Amp": 0.5}, geo1={"Tx": 0.0})
-    desk.registry.add("mapper", {"Page": 1.0}, inside=True)
+    desk.registry.add("midimap", {"Page": 1.0}, inside=True)
     joins = Joins(desk.map)
     joins.check()
     desk.grow("noise1", "Seed")
-    desk.grow("mapper", "Pagenext")
+    desk.grow("midimap", "Pagenext")
     assert joins.check() is None
 
 

@@ -1,4 +1,4 @@
-"""Helpers of the mapper tests: the files of `midimap`, and short constructors."""
+"""Helpers of the midimap tests: the files of `midimap`, and short constructors."""
 from __future__ import annotations
 
 import json

@@ -1,5 +1,5 @@
 """Writes the generated tables: `core/spec.py`, the tables of the json files here as Python constants (a table `name`
-as `NAME`, a list as a tuple), so `core` reads no file at runtime; and the curve names of `curves.json`, which
+as `NAME`, a list as a tuple) and `protocolVersion` of `protocol.json`, so `core` reads no file at runtime; and the curve names of `curves.json`, which
 `core/easing` owns: its `EASINGS`, in their order, each with the little-dialkit name `curves.json` gives it (a new
 curve gets none). Run after a change of a json file here or of the curves of `core/easing`:
 `python spec/generate.py`; the output is the same on every platform."""
@@ -17,6 +17,8 @@ CURVE_NAMES = SPEC / "curves.json"
 # Read as a file, not imported: the script runs without `src` on `sys.path`.
 EASING = PACKAGE / "core" / "easing.py"
 SOURCES = ("actions", "styles", "curves", "palette")
+PROTOCOL = SPEC / "protocol.json"
+VERSION_COMMENT = "The version of the page messages (`protocolVersion` of `protocol.json`), sent in `welcome`."
 # Key of each source with the comment of each table; not a table.
 COMMENTS = "$comments"
 WIDTH = 120
@@ -46,9 +48,10 @@ def table(name: str, value: object, comment: str) -> str:
     return "".join(f"# {line}\n" for line in lines) + f"{name.upper()} = {literal(value)}\n"
 
 
-def module(contents: dict[str, dict]) -> str:
+def module(contents: dict[str, dict], version: int) -> str:
     texts = [table(name, value, content[COMMENTS][name]) for content in contents.values()
              for name, value in content.items() if name != COMMENTS]
+    texts.append(table("protocol_version", version, VERSION_COMMENT))
     return HEADER + "".join(f"\n{text}" for text in texts)
 
 
@@ -65,7 +68,8 @@ def outputs() -> dict[Path, str]:
     contents = {source: json.loads((SPEC / f"{source}.json").read_text(encoding="utf-8")) for source in SOURCES}
     contents["curves"] = named(contents["curves"])
     curves = json.dumps(contents["curves"], indent=2, ensure_ascii=False) + "\n"
-    return {CURVE_NAMES: curves, OUTPUT: module(contents)}
+    version = json.loads(PROTOCOL.read_text(encoding="utf-8"))["protocolVersion"]
+    return {CURVE_NAMES: curves, OUTPUT: module(contents, version)}
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 """Shift Layer and Shift bindings (`docs/layers.md`): the `shift` layer cell, the live rows while shifted, the current
-and the shown layer of the mapper, layer steps without an undo step, and copy and paste on a layer."""
+and the shown layer of midimap, layer steps without an undo step, and copy and paste on a layer."""
 from __future__ import annotations
 
 import pytest

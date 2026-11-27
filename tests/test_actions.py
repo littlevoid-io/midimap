@@ -1,5 +1,5 @@
 """The actions of page `Actions`: their pars, names and lights; on the ports in memory (`preset_world.py`)
-`preset.new`, `preset.save` and `preset.reset` through `Presets.act`, and a drop of an action par of the mapper."""
+`preset.new`, `preset.save` and `preset.reset` through `Presets.act`, and a drop of an action par of midimap."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -36,17 +36,17 @@ def world() -> World:
     return world
 
 
-def mapper(world: World) -> Owner:
-    """The mapper itself as the owner of some of its pars."""
-    world.registry.mapper = world.registry.add("mapper", {"Presetnext": 0.0, "Presetsave": 0.0, "Page": 1.0},
+def midimap(world: World) -> Owner:
+    """Midimap itself as the owner of some of its pars."""
+    world.registry.midimap = world.registry.add("midimap", {"Presetnext": 0.0, "Presetsave": 0.0, "Page": 1.0},
                                                inside=True)
-    return world.registry.mapper
+    return world.registry.midimap
 
 
 def dropping(world: World, name: str, control: str, owner: Owner | None = None, mode: Mode = "edit") -> Plan | None:
-    """The plan of a drop of the par `name` of `owner` (default: the mapper) on `control` of page 1, in `mode`."""
+    """The plan of a drop of the par `name` of `owner` (default: midimap) on `control` of page 1, in `mode`."""
     world.map.load(lcxl3())
-    comp = mapper(world)
+    comp = midimap(world)
     world.store.mode = mode
     drop: Drop = {"type": "drop", "control": control, "insert": False}
     return planned(world.host, drop, Dropped([(owner or comp).pars[name]], []), [])
@@ -63,7 +63,7 @@ def test_new_save_and_reset_are_actions_with_pars_and_reserved_names() -> None:
     assert RESERVED == ("next", "previous", "new", "save", "reset")
 
 
-def test_save_and_reset_buttons_light_while_the_mapper_differs() -> None:
+def test_save_and_reset_buttons_light_while_midimap_differs() -> None:
     states = [State(f"b{index}", "", "", None, "ffffff", "", target, light=Light("action"))
               for index, target in enumerate(("preset.save", "preset.reset", "preset.new"))]
     on, off = lighted(states, "intro", True), lighted(states, "intro", False)
@@ -72,7 +72,7 @@ def test_save_and_reset_buttons_light_while_the_mapper_differs() -> None:
     assert (on[2], off[2]) == (states[2], states[2])
 
 
-def test_new_saves_the_mapper_as_a_preset_that_becomes_current(world: World) -> None:
+def test_new_saves_midimap_as_a_preset_that_becomes_current(world: World) -> None:
     world.noise.pars["Amp"].value = 0.3
     assert world.presets.act("preset.new") is None
     assert (world.presets.current, world.store.preset, world.presets.names) == ("preset01", "preset01",
@@ -112,7 +112,7 @@ def test_an_action_par_on_an_encoder_is_refused_with_a_note(world: World) -> Non
     assert planned is not None and (planned.note, planned.changes()) == (BUTTONS, False)
 
 
-def test_other_pars_of_the_mapper_are_refused_with_a_note_and_others_bind_as_parameters(world: World) -> None:
+def test_other_pars_of_midimap_are_refused_with_a_note_and_others_bind_as_parameters(world: World) -> None:
     refused = dropping(world, "Page", "b1")
     assert refused is not None and (refused.note, refused.changes()) == (MIDIMAP_PARS, False)
     planned = dropping(world, "Tx", "k3", world.geo)
@@ -128,7 +128,7 @@ def test_a_drop_in_perform_is_refused_with_a_note(world: World, name: str, contr
 
 def test_a_drag_of_pars_marks_an_insert_unless_its_drop_is_refused(world: World) -> None:
     sent: list[dict[str, object]] = []
-    comp = mapper(world)
+    comp = midimap(world)
     drags = Drags(lambda message: sent.append(dict(message)), lambda items: refusal(world.host, items))
     cases: list[tuple[Owner, Mode]] = [(world.geo, "edit"), (comp, "edit"), (world.geo, "perform")]
     for owner, mode in cases:

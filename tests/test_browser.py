@@ -94,11 +94,11 @@ def test_a_param_of_an_unknown_style_is_refused() -> None:
         run(started(), "params", params=[{"id": "a:b", "label": "B", "style": "knob", "value": 0}])
 
 
-def test_a_connected_panel_gets_the_bindings_and_the_state_at_the_end_of_the_frame_then_only_changes() -> None:
+def test_a_connected_panel_gets_the_welcome_bindings_and_state_at_the_frame_end_then_only_changes() -> None:
     host = started()
     assert kinds(run(host, "connect"), "frame") == [{"kind": "frame"}]
     pages = kinds(run(host, "frame"), "page")
-    assert [page["message"]["type"] for page in pages] == ["bindings", "state"]
+    assert [page["message"]["type"] for page in pages] == ["welcome", "bindings", "state"]
     assert not kinds(run(host, "frame"), "page")
     outputs = run(host, "midi", message=[0xBF, 13, 0], time=1.2) + run(host, "midi", message=[0xBF, 13, 9], time=1.2)
     assert len(kinds(outputs, "frame")) == 1

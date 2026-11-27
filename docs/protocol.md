@@ -9,12 +9,22 @@ Messages between the panel page and its host. Server and link in TouchDesigner: 
 - The page generates its types from the schema (`src/protocol.ts`).
 - Examples: [spec/vectors/messages.json](../spec/vectors/messages.json).
 - A new action is a value of `action`, a new property a key of `properties`.
+- `protocolVersion` of the schema root: the version of the messages; a change of a message shape raises it.
+- `spec/generate.py` writes it to `core/spec.py` (`PROTOCOL_VERSION`); the page imports it from the schema.
+
+## Version
+
+- Each connect: the host sends `welcome` with its `protocolVersion`, then `bindings` and `state` (`Tells.publish`).
+- The page applies no other message before a `welcome` of its own version.
+- Another version: an error; the page shows only the mismatch, drops the state it had and sends nothing.
+- A closed connection waits for the next `welcome`. No compatibility between versions.
 
 ## To the page
 
 | Message | Content |
 |---|---|
-| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `positions`, `draft`, `presets`, `preset`, `differs`, `note`, `layer`, `layers`, `actions`, `shifts` |
+| `welcome` | The host's `protocolVersion`; first on each connect |
+| `state` | The page shown, with values, the selection, the status, the device, `mode`, `editDrive`, `positions`, `exposed`, `draft`, `presets`, `preset`, `differs`, `note`, `layer`, `layers`, `actions`, `shifts` |
 | `bindings` | Every page, without values; `unsorted`, `restorable`, `unpinnable` |
 | `hover`, `leave` | A TouchDesigner drag is over a point, or gone |
 | `locate` | Which control is at this point: a drop |
@@ -39,6 +49,7 @@ Messages between the panel page and its host. Server and link in TouchDesigner: 
 - `note`: the last preset note (empty: none).
 - The host sends `state` after each preset file action and after a project save.
 - Also after device input, a page `drive` or a poll that changed `presets`, `preset`, `differs` or `note`.
+- `exposed`: `Panelnetworkaccess` on and `Panelkeyrequired` off; the page header shows a warning. Browser host: false.
 - `mode`, `editDrive`, `positions`: pars `Panelmode`, `Paneldriveinedit`, `Panelhardwarepositions`. Preset fields: `core/presetrequests.py`.
 - `draft`: the page shown is past the last page with rows; pinned rows do not count.
 - `layer`: the layer shown, from 1: the active hold's, else `Layer` (the current layer); `layers`: the layer count.

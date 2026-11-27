@@ -97,7 +97,7 @@ test('the version button and the action row are rows; the toolbar drags the acti
   stop()
 })
 
-// A panel with an edit on its selected version, the base; what the mapper's `next` leaves, and whether it asked.
+// A panel with an edit on its selected version, the base; what midimap's `next` leaves, and whether it asked.
 function leaveEdited(unsaved: DialKitOptions['unsaved']) {
   const { adapter, panel } = versioned({ unsaved })
   const ask = vi.spyOn(panel.prompt, 'ask')
@@ -106,7 +106,7 @@ function leaveEdited(unsaved: DialKitOptions['unsaved']) {
   return { panel, asked: ask.mock.calls.length > 0 }
 }
 
-test('by default the mapper leaves an edited version without asking and drops the edits', () => {
+test('by default midimap leaves an edited version without asking and drops the edits', () => {
   const { panel, asked } = leaveEdited(undefined)
   expect([asked, panel.versions.active.id === panel.versions.entries[1]?.id]).toEqual([false, true])
   panel.versions.select(panel.versions.entries[0] as (typeof panel.versions.entries)[number])
@@ -122,7 +122,7 @@ test('`save` saves the edits into the version left; `confirm` asks as the panel 
   expect([confirmed.asked, confirmed.panel.versions.active.id]).toEqual([true, null])
 })
 
-test('a reset of the mapper discards without asking by default; `save` and `confirm` ask', () => {
+test('a reset of midimap discards without asking by default; `save` and `confirm` ask', () => {
   for (const [unsaved, asks] of [[undefined, false], ['save', true], ['confirm', true]] as const) {
     const { adapter, panel } = create(undefined, { unsaved })
     const ask = vi.spyOn(panel.prompt, 'ask')

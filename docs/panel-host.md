@@ -25,6 +25,9 @@ The `panel` COMP: server, key, port, window, size, cursor and input. Page: [pane
 
 - `Panelnetworkaccess` on: the server listens on every address; off (default): 127.0.0.1 only.
 - `Panelurl`: `http://<address>:<Panelport>/?key=<Panelkey>`; no query while `Panelkeyrequired` is off.
+- `Panelnetworkaccess` on, `Panelkeyrequired` off: access stays allowed, with a warning on both sides.
+- COMP: read-only `Panelwarning` (expression) under `Panelnetworkaccess`; empty otherwise or with `Panelactive` off.
+- Page: `exposed` of `state`; a change of either toggle sends `state` (`core/fields.py`).
 - With several network adapters `Panelurl` takes the last address.
 - `Panelshowqrcode` opens a QR code window (`window_qr`) of `Panelurl`, with a link and `Copy`.
 - The QR code is drawn on this machine (OpenCV of TouchDesigner).

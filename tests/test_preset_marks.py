@@ -33,7 +33,7 @@ def state(world: World) -> Snapshot:
     return stated(world.presets, snapshot([], 1, 2, [], "", "", "edit", True))
 
 
-def test_a_target_on_another_page_makes_the_marks_stale_and_the_mapper_differ(world: World) -> None:
+def test_a_target_on_another_page_makes_the_marks_stale_and_midimap_differ(world: World) -> None:
     marks = world.presets.marks
     assert (marks.stale(), marks.differs) == (False, False)
     world.geo.pars["Tx"].value = 0.4

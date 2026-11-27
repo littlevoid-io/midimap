@@ -29,7 +29,7 @@ class MidimapExt(Binder):
         self.StartPresets()
 
     def _version(self) -> None:
-        """`Version` follows the running code; logs a COMP saved with another version."""
+        """`Version` follows the running code; a COMP saved with another version: `Versionnote` and a warning."""
         before = stampVersion(self._params)
         if before not in ("", VERSION):
             self._logger.warning("midimap %s runs in a COMP saved with %s", VERSION, before)

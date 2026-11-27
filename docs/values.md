@@ -17,6 +17,9 @@ Value math of a binding and the one write path to target parameters, from the de
 - Switch (toggle, pulse, momentary) on an encoder or fader: on from the middle (0.5) up.
 - It writes only when the control crosses the middle: a pulse fires once per rise; no soft takeover.
 - A pulse or momentary keeps its control's position; a toggle set elsewhere moves its encoder to 0 or 1.
+- Position of a value (`toPosition`): bisection down to neighbouring floats; the nearer one wins.
+- A value a position produced maps back to a position of the same value (positions from 2^-12 up).
+- A tick up, then down, returns to the start value, up to one float rounding of the tick sum.
 - Curves that overshoot (Back, Elastic, Bounce) have no unique position per value.
 - Curves act on floats, ints and menus on encoders and faders; a button's curve does nothing.
 - LEDs: [device](device.md#led-levels).

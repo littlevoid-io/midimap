@@ -16,7 +16,7 @@ flowchart TD
 
 | File | Content |
 |---|---|
-| `protocol.json` | Page messages, JSON Schema ([protocol.md](protocol.md)) |
+| `protocol.json` | Page messages, JSON Schema, `protocolVersion` ([protocol.md](protocol.md)) |
 | `actions.json`, `styles.json`, `curves.json`, `palette.json` | Tables; `generate.py` writes them into `core/spec.py` |
 | `vectors/<kind>.json` | Cases shared by Python and TypeScript |
 | `traces/<scenario>.json` | Event traces recorded by `record.py` from `scenarios.py` |

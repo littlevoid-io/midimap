@@ -6,8 +6,9 @@ import pytest  # type: ignore[import-not-found]
 
 from midimap.core.events import Input
 from midimap.core.fields import changed
-from midimap.core.messages import receive
+from midimap.core.messages import receive, stateOf
 from midimap.core.rows import Row
+from midimap.core.spec import PROTOCOL_VERSION
 
 from .edit_world import Desk
 
@@ -46,7 +47,7 @@ def test_a_frame_without_a_change_tells_nothing_and_an_asked_state_is_told_uncha
     assert told(desk) == ["state"]
 
 
-@pytest.mark.parametrize("name", ["Panelmode", "Changemarks"])
+@pytest.mark.parametrize("name", ["Panelmode", "Changemarks", "Panelnetworkaccess", "Panelkeyrequired"])
 def test_a_field_change_tells_the_state_once(desk: Desk, name: str) -> None:
     changed(desk.host, name)
     assert told(desk) == ["state"]
@@ -63,7 +64,18 @@ def test_an_edit_tells_the_bindings_then_the_state(desk: Desk) -> None:
     assert told(desk) == ["bindings", "state"]
 
 
-def test_a_connected_page_gets_the_bindings_and_the_state_also_unchanged(desk: Desk) -> None:
+def test_a_connected_page_gets_the_welcome_the_bindings_and_the_state_also_unchanged(desk: Desk) -> None:
     desk.host.tells.publish()
     desk.host.tells.publish()
-    assert told(desk) == ["bindings", "state"]
+    desk.surface.end()
+    assert desk.surface.messages[0] == {"type": "welcome", "protocolVersion": PROTOCOL_VERSION}
+    assert [message["type"] for message in desk.surface.messages] == ["welcome", "bindings", "state"]
+
+
+@pytest.mark.parametrize(("network", "key", "exposed"), [(True, False, True), (True, True, False), (False, False, False)])
+def test_the_state_tells_whether_other_machines_reach_the_page_without_a_key(desk: Desk, network: bool, key: bool,
+                                                                             exposed: bool) -> None:
+    desk.store.flags |= {"Panelnetworkaccess": network, "Panelkeyrequired": key}
+    changed(desk.host, "Panelnetworkaccess")
+    assert told(desk) == ["state"]
+    assert stateOf(desk.host)["exposed"] is exposed

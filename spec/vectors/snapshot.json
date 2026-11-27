@@ -9,7 +9,7 @@
       ["display", "display", "1", "1", "2", "1", "", "", "", "0", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
     ],
     "info": {"page": 1, "pages": 2, "selected": ["k1"], "status": "ready", "device": "Launch Control XL 3", "mode": "edit",
-             "editDrive": true, "positions": true, "draft": false, "presets": ["intro", "outro"], "preset": "intro",
+             "editDrive": true, "positions": true, "exposed": false, "draft": false, "presets": ["intro", "outro"], "preset": "intro",
              "differs": true, "note": "Preset intro: skipped a:Y", "layer": 2, "layers": 3},
     "message": {
       "type": "state",
@@ -21,7 +21,7 @@
         {"control": "display", "kind": "display", "row": 1, "column": 1, "width": 2, "height": 1, "join": "", "legend": "", "icon": "", "size": 0, "target": "", "label": "", "text": "", "position": null, "color": null, "group": "", "auto": false, "pinned": false, "curve": "", "layer": 1, "type": "", "steps": 0, "index": null, "origin": null, "physical": null, "pickup": false, "changed": false, "warning": ""}
       ],
       "page": 1, "pages": 2, "selected": ["k1"], "status": "ready", "device": "Launch Control XL 3",
-      "mode": "edit", "editDrive": true, "positions": true, "draft": false, "presets": ["intro", "outro"], "preset": "intro",
+      "mode": "edit", "editDrive": true, "positions": true, "exposed": false, "draft": false, "presets": ["intro", "outro"], "preset": "intro",
       "differs": true,
       "note": "Preset intro: skipped a:Y", "layer": 2, "layers": 3, "actions": [], "shifts": {}
     }

@@ -8,6 +8,8 @@ The panel page: display, page maps, selection, lights and tooltips. Edit tools: 
 - Laid out like the device: `width`, `height`, `join`, `size` of the profile.
 - Header: device name, status, page maps, layer toggles ([layers](layers.md#panel)), mode toggle.
 - The status dot is green while the status is `ready`; the preset note follows the status.
+- `exposed` of `state`: a yellow warning after the note, the panel is open to the network without a key.
+- A host of another protocol version: the page shows only the mismatch ([protocol](protocol.md#version)).
 - Footer, left: the selection (control, binding, group). Right: warning, note or help line, then `?`.
 - `?` shows control names, the status and the footer help line.
 - Header and footer icons are `IconButton`s: `label` is the tooltip and `aria-label`.

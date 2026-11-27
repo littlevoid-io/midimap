@@ -20,6 +20,7 @@ const STATE: Snapshot = {
   mode: 'edit',
   editDrive: true,
   positions: true,
+  exposed: false,
   draft: false,
   presets: ['intro', 'outro'],
   preset: 'intro',

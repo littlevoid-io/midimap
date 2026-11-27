@@ -1,4 +1,4 @@
-"""Default bindings of the mapper: declared by the profile, the rows of a new map, brought back by a restore."""
+"""Default bindings of midimap: declared by the profile, the rows of a new map, brought back by a restore."""
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]

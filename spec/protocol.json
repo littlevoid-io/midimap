@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "midimap protocol",
-  "description": "JSON messages between the map UI (the page) and its host. A message is one of ToPage or ToHost; `type` tells which.",
+  "description": "JSON messages between the map UI (the page) and its host. A message is one of ToPage or ToHost; `type` tells which. `protocolVersion`: the version of these messages, sent in `welcome`; any change of a message shape raises it.",
+  "protocolVersion": 1,
   "$defs": {
     "ControlState": {
       "type": "object",
@@ -41,7 +42,7 @@
     },
     "Snapshot": {
       "type": "object",
-      "description": "The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the mode of midimap, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control). `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too. `positions`: bound encoders and faders show where their control is at the device and the travel left until pickup. `draft`: the page shown is the empty page after the last one, gone once it is left without a binding (pinned rows do not count). `presets`: the names of the named presets in the preset folder, sorted. `preset`: the name of the current preset (empty: the live state). `differs`: a value or the map rows differ from the current preset (false in the live state and while change marks are off). `status`: the status of the device. `note`: the last thing to tell about presets, such as targets a recall skipped (empty: none). `layer`: the layer shown, on the device too, from 1 (1: the base layer): the layer of the active hold (Shift Layer: the one above the current layer), else the current layer (`Layer`). `layers`: the number of layers, the highest layer a row is on. `actions`: the actions a button can take, for its menu: the built-in ones (sources `Pages`, `Layers`, `Presets`), then the flagged actions of the sources (a panel's own functions), in their order. `shifts`: the Shift action of a button by control, the target of its row on every page of the Shift layer (left out: none).",
+      "description": "The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the mode of midimap, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control). `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too. `positions`: bound encoders and faders show where their control is at the device and the travel left until pickup. `exposed`: other machines reach the page without a key (TouchDesigner: `Panelnetworkaccess` on, `Panelkeyrequired` off); the page warns. `draft`: the page shown is the empty page after the last one, gone once it is left without a binding (pinned rows do not count). `presets`: the names of the named presets in the preset folder, sorted. `preset`: the name of the current preset (empty: the live state). `differs`: a value or the map rows differ from the current preset (false in the live state and while change marks are off). `status`: the status of the device. `note`: the last thing to tell about presets, such as targets a recall skipped (empty: none). `layer`: the layer shown, on the device too, from 1 (1: the base layer): the layer of the active hold (Shift Layer: the one above the current layer), else the current layer (`Layer`). `layers`: the number of layers, the highest layer a row is on. `actions`: the actions a button can take, for its menu: the built-in ones (sources `Pages`, `Layers`, `Presets`), then the flagged actions of the sources (a panel's own functions), in their order. `shifts`: the Shift action of a button by control, the target of its row on every page of the Shift layer (left out: none).",
       "properties": {
         "type": {"const": "state"},
         "controls": {
@@ -56,6 +57,7 @@
         "mode": {"enum": ["edit", "perform"]},
         "editDrive": {"type": "boolean"},
         "positions": {"type": "boolean"},
+        "exposed": {"type": "boolean"},
         "draft": {"type": "boolean"},
         "presets": {"type": "array", "items": {"type": "string"}},
         "preset": {"type": "string"},
@@ -66,7 +68,7 @@
         "actions": {"type": "array", "items": {"$ref": "#/$defs/Assignable"}},
         "shifts": {"type": "object", "additionalProperties": {"type": "string"}}
       },
-      "required": ["type", "controls", "page", "pages", "selected", "status", "device", "mode", "editDrive", "positions", "draft", "presets", "preset", "differs", "note", "layer", "layers", "actions", "shifts"],
+      "required": ["type", "controls", "page", "pages", "selected", "status", "device", "mode", "editDrive", "positions", "exposed", "draft", "presets", "preset", "differs", "note", "layer", "layers", "actions", "shifts"],
       "additionalProperties": false
     },
     "Assignable": {
@@ -204,6 +206,7 @@
     "ToPage": {
       "description": "A message of the host to the page.",
       "oneOf": [
+        {"$ref": "#/$defs/Welcome"},
         {"$ref": "#/$defs/Snapshot"},
         {"$ref": "#/$defs/Bindings"},
         {"$ref": "#/$defs/Hover"},
@@ -214,6 +217,16 @@
         {"$ref": "#/$defs/Pointer"},
         {"$ref": "#/$defs/Building"}
       ]
+    },
+    "Welcome": {
+      "type": "object",
+      "description": "The first message to a page that connected, before `bindings` and `state`: the version of the messages the host speaks (`protocolVersion` of this file). A page built for another version shows an error and applies no other message.",
+      "properties": {
+        "type": {"const": "welcome"},
+        "protocolVersion": {"type": "integer"}
+      },
+      "required": ["type", "protocolVersion"],
+      "additionalProperties": false
     },
     "Building": {
       "type": "object",

@@ -14,6 +14,7 @@ from midimap.core.params import (
     Binding,
 )
 from midimap.core.spec import LINEAR
+from midimap.drivers import generic
 
 from .helpers import Host, binding, lcxl3, vectors
 
@@ -34,7 +35,19 @@ def test_stepped_encoder_keeps_its_place_inside_a_step() -> None:
     assert host.session.syncs(states) == []
 
 
-def test_encoders_sync_after_an_edit_outside_the_mapper() -> None:
+@pytest.mark.parametrize("start", [0.5, 0.3, 0.9])
+def test_a_tick_up_and_a_tick_down_return_to_the_start_value(start: float) -> None:
+    host = Host([binding()], X=start)
+    host.send("k1", 1, relative=True)
+    assert host.send("k1", -1, relative=True) == [Write("a:X", start)]
+
+
+def test_the_generic_feedback_of_the_middle_value_is_64() -> None:
+    host = Host([binding()], X=0.5)
+    assert (host.state("k1").position, generic.level(host.state("k1"))) == (0.5, 64)
+
+
+def test_encoders_sync_after_an_edit_outside_midimap() -> None:
     host = Host([binding(), binding("s1", "a:Y")], X=0.0, Y=0.0)
     host.send("k1", 0.5)
     assert host.session.syncs(host.session.states(host.read)) == []

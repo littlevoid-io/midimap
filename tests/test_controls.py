@@ -1,4 +1,4 @@
-"""Page `Controls` of the mapper. Run from the repo root: `python -m pytest modules/midimap/tests`."""
+"""Page `Controls` of midimap. Run from the repo root: `python -m pytest modules/midimap/tests`."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -56,7 +56,7 @@ def test_a_page_laid_out_already_is_not_built_again() -> None:
 def test_an_unbound_control_par_keeps_no_bind_expression(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(__main__, "ParMode", ParMode, raising=False)
     par = ControlPar()
-    comp = cast("Any", SimpleNamespace(path="/mapper", par={"K1": par}))
+    comp = cast("Any", SimpleNamespace(path="/midimap", par={"K1": par}))
     owner = SimpleNamespace(id=7, path="/project/noise1")
     target = cast("Any", SimpleNamespace(owner=owner, name="Seed", isPulse=False))
     controls = [Control("k1", "encoder", 1, 3, "", 1)]

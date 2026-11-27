@@ -25,6 +25,7 @@ if TYPE_CHECKING:
         ToHost,
         Update,
     )
+    from midimap.core.storage import Store
 
 
 def receive(host: Host, message: ToHost) -> None:
@@ -82,18 +83,23 @@ def opened(host: Host, target: Target) -> None:
 
 def stateOf(host: Live) -> Snapshot:
     """The `state` message: the state table of the last flush, the page shown, the selection, the device, the mode
-    and its toggles, the layers, the preset fields (`stated`), the actions a button can take (`available`) and the
+    and its toggles, the layers, whether other machines reach the page without a key (`exposed`), the preset fields (`stated`), the actions a button can take (`available`) and the
     Shift action of each control (`shifts`)."""
     mapping, store, name = host.map, host.map.store, host.ports.device.current().NAME
     draft = mapping.page() > mapping.pages()
     found = snapshot(host.cells, store.page, store.pages, store.selected, host.connection.status, name,
                      store.mode, store.flag("Panelhardwarepositions"), store.flag("Paneldriveinedit"), draft,
-                     layer=mapping.layer(), layers=mapping.layers())
+                     layer=mapping.layer(), layers=mapping.layers(), exposed=exposed(store))
     found = stated(host.presets, found)
     listed = available(found["presets"], mapping.layers(), mapping.owners.actions())
     found["actions"] = [{"target": item.target, "label": item.label, "source": item.source} for item in listed]
     found["shifts"] = shifts(mapping.all)
     return found
+
+
+def exposed(store: Store) -> bool:
+    """True while other machines reach the page without a key: `Panelnetworkaccess` on, `Panelkeyrequired` off."""
+    return store.flag("Panelnetworkaccess") and not store.flag("Panelkeyrequired")
 
 
 def bindingsOf(host: Host) -> Bindings:

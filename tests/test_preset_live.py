@@ -1,4 +1,4 @@
-"""The live state on the ports in memory (`preset_world.py`): its files, written when the mapper leaves it;
+"""The live state on the ports in memory (`preset_world.py`): its files, written when midimap leaves it;
 its recall; delete back to it; duplicate; the `Preset` menu; the `Changemarks` toggle; and the state the page gets."""
 from __future__ import annotations
 

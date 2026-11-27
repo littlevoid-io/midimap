@@ -14,9 +14,10 @@ if TYPE_CHECKING:
     from midimap.base.params import ParamManager
 
 DEV_PAGE = "Dev"
-# Read-only, also in the exported tox: the version of the code that runs (`stampVersion`) and where the COMP comes
-# from: `SOURCE`, or the git commit an export was made from (`stampBuild`).
-INFO = ("Version", "Build")
+# Read-only, also in the exported tox: the version of the code that runs (`stampVersion`), the version the COMP was
+# saved with while it differs, and where the COMP comes from: `SOURCE`, or the git commit an export was made from
+# (`stampBuild`).
+INFO = ("Version", "Versionnote", "Build")
 SOURCE = "source"
 # For work on midimap; the export destroys them on its copy (`dropTools`).
 TOOLS = ("Exporttox", "Exportpath", "Rebuildpanel")
@@ -28,10 +29,13 @@ EXPORT_PATH = "tdu.collapsePath(me.fileFolder + '/dist/midimap.tox')"
 
 
 def buildInfo(params: ParamManager) -> Page:
-    """Page `Dev` with `Version` and `Build`; returns the page."""
+    """Page `Dev` with `INFO` first; returns the page."""
     page = params.ensurePage(DEV_PAGE, setToCurrent=False)
     params.ensureParameter(page, "Version", "String", "", readOnly=True, help=HELP["Version"])
+    params.ensureParameter(page, "Versionnote", "String", "", label="Version Note", readOnly=True,
+                           help=HELP["Versionnote"])
     params.ensureParameter(page, "Build", "String", SOURCE, readOnly=True, help=HELP["Build"])
+    sortPage(page, *INFO)
     return page
 
 
@@ -47,13 +51,19 @@ def buildDev(params: ParamManager) -> None:
 
 
 def stampVersion(params: ParamManager) -> str:
-    """Writes the version of the running code to `Version` (made when missing, with `Build`); returns the version the
-    COMP held before: empty, or that of the code it was saved with."""
+    """Writes the version of the running code to `Version` (made when missing, with `INFO`) and `versionNote` to
+    `Versionnote`; returns the version the COMP held before: empty, or that of the code it was saved with."""
     buildInfo(params)
     par = requirePar(params.ownerComp, "Version")
     before = str(par.eval())
     setIfChanged(par, "val", VERSION)
+    setIfChanged(requirePar(params.ownerComp, "Versionnote"), "val", versionNote(before))
     return before
+
+
+def versionNote(saved: str) -> str:
+    """The note of a COMP saved with the version `saved`: empty for the running one or none."""
+    return "" if saved in ("", VERSION) else f"saved with {saved}, code is {VERSION}"
 
 
 def stampBuild(comp: COMP, build: str) -> None:

@@ -74,10 +74,14 @@ HELP |= {
                 "made. A change closes the open pages.",
     "Panelnetworkaccess": "On: other machines can open the panel at `URL`. Not encrypted: trusted networks only. Off: "
                           "also closes the QR window.",
+    "Panelwarning": "Set while `Network Access` is on and `Key Required` off: anyone who reaches the port can open "
+                    "and drive the panel. The panel page shows it too.",
     "Panelurl": "Address of the panel for other machines, with the key while `Key Required` is on.",
     "Panelshowqrcode": "Open a window with the QR code of `URL`, the link and a Copy button. Needs `Network Access` "
                        "on.",
     "Version": "Version of the midimap code that runs.",
+    "Versionnote": "Set when this COMP was saved with another version than the code that runs: save it again from a "
+                   "default state.",
     "Build": "Where this COMP comes from: `source` (the files of the repo), or the git commit of an exported tox.",
     "Rebuildpanel": "For work on the page: build it again from `web` (needs Node), then reload it.",
     "Exporttox": "For work on midimap: write it as one tox without files (`midimap.tox`) to `Export Path`. The "

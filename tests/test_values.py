@@ -68,6 +68,19 @@ def test_values_map_back_to_positions(curve: str) -> None:
         assert toPosition(toValue(position, bound), bound) == pytest.approx(position, abs=2e-3)
 
 
+def test_a_linear_value_over_the_unit_range_is_its_own_position() -> None:
+    values = [step / 1000 for step in range(1001)]
+    assert [toPosition(value, binding()) for value in values] == values
+
+
+@pytest.mark.parametrize("curve", MONOTONIC)
+@pytest.mark.parametrize(("low", "high"), [(0.0, 1.0), (0.1, 0.6), (5.0, -3.0)])
+def test_a_value_maps_back_to_a_position_of_the_same_value(curve: str, low: float, high: float) -> None:
+    bound = binding(low=low, high=high, curve=curve)
+    values = [toValue(step / 100, bound) for step in range(101)]
+    assert [toValue(toPosition(value, bound), bound) for value in values] == values
+
+
 def test_rounding_is_half_up() -> None:
     assert [nearest(value) for value in (0.5, 1.5, 2.5, -0.5, 2.4)] == [1, 2, 3, 0, 2]
 

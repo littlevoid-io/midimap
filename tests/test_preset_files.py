@@ -50,7 +50,7 @@ def test_a_delete_that_fails_keeps_the_preset_and_a_recall_that_cannot_read_is_r
     assert (world.presets.current, world.presets.note) == ("", "Preset outro: disk full")
 
 
-def test_new_saves_the_mapper_as_the_first_free_preset(world: World) -> None:
+def test_new_saves_midimap_as_the_first_free_preset(world: World) -> None:
     """`preset01` has a values file only: no preset, but its name is taken and its file stays."""
     world.write("preset01", None, {})
     world.presets.create()

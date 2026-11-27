@@ -1,4 +1,4 @@
-"""Stand-ins for the TD objects the TouchDesigner side of the mapper reads: par modes and pars of the mapper. The host
+"""Stand-ins for the TD objects the TouchDesigner side of midimap reads: par modes and pars of midimap. The host
 logic runs on the ports in memory (`core/memory.py`, `core/registry.py`)."""
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ class ParMode:
 
 
 class Value:
-    """A par of the mapper: a value and a mode."""
+    """A par of midimap: a value and a mode."""
 
     def __init__(self, val: Any):
         self.val, self.mode = val, ParMode.CONSTANT

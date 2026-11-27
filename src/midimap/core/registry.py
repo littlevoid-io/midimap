@@ -33,13 +33,13 @@ class Parameter:
 
 class Registry:
     """`owners`: the operators that exist; a par is gone with its owner or once its owner lost it. `selected`: the
-    operator the selection follows. `mapper`: midimap itself, whose action pars bind actions. `opened`: the
+    operator the selection follows. `midimap`: the midimap COMP, whose action pars bind actions. `opened`: the
     operators whose parameter dialog was opened, in order, once per operator and call."""
 
     def __init__(self) -> None:
         self.owners: list[Owner] = []
         self.selected: Owner | None = None
-        self.mapper: Owner | None = None
+        self.midimap: Owner | None = None
         self.opened: list[Owner] = []
 
     def add(self, path: str, values: dict[str, float] | None = None, inside: bool = False) -> Owner:
@@ -120,7 +120,7 @@ class Registry:
 
     def own(self, handle: object) -> str | None:
         par = cast("Parameter", handle)
-        return par.name if self.mapper is not None and par.owner is self.mapper else None
+        return par.name if self.midimap is not None and par.owner is self.midimap else None
 
     def order(self, handle: object) -> Order:
         par = cast("Parameter", handle)

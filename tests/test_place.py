@@ -1,4 +1,4 @@
-"""The place of the panel window (`panel/place.py`) on stand-ins for `window_panel`, the panel COMP and the mapper:
+"""The place of the panel window (`panel/place.py`) on stand-ins for `window_panel`, the panel COMP and midimap:
 it opens where the pars say, an open one comes to the front, and an open one writes its place back."""
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ class Window:
 
 
 class Pars(dict[str, Value]):
-    """The pars of the mapper, by name and as attributes."""
+    """The pars of midimap, by name and as attributes."""
 
     def __getattr__(self, name: str) -> Value:
         return self[name]
@@ -45,11 +45,11 @@ class World:
         self.window = Window(isOpen)
         self.panel = SimpleNamespace(opex=lambda name: self.window, par=SimpleNamespace(w=Value(0), h=Value(0)))
         pars = {"Panelx": 410, "Panely": 240, "Panelwidth": 1100, "Panelheight": 600}
-        self.mapper = SimpleNamespace(par=Pars({name: Value(value) for name, value in pars.items()}))
-        self.place = Place(cast("Any", self.panel), lambda: cast("Any", self.mapper))
+        self.midimap = SimpleNamespace(par=Pars({name: Value(value) for name, value in pars.items()}))
+        self.place = Place(cast("Any", self.panel), lambda: cast("Any", self.midimap))
 
     def stored(self) -> dict[str, int]:
-        return {name: par.val for name, par in self.mapper.par.items()}
+        return {name: par.val for name, par in self.midimap.par.items()}
 
 
 @pytest.fixture

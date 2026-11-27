@@ -14,6 +14,8 @@ import { Player, type Setup, type Step } from './bridge/player.ts'
 
 // The traces whose inputs a browser app has (no field set by a host program, relight or load).
 const TRACES = ['move', 'bind', 'groups', 'follow', 'pages', 'layers', 'presets', 'undo', 'sharing', 'detect', 'actions']
+// The pages a start tells: the page connects (`welcome`) and gets its state.
+const START = ['welcome', 'state', 'bindings']
 // The store fields the page keeps.
 const FIELDS = ['page', 'layer', 'preset', 'mode']
 // The map text of the rows of a setup, as `spec/trace.py` builds its table.
@@ -34,10 +36,11 @@ def mapText(text):
 mapText
 `
 
-// Why `actual` pages are not those `expected`; empty when they are. At the start: any `state` and `bindings`.
+// Why `actual` pages are not those `expected`; empty when they are. At the start: any `welcome`, `state` and
+// `bindings`.
 function pages(expected: unknown[] | null, actual: { type: string }[]): string {
   if (expected === null) {
-    const other = actual.find((message) => message.type !== 'state' && message.type !== 'bindings')
+    const other = actual.find((message) => !START.includes(message.type))
     return other ? `unexpected ${other.type} message` : ''
   }
   const index = actual.findIndex((message, i) => !isDeepStrictEqual(message, expected[i]))
@@ -52,7 +55,7 @@ function seen(expected: Observed): Observed {
   return { ...Object.fromEntries(kinds), ...(fields.length > 0 ? { store: Object.fromEntries(fields) } : {}) }
 }
 
-// At the start the pages get only `state` and `bindings`, in another order: the browser host reads the presets before
+// At the start the pages get only `welcome`, `state` and `bindings`, in another order: the browser host reads the presets before
 // the device answers the open of its ports, as TouchDesigner does (`StartPresets`); the trace player reads none.
 function compare(actual: Observed, expected: Observed, start: boolean): string {
   const { pages: actualPages = [], ...rest } = actual

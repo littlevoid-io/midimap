@@ -20,12 +20,12 @@ def auto(desk: Desk) -> list[tuple[str, str]]:
     return [(row.control, row.target) for row in desk.map.followed.groups()[0].rows]
 
 
-def test_an_inserting_drop_moves_the_bindings_down_and_leaves_out_the_mapper_and_pars_without_a_number() -> None:
+def test_an_inserting_drop_moves_the_bindings_down_and_leaves_out_midimap_and_pars_without_a_number() -> None:
     desk = Desk([Row("k1", "geo1:Tx", 1), Row("k2", "geo1:Ty", 1)], noise1=NOISE, geo1=GEO)
-    mapper = desk.registry.add("mapper", {"Page": 1.0}, inside=True)
+    midimap = desk.registry.add("midimap", {"Page": 1.0}, inside=True)
     noise = desk.registry.owners[0]
     noise.pars["Seed"].shape = None
-    desk.undo.commit(Edits(desk.map).assign("k1", [*noise.pars.values(), mapper.pars["Page"]], insert=True))
+    desk.undo.commit(Edits(desk.map).assign("k1", [*noise.pars.values(), midimap.pars["Page"]], insert=True))
     assert cells(desk) == [("k2", "geo1:Tx", None, None), ("k3", "geo1:Ty", None, None),
                            ("k1", "noise1:Amp", None, "ff0000")]
     assert Edits(desk.map).place("k1", []) is None

@@ -24,6 +24,7 @@ Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions` ([actions.md](actions
 | `Panel` | `Panelwidth`, `Panelheight`, `Panelx`, `Panely` | Panel window: 1100 x 600 at 410, 240 from the bottom left |
 | `Panel` | `Panelkeyrequired`, `Panelkey` | Key required (default on); the key, saved with the project |
 | `Panel` | `Panelnetworkaccess`, `Panelurl` | Reach the panel from other machines; its address with key |
+| `Panel` | `Panelwarning` | Read-only: set while network access is on without a key |
 | `Map` | `Mapfile` | Map file, default `presets/_working.map.tsv`; empty: the map lives only in `table_map` |
 | `Map` | `Root` | COMP the target paths are relative to (default: the parent) |
 | `Map` | `Page`, `Pages`, `Layer` | Current page, page count, current layer |
@@ -36,6 +37,7 @@ Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions` ([actions.md](actions
 | `Device` | `Relativeencoders` | Encoders send ticks; only on a driver that supports it |
 | `Device` | `Ledminencoder`, `Ledminbutton` | LED level at position 0 or button off (0..1, default 0.15) |
 | `Dev` | `Version`, `Build` | Read-only: version of the running code; `source` or the commit of an exported tox |
+| `Dev` | `Versionnote` | Read-only: the version the COMP was saved with, while it differs from `Version` |
 | `Dev` | `Exporttox`, `Exportpath` | Write the standalone tox ([export.md](export.md)) |
 | `Dev` | `Rebuildpanel` | `npm run build` in `web/`, then reload the Web Render TOP |
 

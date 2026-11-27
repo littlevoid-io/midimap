@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from midimap.core.host import Host
 
 # Fields of the panel that only the `state` message shows.
-PANEL = ("Panelmode", "Paneldriveinedit", "Panelhardwarepositions")
+PANEL = ("Panelmode", "Paneldriveinedit", "Panelhardwarepositions", "Panelnetworkaccess", "Panelkeyrequired")
 FIELDS = ("Page", "Layer", "Preset", "Changemarks", "Followselection", "Followclosegaps", *PANEL)
 
 

@@ -35,6 +35,8 @@ def onValueChange(par: Par, prev) -> None:
         midimap.Flush()
     elif par.name in RESTART:
         midimap.Load(restart=True)
+    elif par.name in ACCESS:
+        access(par)
     elif par.name in FIELDS:
         changed(midimap.Host, par.name)
     elif par.name == "Root":
@@ -45,7 +47,13 @@ def onValueChange(par: Par, prev) -> None:
         collapse(par)
     elif par.name == "Presetfolder":
         midimap.StartPresets()
-    elif par.name in ACCESS:
-        panel = requireExtension(par.owner.opex("panel"), PanelExt)
-        panel.Share.close()
-        panel.Claim()
+
+
+def access(par: Par) -> None:
+    """`Panelactive` or `Panelnetworkaccess` changed: the QR code window closes, the server starts or stops; a field
+    of the store (`Panelnetworkaccess`) goes to the host too."""
+    panel = requireExtension(par.owner.opex("panel"), PanelExt)
+    panel.Share.close()
+    panel.Claim()
+    if par.name in FIELDS:
+        changed(requireExtension(par.owner, MidimapExt).Host, par.name)

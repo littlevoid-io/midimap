@@ -65,7 +65,7 @@ def test_lcxl3_sets_encoder_positions_and_the_title() -> None:
     byName = {control.name: control for control in CONTROLS}
     assert xl3.position(byName["k1"], 0.5) == [(0xBF, 13, 64)]
     assert xl3.position(byName["shift"], 0.5) == []
-    messages = xl3.title("mapper", "Page 1 / 2", "café")
+    messages = xl3.title("midimap", "Page 1 / 2", "café")
     assert messages[0] == (0xF0, 0x00, 0x20, 0x29, 0x02, 0x15, 0x04, 0x35, 0x02, 0xF7)
     assert messages[3] == (0xF0, 0x00, 0x20, 0x29, 0x02, 0x15, 0x06, 0x35, 2, *b"caf?", 0xF7)
     assert messages[-1] == (0xF0, 0x00, 0x20, 0x29, 0x02, 0x15, 0x04, 0x35, 0x7F, 0xF7)

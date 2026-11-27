@@ -1,7 +1,8 @@
 // A host for checks in the browser without TouchDesigner (`fixture.html`, `embed.html`; `?editdrive=0`: no drive in
-// `edit`). It sends `bindings` and `state` on connect and after each message of the page, applies the messages
-// (`answers.ts`) and logs each one; the presets travel in `state`. Messages pass through `structuredClone` both ways,
+// `edit`; `?exposed=1`: the warning of a panel open without a key). It sends `welcome` on connect, `bindings` and
+// `state` on connect and after each message of the page, applies the messages (`answers.ts`) and logs each one; the presets travel in `state`. Messages pass through `structuredClone` both ways,
 // as to a worker. `device(control, position)` in the console is device input (`device.ts`). Not part of the build.
+import { protocolVersion } from '../../../spec/protocol.json'
 import type { ToHost, ToPage } from '../protocol'
 import type { Transport, TransportEvents } from '../transport'
 import { answerCurve } from './curves'
@@ -14,6 +15,7 @@ export class FixtureTransport implements Transport {
   connect(events: TransportEvents): void {
     this.events = events
     Object.assign(globalThis, { device: (control: string, position: number) => this.device(control, position) })
+    this.receive({ type: 'welcome', protocolVersion })
     this.answer()
   }
 
