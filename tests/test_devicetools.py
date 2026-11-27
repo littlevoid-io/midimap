@@ -1,5 +1,6 @@
 """The tools of a new device (`docs/new-device.md`): `tools/profilecheck.py` with `tools/profilefindings.py`, and
-`tools/probelog.py`. Every device folder in `devices/` passes the check."""
+`tools/probelog.py` with `tools/probekinds.py`. Every device folder in `devices/` passes the check, with its probe
+log where one exists."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -7,8 +8,8 @@ from pathlib import Path
 import pytest  # type: ignore[import-not-found]
 
 from midimap.core.profile import FIXED, KINDS, PROFILE_COLUMNS, parseProfile
-from tools.probelog import Entry, parseLog, summarise
-from tools.probelog import guess as guessed
+from tools.probekinds import guess, spread
+from tools.probelog import Entry, parseLog, received, summarise
 from tools.profilecheck import findings, report
 from tools.profilefindings import (
     ICONS_FILE,
@@ -22,10 +23,11 @@ from tools.profilefindings import (
 )
 from tools.profilefindings import cells as covered
 
-from .helpers import MIDIMAP
+from .helpers import MIDIMAP, REPO
 
-# A device folder `devices/<id>/`: its profile `profile.tsv` and its driver table `driver.tsv`.
+# A device folder `devices/<id>/`: its profile `profile.tsv` and its driver table `driver.tsv`; its probe log.
 DRIVER = "driver.tsv"
+PROBES = REPO / "tests" / "probes"
 PROFILES = sorted((MIDIMAP / "devices").glob("*/profile.tsv"))
 HEAD = list(PROFILE_COLUMNS[:8])
 
@@ -92,10 +94,12 @@ def test_a_parse_error_is_reported_with_exit_code_1(tmp_path: Path) -> None:
     assert (text, code) == ("Error: profile line 2: kind 'knob' is not one of " + str(KINDS + FIXED), 1)
 
 
+
+
 @pytest.mark.parametrize("path", PROFILES, ids=[path.parent.name for path in PROFILES])
-def test_every_profile_passes_the_check(path: Path) -> None:
-    driver = path.with_name(DRIVER)
-    text, code = report(path, driver if driver.is_file() else None)
+def test_every_device_passes_the_check_with_its_driver_table_and_probe_log(path: Path) -> None:
+    driver, log = path.with_name(DRIVER), PROBES / f"{path.parent.name}.tsv"
+    text, code = report(path, driver if driver.is_file() else None, log if log.is_file() else None)
     assert code == 0, text
 
 
@@ -110,25 +114,29 @@ def test_every_profile_passes_the_check(path: Path) -> None:
     ("pitch bend", [8192], "pitch bend: not a profile source"),
 ])
 def test_guess_reads_kind_and_encoding_from_values(kind: str, values: list[int], expected: str) -> None:
-    assert guessed(kind, values) == expected
+    assert guess(kind, values) == expected
+    assert spread([65, 65, 62]) == "62x1 65x2" and spread(list(range(10))) == "0..9, 10 distinct"
 
 
-def test_a_log_is_summarised_per_gesture_and_source() -> None:
-    log = ("port\tgesture\tseconds\tbytes\n1\tknob 1\t0.1\tBF 0D 00\n1\tknob 1\t0.2\tBF 0D 7F\n"
-           "1\tknob 1\t0.3\tB0 01 41\n1\tknob 1\t0.3\tB0 21 10\n2\tidentity\t1.0\tF0 7E 00 06 02 F7\n"
-           "1\tpad\t2.0\t99 24 64\n1\tpad\t2.1\t89 24 00\n1\tbend\t3.0\tE0 00 40\n")
+def test_a_log_is_summarised_per_label_with_sends_and_answers() -> None:
+    log = ("port\tgesture\tseconds\tbytes\n1\tb01\t0.1\tBF 0D 00\n1\tb01\t0.2\tBF 0D 7F\n1\tb01\t0.3\tB0 01 41\n"
+           "1\tb01\t0.3\tB0 21 10\n1\tb01\t0.4\t99 24 64\n1\tb01\t0.5\tE0 00 40\nout1\to01\t1.0\tF0 7E 7F 06 01 F7\n"
+           "1\to01\t1.1\tF0 7E 00 06 02 F7\nhuman\to01\t5.0\t1 yes\nhuman\to01\t6.0\t1 yes\n")
     entries = parseLog(log)
-    assert entries[0] == Entry("1", "knob 1", 0.1, (0xBF, 0x0D, 0x00))
+    assert entries[-1] == Entry("human", "o01", 6.0, (), "1 yes")
+    assert [entry.port for entry in received(entries)] == ["1"] * 7
     assert summarise(entries).split("\n") == [
-        "# knob 1",
-        "port 1 CC 13 ch 16  x2  first 0 127  button (on 127)",
-        "port 1 CC 1 ch 1  x1  first 65  relative encoder: offset or signed",
-        "port 1 CC 33 ch 1  x1  first 16  absolute 16..16",
+        "# b01",
+        "port 1 CC 13 ch 16  x2  first 0 127  values 0x1 127x1  button (on 127)",
+        "port 1 CC 1 ch 1  x1  first 65  values 65x1  relative encoder: offset or signed",
+        "port 1 CC 33 ch 1  x1  first 16  values 16x1  absolute 16..16",
+        "port 1 note 36 ch 10  x1  first 100  values 100x1  button (note, on velocity [100])",
+        "port 1 pitch bend ch 1  x1  first 8192  values 8192x1  pitch bend: not a profile source",
         "14-bit pair? port 1 CC 1 ch 1 with CC 33", "",
-        "# identity", "port 2 sysex F0 7E 00 06 02 F7  x1", "",
-        "# pad", "port 1 note 36 ch 10  x2  first 100 0  button (note, on velocity [100])", "",
-        "# bend", "port 1 pitch bend ch 1  x1  first 8192  pitch bend: not a profile source",
+        "# o01", "sent out1 F0 7E 7F 06 01 F7  x1", "port 1 sysex F0 7E 00 06 02 F7  x1",
+        "human: 1 yes", "human: 1 yes",
     ]
+    assert summarise(entries, ("o01",)).startswith("# o01")
 
 
 @pytest.mark.parametrize("text, message", [

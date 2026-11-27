@@ -14,7 +14,7 @@ from pathlib import Path
 from midimap.core.presets import textCells
 from midimap.core.profile import Control, parseProfile
 from midimap.drivers.settings import Settings, parseSettings
-from tools.probelog import parseLog
+from tools.probelog import parseLog, received
 from tools.profilefindings import (
     ICONS_FILE,
     collisions,
@@ -76,7 +76,7 @@ def report(profile: Path, driver: Path | None, log: Path | None = None) -> tuple
     except ValueError as error:
         return f"Error: {error}", 1
     errors, warnings = findings(controls, settings)
-    warnings += [] if log is None else coverage(controls, [entry.message for entry in entries])
+    warnings += [] if log is None else coverage(controls, [entry.message for entry in received(entries)])
     parts = [f"Profile {profile}: {len(controls)} lines ({summary(controls)})", aligned([COLUMNS, *rows(controls)])]
     parts += [] if settings is None else [f"Driver table {driver}:\n{settingsText(settings)}"]
     parts += [f"Errors ({len(errors)}):", *errors, f"Warnings ({len(warnings)}):", *warnings]
