@@ -1,17 +1,8 @@
 # Architecture
 
-Layers, flows and data of midimap. Terms: [terms.md](terms.md). Code: [code.md](code.md), [code-hosts.md](code-hosts.md).
+Layers, flows and data of midimap. Terms: [terms.md](terms.md). Code: [code.md](code.md), [code-hosts.md](code-hosts.md). Detailed figures: [data-flow.html](data-flow.html).
 
 ## Layers
-
-```mermaid
-flowchart TD
-  device[Device] <-->|MIDI| host[Host]
-  core[Core] -.->|rules| host
-  host <-->|values| pars[(Targets)]
-  host <-->|rows| map[(Map)]
-  host -->|messages| panel[Panel page]
-```
 
 | Layer | Code | Owns |
 |---|---|---|
@@ -26,20 +17,34 @@ flowchart TD
 
 ## Flows
 
-A control moves:
+TouchDesigner host: the `Host` decides; the operators around it only move data.
 
-```mermaid
-sequenceDiagram
-  participant D as Device
-  participant H as Host
-  participant P as Target par
-  participant G as Page
-  D->>H: position
-  H->>P: write value
-  P-->>H: value changed
-  H->>D: LEDs and text
-  H->>G: state
-```
+![TouchDesigner host](diagrams/touchdesigner-host.svg)
+
+- Device feedback goes out after each change, only what changed (`core/feedback.py`).
+- The panel page is the same file in the Web Render TOP and in a browser.
+
+Browser host: the same `Host` in a Pyodide worker; everything else on the page.
+
+![Browser host](diagrams/browser-host.svg)
+
+- Every arrow across the worker boundary is a `postMessage`.
+- Assigning: a dragged row or folder, Follow on the active folder, `midimap.bind`.
+- Only the Python host writes the page store; the worker reads it once, at `start`.
+
+One source: the spec feeds core and panel; each host runs both.
+
+![One source for both hosts](diagrams/one-source.svg)
+
+- `spec/generate.py` writes the tables into `core/spec.py`; the panel types come from `spec/protocol.json`.
+- CI also replays the traces through the browser host and fails on a stale generated file.
+
+Build: one panel component, two shells.
+
+![One panel, two shells](diagrams/build.svg)
+
+- The Vite plugin `midimap()` serves and emits the worker, `midimap.zip` and Pyodide.
+- Adapters are subpath exports; their panel library is an optional peer.
 
 The map is edited on the page:
 
