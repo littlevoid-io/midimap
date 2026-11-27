@@ -1,6 +1,6 @@
 # New device: dialogue and tests
 
-Requests to the human at the device, and the tests of outputs and modes. Probe COMP, log, rules: [new-device-probe.md](new-device-probe.md).
+Requests to the human at the device, and the tests of outputs and modes; with hardware only. Probe COMP, log, rules: [new-device-probe.md](new-device-probe.md).
 
 ## Relay
 

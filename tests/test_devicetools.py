@@ -10,7 +10,7 @@ import pytest  # type: ignore[import-not-found]
 from midimap.core.profile import FIXED, KINDS, PROFILE_COLUMNS, parseProfile
 from tools.probekinds import guess, spread
 from tools.probelog import Entry, parseLog, received, summarise
-from tools.profilecheck import findings, report
+from tools.profilecheck import findings, report, rows
 from tools.profilefindings import (
     ICONS_FILE,
     collisions,
@@ -36,10 +36,13 @@ def profile(*lines: list[str]):
     return parseProfile([HEAD, *lines])
 
 
-def test_describe_names_type_channel_number_and_bytes() -> None:
+def test_rows_name_type_channel_number_bytes_and_encoding() -> None:
     assert describe("ch16ctrl13") == "CC 13 ch 16 (BF 0D)"
     assert describe("ch10n37") == "note 37 ch 10 (99 25)"
     assert describe("") == "-"
+    main = ["main", "encoder", "1", "1", "ch1ctrl28", "28", *["-"] * 7, "offset"]
+    controls = parseProfile([list(PROFILE_COLUMNS), main, ["k1", "encoder", "1", "2", "ch1ctrl1", "1"]])
+    assert [line[-1] for line in rows(controls)] == ["offset", "-"]
 
 
 def test_a_span_covers_its_cells_and_two_controls_on_one_cell_overlap() -> None:
@@ -92,8 +95,6 @@ def test_a_parse_error_is_reported_with_exit_code_1(tmp_path: Path) -> None:
     source.write_text("\t".join(HEAD) + "\nk1\tknob\t1\t1\tch1ctrl1\t1\n", encoding="utf-8")
     text, code = report(source, None)
     assert (text, code) == ("Error: profile line 2: kind 'knob' is not one of " + str(KINDS + FIXED), 1)
-
-
 
 
 @pytest.mark.parametrize("path", PROFILES, ids=[path.parent.name for path in PROFILES])

@@ -1,6 +1,6 @@
 # New device: probe
 
-Probing a controller in TouchDesigner through its MCP server. Method: [new-device.md](new-device.md). Requests to the human, output and mode tests: [new-device-dialogue.md](new-device-dialogue.md).
+Probing a controller in TouchDesigner through its MCP server; with hardware only ([without](new-device.md#without-hardware)). Method: [new-device.md](new-device.md). Requests to the human, output and mode tests: [new-device-dialogue.md](new-device-dialogue.md).
 
 ## Order
 
@@ -41,7 +41,7 @@ A blank screen, LEDs or a mode no test asked for:
 - Ask the human: device plugged in; DAW and vendor editor closed; which program or mode it shows.
 - List the ports: `sysinfo.MIDIInputs`, `sysinfo.MIDIOutputs` (lists of names).
 - Record every name exactly, per OS; leave out DIN outputs (document, or ask the human).
-- Names the driver table's `port` setting cannot match: record them and the reason; no workaround.
+- Names the port settings cannot match ([rule](device.md#port-detection)): record them and the reason; no workaround.
 - A midimap COMP with a device port in `Inportused` or `Outportused`: stop and ask.
 
 ## Probe COMP

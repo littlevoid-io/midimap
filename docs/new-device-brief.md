@@ -12,19 +12,22 @@ and a driver setup. Find every input and output of <device> and write those file
 earlier work; everything you need is in the repo docs named below.
 
 ## Read first, in this order
-1. `<repo>/AGENTS.md`, then `<repo>/docs/new-device.md` (method, locations, layout, marks, done).
+1. `<repo>/AGENTS.md`, then `<repo>/docs/new-device.md` (method, locations, layout, done, no hardware).
 2. `<repo>/docs/formats.md` (profile and driver table), `<repo>/docs/device.md` (drivers).
-3. `<repo>/docs/new-device-profile.md` (decisions, patterns), `<repo>/docs/new-device-notes.md` (notes, report).
+3. `<repo>/docs/new-device-profile.md` (decisions, patterns, names), `<repo>/docs/new-device-notes.md` (marks,
+   notes, report).
 4. Hardware attached: `<repo>/docs/new-device-probe.md` and `<repo>/docs/new-device-dialogue.md`, all of
-   both, before any TouchDesigner call.
+   both, before any TouchDesigner call. No hardware: skip both.
 5. The reference devices: profile, notes, driver table (paths in the Locations table).
 
 ## Tools
-- Vendor documents and images: web fetch, search, download; open PDF pages and images with the file-read tool.
+- Vendor documents and images: web fetch, search, download; reading PDFs: "Layout and physical properties"
+  in `docs/new-device.md`.
 - Search queries name the device only, nothing about this project.
 - TouchDesigner (hardware attached): the TouchDesigner MCP server, `execute_code` only.
 - Repo root: `uv run python -m tools.probelog <log> [<label>]`, `uv run python -m tools.profilecheck ...`.
 - Repo root: `uv run pytest`; with Python code also `uv run ruff check`, `uv run pyright`, `uv run pyrefly check`.
+- `uv run` warns that `VIRTUAL_ENV` does not match while a parent project's venv is active: harmless.
 - Your scratchpad for downloads, logs and drafts.
 
 ## Safety (binding; full list in new-device-probe.md#rules)
@@ -49,14 +52,13 @@ earlier work; everything you need is in the repo docs named below.
 - The log is append-only: label each request, log each reply, save the whole log after each reply.
 
 ## Write
-- The device folder: profile, notes, driver table; the probe log. Paths: the Locations table.
+- The device folder: profile, notes, driver table; with hardware the probe log. Paths: the Locations table.
 - Python driver only if the lead agreed. No other repo file; no test edits.
 - No git commit, stash, checkout or reset.
 
 ## Done
-The Done list of `docs/new-device.md`. The folder joins the `Driver` menu by itself: name any test that
-fails only on the menu in the report. Without hardware: every fact marked `doc`, `script`, `community`
-or `assumed`, and "Not tested" lists what a probe must check.
+The Done list of `docs/new-device.md`; no hardware: also its "Without hardware" list. The folder joins the
+`Driver` menu by itself: name any test that fails only on the menu in the report.
 
 ## Stop and report when
 - Done.

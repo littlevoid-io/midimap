@@ -1,12 +1,30 @@
-# New device: notes and report
+# New device: marks, notes and report
 
-The notes file of a device and the report an agent hands back. Method: [new-device.md](new-device.md). Examples: the reference devices' notes ([locations](new-device.md#locations)).
+The marks on each fact, the notes file of a device and the report an agent hands back. Method: [new-device.md](new-device.md). Examples: the reference devices' notes ([locations](new-device.md#locations)).
+
+## Marks
+
+| Mark | Meaning |
+|---|---|
+| `probed` | Seen on the device in this probe; date and firmware in the notes |
+| `doc` | Vendor-published only: documents, firmware source, repo docs, data files (factory presets) |
+| `script` | A vendor-shipped DAW script only; the notes name the script and version |
+| `community` | Third-party only: forum, script, decoder of a vendor file; link in the notes |
+| `assumed` | Inferred: a pattern continued, a grid cell chosen |
+
+- Strength, strongest first: `probed`, `doc`, `script`, `community`, `assumed`.
+- A fact confirmed by either of two sources: the stronger mark.
+- A fact that needs two sources together: the weaker mark (a vendor file read with a community decoder: `community`).
+- A probe that contradicts a document: `probed`, and a line under "Vendor document differs".
+- A fact probed on part of a group: the rest stays `doc`.
 
 ## Notes
 
 - One file per device; doc style of this repo: bullets and tables, about 100 lines.
-- Every row of a table has a `Mark` cell: `probed`, `doc`, `script`, `community`, `assumed` ([marks](new-device.md#marks)).
+- Every row of a table has a `Mark` cell ([marks](#marks)).
 - Bytes in hex, two digits, spaced (`F0 7E 7F 06 01 F7`); CC and note numbers in decimal.
+- To stay near 100 lines: banks and programs beyond the profiled one get one table row each, no prose.
+- One row per group of controls (`Encoders 1-16`), never per control; each fact in one section.
 
 Template (sections without content stay, with "None found" or "Not probed"):
 
@@ -15,6 +33,7 @@ Template (sections without content stay, with "None found" or "Not probed"):
 
 Protocol notes of the <Vendor> <Model> for its profile `profile.tsv` and <driver table | driver>.
 Sources: <document, version, date read, URL>; scripts: <name, version>; probe <date>, OS, firmware.
+<Without hardware: "Not probed: no hardware.">
 
 ## Ports
 | OS | Port | Name | Use | Mark |
@@ -64,7 +83,7 @@ The agent's last message to the lead, in this order:
 5. Not in the profile; vendor document differs; port names the format cannot express.
 6. Open questions, numbered; each answerable by the lead or one yes/no question.
 7. Checks: `tools.profilecheck` errors and warnings; `pytest` summary, tests failing only on the `Driver` menu named.
-8. TouchDesigner state: probe COMP destroyed, nothing saved, device program restored.
+8. TouchDesigner state: probe COMP destroyed, nothing saved, device program restored; or "no hardware".
 
 | Control | Kind | Message | Index | Mark |
 |---|---|---|---|---|

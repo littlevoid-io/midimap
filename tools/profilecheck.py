@@ -1,5 +1,5 @@
 """Checks a device profile and, optionally, its driver table: parses both as the hosts do, prints every control with
-its MIDI message, and lists errors (parse errors, grid cells or feedback addresses taken twice) and warnings (numbers
+its MIDI message and encoding, and lists errors (parse errors, grid cells or feedback addresses taken twice) and warnings (numbers
 missing in a run, unknown icons, controls without an index). Method: `docs/new-device.md`.
 
 Run from the repo root: `uv run python -m tools.profilecheck <profile.tsv> [--driver <driver.tsv>] [--log <probe.tsv>]`.
@@ -28,13 +28,14 @@ from tools.profilefindings import (
     unslotted,
 )
 
-COLUMNS = ("control", "kind", "message", "index", "cell", "span")
+COLUMNS = ("control", "kind", "message", "index", "cell", "span", "encoding")
 
 
 def rows(controls: list[Control]) -> list[tuple[str, ...]]:
-    """One line per control: name, kind, message, index, grid cell, span."""
+    """One line per control: name, kind, message, index, grid cell, span, encoding (`-`: the driver's)."""
     return [(control.name, control.kind, describe(control.source), "-" if control.index is None else str(control.index),
-             f"{control.row},{control.column}", f"{control.width}x{control.height}") for control in controls]
+             f"{control.row},{control.column}", f"{control.width}x{control.height}", control.encoding or "-")
+            for control in controls]
 
 
 def aligned(lines: list[tuple[str, ...]]) -> str:

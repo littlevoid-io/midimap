@@ -27,13 +27,15 @@ Rules to turn the probe results into a profile and a driver setup. Formats: [for
 | Pattern | Rule |
 |---|---|
 | Controls on several channels | Never assume one channel; record each group's channel |
-| Mixed encodings (absolute knobs, one relative encoder) | The driver table has one encoding: profile the majority, note the rest |
+| One relative encoder among absolute controls | Its own `encoding` ([formats](formats.md#profile)); the driver table's `encoder` for the rest |
 | Tick values unequal by direction or speed | Record slow and fast values separately; acceleration may cause them |
 | A control the device keeps to itself | `fixed`; its LED is the device's |
-| Shift that changes what pads or keys send | Host Shift layers never fire on them: no Shift defaults there; note it |
-| Banks or programs reported by SysEx | Profile the bank the device starts in; the report goes to the notes |
-| A mirror port (Mackie Control, HUI) repeating controls as other messages | Profile the main port once; the mirror goes to the notes |
+| A device Shift that changes what a control sends (Shift + turn = other CC) | Not a midimap Shift layer: profile the unshifted message; the shifted one to the notes; no Shift defaults there |
+| Buttons that switch a device bank, sending nothing or only a report | `fixed`; profile the bank the device starts in; the report goes to the notes |
+| A documented bank select that writes no memory | `start` may send it to force the profiled bank; note that the buttons still switch |
+| A mirror port (Mackie Control, HUI) repeating controls as other messages | Profile the main port once; `exclude` the mirror; it goes to the notes |
 | Host mode on another USB port (Windows `MIDIIN2 (<name>)`) | Use that port; record it in the Ports table |
+| A host mode only in recent firmware, or one that needs a Python driver | Profile the factory program; host mode in the notes' Modes table; an open question |
 | A host mode that answers its enable only on a change | `start`: disable, then enable |
 | No message asks positions | A fader is known from its first move; note it |
 | A documented feature without explanation | Leave it in "Not tested" |
@@ -41,10 +43,16 @@ Rules to turn the probe results into a profile and a driver setup. Formats: [for
 ## Names and order
 
 - Encoders and knobs `k<n>`, faders and sliders `s<n>`, buttons `b<n>`, pads `p<n>`.
-- Numbers in reading order: rows top to bottom, each left to right; they continue across rows.
+- Numbers printed on the device or in the manual name the control: `p1` is the pad numbered 1.
+- The grid cell gives the position, also where printed numbers run bottom-up.
+- Without printed numbers: reading order, rows top to bottom, each left to right, continuing across rows.
 - Controls with a printed function: the legend, lowercase, no spaces (`pageup`, `shift`).
+- Unlabeled controls: the manual's name, lowercase, no spaces (`main`, `left1`); else the kind's `<letter><n>`.
+- The push of an encoder: its own `button` line, the encoder's name plus `press` (`k1press`, `mainpress`).
+- The push takes the cell below its encoder, or right of it when that is taken.
+- Encoder and push share a `join` named after the encoder (`k[1-4]` on both lines).
 - A uniform row is one line with ranges: `k[1-8]` with `ch1ctrl[13-20]` ([formats](formats.md#profile)).
-- Line order is the order auto-map (Follow) fills controls of a kind: reading order.
+- Line order is the order auto-map (Follow) fills controls of a kind: by the names' numbers.
 
 ## Index
 
@@ -78,7 +86,8 @@ Rules to turn the probe results into a profile and a driver setup. Formats: [for
 | An answer or echo to the start | `ready`: its first bytes |
 | Colours, display text, feedback on another channel, identity | Python driver |
 
-- Ports: `port`, `role`, `exclude` ([formats](formats.md#driver-table)); names they cannot match go in the notes.
+- Ports: `port`, `role`, `exclude` ([formats](formats.md#driver-table)); how names match: [device](device.md#port-detection).
+- Numbered mirror or DIN ports (`MIDIIN3`, `MIDIOUT3`): `exclude`. Names no setting can match go in the notes.
 - `feedback value` sends the level 0-127: on a palette device that picks palette entries; note it.
 - Without `ready` the device counts as ready at once.
 - Python driver: only after the lead agrees; members in [device.md](device.md#drivers), model the reference driver.
@@ -87,7 +96,7 @@ Rules to turn the probe results into a profile and a driver setup. Formats: [for
 ## Checks
 
 - `uv run python -m tools.profilecheck <profile> [--driver <driver table>] [--log <probe log>]`.
-- Prints every control with its message in hex (`CC 13 ch 16 (BF 0D)`), index, cell and span.
+- Prints every control with its message in hex (`CC 13 ch 16 (BF 0D)`), index, cell, span and `encoding`.
 - Errors: parse errors, a grid cell taken twice, a shared feedback address with `feedback value`.
 - Warnings: 1-2 numbers missing in a run, unknown icons, controls without `index`, a shared address.
 - With `--log`: received sources missing from the profile, profile sources the log never saw.
