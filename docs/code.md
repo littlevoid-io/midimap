@@ -2,6 +2,8 @@
 
 Folders and modules. Layers: [architecture.md](architecture.md).
 
+- Python paths in the docs are relative to the package folder `src/midimap`; `spec/`, `tests/`, `tools/`, `web/` sit in the repo root.
+
 ## core/ (no TouchDesigner)
 
 | Module | Content |
@@ -138,10 +140,10 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 ## base/ (TouchDesigner host helpers)
 
-- Import root `midimap`: `modules/midimap` with an empty `__init__.py`; no littlelib import.
-- Importable once the folder that holds `midimap/` is on `sys.path` (tests: `pythonpath` of `pytest.ini`).
+- Import root `midimap`: `src/midimap` with an empty `__init__.py`; no littlelib import.
+- Importable once the folder that holds `midimap/` is on `sys.path` (tests: `pythonpath` of `pyproject.toml`), or installed.
 - No stand-in package module: `import midimap` loads the real package outside TouchDesigner too.
-- `spec/record.py` puts `modules` on `sys.path` (`importable`).
+- `spec/record.py` puts the repo root and `src` on `sys.path` (`importable`).
 
 | Module | Content |
 |---|---|
@@ -152,7 +154,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 ## weblink/ (web link, host side)
 
-- `WebLink` (`link.py`), `Codes`, `PanelCursor`, `painted`: [README](../weblink/README.md).
+- `WebLink` (`link.py`), `Codes`, `PanelCursor`, `painted`: [README](../src/midimap/weblink/README.md).
 - Page side: `web/src/weblink/`; tests `web/tests/weblink/`.
 
 ## export/ (standalone tox)
@@ -185,3 +187,4 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 - A step: `input` (control, value, relative) or `drive` (control, position), optional `set` (values first), `results`, optional `pickup`.
 - A result: `[target, value]` a write, `[name]` an action; writes update `values`.
 - Python tests: `tests/` (`test_<topic>.py`).
+- `version.py`: `VERSION`, read by the wheel build; `tools/version.py` checks `web/package.json` against it.

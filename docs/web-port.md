@@ -1,6 +1,6 @@
 # Web port: options
 
-Status: steps 1 to 7 and the browser host built by 2026-11-25 ([browser.md](browser.md), [package.md](package.md)); the package is not published. Plan: [PLAN.md](../PLAN.md#web-port). Digest of three independent reports (2026-11-24).
+Status: steps 1 to 7 and the browser host built by 2026-11-25 ([browser.md](browser.md), [package.md](package.md)); the package is not published. Digest of three independent reports (2026-11-24).
 
 ## Summary
 

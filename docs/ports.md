@@ -1,6 +1,6 @@
 # Ports
 
-What `core` needs of its host (`core/ports.py`, `storage.py`, `device.py`, `surface.py`). Record: [history](history.md#core-ports-shared-step-1-of-the-web-port).
+What `core` needs of its host (`core/ports.py`, `storage.py`, `device.py`, `surface.py`).
 
 ```mermaid
 flowchart TD
@@ -93,7 +93,7 @@ flowchart TD
 
 ## Files by step
 
-Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` moved into `core` ([history](history.md#core-ports-shared-step-1-of-the-web-port)); `H` = host logic moved 2026-11-25.
+Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` moved into `core`; `H` = host logic moved 2026-11-25.
 
 | Files | Step | Seam |
 |---|---|---|

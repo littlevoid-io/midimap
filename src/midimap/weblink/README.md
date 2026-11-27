@@ -55,7 +55,7 @@ flowchart TD
 - Sent two animation frames after the last `resize` (the second runs after a frame at that size was painted).
 - Panel role only; the host gets device pixels: `round(width * ratio)`, `round(height * ratio)` (`painted`).
 - Why in the link: any Web Render TOP host sets a resolution and needs to know when the page painted at it.
-- midimap uses it to show its live page again and to detect a stalled browser ([panel](../docs/panel.md#size)).
+- midimap uses it to show its live page again and to detect a stalled browser ([panel](../../../docs/panel.md#size)).
 
 ## Repaint
 
@@ -104,7 +104,7 @@ flowchart TD
 - `closeAll()`: e.g. after the host's key changed. `inside(over)`: from the Panel Execute value `inside`.
 - `PanelCursor` writes `panel.par.cursor` only on a change; the arrow outside the panel.
 - The link logs nothing; it never reads or sends the socket address or a key.
-- Tests: `tests/test_weblink_claims.py`, `test_weblink_link.py` (fake server, render and panel) in `modules/midimap`.
+- Tests: `tests/test_weblink_claims.py`, `test_weblink_link.py` (fake server, render and panel) in the repo root.
 
 ## Cursor mapping
 

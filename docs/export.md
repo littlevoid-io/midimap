@@ -9,7 +9,7 @@ Pulse `Exporttox` (page `Dev` of `midimap`).
 - Writes to `Exportpath` (`MidimapExt.Export`).
 - Textport: `midimap.tox written to <path>` (info) or `The export of midimap.tox failed: <error>`.
 - `Exportpath` default: expression `EXPORT_PATH` (`comp/devpars.py`), `dist/midimap.tox` in the folder of `midimap.tox` (git-ignored).
-- In this project: `modules/midimap/dist/midimap.tox`.
+- In this repo: `src/midimap/dist/midimap.tox`.
 - In code: `export(source, path)` in `export/build.py`; `ROOT` there is the midimap folder.
 - The source COMP is only read: no par, file or tox of it changes.
 - The copy is built in `midimap_export` beside the source and destroyed afterwards.

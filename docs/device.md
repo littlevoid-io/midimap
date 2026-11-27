@@ -131,4 +131,4 @@ Value math, device start and drivers. Driver table: [formats.md](formats.md#driv
 - Members: `NAME`, `HANDSHAKE`, `IDENTIFY`, `start`, `stop`, `decode`, `feedback`, `position`, `title`.
 - Messages are tuples of bytes.
 - `Generic` without a driver table: no start, absolute encoders, no feedback.
-- `lcxl3`: Launch Control XL 3 in DAW mode; notes: [profiles/lcxl3.md](../profiles/lcxl3.md).
+- `lcxl3`: Launch Control XL 3 in DAW mode; notes: [profiles/lcxl3.md](../src/midimap/profiles/lcxl3.md).

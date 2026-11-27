@@ -34,7 +34,7 @@ display	display	1	1	-	-	2	1
 - XL3 defaults: [layers.md](layers.md#defaults).
 - The columns after `index` are optional.
 - `[a-b]` expands the line; every range of a line has the same length.
-- XL3 protocol notes: [profiles/lcxl3.md](../profiles/lcxl3.md).
+- XL3 protocol notes: [profiles/lcxl3.md](../src/midimap/profiles/lcxl3.md).
 
 ## Map
 

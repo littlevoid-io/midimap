@@ -2,7 +2,7 @@
 
 midimap without TouchDesigner: `core` runs in Pyodide in a worker; Web MIDI, adapters, store and panel run on the page.
 
-Status: built 2026-11-25; not checked with a real XL3 ([limits](#limits)). Plan: [PLAN.md](../PLAN.md#web-port). Decisions: [web-port.md](web-port.md). Package: [package.md](package.md).
+Status: built 2026-11-25; not checked with a real XL3 ([limits](#limits)). Decisions: [web-port.md](web-port.md). Package: [package.md](package.md).
 
 ## Parts
 

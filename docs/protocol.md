@@ -99,7 +99,7 @@ Messages of page and host, the panel server and panel input.
 - Page and socket need the key: `Panelkey` of the midimap COMP, saved with the project.
 - `Panelkeyrequired` off: no key is needed; every machine that reaches the port drives the panel.
 - A change of `Panelkey` or `Panelkeyrequired` closes every socket; a page with the key connects again.
-- Sockets run the web link ([README](../weblink/README.md)): hello, welcome, then the messages above.
+- Sockets run the web link ([README](../src/midimap/weblink/README.md)): hello, welcome, then the messages above.
 - Link messages (`link.*`) are not in `spec/protocol.json`; the key never appears in them.
 - A page reconnects with backoff: 1 s, growing 1.5 times per try, up to 10 s.
 - A welcomed page makes the host send `bindings` and `state` to every page (`Tells.publish`).

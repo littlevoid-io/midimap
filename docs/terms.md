@@ -23,7 +23,7 @@ Terms of the module and the design rules behind its behaviour. Layers: [architec
 
 ## Scope
 
-- Code in `modules/midimap`, import root `midimap`.
+- Code in `src/midimap`, import root `midimap`.
 - No littlelib imports: TouchDesigner helpers in `base/` ([code](code.md#base-touchdesigner-host-helpers)).
 - No aliases or migration code for renamed pars, files or targets.
 - midimap uses no parameter of `config.defaults.json`.

@@ -3,7 +3,7 @@
 Maps the controls of a MIDI controller (Novation Launch Control XL 3) to the params of a web app: ranges, curves, pages, presets, LED feedback and a panel. The midimap logic is Python, run in Pyodide in a worker.
 
 - Version 0.1.0, alpha. Not published: `"private": true` blocks `npm publish`.
-- Same source as the TouchDesigner midimap COMP (`modules/midimap`).
+- Same source as the TouchDesigner midimap COMP (`src/midimap`).
 - Docs: [browser host](../docs/browser.md), [web page](../docs/web.md), [package](../docs/package.md).
 
 ## Install

@@ -93,7 +93,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 
 ## Cursor
 
-- The page in `webrender` reports its CSS cursor; `panel` shows it ([web link](../weblink/README.md)).
+- The page in `webrender` reports its CSS cursor; `panel` shows it ([web link](../src/midimap/weblink/README.md)).
 - Only that page sets it: it claims the role with a one-time code from `executeJavaScript`.
 - Shown: hand (`pointer`, `grab`, `grabbing`), text, cross (`crosshair`), busy; others the arrow.
 - Drive cursors (`move`, `ns-resize`) have no TouchDesigner cursor: the arrow.

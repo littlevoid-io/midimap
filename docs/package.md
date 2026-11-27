@@ -2,7 +2,7 @@
 
 The npm package `@littlevoid/midimap`, built from `web/`: the browser host, the panel, the adapters and a Vite plugin.
 
-Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers: [web/README.md](../web/README.md). Host: [browser.md](browser.md). Plan: [PLAN.md](../PLAN.md#web-port).
+Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers: [web/README.md](../web/README.md). Host: [browser.md](browser.md).
 
 ## Entries
 
@@ -28,12 +28,14 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 | `npm run library` | `src/protocol.ts`, then both steps below, into `web/dist/` (not in git) |
 | `vite build --config vite.library.ts` | Browser entries as ES modules; shared chunks `plate.js` (drag state, outline geometry of the panel), `tracker.js` (adapter code) |
 | `rolldown -c rolldown.config.ts` | `runtime/worker.js`, `runtime/midimap.zip`, `vite.js`, every `.d.ts` |
+| `npm run library:watch` | `library` once, then both steps again on each change (`scripts/watch.ts`); the zip also on a change of its Python files |
 | `npm pack` | Runs `library` (`prepack`), writes `littlevoid-midimap-0.1.0.tgz` |
 
 - Declarations: `rolldown-plugin-dts` with `vue-tsc` (`tsc.vue`).
 - `midimap.zip`: `archive()` of `build/sources.ts`; paths start at `midimap/`; sorted entries, one fixed time.
-- `midimap.zip` bytes follow the line endings of the checkout (CRLF on Windows).
-- CI: job `package` of `midimap.yml` packs and uploads the tarball as artifact `midimap-package`; green 2026-11-26.
+- `midimap.zip` bytes are the same on every platform: the checkout is LF (`.gitattributes`).
+- `version`: equal to `VERSION` of `src/midimap/version.py`; `python tools/version.py` fails otherwise (CI job `python`).
+- CI: job `package` of `midimap.yml` packs and uploads the tarball as artifact `midimap-package`; not run in this repo yet.
 
 ## Bundled and external
 
@@ -51,7 +53,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 | `partysocket` | Not in the package | `panel.html` only (socket transport) |
 
 - `process.env.NODE_ENV` is set to `production` in the build: no `process` needed at run time.
-- No `license` field: the repo states no license.
+- `license`: MIT (`LICENSE` in the repo root).
 
 ## Run time
 
@@ -67,7 +69,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 
 - Blocked: `"private": true`; `npm publish` refuses. `npm pack` works.
 - To publish: remove `private`, add `"publishConfig": { "access": "public" }`, log in to the `@littlevoid` scope.
-- Then: choose a license, `npm publish` from `web/` (runs `prepack`).
+- Then: `npm publish` from `web/` (runs `prepack`).
 - Not decided: a publish job in CI (needs an npm token).
 
 ## Consumer check
