@@ -1,5 +1,5 @@
-"""The preset folder on the `Files` port (`docs/presets.md`): its listing, the files written from the mapper, the live
-state's files, deleted files and the rename pass. The current preset: `library.py`."""
+"""The preset folder on the `Files` port (`docs/presets.md`): its listing, the files written from the map and the
+values, the live state's files, deleted files and the rename pass. The current preset: `library.py`."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -29,7 +29,7 @@ class Folder:
         self.note = ""
 
     def keepLive(self) -> None:
-        """Writes the mapper into the files of the live state."""
+        """Writes the map and the values into the files of the live state."""
         self.note = ""
         self._write(LIVE, {})
 

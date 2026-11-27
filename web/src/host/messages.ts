@@ -5,7 +5,7 @@ import type { Snapshot, ToHost, ToPage } from '../protocol.ts'
 import type { Param } from './adapter.ts'
 import type { Dragged } from './drags.ts'
 
-// The toggles of the mapper the app sets (TouchDesigner: pars of the `midimap` COMP).
+// The toggles of midimap the app sets (TouchDesigner: pars of the `midimap` COMP).
 export type Flag =
   'Active' | 'Followselection' | 'Followclosegaps' | 'Changemarks' | 'Paneldriveinedit' | 'Panelhardwarepositions'
 export type Flags = Record<Flag, boolean>

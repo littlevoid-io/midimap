@@ -28,7 +28,7 @@ HELP = {
 
 
 class PanelExt(Extension):
-    """The panel of the mapper: a page in `webrender`, served by `webserver`. The messages are those of
+    """The panel of the `midimap` COMP: a page in `webrender`, served by `webserver`. The messages are those of
     `core/protocol.py`, over the web link (`Link`, `weblink/`): the page of `webrender` claims the role `panel`,
     sets the cursor of this COMP and alone gets `pointer` and `keys`. A page the link welcomes makes the host tell
     every page the bindings and the state (`Tells.publish`); `_receive` applies their messages. `Drags`: the items
@@ -67,7 +67,8 @@ class PanelExt(Extension):
 
     def Serve(self, request: dict[str, Any], response: dict[str, Any]) -> dict[str, Any]:
         """The HTTP response (`access.py`): the page (`text_page`, the file built from `web`; the loading page while it
-        is built, `rebuild.py`) for a GET of `/` with the key of the mapper, an error page with its status otherwise."""
+        is built, `rebuild.py`) for a GET of `/` with the key of the `midimap` COMP, an error page with its status
+        otherwise."""
         page = self._rebuild.loading.page() or self._page()
         return respond(response, answer(request, self._key(), page))
 
@@ -75,13 +76,13 @@ class PanelExt(Extension):
         return self.ownerComp.opex("text_page").asType(textDAT).text
 
     def _key(self) -> str | None:
-        """The key a socket needs (`Panelkey` of the mapper); None while `Panelkeyrequired` is off."""
+        """The key a socket needs (`Panelkey` of the `midimap` COMP); None while `Panelkeyrequired` is off."""
         pars = parent.Midimap.par
         return pars.Panelkey.eval() if pars.Panelkeyrequired.eval() else None
 
     @property
     def Drags(self) -> drags.Drags:
-        """What is dragged over the panel (`core/drags.py`), held by the host of the mapper."""
+        """What is dragged over the panel (`core/drags.py`), held by `Host`."""
         return self._host().drags
 
     def _receive(self, client: str, message: ToHost) -> None:

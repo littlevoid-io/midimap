@@ -1,7 +1,7 @@
 {
   "name": "@littlevoid/midimap",
   "version": "0.1.0",
-  "description": "MIDI controller mapper for web apps: the Python core in Pyodide, Web MIDI, a panel, adapters for DialKit, lil-gui and Tweakpane",
+  "description": "MIDI controller mapping for web apps: the Python core in Pyodide, Web MIDI, a panel, adapters for DialKit, lil-gui and Tweakpane",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -47,6 +47,7 @@
     "test": "vitest run",
     "test:python": "node scripts/pytest.ts",
     "test:bridge": "node scripts/bridge.ts",
+    "test:package": "node scripts/consumer.ts",
     "fresh": "node scripts/fresh.ts",
     "lint": "eslint .",
     "format": "prettier --write .",

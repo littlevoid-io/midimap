@@ -1,6 +1,6 @@
 // The panel libraries of the demo, beside the plain-object targets: a little-dialkit panel (`scene`), a lil-gui GUI
 // (`camera`) and a Tweakpane pane (`lights`, `tweakpane.ts`) with their adapters. Drag a row or a folder onto the
-// mapper panel by its handle or with Alt held; a press in a folder makes it the active owner.
+// midimap panel by its handle or with Alt held; a press in a folder makes it the active owner.
 import 'dialkit/vanilla/styles.css'
 import '@littlevoid/little-dialkit/styles.css'
 import { curve, Panel } from '@littlevoid/little-dialkit'

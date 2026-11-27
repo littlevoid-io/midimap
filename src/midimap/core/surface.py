@@ -1,4 +1,4 @@
-"""The surface port of the mapper (`docs/ports.md`): what the host shows of it besides the device, and the pages of the
+"""The surface port of `core` (`docs/ports.md`): what the host shows of midimap besides the device, and the pages of the
 panel."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""The ports of what the host keeps for the mapper (`docs/ports.md`): its state, the preset files and the undo stack.
+"""The ports of what the host keeps for `core` (`docs/ports.md`): its state, the preset files and the undo stack.
 The targets and their operators: `ports.py`."""
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ Texts = tuple[str | None, str | None]
 
 
 class Store(Protocol):
-    """The state of the mapper the host keeps: the map table, the page shown (`Page`, not limited), the page count
+    """The state the host keeps for `core`: the map table, the page shown (`Page`, not limited), the page count
     (`Pages`), the current layer (`Layer`, not limited), the current preset (`Preset`), the mode of the panel
     (`Panelmode`), the controls selected on it (`Selected` of `panel`) and the toggles."""
 
@@ -55,7 +55,7 @@ class Store(Protocol):
         ...
 
     def flag(self, name: str) -> bool:
-        """A toggle of the mapper by its par name: `Followclosegaps`, `Followselection`, `Builtinpars`, `Changemarks`,
+        """A toggle of midimap by its par name: `Followclosegaps`, `Followselection`, `Builtinpars`, `Changemarks`,
         `Paneldriveinedit`, `Panelhardwarepositions`."""
         ...
 
@@ -90,5 +90,5 @@ class History(Protocol):
         ...
 
     def live(self) -> bool:
-        """False once the host replaced the mapper that made the steps (an extension reload): they do nothing."""
+        """False once the host replaced the `Host` that made the steps (an extension reload): they do nothing."""
         ...

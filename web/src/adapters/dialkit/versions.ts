@@ -1,8 +1,8 @@
-// The panel's own controls of a little-dialkit panel for the mapper, on its root owner `<id>`: the param
+// The panel's own controls of a little-dialkit panel for midimap, on its root owner `<id>`: the param
 // `version.active`, the version menu (a menu over the versions, base first), and the actions (`Adapter.actions`, source
 // `Versions`) `version.save`, `version.saveAs` and `version.reset` of its action row, `version.previous` and
 // `version.next`, the version before or after the selected one, wrapping, as the keys `[` and `]` do. All through the
-// public API of little-dialkit (`panel.versions`, `panel.actions`). Edits on the selected version, when the mapper
+// public API of little-dialkit (`panel.versions`, `panel.actions`). Edits on the selected version, when midimap
 // leaves it or resets it: `Unsaved`.
 import type { Panel, VersionEntry } from '@littlevoid/little-dialkit'
 import type { DialConfig } from 'dialkit/vanilla'
@@ -22,7 +22,7 @@ const STEPS: Record<string, number> = { previous: -1, next: 1 }
 
 export type Toolbar = Pick<Panel<DialConfig>, 'versions' | 'actions'>
 
-// What a version switch of the mapper does with edits: `discard` drops them (`versions.discard`, then the switch),
+// What a version switch of midimap does with edits: `discard` drops them (`versions.discard`, then the switch),
 // `save` saves them into the version first (`actions.save`), `confirm` asks as the panel does. A reset is a discard:
 // `discard` resets without asking (a page's `actions.onReset` still takes its place), `save` and `confirm` ask.
 export type Unsaved = 'discard' | 'confirm' | 'save'

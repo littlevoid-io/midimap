@@ -27,7 +27,7 @@ class Groups:
     def add(self, sources: Sequence[object], start: str = "") -> Plan:
         """Writes the pars each of `sources` (`Owners` handles) offers to the map from `start` on, as a group named by
         the owner path of the operator, in the order of its pars. Rows the map has for these pars move there too. Rows
-        of the group without a color get the color of the group (`colors`). The content of the mapper is left out.
+        of the group without a color get the color of the group (`colors`). The content of midimap is left out.
         With no row of these groups on the page shown, the plan shows the first page they have."""
         before, page, owners = self._map.state(), self._map.page(), self._map.owners
         keyed = [(key, source) for source in sources if (key := owners.key(source)) is not None]

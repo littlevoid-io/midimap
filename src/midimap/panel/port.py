@@ -1,4 +1,4 @@
-"""The port of the panel when another program serves it: a second mapper in another TouchDesigner, as every mapper
+"""The port of the panel when another program serves it: a second `midimap` COMP in another TouchDesigner, as every one
 starts on the same default. A Web Server DAT that starts on a served port shows no error and takes the port from the
 other; the one that lost it gets no requests, and its browser loads the page of the other. So `webserver` starts only
 once `PanelExt.Serving` is set (its `active` expression), and that is set after the port was found free."""

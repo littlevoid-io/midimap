@@ -23,7 +23,7 @@ export interface Setup {
 // One input, `{kind: value}`; `reconnect`: the fake XL3 is unplugged and plugged in again.
 export type Step = Record<string, unknown>
 
-// The toggles of the mapper, as `createMidimap` has them.
+// The toggles of midimap, as `createMidimap` has them.
 const FLAGS = Object.keys(DEFAULTS) as Flag[]
 const FRAME = 1 / 60
 

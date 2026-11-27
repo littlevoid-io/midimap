@@ -37,7 +37,7 @@ class Edits:
 
     def assign(self, start: str, pars: Sequence[object], insert: bool = False) -> Plan | None:
         """Binds the targets of `pars` (`Targets` handles) from `start` on (`place`). Pars without a number and pars of
-        the mapper are left out."""
+        midimap are left out."""
         targets = self._map.targets
         outside = [par for par in pars if not self._map.owners.inside(par)]
         named = [name for name, par in zip(targets.names(outside), outside, strict=True)

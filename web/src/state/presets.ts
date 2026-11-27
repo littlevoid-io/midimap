@@ -1,4 +1,4 @@
-// The presets of the mapper (`docs/presets.md`): the named presets in the preset folder, the current one ('' for the
+// The presets of midimap (`docs/presets.md`): the named presets in the preset folder, the current one ('' for the
 // live state), and the preset actions of the page. They work in both modes.
 import { computed, ref } from 'vue'
 import { enabled } from '../presets'
@@ -7,7 +7,7 @@ import { send } from './host'
 import { act, snapshot } from './panel'
 
 export const presets = computed(() => snapshot.value?.presets ?? [])
-// The current preset ('' for the live state) and whether the mapper differs from it.
+// The current preset ('' for the live state) and whether the values or the map differ from it.
 export const current = computed(() => snapshot.value?.preset ?? '')
 export const differs = computed(() => snapshot.value?.differs ?? false)
 export const actions = computed(() => enabled(current.value, differs.value))
@@ -24,7 +24,7 @@ export function recall(name: string): void {
   act('recall', presetTarget(name))
 }
 
-// A new preset from the mapper (a copy of the live state); it becomes current and its name field opens.
+// A new preset of the map and the values (a copy of the live state); it becomes current and its name field opens.
 export function createPreset(): void {
   naming.value = true
   act('add', presetTarget(''))

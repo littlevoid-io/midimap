@@ -1,4 +1,4 @@
-"""The ports of the targets of the mapper (`docs/ports.md`): its parameters and their operators in the host it runs in,
+"""The target ports of `core` (`docs/ports.md`): its parameters and their operators in the host it runs in,
 TouchDesigner or a browser. A handle of a target or of an operator is opaque to `core`: it only passes back what a port
 returned. A target handle is never tested for truth or compared: a par of TouchDesigner is truthy and equal by its
 value. Operator handles are equal when they are the same operator. What the host keeps: `storage.py`; the device:
@@ -75,11 +75,11 @@ class Owners(Protocol):
         ...
 
     def owner(self, key: str) -> object | None:
-        """The operator at the owner path `key`; None when it is missing or part of the mapper."""
+        """The operator at the owner path `key`; None when it is missing or part of midimap."""
         ...
 
     def offers(self, owner: object) -> dict[str, object]:
-        """The pars of an operator a control can drive, by target, in dialog order; none for the mapper and what is
+        """The pars of an operator a control can drive, by target, in dialog order; none for midimap and what is
         inside it."""
         ...
 
@@ -98,16 +98,16 @@ class Owners(Protocol):
         ...
 
     def drivable(self, owner: object) -> bool:
-        """True when the operator has a par a control can drive, also the mapper and what is inside it: a drop of it
+        """True when the operator has a par a control can drive, also midimap and what is inside it: a drop of it
         is not refused."""
         ...
 
     def inside(self, handle: object) -> bool:
-        """True for a par of the mapper or of an operator inside it."""
+        """True for a par of midimap or of an operator inside it."""
         ...
 
     def own(self, handle: object) -> str | None:
-        """The name of a par of the mapper itself (its action pars bind actions); None for a par of another operator."""
+        """The name of a par of midimap itself (its action pars bind actions); None for a par of another operator."""
         ...
 
     def order(self, handle: object) -> Order:

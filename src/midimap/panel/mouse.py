@@ -16,7 +16,7 @@ Point = tuple[float, float]
 
 
 class Mouse:
-    """`send` hands a message to the page of `webrender`; `performing` tells whether the mapper is in `perform`."""
+    """`send` hands a message to the page of `webrender`; `performing` tells whether midimap is in `perform`."""
 
     def __init__(self, ownerComp: COMP, send: Callable[[ToPage], None], performing: Callable[[], bool]):
         self._comp, self._send, self._performing = ownerComp, send, performing

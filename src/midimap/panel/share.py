@@ -8,7 +8,7 @@ import midimap.base.td as td
 
 
 class Share:
-    """`url` gives `Panelurl` of the mapper: empty while `Panelactive` or `Panelnetworkaccess` is off."""
+    """`url` gives `Panelurl` of the `midimap` COMP: empty while `Panelactive` or `Panelnetworkaccess` is off."""
 
     def __init__(self, ownerComp: COMP, url: Callable[[], str]):
         self._comp, self._url = ownerComp, url

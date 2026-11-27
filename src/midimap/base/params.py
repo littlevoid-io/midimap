@@ -1,5 +1,5 @@
-"""Custom pars of the mapper COMPs: created once, updated only where an attribute differs (`ParamManager`), and the
-par helpers the mapper uses."""
+"""Custom pars of the midimap COMPs: created once, updated only where an attribute differs (`ParamManager`), and the
+par helpers of midimap."""
 from __future__ import annotations
 
 from collections.abc import Callable

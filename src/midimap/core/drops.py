@@ -59,7 +59,7 @@ def planned(host: Host, edit: Edit, items: Dropped | None, selected: list[str]) 
 
 
 def refusal(host: Host, items: Dropped) -> str:
-    """Why a drop of `items` binds nothing wherever it lands: the mode `perform`, pars of the mapper none of which
+    """Why a drop of `items` binds nothing wherever it lands: the mode `perform`, pars of midimap none of which
     is an action, or operators that offer no par. Empty when it may bind."""
     owners = host.map.owners
     if host.map.store.mode == "perform":
@@ -71,13 +71,13 @@ def refusal(host: Host, items: Dropped) -> str:
 
 
 def actionsOf(owners: Owners, pars: list[object]) -> list[str]:
-    """The actions of the action pars of the mapper (page `Actions`) among `pars`."""
+    """The actions of the action pars of midimap (page `Actions`) among `pars`."""
     return [ACTION_PARS[name] for par in pars if (name := owners.own(par)) is not None and name in ACTION_PARS]
 
 
 def land(host: Host, items: Dropped, control: str, insert: bool) -> Plan | None:
-    """Operators are written to the map as groups from `control` on (none: the first control). Action pars of the
-    mapper bind their actions (`placed`); other pars are bound to the control, which is a button if one of them is an
+    """Operators are written to the map as groups from `control` on (none: the first control). Action pars of
+    midimap bind their actions (`placed`); other pars are bound to the control, which is a button if one of them is an
     action of its source (`Param.action`)."""
     if items.sources:
         return host.groups.add(items.sources, control)

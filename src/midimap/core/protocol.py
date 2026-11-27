@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal, TypedDict
 
-# The mode of the mapper: the map is edited, or a cell drives its control.
+# The mode of midimap: the map is edited, or a cell drives its control.
 Mode = Literal["edit", "perform"]
 
 
@@ -56,7 +56,7 @@ class ControlState(TypedDict):
 
 class Snapshot(TypedDict):
     """The page shown, with values. Sent whenever one of them changes. `device`: the name of the device. `mode`: the
-    mode of the mapper, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control).
+    mode of midimap, the same on every page: `edit` (the map is edited) or `perform` (a cell drives its control).
     `editDrive`: in `edit` the hit areas of bound cells (LED, track, arc) drive their controls too. `positions`: bound
     encoders and faders show where their control is at the device and the travel left until pickup. `draft`: the page
     shown is the empty page after the last one, gone once it is left without a binding (pinned rows do not count).
@@ -240,11 +240,11 @@ class Act(TypedDict):
     on every page in place of its rows; pinned ones stay. `recall`: the map rows of a preset, then its values; it
     becomes the current preset. `reset`: a recall of the current preset; on a control, a selection or a group: the
     values of their targets go back to those of the current preset. A preset: `add` copies its files under the next free
-    number of its name (`intro 02`, `take10`), the current preset stays; of the live state it saves the mapper as a
-    new preset, the first free `preset01`, `preset02`, ..., which becomes current; `save` writes the mapper into the
-    current preset; `remove` deletes its files (undo brings them back), and the current one returns to the live state,
-    recalled. `copy`: the host keeps the live bindings of a control or of the selection on the page shown and the
-    values of their targets, across recalls; not an edit. `paste`: those bindings on the page shown, from the control
+    number of its name (`intro 02`, `take10`), the current preset stays; of the live state it saves the map and the
+    values as a new preset, the first free `preset01`, `preset02`, ..., which becomes current; `save` writes the map
+    and the values into the current preset; `remove` deletes its files (undo brings them back), and the current one
+    returns to the live state, recalled. `copy`: the host keeps the live bindings of a control or of the selection on
+    the page shown and the values of their targets, across recalls; not an edit. `paste`: those bindings on the page shown, from the control
     `name` or the first selected control (keeping their places within a kind), or without one onto the controls they
     were copied from; the rows there are replaced, pinned controls skipped, the values written; one undo step. A
     target without the action: nothing happens."""
@@ -330,14 +330,14 @@ class Drive(TypedDict):
 
 
 class Switch(TypedDict):
-    """Sets the mode of the mapper (`Mode`), for every page: `edit` or `perform`."""
+    """Sets the mode of midimap (`Mode`), for every page: `edit` or `perform`."""
 
     type: Literal["switch"]
     mode: Mode
 
 
 class Layer(TypedDict):
-    """Picks the current layer (`Layer` of the mapper), which the panel and the device show and edit: from 1, up to one
+    """Picks the current layer (`Layer` of midimap), which the panel and the device show and edit: from 1, up to one
     past `layers` (a new layer, kept once it gets a binding). Shown at once, also while a layer is held, until the
     next hold event."""
 

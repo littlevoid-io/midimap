@@ -1,7 +1,7 @@
 // The adapter over a plain object (`adapter.ts`): for demos, tests and apps without a panel library.
 import type { Adapter, Change, Param } from './adapter.ts'
 
-// A field of the object: its value and how the mapper sees it; `label` defaults to its key, `group` to its folder.
+// A field of the object: its value and how midimap sees it; `label` defaults to its key, `group` to its folder.
 export type Field = Omit<Param, 'id' | 'label'> & { label?: string; value: number }
 
 // The owner of a folder of `panel` (`''`: the panel itself).

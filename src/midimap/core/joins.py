@@ -74,7 +74,7 @@ class Joins:
         return Source(owners.present(source), offers)
 
     def _sources(self) -> dict[str, object]:
-        """The operators with a group (`Owners` handles), by its name. The content of the mapper is left out."""
+        """The operators with a group (`Owners` handles), by its name. The content of midimap is left out."""
         owners = dict[str, set[str]]()
         for row in self._map.rows:
             if row.group:

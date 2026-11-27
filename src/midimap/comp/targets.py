@@ -41,7 +41,8 @@ def within(comp: COMP, owner: OP) -> bool:
 
 
 def actionOwners(comp: COMP) -> list[OP]:
-    """The operators of `Actionowners` of the mapper `comp`, outside it: their pulses are actions (`actionPar`)."""
+    """The operators of `Actionowners` of the `midimap` COMP `comp`, outside it: their pulses are actions
+    (`actionPar`)."""
     return [owner for owner in comp.par.Actionowners.evalOPs() if not within(comp, owner)]
 
 
@@ -100,7 +101,7 @@ def write(par: Par, value: float) -> bool:
 
 
 class ParTargets:
-    """`Targets` on the pars below `Root` (empty: the parent of the mapper)."""
+    """`Targets` on the pars below `Root` (empty: the parent of the `midimap` COMP)."""
 
     def __init__(self, ownerComp: COMP):
         self._comp = ownerComp

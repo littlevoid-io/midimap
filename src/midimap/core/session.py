@@ -45,7 +45,7 @@ class Session:
         self._positions: dict[tuple[str, str], float] = {}
         self._physical = {name: at for name, at in (physical or {}).items() if self._kinds.get(name) in KEPT}
         self._presses = Presses()
-        # The layer holds (`layer.<n>`, Shift Layer): the mapper reads the layer shown from them.
+        # The layer holds (`layer.<n>`, Shift Layer): the layer shown is read from them.
         self.holds = Holds()
 
     @property

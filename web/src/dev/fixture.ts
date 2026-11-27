@@ -1,12 +1,12 @@
 // A host for checks in the browser without TouchDesigner (`fixture.html`, `embed.html`; `?editdrive=0`: no drive in
 // `edit`). It sends `bindings` and `state` on connect and after each message of the page, applies the messages
-// (`mapper.ts`) and logs each one; the presets travel in `state`. Messages pass through `structuredClone` both ways,
+// (`answers.ts`) and logs each one; the presets travel in `state`. Messages pass through `structuredClone` both ways,
 // as to a worker. `device(control, position)` in the console is device input (`device.ts`). Not part of the build.
 import type { ToHost, ToPage } from '../protocol'
 import type { Transport, TransportEvents } from '../transport'
 import { answerCurve } from './curves'
 import { move, placed } from './device'
-import { answer, bindingsOf, snapshotOf } from './mapper'
+import { answer, bindingsOf, snapshotOf } from './answers'
 
 export class FixtureTransport implements Transport {
   private events: TransportEvents | null = null

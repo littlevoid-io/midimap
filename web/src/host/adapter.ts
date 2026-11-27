@@ -1,4 +1,4 @@
-// The adapter contract: what a panel library (DialKit, lil-gui, a plain object) gives the mapper. Its params are the
+// The adapter contract: what a panel library (DialKit, lil-gui, a plain object) gives midimap. Its params are the
 // targets of the map; its active folder is the owner Follow maps, as the operator selected in TouchDesigner.
 //
 // A target is `<owner>:<name>`: the owner is `<panel>` or `<panel>/<folder>` (folders joined by `/`), the name a key in

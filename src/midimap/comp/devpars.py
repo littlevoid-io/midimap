@@ -22,7 +22,7 @@ SOURCE = "source"
 TOOLS = ("Exporttox", "Exportpath", "Rebuildpanel")
 # The pars of page `Dev` in order.
 DEVELOPMENT = INFO + TOOLS
-# The default file of the export: `dist` in the folder of the tox of the mapper (git-ignored), shown relative to the
+# The default file of the export: `dist` in the folder of `midimap.tox` (git-ignored), shown relative to the
 # project folder.
 EXPORT_PATH = "tdu.collapsePath(me.fileFolder + '/dist/midimap.tox')"
 

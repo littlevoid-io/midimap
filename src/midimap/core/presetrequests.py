@@ -37,9 +37,9 @@ def targeted(mapping: Mapping, kind: str, name: str, selected: list[str]) -> lis
 
 
 def performed(presets: Presets, message: ToHost, send: Callable[[], None]) -> bool:
-    """Runs a file action of a preset, `add` (a copy of the preset `name`; of the live state: a new preset from the
-    mapper) or `save` (`act`), or a rename (`update` with `name`), then `send`. True when `message` was one; recall,
-    reset and remove are plans (`recalled`)."""
+    """Runs a file action of a preset, `add` (a copy of the preset `name`; of the live state: a new preset of the map
+    and the values) or `save` (`act`), or a rename (`update` with `name`), then `send`. True when `message` was one;
+    recall, reset and remove are plans (`recalled`)."""
     if message["type"] == "update" and message["target"]["kind"] == "preset":
         name = message["properties"].get("name")
         if name is not None:
@@ -58,7 +58,7 @@ def performed(presets: Presets, message: ToHost, send: Callable[[], None]) -> bo
 
 def stated(presets: Presets, message: Snapshot) -> Snapshot:
     """`message` with the named presets (the folder listed again), the current one (empty: the live state), whether
-    the mapper differs from it, and the preset note. The fields are kept as sent (`Library.unsent`)."""
+    the values or the map differ from it, and the preset note. The fields are kept as sent (`Library.unsent`)."""
     presets.scan()
     shown = presets.shown()
     presets.sent = shown

@@ -1,5 +1,6 @@
-// The mapper of the fixture host: mode, page, selection; layers: `layers.ts`; values and presets: `presets.ts`.
-// `answer` applies a message of the page; the rules are rough stand-ins for those of the host.
+// The answers of the fixture host to the messages of the page, and the state it sends: mode, page, selection
+// (`view`); layers: `layers.ts`; values and presets: `presets.ts`. `answer` applies a message of the page; the rules
+// are rough stand-ins for those of the host.
 import { LINEAR } from '../curves'
 import type { Act, Bindings, ControlState, Snapshot, ToHost } from '../protocol'
 import { holdLayer, layerCount, pickLayer, shifted, shownLayer, stepLayer } from './layers'
@@ -10,7 +11,7 @@ import { presetAct, rename, reset, store } from './presets'
 import { numberText } from './text'
 
 const ITEMS = ['Sparse', 'Random', 'Harmonic', 'Simplex']
-const mapper = {
+const view = {
   mode: 'edit' as Snapshot['mode'],
   selected: [] as string[],
   editDrive: new URLSearchParams(location.search).get('editdrive') !== '0',
@@ -53,7 +54,7 @@ const ACTIONS: Snapshot['actions'] = [
 
 export function snapshotOf(): Snapshot {
   const controls = LAYOUT.map(stateOf)
-  const { mode, editDrive, positions, selected } = mapper
+  const { mode, editDrive, positions, selected } = view
   const presets = [...store.presets.keys()].sort(byName)
   const differs = controls.some((control) => control.changed)
   return {
@@ -100,15 +101,15 @@ function act({ action, target, page }: Act): void {
   if (target.kind === 'page') return pageAct(action, target.name, page)
   if (action !== 'reset') return
   const grouped = Object.keys(BINDINGS).filter((name) => BINDINGS[name].group === target.name)
-  reset(target.kind === 'control' ? [target.name] : target.kind === 'group' ? grouped : mapper.selected)
+  reset(target.kind === 'control' ? [target.name] : target.kind === 'group' ? grouped : view.selected)
 }
 
 // Applies `message`.
 export function answer(message: ToHost): void {
-  if (message.type === 'switch') mapper.mode = message.mode
-  else if (message.type === 'drive' && (mapper.mode === 'perform' || mapper.editDrive))
+  if (message.type === 'switch') view.mode = message.mode
+  else if (message.type === 'drive' && (view.mode === 'perform' || view.editDrive))
     drive(message.control, message.value)
-  else if (message.type === 'select') mapper.selected = message.controls
+  else if (message.type === 'select') view.selected = message.controls
   else if (message.type === 'page') turn(message.step)
   else if (message.type === 'layer') pickLayer(message.layer)
   else if (message.type === 'act') act(message)

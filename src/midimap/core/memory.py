@@ -1,4 +1,4 @@
-"""Ports in memory (`storage.py`, `device.py`): mapper state, preset files, undo stack and device (on a `Clock`), for
+"""Ports in memory (`storage.py`, `device.py`): the store, preset files, undo stack and device (on a `Clock`), for
 the tests and for a host without TouchDesigner. Surface: `memorysurface.py`; targets and operators: `registry.py`."""
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def _files(name: str) -> list[str]:
 
 
 class MemoryHistory:
-    """`History`: `steps` done, in order, and `undone`; a new step clears `undone`. `alive` False: a replaced mapper."""
+    """`History`: `steps` done, in order, and `undone`; a new step clears `undone`. `alive` False: a replaced `Host`."""
 
     def __init__(self) -> None:
         self.steps: list[tuple[str, Callable[[bool], None]]] = []

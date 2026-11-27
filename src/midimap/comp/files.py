@@ -39,7 +39,8 @@ def writeText(path: Path, text: str) -> bool:
 
 
 class FolderFiles:
-    """`Files` in the folder `folder` returns, read at each call: of `Presetfolder` in the mapper (`presetFolder`)."""
+    """`Files` in the folder `folder` returns, read at each call: of `Presetfolder` in the `midimap` COMP
+    (`presetFolder`)."""
 
     def __init__(self, folder: Callable[[], Path]):
         self._folder = folder

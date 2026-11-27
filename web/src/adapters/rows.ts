@@ -1,5 +1,5 @@
-// The rows of a panel library as the mapper uses them. A row of a param or the header of a folder drags what it
-// carries onto the panel of the mapper (an HTML drag, `../host/drags.ts`) in two ways: from the tab of its handle
+// The rows of a panel library as midimap uses them. A row of a param or the header of a folder drags what it
+// carries onto the panel of midimap (an HTML drag, `../host/drags.ts`) in two ways: from the tab of its handle
 // (`hover.ts`), or with Alt held, from anywhere on it. The library never sees those presses, their clicks or mouse
 // downs, so a slider does not move and a folder does not toggle; every other press stays the library's. A press or a
 // focus in a folder makes it the active owner; a press on a pulse or an action holds it (`presses.ts`).

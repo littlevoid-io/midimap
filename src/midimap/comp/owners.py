@@ -35,7 +35,7 @@ def offered(comp: COMP, source: OP) -> list[Par]:
 
 
 class NetworkOwners:
-    """`Owners` on the operators below the root of `targets`; the mapper and what is inside it offer nothing."""
+    """`Owners` on the operators below the root of `targets`; the `midimap` COMP and what is inside it offer nothing."""
 
     def __init__(self, ownerComp: COMP, targets: ParTargets):
         self._comp = ownerComp

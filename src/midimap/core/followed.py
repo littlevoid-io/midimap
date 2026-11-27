@@ -48,7 +48,7 @@ class Followed:
     def track(self, page: int, start: str) -> bool:
         """Maps the current operator (`Owners.current`) in place of the one before: from `start` of `page` on (the
         control selected on the panel), or without one where the group before started. An operator without usable pars
-        and the content of the mapper are skipped. True when the operator changed."""
+        and the content of midimap are skipped. True when the operator changed."""
         current = self._owners.current()
         if current is None or current == self.source or not self._offered(current):
             return False

@@ -1,5 +1,5 @@
 // The Tweakpane pane of the demo (`lights`) over plain objects: numbers, a boolean, a list, a button, a folder with a
-// folder in it and a tab of two pages. The colour and the monitor have no style of the mapper: they show no tab.
+// folder in it and a tab of two pages. The colour and the monitor have no style of midimap: they show no tab.
 import { Pane } from 'tweakpane'
 
 const lights = { intensity: 1, count: 4, shadows: true, mode: 'soft', tint: '#ffcc88' }

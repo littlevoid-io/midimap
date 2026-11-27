@@ -43,7 +43,7 @@ const TRAIL = { group: 'trail', color: '40c0c0' }
 // The hold of the fixture: Shift Layer, as the default of the profile.
 export const HOLD = 'layer.shift'
 // The bindings of the fixture by control; `k11` lost its target at the last recall. `k2` and `s1` wait for pickup at
-// their device position (`physical`), `s2` is picked up. Curves: linear unless given (`mapper.ts`).
+// their device position (`physical`), `s2` is picked up. Curves: linear unless given (`answers.ts`).
 export const BINDINGS: Record<string, Binding> = {
   k1: { label: 'Amplitude', ...NOISE, curve: 'Quadratic.Out' },
   k2: { label: 'Period', ...NOISE, physical: 0.85, pickup: true },

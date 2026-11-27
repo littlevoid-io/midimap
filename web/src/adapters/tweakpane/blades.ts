@@ -1,8 +1,8 @@
-// The blades of a Tweakpane pane as params of the mapper. Folders and the pages of tabs are owners by their titles:
+// The blades of a Tweakpane pane as params of midimap. Folders and the pages of tabs are owners by their titles:
 // the binding of `cutoff` in the folder `Filter` of the pane named `synth` is the target `synth/Filter:cutoff`. Sliders
 // (numbers with a range) are `float` (`int` on a whole step from a whole minimum and origin), lists `menu`, booleans
 // `toggle`, buttons `pulse`. Numbers without a range, strings, colours, points, monitors and blades that are no
-// bindings (`addBlade`) have no style of the mapper: they are left out.
+// bindings (`addBlade`) have no style of midimap: they are left out.
 //
 // Public API of Tweakpane 4: `children`, `pages`, `title`, `key`, `label`, `min`, `max`, `options`, `exportState`.
 // Not in it, so through the controllers that `@tweakpane/core` types (documented `@hidden`, the layer its plugins build

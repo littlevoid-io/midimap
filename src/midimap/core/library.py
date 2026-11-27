@@ -21,8 +21,9 @@ Shown = tuple[tuple[str, ...], str, bool, str]
 
 class Library(Folder):
     """The current preset is the par `Preset`; empty, or a name without both files in the folder: the live state. The
-    current preset's files are read into memory at start, recall, new and save; `marks` compares the mapper with
-    them. The files of the live state (stem `LIVE`) are written when the mapper leaves it and on a project save."""
+    current preset's files are read into memory at start, recall, new and save; `marks` compares the map and the
+    values with them. The files of the live state (stem `LIVE`) are written when the live state is left and on a
+    project save."""
 
     def __init__(self, mapping: Mapping, files: Files, flush: Callable[[], None]):
         super().__init__(mapping, files)
@@ -34,8 +35,8 @@ class Library(Folder):
         self.sent: Shown | None = None
 
     def shown(self) -> Shown:
-        """The preset fields of the `state` message: the named presets, the current one, whether the mapper differs
-        from it, and the note."""
+        """The preset fields of the `state` message: the named presets, the current one, whether the values or the map
+        differ from it, and the note."""
         return tuple(self.names), self.current, self.marks.differs, self.note
 
     def unsent(self) -> bool:
@@ -43,8 +44,8 @@ class Library(Folder):
         return self.shown() != self.sent
 
     def create(self) -> None:
-        """Saves the mapper as the first free `preset01`, `preset02`, ... (`freeName`), which becomes current. From
-        the live state its files are written first."""
+        """Saves the map and the values as the first free `preset01`, `preset02`, ... (`freeName`), which becomes
+        current. From the live state its files are written first."""
         self.scan()
         self.note = ""
         if not self.current:
@@ -66,7 +67,7 @@ class Library(Folder):
         self.scan()
 
     def save(self) -> None:
-        """Writes the mapper into the files of the current preset."""
+        """Writes the map and the values into the files of the current preset."""
         if self.current:
             self.note = ""
             self._keep(self.current, self._values)

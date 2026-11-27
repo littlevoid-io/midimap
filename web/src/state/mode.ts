@@ -1,4 +1,4 @@
-// The mode of the mapper: the host holds it, every page shows the same. `edit` changes the mapping; `perform` turns
+// The mode of midimap: the host holds it, every page shows the same. `edit` changes the mapping; `perform` turns
 // selection, drags, the tab bar, Delete and page add and remove off, and the cells drive their controls.
 import { computed } from 'vue'
 import type { Switch } from '../protocol'

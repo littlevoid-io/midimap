@@ -1,7 +1,7 @@
-// The controllers of a lil-gui GUI as params of the mapper. Folders are owners by their titles: the controller of
+// The controllers of a lil-gui GUI as params of midimap. Folders are owners by their titles: the controller of
 // `cutoff` in the folder `Filter` of the GUI named `synth` is the target `synth/Filter:cutoff`. Numbers with a range are
 // `float` (`int` on a whole step from a whole minimum), booleans `toggle`, options `menu`, functions `pulse`. Numbers
-// without a range, colours and strings have no style of the mapper: they are left out.
+// without a range, colours and strings have no style of midimap: they are left out.
 import {
   BooleanController,
   FunctionController,

@@ -1,11 +1,11 @@
-// The controls of a DialKit panel (its config as DialKit's store compiles it) as params of the mapper. Folders are
+// The controls of a DialKit panel (its config as DialKit's store compiles it) as params of midimap. Folders are
 // owners: the control `blur.radius` of the panel `scene` is the target `scene/blur:radius`. Sliders and little-dialkit
 // curve sliders are `float` (`int` on a whole step from a whole minimum), toggles `toggle`, selects `menu`, actions
-// `pulse`. Colours, text, images, transitions and pads have no style of the mapper: they are left out.
+// `pulse`. Colours, text, images, transitions and pads have no style of midimap: they are left out.
 import type { ControlMeta, DialValue } from 'dialkit/vanilla'
 import type { Param } from '../../host/adapter.ts'
 
-// A control the mapper drives: its param, and the control that holds its value (of a curve slider: its `value`).
+// A control midimap drives: its param, and the control that holds its value (of a curve slider: its `value`).
 export interface Entry {
   param: Param
   meta: ControlMeta

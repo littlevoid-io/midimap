@@ -1,4 +1,4 @@
-"""The ThreadManager of TouchDesigner (`op.TDResources.ThreadManager`), typed for the calls the mapper makes:
+"""The ThreadManager of TouchDesigner (`op.TDResources.ThreadManager`), typed for the calls midimap makes:
 a task run in a worker thread, its hooks called on the main thread (https://docs.derivative.ca/ThreadManager_Ext)."""
 from __future__ import annotations
 

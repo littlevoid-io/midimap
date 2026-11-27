@@ -1,6 +1,6 @@
 """Access to the panel: what the Web Server DAT of `panel` answers, and whether a socket names the key of the
-mapper (`Panelkey`). The page is served for a GET of `/` with the key; every other request gets `error.html` with its
-status. No page tells the key, and none echoes the request. A key of None: no key is required
+`midimap` COMP (`Panelkey`). The page is served for a GET of `/` with the key; every other request gets `error.html`
+with its status. No page tells the key, and none echoes the request. A key of None: no key is required
 (`Panelkeyrequired` off)."""
 from __future__ import annotations
 

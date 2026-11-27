@@ -126,7 +126,7 @@ class DialKitAdapter implements Adapter, Rows {
 
 export type { Unsaved }
 
-// Options of `dialkitAdapter`. `unsaved`: what a version switch or reset of the mapper does with edits (`Unsaved`).
+// Options of `dialkitAdapter`. `unsaved`: what a version switch or reset of midimap does with edits (`Unsaved`).
 export interface DialKitOptions {
   unsaved?: Unsaved
 }

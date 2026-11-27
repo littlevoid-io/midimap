@@ -15,7 +15,7 @@ FLOAT = Param("", "", "float")
 
 class Owner:
     """An operator: its owner path below the root (`.`: the root itself) and its pars in dialog order. `inside`: part
-    of the mapper, whose pars no drop binds."""
+    of midimap, whose pars no drop binds."""
 
     def __init__(self, path: str, values: dict[str, float] | None = None, inside: bool = False):
         self.path, self.inside = path, inside
@@ -33,7 +33,7 @@ class Parameter:
 
 class Registry:
     """`owners`: the operators that exist; a par is gone with its owner or once its owner lost it. `selected`: the
-    operator the selection follows. `mapper`: the mapper itself, whose action pars bind actions. `opened`: the
+    operator the selection follows. `mapper`: midimap itself, whose action pars bind actions. `opened`: the
     operators whose parameter dialog was opened, in order, once per operator and call."""
 
     def __init__(self) -> None:
@@ -103,7 +103,7 @@ class Registry:
         return []
 
     def actions(self) -> list[Listed]:
-        """The pars whose shape is an action, of the operators outside the mapper; source: the group of the shape, else
+        """The pars whose shape is an action, of the operators outside midimap; source: the group of the shape, else
         the owner path."""
         pars = [par for owner in self.owners if not owner.inside for par in owner.pars.values()]
         return [Listed(_name(par), par.shape.label or par.name, par.shape.group or par.owner.path)

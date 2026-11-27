@@ -42,7 +42,7 @@ def snapshot(cells: list[list[str]], page: int, pages: int, selected: list[str],
     """The `state` message: the controls of a state table, the page shown, the selected controls, the status of the
     device, its name, the mode, whether bound encoders and faders show their device positions, whether hit areas
     drive in `edit`, whether the page shown is the draft, the named presets, the current preset (empty: the live
-    state), whether the mapper differs from it, the preset note, the layer shown (`Layer`) and the number of
+    state), whether the values or the map differ from it, the preset note, the layer shown (`Layer`) and the number of
     layers."""
     header, *rows = cells or [[]]
     controls = [_control(dict(zip(header, row, strict=False))) for row in rows]

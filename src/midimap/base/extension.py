@@ -1,4 +1,4 @@
-"""The base of the mapper extensions and the lookup of an extension on a COMP."""
+"""The base of the midimap extensions and the lookup of an extension on a COMP."""
 from __future__ import annotations
 
 import logging

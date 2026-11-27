@@ -106,7 +106,7 @@ def history(bridge: Bridge, message: Message) -> None:
 
 
 def flag(bridge: Bridge, message: Message) -> None:
-    """A toggle of the mapper set by the app: `Active` starts the device again (`RESTART` of `parexec_midimap`), a field
+    """A toggle of midimap set by the app: `Active` starts the device again (`RESTART` of `parexec_midimap`), a field
     goes to the host (`core/fields.py`)."""
     name, host = message["name"], bridge.host
     bridge.store.flags[name] = bool(message["value"])

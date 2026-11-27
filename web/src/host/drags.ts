@@ -1,4 +1,4 @@
-// What is dragged from the rows of a panel library (`../adapters/rows.ts`) or of the app onto the panel of the mapper,
+// What is dragged from the rows of a panel library (`../adapters/rows.ts`) or of the app onto the panel of midimap,
 // in an HTML drag. A drop zone reads it here while the drag is over it: the data of a drag is readable on drop only.
 
 // Targets (`<owner>:<name>`) bind from the control hit on; owners (folders) are mapped there as one group each, in

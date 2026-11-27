@@ -1,4 +1,4 @@
-"""The device port of the mapper (`docs/ports.md`): the controller the host drives, and the interface of its driver
+"""The device port of `core` (`docs/ports.md`): the controller the host drives, and the interface of its driver
 (`drivers/`). What the device is sent: `feedback.py`; its start, readiness and reconnects: `connection.py`; its ports:
 `detection.py`."""
 from __future__ import annotations

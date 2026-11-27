@@ -1,4 +1,4 @@
-// What a drag would carry, drawn over the panel of a library in the look of the mapper (`frame.ts`): the tab of the
+// What a drag would carry, drawn over the panel of a library in the look of midimap (`frame.ts`): the tab of the
 // drag handle at rest, glass with a hairline edge; the outline with its tab, `active`, while the cursor is on the tab,
 // with Alt held, and in the drag. One element in the `<body>`, never inside the rows of the library (which re-renders
 // them and, in DialKit, finds its controls by child index), and no pointer events but on the tab. Its looks live in

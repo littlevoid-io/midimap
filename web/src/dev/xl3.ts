@@ -111,7 +111,7 @@ export class FakeXl3 {
     }
   }
 
-  // Fakes on one `channel` (other tabs, other mappers) are one device: an identity answer reaches each, as the device
+  // Fakes on one `channel` (other tabs, other hosts) are one device: an identity answer reaches each, as the device
   // answers every host on its port. The caller closes the channel.
   share(channel: BroadcastChannel): void {
     this.channel = channel

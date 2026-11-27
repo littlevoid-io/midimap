@@ -1,4 +1,4 @@
-// The browser host of the mapper: `createMidimap` starts the Python `core` (Pyodide) in a worker, with Web MIDI and the
+// The browser host of midimap: `createMidimap` starts the Python `core` (Pyodide) in a worker, with Web MIDI and the
 // store on the page. The worker, Pyodide and the Python files come from the app's own origin (`midimap/`, served and
 // emitted by the Vite plugin `midimap()`, `build/vite.ts`).
 import type { StateStorage } from 'zustand/middleware'
@@ -55,7 +55,7 @@ export interface MidimapOptions {
   // Where the store is kept (`localStorage` by default), and its key there (`midimap`).
   storage?: StateStorage
   key?: string
-  // Toggles of the mapper; default `FLAGS`.
+  // Toggles of midimap; default `FLAGS`.
   flags?: Partial<Flags>
   // Encoders send ticks: they get no positions.
   relative?: boolean
