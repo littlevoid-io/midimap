@@ -16,14 +16,16 @@ ICONS_FILE = REPO / "web" / "src" / "icons.ts"
 ICON_ENTRY = re.compile(r"^\s*'?([a-z][a-z-]*)'?: symbol\(", re.MULTILINE)
 # Numbers missing between two sources of one channel and message type that count as a gap; wider ones are blocks.
 GAP = 2
-TYPES = {"ctrl": "CC", "n": "note"}
+TYPES = {"ctrl": "CC", "n": "note", "pitch": "pitch bend"}
 
 
 def describe(source: str) -> str:
-    """`ch16ctrl13` -> `CC 13 ch 16 (BF 0D)`."""
+    """`ch16ctrl13` -> `CC 13 ch 16 (BF 0D)`, `ch1pitch` -> `pitch bend ch 1 (E0)`."""
     match = SOURCE.match(source)
     if match is None:
         return "-"
+    if not match[3]:
+        return f"{TYPES[match[2]]} ch {match[1]} ({sourceStatus(source):02X})"
     return f"{TYPES[match[2]]} {match[3]} ch {match[1]} ({sourceStatus(source):02X} {int(match[3]):02X})"
 
 
@@ -56,7 +58,7 @@ def gaps(controls: list[Control]) -> list[str]:
     numbers: dict[str, list[int]] = defaultdict(list)
     for control in controls:
         match = SOURCE.match(control.source)
-        if match is not None:
+        if match is not None and match[3]:
             numbers[f"{TYPES[match[2]]} ch {match[1]}"].append(int(match[3]))
     found = []
     for family, values in sorted(numbers.items()):

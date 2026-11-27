@@ -22,9 +22,11 @@ FIXED = ("display", "fixed", "space")
 # bit 6 set for down (65 = -1).
 ABSOLUTE = "absolute"
 ENCODINGS = (ABSOLUTE, "offset", "twos", "signed")
-# MIDI In channel names: `ch16ctrl13` (controller), `ch10n37` (note).
-SOURCE = re.compile(r"ch(\d+)(ctrl|n)(\d+)$")
-CONTROLLER, NOTE_ON, NOTE_OFF = 0xB0, 0x90, 0x80
+# MIDI In channel names: `ch16ctrl13` (controller), `ch10n37` (note), `ch1pitch` (pitch bend, without a number).
+SOURCE = re.compile(r"ch(\d+)(ctrl|n|pitch)(\d*)$")
+PITCH = "pitch"
+CONTROLLER, NOTE_ON, NOTE_OFF, PITCH_BEND = 0xB0, 0x90, 0x80, 0xE0
+STATUSES = {"ctrl": CONTROLLER, "n": NOTE_ON, PITCH: PITCH_BEND}
 # Between the layer and the target of a default on a layer: `2=page.first`, `shift=page.first`.
 LAYERED = "="
 
@@ -74,20 +76,18 @@ def bindable(profile: list[Control]) -> list[Control]:
 
 
 def sourceName(status: int, number: int) -> str | None:
-    """MIDI In channel name of a message (`ch16ctrl13`, `ch10n37`); None for other message types."""
-    channel = (status & 0x0F) + 1
-    kind = status & 0xF0
-    if kind == CONTROLLER:
-        return f"ch{channel}ctrl{number}"
-    return f"ch{channel}n{number}" if kind in (NOTE_ON, NOTE_OFF) else None
+    """MIDI In channel name of a message (`ch16ctrl13`, `ch10n37`, `ch1pitch`); None for other message types."""
+    kinds = {CONTROLLER: f"ctrl{number}", NOTE_ON: f"n{number}", NOTE_OFF: f"n{number}", PITCH_BEND: PITCH}
+    kind = kinds.get(status & 0xF0)
+    return None if kind is None else f"ch{(status & 0x0F) + 1}{kind}"
 
 
 def sourceStatus(source: str) -> int:
-    """Status byte of a MIDI In channel name: a controller or a note on (`ch16ctrl13` -> `BF`)."""
+    """Status byte of a MIDI In channel name: a controller, a note on or a pitch bend (`ch16ctrl13` -> `BF`)."""
     match = SOURCE.match(source)
     if match is None:
         raise ValueError(f"source {source!r} is not a MIDI In channel name")
-    return (CONTROLLER if match[2] == "ctrl" else NOTE_ON) | (int(match[1]) - 1)
+    return STATUSES[match[2]] | (int(match[1]) - 1)
 
 
 def _controls(lineNumber: int, line: list[str]) -> list[Control]:
@@ -105,7 +105,7 @@ def _control(lineNumber: int, values: list[str]) -> Control:
         raise ValueError(f"profile line {lineNumber}: kind {kind!r} is not one of {KINDS + FIXED}")
     fixed = kind in FIXED
     if fixed != (source == DEFAULT) or not (fixed or _isSource(source)):
-        rule = "is `-` for a fixed kind, else a MIDI In channel name (channel 1-16, number 0-127)"
+        rule = "is `-` for a fixed kind, else a MIDI In channel name (channel 1-16, number 0-127; `pitch` none)"
         raise ValueError(f"profile line {lineNumber}: source {source!r}: a source {rule}")
     if fixed and default != DEFAULT:
         raise ValueError(f"profile line {lineNumber}: default {default!r}: a fixed kind has none (`-`)")
@@ -133,7 +133,9 @@ def _defaults(lineNumber: int, cell: str) -> tuple[tuple[int, str], ...]:
 
 def _isSource(source: str) -> bool:
     match = SOURCE.match(source)
-    return match is not None and 1 <= int(match[1]) <= 16 and int(match[3]) <= 127
+    if match is None or not 1 <= int(match[1]) <= 16:
+        return False
+    return match[3] == "" if match[2] == PITCH else match[3] != "" and int(match[3]) <= 127
 
 
 def _numbers(lineNumber: int, values: list[str]) -> tuple[int, int, int | None, int, int, int]:

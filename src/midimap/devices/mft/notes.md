@@ -67,7 +67,7 @@ From Fig 1 (`doc`; grid cells `assumed`):
 | Row | Column 1 | Columns 2-5 | Column 6 |
 |---|---|---|---|
 | 1, 3, 5, 7 | Left side 1-3 at rows 3, 4, 5 | Encoders 1-4, 5-8, 9-12, 13-16 | Right side 1-3 at rows 3, 4, 5 |
-| 2, 4, 6, 8 | | Push of the encoder above (join `e<n>`) | |
+| 2, 4, 6, 8 | | Push of the encoder above: `k<n>press`, join `k<n>` | |
 
 - Each push sits under its encoder: its RGB segment is at 6 o'clock of the encoder.
 - Side buttons are on the left and right faces of the case, three per side, beside encoder rows 2-3.

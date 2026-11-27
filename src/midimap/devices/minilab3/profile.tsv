@@ -1,24 +1,26 @@
 control	kind	row	col	source	index	width	height	join	legend	icon	size	default	encoding
-k[1-2]	encoder	1	[5-6]	ch1ctrl[86-87]	[86-87]
-k[3-4]	encoder	1	[7-8]	ch1ctrl[89-90]	[89-90]
-k[5-6]	encoder	2	[5-6]	ch1ctrl[110-111]	[110-111]
-k[7-8]	encoder	2	[7-8]	ch1ctrl[116-117]	[116-117]
-s[1-2]	fader	1	[9-10]	ch1ctrl[14-15]	[14-15]	1	2
-s[3-4]	fader	1	[11-12]	ch1ctrl[30-31]	[30-31]	1	2
-mod	fader	3	2	ch1ctrl1	1
-main	encoder	2	3	ch1ctrl28	28	-	-	-	-	-	-	-	offset
-mainpress	button	2	4	ch1ctrl118	118
-p1	button	3	3	ch10n36	36	2	1	pads	Arp
-p2	button	3	5	ch10n37	37	-	-	pads	Pad
-p3	button	3	6	ch10n38	38	-	-	pads	Prog
-p4	button	3	7	ch10n39	39	-	-	pads
-p5	button	3	8	ch10n40	40	-	-	pads	-	square
-p6	button	3	9	ch10n41	41	-	-	pads	-	play
-p7	button	3	10	ch10n42	42	-	-	pads	-	circle
-p8	button	3	11	ch10n43	43	-	-	pads	Tap
+k[1-2]	encoder	1	[4-5]	ch1ctrl[86-87]	[86-87]
+k[3-4]	encoder	1	[6-7]	ch1ctrl[89-90]	[89-90]
+k[5-6]	encoder	3	[4-5]	ch1ctrl[110-111]	[110-111]
+k[7-8]	encoder	3	[6-7]	ch1ctrl[116-117]	[116-117]
+s1	fader	1	8	ch1ctrl14	14	3	3
+s2	fader	1	11	ch1ctrl15	15	3	3
+s3	fader	1	14	ch1ctrl30	30	3	3
+s4	fader	1	17	ch1ctrl31	31	3	3
+mod	fader	3	2	ch1ctrl1	1	1	2
+pitch	fader	3	1	ch1pitch	-	1	2
+main	encoder	2	3	ch1ctrl28	28	-	-	main	-	-	-	-	offset
+mainpress	button	3	3	ch1ctrl118	118	-	-	main
+p1	button	4	3	ch10n36	36	-	-	pads	Arp
+p2	button	4	4	ch10n37	37	-	-	pads	Pad
+p3	button	4	5	ch10n38	38	-	-	pads	Prog
+p4	button	4	6	ch10n39	39	-	-	pads
+p5	button	4	7	ch10n40	40	-	-	pads	-	square
+p6	button	4	8	ch10n41	41	4	-	pads	-	play
+p7	button	4	12	ch10n42	42	4	-	pads	-	circle
+p8	button	4	16	ch10n43	43	4	-	pads	Tap
 shift	button	1	1	ch1ctrl27	-	-	-	-	Shift	-	-	layer.shift
 hold	fixed	1	2	-	-	-	-	-	Hold
 octminus	fixed	2	1	-	-	-	-	-	Oct -
 octplus	fixed	2	2	-	-	-	-	-	Oct +
-pitch	fixed	3	1	-	-
-display	display	1	3	-	-	2	1
+display	display	1	3	-	-

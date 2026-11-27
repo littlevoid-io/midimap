@@ -105,15 +105,24 @@ def test_value_feedback_echoes_changed_levels_to_controls_with_an_index() -> Non
 
 
 def test_source_status_is_the_status_byte_of_a_channel_name() -> None:
-    assert (sourceStatus("ch16ctrl13"), sourceStatus("ch10n37")) == (0xBF, 0x99)
+    assert (sourceStatus("ch16ctrl13"), sourceStatus("ch10n37"), sourceStatus("ch2pitch")) == (0xBF, 0x99, 0xE1)
     with pytest.raises(ValueError, match="channel name"):
         sourceStatus("pitch")
 
 
 def test_a_profile_source_has_a_channel_from_1_to_16_and_a_number_to_127() -> None:
-    for source in ("ch17ctrl1", "ch0ctrl1", "ch1ctrl128"):
+    for source in ("ch17ctrl1", "ch0ctrl1", "ch1ctrl128", "ch1ctrl", "ch1pitch3"):
         with pytest.raises(ValueError, match="channel 1-16"):
             parseProfile([["control", "kind", "row", "col", "source", "index"], ["k1", "encoder", "1", "1", source, "1"]])
+
+
+def test_a_pitch_bend_source_reads_its_14_bits_and_value_feedback_sends_it_nothing() -> None:
+    strip = parseProfile([["control", "kind", "row", "col", "source", "index"], ["pitch", "fader", "1", "1", "ch1pitch",
+                                                                                   "1"]])
+    driver = Driver(Settings(feedback="value"))
+    assert driver.decode(bySource(strip), (0xE0, 0x7F, 0x7F)) == Input("pitch", 1.0)
+    assert driver.decode(bySource(strip), (0xE0, 0x00, 0x40)) == Input("pitch", 8192 / 16383)
+    assert driver.feedback(strip, {}, [State("pitch", "Amp", "", 0.5, "ffffff", "")], {}) == []
 
 
 def test_a_path_inside_the_folder_is_stored_relative_to_it(tmp_path) -> None:

@@ -2,7 +2,7 @@
 // from its bridge and the driver modules the catalog loads on, and the device tables; nothing of the TouchDesigner host
 // and no device notes. The package takes them from the wheel, the dev server from the tree: both give the same bytes.
 // A file the rule misses breaks the worker at run time only.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strToU8, unzipSync } from 'fflate'
 import { expect, test } from 'vitest'
@@ -57,7 +57,10 @@ test('the archive holds every module the bridge and the device drivers import, d
   const imported = new Set([BRIDGE, ...drivers].flatMap((start) => [...reached(start)]))
   expect(imported).toContain('midimap/core/host.py')
   expect(imported).toContain('midimap/devices/catalog.py')
-  expect(drivers).toEqual(['midimap/devices/lcxl3/driver.py'])
+  const modules = readdirSync(resolve(SRC, 'midimap/devices'))
+    .map((name) => `midimap/devices/${name}/driver.py`)
+    .filter((module) => existsSync(resolve(SRC, module)))
+  expect(drivers.sort()).toEqual(modules.sort())
   expect([...imported].filter((path) => !shipped.has(path))).toEqual([])
 })
 

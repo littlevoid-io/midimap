@@ -9,9 +9,9 @@ from typing import TYPE_CHECKING, ClassVar
 import midimap.drivers.identity as identity
 from midimap.core.events import Input, State
 from midimap.core.lights import level
-from midimap.core.profile import ABSOLUTE, NOTE_OFF, Control, sourceName, sourceStatus
+from midimap.core.profile import ABSOLUTE, PITCH_BEND, Control, sourceName, sourceStatus
 from midimap.core.values import nearest
-from midimap.drivers.midi import FULL, READY, Color, Message, Report, rgb, ticks
+from midimap.drivers.midi import FULL, READY, Color, Message, Report, rgb, scaled, ticks
 from midimap.drivers.support import Support
 
 if TYPE_CHECKING:
@@ -64,7 +64,8 @@ class Driver:
         """The table's value echo, `light`, `label` and `value`, in that order, of the fields that changed."""
         index = control.index or 0
         messages: list[Message] = []
-        if self.settings.feedback == "value" and (before is None or echoed(before) != echoed(state)):
+        echo = self.settings.feedback == "value" and sourceStatus(control.source) & 0xF0 != PITCH_BEND
+        if echo and (before is None or echoed(before) != echoed(state)):
             messages.append((sourceStatus(control.source), index, echoed(state)))
         floor = floors[control.kind] if control.kind in self.FLOORS else None
         if floor is not None and (before is None or shade(before, floor) != shade(state, floor)):
@@ -94,16 +95,15 @@ class Driver:
 
     def input(self, sources: dict[str, Control], message: Message) -> Input | None:
         """Hook: the control input of a message. The table: a 3-byte message of a profile source; a button 0 or 1, an
-        encoder ticks by its encoding (its own, else the table's `encoder`), else the value / 127."""
+        encoder ticks by its encoding (its own, else the table's `encoder`), else the value 0..1 (`scaled`)."""
         control = sources.get(sourceName(message[0], message[1]) or "") if len(message) == 3 else None
         if control is None:
             return None
-        status, _, value = message
         encoding = (control.encoding or self.settings.encoder) if control.kind == "encoder" else ABSOLUTE
         if encoding != ABSOLUTE:
-            return Input(control.name, float(ticks(value, encoding)), relative=True)
-        value = 0 if status & 0xF0 == NOTE_OFF else value
-        return Input(control.name, float(value > 0) if control.kind == "button" else value / FULL)
+            return Input(control.name, float(ticks(message[2], encoding)), relative=True)
+        position = scaled(message)
+        return Input(control.name, float(position > 0) if control.kind == "button" else position)
 
     def light(self, control: Control, index: int, color: Color) -> list[Message]:
         """Hook: an LED of a kind in `FLOORS` at `index` changed to `color` (black: off or unbound)."""

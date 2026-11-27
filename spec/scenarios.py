@@ -28,6 +28,10 @@ PORTS = {"inputs": ["loopMIDI Port", "LCXL3 1 MIDI", "MIDIIN2 (LCXL3 1 MIDI)"],
 # The MIDI ports a host on Windows sees with one MiniLab 3 plugged in (2026-11-27): no unit number.
 MINILAB_PORTS = {"inputs": ["Minilab3", "MIDIIN2 (Minilab3)", "MIDIIN3 (Minilab3)", "MIDIIN4 (Minilab3)"],
                  "outputs": ["Minilab3", "MIDIOUT2 (Minilab3)", "MIDIOUT3 (Minilab3)", "MIDIOUT4 (Minilab3)"]}
+# The MIDI ports a host on Windows sees with one Midi Fighter Twister: its USB product string, no unit number (not
+# probed, `devices/mft/notes.md`).
+TWISTER_PORTS = {"inputs": ["loopMIDI Port", "Midi Fighter Twister"],
+                 "outputs": ["Microsoft GS Wavetable Synth", "loopMIDI Port", "Midi Fighter Twister"]}
 # The MiniLab answer to its DAW connect: the pad bank report, bank A.
 MINILAB_READY = [0xF0, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x02, 0x00, 0x40, 0x63, 0x00, 0xF7]
 OWNERS = {"noise1": {"Amp": 0.0, "Seed": 0.5}, "geo1": {"Tx": 0.0}}
@@ -234,9 +238,24 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             {"midi": [ENCODER, 13, 64]},
         ],
     },
+    "tables": {
+        "about": "A device of tables only, the Midi Fighter Twister: its port found without a unit number, the start of "
+                 "its table (bank 1), absolute encoders, a push toggle sent back as its value",
+        "setup": {"device": "mft", "ports": TWISTER_PORTS, "owners": OWNERS, "defaults": True,
+                  "rows": [row("k1", "noise1:Amp"), row("k1press", "geo1:Tx", mode="toggle")],
+                  "flags": {"Active": True}, "answer": None},
+        "steps": [
+            {"midi": [0xB0, 0, 32]},
+            {"midi": [0xB0, 0, 127]},
+            {"midi": [0xB1, 0, 127]},
+            {"midi": [0xB1, 0, 0]},
+            {"midi": [0xB1, 0, 127]},
+        ],
+    },
     "minilab": {
-        "about": "A device of tables only, the MiniLab 3: its plain ports found without a unit number, absolute knobs "
-                 "beside a main encoder of offset ticks (65 up one, 62 down two), a pad toggles",
+        "about": "The MiniLab 3 on its Python driver: its plain ports found without a unit number, the DAW connect and "
+                 "the identity request, pad colours and display text once the bank report answers, absolute knobs "
+                 "beside a main encoder of offset ticks (65 up one, 62 down two), a pad toggle lighting its pad",
         "setup": {"device": "minilab3", "ports": MINILAB_PORTS, "owners": OWNERS, "defaults": True,
                   "rows": [row("k1", "noise1:Amp"), row("main", "noise1:Seed"), row("p1", "geo1:Tx", mode="toggle")],
                   "flags": {"Active": True}, "answer": MINILAB_READY},

@@ -41,7 +41,7 @@ def unbound(control: Control) -> State:
 def sourceMessage(control: Control, value: int) -> Message:
     match = SOURCE.match(control.source)
     assert match is not None
-    return (sourceStatus(control.source), int(match[3]), value)
+    return (sourceStatus(control.source), int(match[3] or 0), value)
 
 
 @pytest.mark.parametrize("device", NAMES)

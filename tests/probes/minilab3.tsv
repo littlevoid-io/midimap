@@ -3516,3 +3516,132 @@ port	gesture	seconds	bytes
 1	m01 program cycle	13268.833	B0 09 7F
 1	m01 program cycle	13270.367	F0 00 20 6B 7F 42 02 00 40 62 02 F7
 1	m01 program cycle	13271.367	B0 1B 00
+out1	d01 driver start	1470.517	F0 00 20 6B 7F 42 02 02 40 6A 20 F7
+out1	d01 driver start	1470.517	F0 00 20 6B 7F 42 02 02 40 6A 21 F7
+out1	d01 driver start	1470.517	F0 7E 7F 06 01 F7
+out1	d01 driver start	1470.517	F0 00 20 6B 7F 42 02 02 16 34 13 13 13 F7
+out1	d01 driver start	1470.517	F0 00 20 6B 7F 42 02 02 16 35 7F 7F 7F F7
+out1	d01 driver start	1470.517	F0 00 20 6B 7F 42 02 02 16 36 00 00 00 F7
+out1	d01 driver start	1470.517	F0 00 20 6B 7F 42 02 02 16 37 00 00 00 F7
+out1	d01 driver start	1470.517	F0 00 20 6B 7F 42 02 02 16 38 00 00 00 F7
+out1	d01 driver start	1470.517	F0 00 20 6B 7F 42 02 02 16 39 00 00 00 F7
+out1	d01 driver start	1470.517	F0 00 20 6B 7F 42 02 02 16 3A 00 00 00 F7
+out1	d01 driver start	1470.517	F0 00 20 6B 7F 42 02 02 16 3B 00 00 00 F7
+out1	d01 driver start	1470.517	F0 00 20 6B 7F 42 04 02 60 1F 02 01 00 01 4C 69 76 65 00 02 50 61 67 65 20 31 20 2F 20 31 00 F7
+1	d01 driver start	1470.533	F0 7E 7F 06 02 00 20 6B 02 00 04 04 4E 01 01 01 F7
+1	d01 driver start	1470.533	F0 00 20 6B 7F 42 02 00 40 63 00 F7
+human	d01 driver start	1584.833	1 yes 2 yes 3 yes 4 no: screen shows DAW
+out1	d02 display after the bank report	1595.283	F0 00 20 6B 7F 42 04 02 60 1F 02 01 00 01 4C 69 76 65 00 02 50 61 67 65 20 31 20 2F 20 31 00 F7
+human	d02 display after the bank report	1695.067	1 yes 2 yes
+out1	d03 driver stop	1695.067	F0 00 20 6B 7F 42 02 02 40 6A 20 F7
+1	d03 driver stop	2611.350	B0 56 7F
+1	d03 driver stop	2611.367	B0 56 7F
+1	d03 driver stop	2611.383	B0 56 7F
+1	d03 driver stop	2611.400	B0 56 7F
+1	d03 driver stop	2611.417	B0 56 7F
+1	d03 driver stop	2611.433	B0 56 7F
+1	d03 driver stop	2611.450	B0 56 7F
+1	d03 driver stop	2611.467	B0 56 7F
+1	d03 driver stop	2611.483	B0 56 7F
+1	d03 driver stop	2611.567	B0 56 7E
+1	d03 driver stop	2611.600	B0 56 7D
+1	d03 driver stop	2611.617	B0 56 7C
+1	d03 driver stop	2611.650	B0 56 7A
+1	d03 driver stop	2611.650	B0 56 78
+1	d03 driver stop	2611.683	B0 56 76
+1	d03 driver stop	2611.683	B0 56 74
+1	d03 driver stop	2611.717	B0 56 72
+1	d03 driver stop	2611.733	B0 56 70
+1	d03 driver stop	2611.783	B0 56 6E
+1	d03 driver stop	2612.050	B0 56 6D
+1	d03 driver stop	2612.083	B0 56 6C
+1	d03 driver stop	2612.133	B0 56 6B
+1	d03 driver stop	2612.150	B0 56 69
+1	d03 driver stop	2612.183	B0 56 67
+1	d03 driver stop	2612.200	B0 56 65
+1	d03 driver stop	2612.233	B0 56 63
+1	d03 driver stop	2612.450	B0 56 62
+1	d03 driver stop	2612.483	B0 56 61
+1	d03 driver stop	2612.483	B0 56 5F
+1	d03 driver stop	2612.500	B0 56 5D
+1	d03 driver stop	2612.517	B0 56 5B
+1	d03 driver stop	2612.533	B0 56 59
+1	d03 driver stop	2612.550	B0 56 57
+1	d03 driver stop	2612.967	B0 56 56
+1	d03 driver stop	2612.967	B0 56 55
+1	d03 driver stop	2612.983	B0 56 53
+1	d03 driver stop	2612.983	B0 56 51
+1	d03 driver stop	2613.000	B0 56 4F
+1	d03 driver stop	2613.000	B0 56 4D
+1	d03 driver stop	2613.017	B0 56 4B
+1	d03 driver stop	2613.017	B0 56 49
+1	d03 driver stop	2613.017	B0 56 47
+1	d03 driver stop	2613.033	B0 56 45
+1	d03 driver stop	2613.033	B0 56 43
+1	d03 driver stop	2613.033	B0 56 41
+1	d03 driver stop	2613.050	B0 56 3F
+1	d03 driver stop	2613.050	B0 56 3D
+1	d03 driver stop	2613.050	B0 56 3B
+1	d03 driver stop	2613.067	B0 56 39
+1	d03 driver stop	2613.067	B0 56 37
+1	d03 driver stop	2613.067	B0 56 35
+1	d03 driver stop	2613.083	B0 56 33
+1	d03 driver stop	2613.083	B0 56 31
+1	d03 driver stop	2613.100	B0 56 2F
+1	d03 driver stop	2613.100	B0 56 2D
+1	d03 driver stop	2613.117	B0 56 2B
+1	d03 driver stop	2613.117	B0 56 29
+1	d03 driver stop	2613.133	B0 56 27
+1	d03 driver stop	2613.133	B0 56 25
+1	d03 driver stop	2613.133	B0 56 23
+1	d03 driver stop	2613.150	B0 56 21
+1	d03 driver stop	2613.167	B0 56 1F
+1	d03 driver stop	2613.167	B0 56 1D
+1	d03 driver stop	2613.167	B0 56 1B
+1	d03 driver stop	2613.167	B0 56 19
+1	d03 driver stop	2613.183	B0 56 17
+1	d03 driver stop	2613.183	B0 56 16
+1	d03 driver stop	2613.183	B0 56 15
+1	d03 driver stop	2613.200	B0 56 13
+1	d03 driver stop	2613.200	B0 56 11
+1	d03 driver stop	2613.200	B0 56 0F
+1	d03 driver stop	2613.217	B0 56 0D
+1	d03 driver stop	2613.217	B0 56 0B
+1	d03 driver stop	2613.233	B0 56 09
+1	d03 driver stop	2613.250	B0 56 07
+1	d03 driver stop	2613.267	B0 56 05
+1	d03 driver stop	2613.267	B0 56 03
+1	d03 driver stop	2613.300	B0 56 01
+1	d03 driver stop	2613.667	B0 56 00
+1	d03 driver stop	2613.683	B0 56 00
+1	d03 driver stop	2613.700	B0 56 00
+1	d03 driver stop	2613.700	B0 56 00
+1	d03 driver stop	2613.717	B0 56 00
+1	d03 driver stop	2613.717	B0 56 00
+1	d03 driver stop	2613.717	B0 56 00
+1	d03 driver stop	2613.717	B0 56 00
+1	d03 driver stop	2613.733	B0 56 00
+1	d03 driver stop	2613.733	B0 56 00
+1	d03 driver stop	2613.733	B0 56 00
+1	d03 driver stop	2613.750	B0 56 00
+1	d03 driver stop	2613.767	B0 56 00
+1	d03 driver stop	2613.767	B0 56 00
+1	d03 driver stop	2613.783	B0 56 00
+1	d03 driver stop	2613.783	B0 56 00
+1	d03 driver stop	2613.783	B0 56 00
+1	d03 driver stop	2613.800	B0 56 00
+1	d03 driver stop	2613.800	B0 56 00
+1	d03 driver stop	2613.817	B0 56 00
+1	d03 driver stop	2613.817	B0 56 00
+1	d03 driver stop	2613.833	B0 56 00
+1	d03 driver stop	2613.833	B0 56 00
+1	d03 driver stop	2613.833	B0 56 00
+1	d03 driver stop	2613.850	B0 56 00
+1	d03 driver stop	2613.850	B0 56 00
+1	d03 driver stop	2613.867	B0 56 00
+1	d03 driver stop	2613.867	B0 56 00
+1	d03 driver stop	2613.883	B0 56 00
+1	d03 driver stop	2613.883	B0 56 00
+1	d03 driver stop	2613.900	B0 56 00
+1	d03 driver stop	2613.917	B0 56 00
+human	d03 driver stop	2640.933	1 off now 2 black now 3 all off until I use controls then DAW on display all LEDs white

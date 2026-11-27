@@ -43,7 +43,7 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 - A host asks at the start and every `PERIOD` (2 s) while it uses the device.
 - An answer within `ANSWER` (1 s) of an own unanswered request is its own; any other sign: another host.
 - The note goes at the first request `GONE` (5 s) after the last sign.
-- `Active` off, a reconnect: no requests, no note. Drivers with `IDENTIFY`: `lcxl3` only.
+- `Active` off, a reconnect: no requests, no note. Drivers with `IDENTIFY`: `lcxl3`, `minilab3`.
 - Not seen: a host that does not ask (a DAW that only listens), or one on another port.
 - A paused TouchDesigner timeline stops its requests: the other host loses the note after 5 s.
 
@@ -62,7 +62,8 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 - `Flush` composes it; `Feedback.show` sends it when a line changed, after states and positions.
 - Sent again after start, readiness change, reconnect and `Relight` (`forget`).
 - Temporary text: name and value of an encoder or fader, on touch or change; the device times it out.
-- Characters outside ASCII 20-7E hex become `?`; midimap truncates nothing.
+- Characters outside ASCII 20-7E hex become `?`. The core cuts nothing; a driver cuts to what its source sends.
+- MiniLab 3: two lines of at most 31 characters ([driver.py](../src/midimap/devices/minilab3/driver.py)).
 
 ## LED levels
 
@@ -71,6 +72,7 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
   - int, menu: `index / (steps - 1)`; float: the control's position; action: full
 - Brightness: from `Ledmin<kind>` at level 0 to full at 1 (`drivers/driver.py`, `shade`), for the kinds in `FLOORS`.
 - XL3: LEDs on encoders and buttons; faders have none (`LIT`). Low button levels look dimmer.
+- MiniLab 3: the RGB LEDs of pads 1-8.
 - The generic driver sends positions, not levels.
 
 ## Pulse lights
@@ -92,6 +94,7 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 - Each encoder decodes by its profile `encoding`, else by the table's `encoder`; a driver's `input` first.
 - Readiness: a report of the driver (`report`), ready as its `ready` says; the table's `ready` gives `ready` 1.
 - `lcxl3`: Launch Control XL 3 in DAW mode ([notes](../src/midimap/devices/lcxl3/notes.md)).
+- `minilab3`: MiniLab 3 in its DAW program ([notes](../src/midimap/devices/minilab3/notes.md)).
 - A device is a folder `devices/<id>/`: profile, driver table, notes, an optional `driver.py`.
 - Without `driver.py`, `Driver` runs on the device's table; the menu lists it by folder.
 - Another controller: a device folder, or a profile on `in_profile` and a driver table on `in_driver` ([formats](formats.md)).

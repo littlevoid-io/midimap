@@ -13,6 +13,7 @@ from pathlib import Path
 
 from midimap.core.presets import textCells
 from midimap.core.profile import Control, parseProfile
+from midimap.devices.catalog import MODULE, driver
 from midimap.drivers.settings import Settings, parseSettings
 from tools.probelog import parseLog, received
 from tools.profilefindings import (
@@ -57,15 +58,25 @@ def settingsText(settings: Settings) -> str:
     return "\n".join([*lines, f"ready {ready}"])
 
 
-def findings(controls: list[Control], settings: Settings | None) -> tuple[list[str], list[str]]:
-    """Errors and warnings of a parsed profile and its driver settings (None: a Python driver, no driver table)."""
+def findings(controls: list[Control], settings: Settings | None,
+             lit: tuple[str, ...] = ()) -> tuple[list[str], list[str]]:
+    """Errors and warnings of a parsed profile and its driver settings (None: a Python driver, no driver table).
+    `lit`: the kinds a Python driver lights, left out of the warning about controls without feedback."""
     feedback = "none" if settings is None else settings.feedback
     shared = collisions(controls)
+    unlit = [control for control in controls if control.kind not in lit]
     errors = overlaps(controls) + (shared if feedback == "value" else [])
     warnings = (gaps(controls) + unknownIcons(controls, iconNames(ICONS_FILE.read_text(encoding="utf-8")))
-                + unslotted(controls) + ([] if settings is None else unfed(controls, feedback))
+                + unslotted(controls) + ([] if settings is None else unfed(unlit, feedback))
                 + ([] if feedback == "value" else shared))
     return errors, warnings
+
+
+def lights(profile: Path) -> tuple[str, ...]:
+    """The kinds the Python driver of the device folder of `profile` lights (its `FLOORS`, loaded as the catalog
+    loads it); none without a `driver.py`."""
+    folder = profile.parent
+    return tuple(driver(folder).FLOORS) if (folder / f"{MODULE}.py").is_file() else ()
 
 
 def report(profile: Path, driver: Path | None, log: Path | None = None) -> tuple[str, int]:
@@ -74,9 +85,10 @@ def report(profile: Path, driver: Path | None, log: Path | None = None) -> tuple
         controls = parseProfile(textCells(profile.read_text(encoding="utf-8")))
         settings = None if driver is None else parseSettings(textCells(driver.read_text(encoding="utf-8")))
         entries = [] if log is None else parseLog(log.read_text(encoding="utf-8"))
+        lit = lights(profile)
     except ValueError as error:
         return f"Error: {error}", 1
-    errors, warnings = findings(controls, settings)
+    errors, warnings = findings(controls, settings, lit)
     warnings += [] if log is None else coverage(controls, [entry.message for entry in received(entries)])
     parts = [f"Profile {profile}: {len(controls)} lines ({summary(controls)})", aligned([COLUMNS, *rows(controls)])]
     parts += [] if settings is None else [f"Driver table {driver}:\n{settingsText(settings)}"]

@@ -23,7 +23,7 @@ flowchart TD
 | `trace.py`, `observer.py` | Trace runner and what it observes |
 
 - Curve names of `curves.json` come from `core/easing` (written by `generate.py`); little-dialkit names are kept by hand.
-- 14 scenarios; input kinds `midi`, `panel`, `drop`, `history`, `follow`, `field`, `act`, `relight`, `wait`, `load`, `reconnect`.
+- 16 scenarios; input kinds `midi`, `panel`, `drop`, `history`, `follow`, `field`, `act`, `relight`, `wait`, `load`, `reconnect`.
 - `spec/record.py` puts the repo root and `src` on `sys.path`.
 
 ## Vectors
@@ -41,7 +41,7 @@ flowchart TD
 |---|---|---|
 | `tests/` (`test_<topic>.py`) | `uv run pytest`, CPython | `core`, `drivers`, `browser`, host parts through stand-ins, vectors, traces |
 | `tests/` in Pyodide | `npm run test:python` | The suite under Node, without the TouchDesigner-only files |
-| Bridge | `npm run test:bridge` | 11 of the 14 traces through the browser host; not `device`, `fields`, `program` |
+| Bridge | `npm run test:bridge` | 11 of the 16 traces through the browser host; not `device`, `fields`, `program`, `tables`, `minilab` (the fake device is an XL3) |
 | `web/tests/` | `npm test` (vitest) | Page logic, adapters, browser host, weblink, files of `midimap.zip` and the Vite plugin |
 | Package | `npm run test:package [folder]` | Tarball installed outside the repo: exports, types, app build, Pyodide start |
 | Freshness | `npm run fresh` | Fails when a generated file differs from a fresh build |

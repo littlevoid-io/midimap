@@ -17,7 +17,7 @@ display	display	1	1	-	-	2	1
 |---|---|
 | `kind` | `encoder`, `fader`, `button`; panel only: `display`, `fixed`, `space` |
 | `row`, `col` | Grid position on the panel |
-| `source` | MIDI In channel name (`ch16ctrl13`, `ch10n37`); `-` for panel-only kinds |
+| `source` | MIDI In channel name (`ch16ctrl13`, `ch10n37`, pitch bend `ch1pitch`); `-` for panel-only kinds |
 | `index` | Address of the LED and display; `-` = no feedback |
 | `width`, `height` | Grid tracks the control spans (default 1) |
 | `join` | Controls with the same name draw as one shape |
@@ -36,6 +36,7 @@ display	display	1	1	-	-	2	1
 - `encoding` on another kind than `encoder` is a parse error.
 - `encoding` is read by every driver; a driver module may decode other messages first (`input`).
 - MiniLab 3: main encoder `offset`, knobs absolute ([notes](../src/midimap/devices/minilab3/notes.md)).
+- A pitch bend source reads its 14 bits as 0..1; for a `fader` (a pitch strip or wheel).
 - `[a-b]` expands the line; every range of a line has the same length.
 
 ## Map
@@ -113,5 +114,5 @@ feedback	value
 - A device with a driver module (`driver.py`) reads every setting; the module adds to them ([driver](new-device-driver.md)).
 - `role` and `exclude` need a `port`. XL3 table: [driver.tsv](../src/midimap/devices/lcxl3/driver.tsv).
 - Port detection: [device](device.md#port-detection).
-- `feedback` `value` sends on the source message type, number `index`.
-- Profile sources: channel 1-16, number 0-127. Errors show in `Status`, like map errors.
+- `feedback` `value` sends on the source message type, number `index`; nothing to a pitch bend source.
+- Profile sources: channel 1-16, number 0-127; `pitch` without a number. Errors show in `Status`, like map errors.

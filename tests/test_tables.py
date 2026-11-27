@@ -47,7 +47,8 @@ def test_source_names_follow_midi_in() -> None:
     assert sourceName(0xBF, 13) == "ch16ctrl13"
     assert sourceName(0x99, 37) == "ch10n37"
     assert sourceName(0x89, 37) == "ch10n37"
-    assert sourceName(0xE0, 0) is None
+    assert sourceName(0xE0, 0) == "ch1pitch"
+    assert sourceName(0xD0, 0) is None
 
 
 @pytest.mark.parametrize("line, message", [

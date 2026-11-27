@@ -21,7 +21,7 @@ A `driver.py` for a device its tables cannot express. For coding agents. Tables:
 | `HANDSHAKE` | `False` | `report` answers the start; the table's `ready` sets it too |
 | `IDENTIFY` | `False` | The device answers `F0 7E 7F 06 01 F7` (probed); the host then sees another host |
 | `RELATIVE` | `False` | The host can switch the encoders to ticks (`connect` gets `relative`) |
-| `FLOORS` | `{}` | Kinds with an RGB LED, each with its brightness at level 0: `dict.fromkeys(["button"], 0.15)` (ruff RUF012 refuses a literal) |
+| `FLOORS` | `{}` | Kinds with an RGB LED, each with its brightness at level 0: `dict.fromkeys(["button"], 0.15)` (ruff RUF012 refuses a literal); TouchDesigner's `Ledmin<kind>` default: the menu's first driver with the kind |
 
 ## Hooks
 
@@ -50,6 +50,7 @@ A `driver.py` for a device its tables cannot express. For coding agents. Tables:
 - `midimap.drivers.midi`: `Message`, `Color` (7-bit RGB), `Report`, `FULL` (127).
 - `sysex(header, *data)`: `header` from `F0`, closed by `F7`; raises on a byte above 7F.
 - `printable(text)`: display bytes, ASCII 20-7E, others `?`. `ticks(value, encoding)`: `offset`, `twos`, `signed`.
+- Display text: the core cuts nothing; `title`, `label`, `value` cut each line to what the source sends.
 
 ## Template
 
@@ -83,16 +84,27 @@ class AcmePads(Driver):
         return [sysex(HEADER, DISPLAY, *printable(preset), 0x00, *printable(page))]
 ```
 
+## Check on the device
+
+- Hardware path only: the probe COMP and safety rules of [new-device.md](new-device.md#hardware-only-safety-rules-binding).
+- Append to the existing probe log `tests/probes/<id>.tsv` with new labels (`d01`); at most 3 requests.
+- Send by hand in the host's order: start, identity request; wait for the `ready` answer; then feedback.
+- Feedback sent before the answer may be lost: the MiniLab display showed text only after it.
+- End with the stop; the device as the [limits](#limits) define it.
+
 ## Tests
 
 - Every device folder runs `tests/test_conformance.py`: load, start and stop, decode of each source, feedback.
 - A probe log `tests/probes/<id>.tsv` runs `tests/test_probes.py`: logged sources decode, the handshake answer is there.
-- Device test `tests/test_<id>.py` as `tests/test_minilab.py`: `MemoryDevice(DEVICES["<id>"], choice=("", ""))`, `Rig`, `host.receive`, `device.sent`.
+- Device test `tests/test_<id>.py` as `tests/test_minilab3.py`: `MemoryDevice(DEVICES["<id>"], choice=("", ""))`, `Rig`, `host.receive`, `device.sent`.
+- A device with a test already: extend that file. Other tests the driver breaks: [step 8](new-device.md#step-8-checks-and-done).
 - Assert whole messages copied from `notes.md`, not ones built with the driver's helpers.
 - Checks: the Python checks of the [README](../README.md#key-commands); `npm run test:python` (the suite in Pyodide).
 
 ## Limits
 
 - Send only messages the vendor documents or the probe confirmed; never a memory or firmware write.
-- Pair every `connect` with a `disconnect` that returns the device to where it was found.
+- Pair every `connect` with a `disconnect` that returns the device to where it was found:
+  - its program and mode; its own lights and screen may come back only at the first control use
+  - a restore message no source documents for this device is not sent; it goes to "Not tested"
 - Cannot express: a second port pair, delays between messages, a bank that changes what a source means, values read back.

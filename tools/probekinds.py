@@ -10,7 +10,7 @@ NOTE_OFF = 0x80
 # Types without a number byte.
 UNNUMBERED = ("program", "channel pressure", "pitch bend")
 # The types a profile `source` can name; the others need a driver or another setting of the device.
-SOURCES = ("note", "CC")
+SOURCES = ("note", "CC", "pitch bend")
 # Relative encodings of the driver table (`encoder`): the values one message of up to 15 ticks can take.
 SMALL = set(range(1, 16))
 ENCODINGS = {"offset": set(range(49, 64)) | set(range(65, 80)), "twos": SMALL | set(range(113, 128)),
@@ -46,6 +46,8 @@ def guess(kind: str, values: list[int]) -> str:
     if kind not in SOURCES:
         return f"{kind}: not a profile source"
     seen = set(values)
+    if kind == "pitch bend":
+        return f"fader (pitch, {min(seen)}..{max(seen)} of 0..16383)"
     if kind == "note":
         return f"button (note, on velocity {sorted(seen - {0}) or [0]})"
     if len(seen) <= 2 and 0 in seen:

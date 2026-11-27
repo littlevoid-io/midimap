@@ -1,12 +1,12 @@
 control	kind	row	col	source	index	width	height	join	legend	icon	size	default	encoding
-k[1-4]	encoder	1	[2-5]	ch1ctrl[0-3]	[0-3]	-	-	e[1-4]
-k[5-8]	encoder	3	[2-5]	ch1ctrl[4-7]	[4-7]	-	-	e[5-8]
-k[9-12]	encoder	5	[2-5]	ch1ctrl[8-11]	[8-11]	-	-	e[9-12]
-k[13-16]	encoder	7	[2-5]	ch1ctrl[12-15]	[12-15]	-	-	e[13-16]
-b[1-4]	button	2	[2-5]	ch2ctrl[0-3]	[0-3]	-	-	e[1-4]
-b[5-8]	button	4	[2-5]	ch2ctrl[4-7]	[4-7]	-	-	e[5-8]
-b[9-12]	button	6	[2-5]	ch2ctrl[8-11]	[8-11]	-	-	e[9-12]
-b[13-16]	button	8	[2-5]	ch2ctrl[12-15]	[12-15]	-	-	e[13-16]
+k[1-4]	encoder	1	[2-5]	ch1ctrl[0-3]	[0-3]	-	-	k[1-4]
+k[5-8]	encoder	3	[2-5]	ch1ctrl[4-7]	[4-7]	-	-	k[5-8]
+k[9-12]	encoder	5	[2-5]	ch1ctrl[8-11]	[8-11]	-	-	k[9-12]
+k[13-16]	encoder	7	[2-5]	ch1ctrl[12-15]	[12-15]	-	-	k[13-16]
+k[1-4]press	button	2	[2-5]	ch2ctrl[0-3]	[0-3]	-	-	k[1-4]
+k[5-8]press	button	4	[2-5]	ch2ctrl[4-7]	[4-7]	-	-	k[5-8]
+k[9-12]press	button	6	[2-5]	ch2ctrl[8-11]	[8-11]	-	-	k[9-12]
+k[13-16]press	button	8	[2-5]	ch2ctrl[12-15]	[12-15]	-	-	k[13-16]
 left1	button	3	1	ch4ctrl8	8	-	-	left
 left3	button	5	1	ch4ctrl10	10	-	-	left
 right1	button	3	6	ch4ctrl11	11	-	-	right

@@ -13,8 +13,8 @@ You are a coding agent asked to add a MIDI controller to Midimap. This file is y
 
 - Work in the checkout the prompt named: `vendor/midimap` (a submodule of the user's project) or `./midimap`.
 - Never make a second clone. Run every command from the root of that checkout.
-- Write only the device folder and the probe log ([files](#files)); a Python driver adds its test.
-- No other repo file, no test edits.
+- Write only the device folder, the probe log and the device test ([files](#files)).
+- No other repo file; other tests: [step 8](#step-8-checks-and-done).
 - No git commit, stash, checkout or reset unless the user asks.
 - Never change the parent project's `.venv`.
 - `uv run` warns that `VIRTUAL_ENV` does not match while the parent project's venv is active: harmless.
@@ -47,10 +47,11 @@ No-hardware path:
 | Profile | `src/midimap/devices/<id>/profile.tsv` |
 | Notes | `src/midimap/devices/<id>/notes.md` |
 | Driver table (name, ports; generic settings) | `src/midimap/devices/<id>/driver.tsv` |
-| Python driver | `src/midimap/devices/<id>/driver.py`, test `tests/test_<id>.py` |
+| Python driver | `src/midimap/devices/<id>/driver.py` |
+| Device test | `tests/test_<id>.py`: one file per device, with or without a driver |
 | Probe log | `tests/probes/<id>.tsv` |
 | Driver menu | `src/midimap/devices/catalog.py`: one item per device folder, added by itself |
-| Reference devices | `devices/lcxl3/` (Python driver), `devices/minilab3/` (tables only, probed) |
+| Reference devices | `devices/lcxl3/`, `devices/minilab3/` (probed, Python drivers); tables only: `devices/mft/` |
 
 - `<id>`: lowercase letters and digits, the model's short name (`lcxl3`).
 - Other device folders may be unverified: the header of their notes says what was probed.
@@ -206,6 +207,7 @@ for number in range(1, len(OUT) + 1):
 - Overwrite the scratch log file with the whole table each time; nothing is lost if TouchDesigner stops.
 - Summarise the request: `uv run python -m tools.probelog <file> <label>`.
 - Rows: `<n>` received on input n, `out<n>` sent on output n, `human` an answer.
+- `out<n>` and `human` rows are required: send only with `send`, record every reply with `answer`.
 - The summary is order-free: extra moves, overshoots and other start positions do not change the guess.
 - `op('/probe_midi/probe').module.send(<n>, 0xB0, 0x0D, 0x7F)`: sends on `midiout<n>` and logs it.
 - Give SysEx with `F0` and `F7`; `send` hands the bytes between them to `sendExclusive`.
@@ -291,10 +293,11 @@ Word each step for the control as the manual describes it; add the reason when i
 
 Format: [profile](formats.md#profile).
 
-- Sources: CC (`ch<channel>ctrl<number>`) and notes (`ch<channel>n<number>`); channel 1-16, number 0-127.
+- Sources: CC (`ch<channel>ctrl<number>`), notes (`ch<channel>n<number>`), pitch bend (`ch<channel>pitch`).
+- Channel 1-16, number 0-127; a pitch bend reads 14 bits as 0..1, a `fader`.
 - Values are 7 bit; a note off, or a note on with velocity 0, reads as 0.
 - A `button` reads on (value above 0) or off; a pad's velocity is dropped.
-- Not a source: pitch bend, aftertouch, channel pressure, program change, 14-bit CC pairs, NRPN, SysEx.
+- Not a source: aftertouch, channel pressure, program change, 14-bit CC pairs, NRPN, SysEx.
 - Such controls, and keys of a keyboard, go to "Not in the profile" in the notes.
 - One source per control: a second message of the same control (a Shift or bank variant) goes to the notes.
 
@@ -303,7 +306,7 @@ Format: [profile](formats.md#profile).
 | Control | `kind` |
 |---|---|
 | Endless encoder or knob, absolute or relative | `encoder` |
-| Knob with end stops, slider, strip that stays where left | `fader`: the host cannot set it, so it waits for pickup |
+| Knob with end stops, slider, strip (also one that springs back) | `fader`: the host cannot set it, so it waits for pickup |
 | Button, pad, footswitch, push of an encoder | `button` |
 | Screen | `display` (shows the page number on the panel) |
 | Printed control that sends nothing to the host (octave, hold, logo) | `fixed` |
@@ -428,11 +431,13 @@ Sections in this order; one without content stays, with "None found" or "Not pro
 - It prints every control with its message in hex (`CC 13 ch 16 (BF 0D)`), index, cell, span and `encoding`.
 - Errors: parse errors, a grid cell taken twice, a shared feedback address with `feedback value`.
 - Warnings: 1-2 numbers missing in a run, unknown icons, controls without `index`, a shared address.
+- Without feedback: controls with an `index`, except the kinds a `driver.py` lights (`FLOORS`).
 - With `--log`: received sources missing from the profile, profile sources the log never saw.
 - Done: 0 errors; every warning explained in the notes or the report.
 - `uv run pytest` passes; it checks every device folder, with its driver table and probe log.
 - With Python code also `uv run ruff check`, `uv run pyright`, `uv run pyrefly check`.
-- A test that fails only on the `Driver` menu: report it, do not edit it.
+- Device test `tests/test_<id>.py`: a driver added to a device with one updates that file.
+- A generated trace or catalog test the new driver breaks: report it; edit it only when the user agrees.
 - Notes follow the [section table](#notes); every fact has a mark.
 - Hardware path: [cleanup](#cleanup) done, probe log saved.
 
@@ -455,6 +460,8 @@ Your last message to the user or the lead, in this order:
 4. Modes: start and stop messages, what the device answers.
 5. Not in the profile; vendor document differs; port names the format cannot express.
 6. Open questions, numbered; each answerable by the lead or one yes/no question.
-7. Checks: `tools.profilecheck` errors and warnings; `pytest` summary, tests failing only on the `Driver` menu named.
+7. Checks: `tools.profilecheck` errors and warnings; `pytest` summary, the tests the new driver breaks named.
 8. TouchDesigner state: probe COMP destroyed, nothing saved, device program restored; or "no hardware".
 9. In a submodule: the two lines of [step 0](#step-0-where-to-work).
+
+A driver for a device already profiled: items 1, 3, 4 and 6-9; item 2 only for profile lines that changed.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from midimap.core.profile import NOTE_OFF, PITCH_BEND
 from midimap.core.values import nearest
 
 Message = tuple[int, ...]
@@ -12,6 +13,8 @@ Color = tuple[int, int, int]
 # Status bytes start at 80 hex; SysEx runs from F0 to F7; data bytes are 0-127.
 STATUS, SYSEX, END = 0x80, 0xF0, 0xF7
 FULL = 127
+# The highest value of a 14-bit pitch bend.
+BEND = 16383
 # Relative encoders: 64 is no motion in `offset`, and bit 6 marks a move down in `twos` and `signed`.
 MIDDLE = 64
 # The report of a device answer that makes it ready (`Driver.report`); its value 1 ready, 0 not.
@@ -40,6 +43,15 @@ def ticks(value: int, encoding: str) -> int:
     if value < MIDDLE:
         return value
     return value - 2 * MIDDLE if encoding == "twos" else MIDDLE - value
+
+
+def scaled(message: Message) -> float:
+    """The value of a 3-byte CC, note or pitch bend message as 0..1: value / 127, 0 for a note off, a pitch bend's 14
+    bits / 16383."""
+    kind = message[0] & 0xF0
+    if kind == PITCH_BEND:
+        return (message[2] << 7 | message[1]) / BEND
+    return 0.0 if kind == NOTE_OFF else message[2] / FULL
 
 
 def printable(text: str) -> tuple[int, ...]:

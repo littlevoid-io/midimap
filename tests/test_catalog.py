@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest  # type: ignore[import-not-found]
 
 import midimap.devices.lcxl3.driver as lcxl3
+from midimap.core.profile import KINDS
 from midimap.devices.catalog import (
     DEVICES,
     DRIVERS,
@@ -33,9 +34,12 @@ def folder(root: Path, name: str, files: dict[str, str]) -> Path:
     return root
 
 
-def test_only_the_xl3_has_relative_encoders_and_led_floors() -> None:
-    assert (RELATIVE, lit("encoder"), lit("button"), lit("fader")) == (("lcxl3",), ("lcxl3",), ("lcxl3",), ())
-    assert FLOORS == {"encoder": 0.15, "button": 0.15}
+def test_relative_encoders_and_led_floors_come_from_driver_modules_each_floor_from_the_first_that_has_it() -> None:
+    modules = [(name, type(entry)) for name, entry in DEVICES.items() if type(entry) is not Driver]
+    assert RELATIVE == tuple(name for name, module in modules if module.RELATIVE)
+    assert all(lit(kind) == tuple(name for name, module in modules if kind in module.FLOORS) for kind in KINDS)
+    firsts = {kind: floor for _, module in reversed(modules) for kind, floor in module.FLOORS.items()}
+    assert FLOORS == firsts
     assert SUPPORTS["generic"] == Support("Generic (no LEDs)")
 
 
