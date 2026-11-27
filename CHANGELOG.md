@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+- Python core with drivers for the Launch Control XL 3 and for any controller set up by a driver table.
+- Mapping: drops, groups, Follow, pages, pins, layers with holds and Shift bindings, copy and paste, undo.
+- Presets with a live state, change marks and target renames in preset files.
+- TouchDesigner host: `midimap.tox` with an editing and performing panel, served locally with a key.
+- Browser host in Pyodide and the npm package `@littlevoid/midimap` with adapters for lil-gui, Tweakpane and little-dialkit.
+- Standalone tox export (`Exporttox`) and a wheel without the toxes (`uv build`).
