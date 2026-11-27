@@ -27,10 +27,11 @@ def pairs(naming: Naming, inputs: list[str], outputs: list[str]) -> list[Pair]:
 
 
 def candidates(naming: Naming, names: list[str], side: int) -> list[Candidate]:
-    """The ports of `names` (`side`: `IN` or `OUT`) named `<token> <unit>`, without an excluded text."""
-    token = re.compile(rf"\b{re.escape(naming.token)} (\d+)\b")
+    """The ports of `names` (`side`: `IN` or `OUT`) with the token as a whole word, without an excluded text. A
+    number after the token is the unit (`LCXL3 1`); without one the unit is 0 (`Minilab3`)."""
+    token = re.compile(rf"\b{re.escape(naming.token)}(?: (\d+))?\b")
     matches = [(token.search(name), name) for name in names]
-    return [(int(match[1]), role(naming, name, side), name) for match, name in matches
+    return [(int(match[1] or 0), role(naming, name, side), name) for match, name in matches
             if match and not any(text in name for text in naming.excluded)]
 
 

@@ -25,6 +25,7 @@ display	display	1	1	-	-	2	1
 | `icon` | Printed symbol: a name in `web/src/icons.ts`; another name draws nothing |
 | `size` | Width in px where narrower than its tracks (XL3 Novation button: 40) |
 | `default` | Default bindings: `<target>` on layer 1, `<n>=<target>` on layer `n`, `shift=<target>` a Shift binding; `-` for a fixed kind |
+| `encoding` | An encoder's own encoding (choices of `encoder`, [driver table](#driver-table)); `-` = the driver's |
 
 - `display`: the page number. `fixed`: a printed control that sends nothing (`Mode`).
 - `space`: an empty place; with a `size`, the control joined before it reaches it.
@@ -32,6 +33,9 @@ display	display	1	1	-	-	2	1
 - `default`: entries separated by spaces, one per layer at most (`page.previous shift=page.first`); [defaults](layers.md#defaults).
 - XL3 profile notes: [devices/lcxl3/notes.md](../src/midimap/devices/lcxl3/notes.md).
 - The columns after `index` are optional.
+- `encoding` on another kind than `encoder` is a parse error.
+- `encoding` is read by the generic driver; a driver module decodes its own encoders.
+- MiniLab 3: main encoder `offset`, knobs absolute ([notes](../src/midimap/devices/minilab3/notes.md)).
 - `[a-b]` expands the line; every range of a line has the same length.
 
 ## Map
@@ -100,9 +104,9 @@ feedback	value
 | `name` | `MIDI controller` | Device name in the header of the panel |
 | `start`, `stop` | none | Hex messages to start and release the device; repeat, in order |
 | `ready` | ready at start | First bytes of the answer that makes the device ready |
-| `encoder` | `absolute` | `absolute`, or ticks: `offset` (64 + ticks), `twos` (127 = -1), `signed` (65 = -1) |
+| `encoder` | `absolute` | Encoders without an `encoding`: `absolute`, or ticks: `offset` (64 + ticks), `twos` (127 = -1), `signed` (65 = -1) |
 | `feedback` | `none` | `value`: each control with an `index` gets its position (0-127) |
-| `port` | not found by name | Device text in its port names, before the unit number (`DESK 1`) |
+| `port` | not found by name | Device text in its port names, a whole word, before a unit number if any (`DESK 1`, `Minilab3`) |
 | `role`, `exclude` | none | In and out text of a preferred port, in order; text of ports never tried; repeat |
 
 - SysEx runs from `F0` to `F7`.

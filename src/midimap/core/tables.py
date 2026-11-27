@@ -1,8 +1,12 @@
 """Shared tsv rules of the profile and map tables: a header line, `-` for a default cell, trailing cells
-optional."""
+optional, cell ranges."""
 from __future__ import annotations
 
+import re
+
 DEFAULT = "-"
+# A cell range `[13-20]` expands the line: `k[1-8]` with `ch16ctrl[13-20]` is eight controls.
+RANGE = re.compile(r"\[(\d+)-(\d+)\]")
 
 
 def body(cells: list[list[str]], columns: tuple[str, ...], name: str,
@@ -17,6 +21,15 @@ def body(cells: list[list[str]], columns: tuple[str, ...], name: str,
     if long:
         raise ValueError(f"{name} lines {long}: more than {len(columns)} cells")
     return [(number, [cell or DEFAULT for cell in line] + [DEFAULT] * (len(columns) - len(line))) for number, line in lines]
+
+
+def expand(cell: str) -> list[str]:
+    """`k[1-3]` -> `k1`, `k2`, `k3`; a cell without a range -> itself."""
+    match = RANGE.search(cell)
+    if not match:
+        return [cell]
+    low, high = int(match[1]), int(match[2])
+    return [f"{cell[:match.start()]}{value}{cell[match.end():]}" for value in range(low, high + 1)]
 
 
 def trimmed(line: list[str]) -> list[str]:

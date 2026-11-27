@@ -7,7 +7,7 @@ import pytest  # type: ignore[import-not-found]
 
 from midimap.core.events import Input, State
 from midimap.core.paths import collapsed
-from midimap.core.profile import parseProfile, sourceStatus
+from midimap.core.profile import PROFILE_COLUMNS, parseProfile, sourceStatus
 from midimap.drivers.generic import Generic, Report, bySource, ticks
 from midimap.drivers.settings import Settings, parseSettings
 from midimap.drivers.support import Naming, Support
@@ -80,6 +80,16 @@ def test_the_generic_driver_decodes_by_its_settings() -> None:
     assert driver.start(PROFILE) == [(0xB0, 0x7F, 1), (0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7)]
     assert driver.stop() == [(0xB0, 0x7F, 0)]
     assert Generic(Settings()).HANDSHAKE is False
+
+
+def test_an_encoding_of_the_profile_wins_over_the_encoder_of_the_settings() -> None:
+    sources = bySource(parseProfile([list(PROFILE_COLUMNS), ["k1", "encoder", "1", "1", "ch1ctrl1", "1"],
+                                     ["k2", "encoder", "1", "2", "ch1ctrl2", "2", *["-"] * 7, "offset"]]))
+    for encoder in ("absolute", "twos"):
+        driver = Generic(Settings(encoder=encoder))
+        assert driver.decode(sources, (0xB0, 2, 62)) == Input("k2", -2.0, relative=True)
+    assert Generic(Settings()).decode(sources, (0xB0, 1, 127)) == Input("k1", 1.0)
+    assert Generic(Settings(encoder="twos")).decode(sources, (0xB0, 1, 127)) == Input("k1", -1.0, relative=True)
 
 
 def test_value_feedback_echoes_changed_levels_to_controls_with_an_index() -> None:

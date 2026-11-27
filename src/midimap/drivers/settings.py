@@ -11,14 +11,12 @@ from pathlib import Path
 from typing import TypeVar
 
 from midimap.core.presets import textCells
+from midimap.core.profile import ABSOLUTE, ENCODINGS
 from midimap.core.tables import DEFAULT, body
 from midimap.drivers.support import Naming
 
 SETTINGS_COLUMNS: tuple[str, ...] = ("setting", "value")
-# Encoders send positions (`absolute`) or ticks: `offset` 64 + ticks, `twos` two's complement (127 = -1), `signed`
-# bit 6 set for down (65 = -1).
-ABSOLUTE = "absolute"
-ENCODERS = (ABSOLUTE, "offset", "twos", "signed")
+# `encoder`: the encoding of every encoder without one of its own in the profile (`ENCODINGS`).
 # `value`: each control with an `index` in the profile gets its position (0-127) as its source message, number `index`.
 FEEDBACK = ("none", "value")
 # `port`, `role`, `exclude`: the `Naming` of the ports. A role is the text of the in and of the out port name.
@@ -67,7 +65,7 @@ def parseSettings(cells: list[list[str]]) -> Settings:
         tuple(message(number, value) for number, value in given.get("start", [])),
         tuple(message(number, value) for number, value in given.get("stop", [])),
         _single(given, "ready", None, lambda number, value: message(number, value, prefix=True)),
-        _single(given, "encoder", ABSOLUTE, lambda number, value: _choice(number, "encoder", value, ENCODERS)),
+        _single(given, "encoder", ABSOLUTE, lambda number, value: _choice(number, "encoder", value, ENCODINGS)),
         _single(given, "feedback", FEEDBACK[0], lambda number, value: _choice(number, "feedback", value, FEEDBACK)),
         _naming(given),
     )

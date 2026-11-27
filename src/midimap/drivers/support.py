@@ -8,8 +8,8 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class Naming:
-    """How the ports of the device are named. `token`: the device among the port names, followed by its unit number
-    (`LCXL3 1`). `roles`: the text of the in and of the out port name of each role, in order of preference; a port
+    """How the ports of the device are named. `token`: the device among the port names, a whole word, followed by
+    its unit number (`LCXL3 1`) or by none (`Minilab3`, unit 0). `roles`: the text of the in and of the out port name of each role, in order of preference; a port
     with none comes last. `excluded`: text of port names never tried."""
 
     token: str

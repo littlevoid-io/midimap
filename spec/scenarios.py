@@ -25,6 +25,11 @@ PERIOD, TRY, SETTLE = 2.0, 1.0, 0.5
 PORTS = {"inputs": ["loopMIDI Port", "LCXL3 1 MIDI", "MIDIIN2 (LCXL3 1 MIDI)"],
          "outputs": ["Microsoft GS Wavetable Synth", "loopMIDI Port", "LCXL3 1 MIDI", "MIDIOUT2 (LCXL3 1 MIDI)",
                      "MIDIOUT3 (LCXL3 1 MIDI)", "MIDIOUT4 (LCXL3 1 MIDI)"]}
+# The MIDI ports a host on Windows sees with one MiniLab 3 plugged in (2026-11-27): no unit number.
+MINILAB_PORTS = {"inputs": ["Minilab3", "MIDIIN2 (Minilab3)", "MIDIIN3 (Minilab3)", "MIDIIN4 (Minilab3)"],
+                 "outputs": ["Minilab3", "MIDIOUT2 (Minilab3)", "MIDIOUT3 (Minilab3)", "MIDIOUT4 (Minilab3)"]}
+# The MiniLab answer to its DAW connect: the pad bank report, bank A.
+MINILAB_READY = [0xF0, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x02, 0x00, 0x40, 0x63, 0x00, 0xF7]
 OWNERS = {"noise1": {"Amp": 0.0, "Seed": 0.5}, "geo1": {"Tx": 0.0}}
 # Seconds of one frame at 60 frames per second.
 FRAME = 1 / 60
@@ -227,6 +232,20 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             {"history": "redo"},
             {"history": "undo"},
             {"midi": [ENCODER, 13, 64]},
+        ],
+    },
+    "minilab": {
+        "about": "A device of tables only, the MiniLab 3: its plain ports found without a unit number, absolute knobs "
+                 "beside a main encoder of offset ticks (65 up one, 62 down two), a pad toggles",
+        "setup": {"device": "minilab3", "ports": MINILAB_PORTS, "owners": OWNERS, "defaults": True,
+                  "rows": [row("k1", "noise1:Amp"), row("main", "noise1:Seed"), row("p1", "geo1:Tx", mode="toggle")],
+                  "flags": {"Active": True}, "answer": MINILAB_READY},
+        "steps": [
+            {"midi": [0xB0, 86, 32]},
+            {"midi": [0xB0, 28, 65]},
+            {"midi": [0xB0, 28, 62]},
+            {"midi": [0x99, 36, 100]},
+            {"midi": [0x89, 36, 0]},
         ],
     },
 }

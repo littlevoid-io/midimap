@@ -13,6 +13,7 @@ from midimap.core.memory import (
 )
 from midimap.core.memorysurface import MemorySurface
 from midimap.core.ports import Ports
+from midimap.core.profile import Control, bindable
 from midimap.core.registry import Registry
 from midimap.devices.catalog import DRIVERS
 
@@ -38,9 +39,9 @@ class Rig:
     def bind(self) -> None:
         self.host.bind()
 
-    def start(self) -> Host:
-        """Loads the XL3 profile and starts the device; returns the host."""
-        controls = lcxl3()
-        self.host.load(controls, controls)
+    def start(self, profile: list[Control] | None = None) -> Host:
+        """Loads `profile` (default: the XL3 profile) and starts the device; returns the host."""
+        profile = lcxl3() if profile is None else profile
+        self.host.load(profile, bindable(profile))
         self.host.connect(restart=False)
         return self.host

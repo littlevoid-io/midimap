@@ -7,6 +7,7 @@ Value math of a binding and the one write path to target parameters, from the de
 - The parameter owns the value; `Session` reads it and keeps control positions only.
 - Encoder, absolute: position -> curve -> `min`..`max`.
 - Encoder, relative: ticks x 1/127 from the parameter's position.
+- Relative or absolute: per encoder by the driver; generic: profile `encoding`, else the table's `encoder`.
 - After an edit elsewhere or a page change, `syncs` returns encoder positions to send; only while ready.
 - Each rebind (start, answer, reconnect) and `relight` sends every encoder position again (`Session.forget`).
 - Fader: ignored until within 0.03 of the parameter's position, or crossing it (soft takeover, `pickup`).

@@ -1,9 +1,18 @@
 // `midimap.zip` with the device folders an app ships (`build/archive.ts`, option `devices` of `midimap()`): the other
 // device folders left out, every other file kept, a device the archive does not hold refused.
+import { existsSync, readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { strToU8, unzipSync } from 'fflate'
 import { expect, test } from 'vitest'
 import { devicesIn, pack, withDevices } from '../../build/archive.ts'
+import { MIDIMAP } from '../../build/paths.ts'
 import { archive } from '../../build/sources.ts'
+
+// The device folders of the repo: those with a profile, as the catalog finds them.
+const DEVICES = resolve(MIDIMAP, 'devices')
+const REPO_DEVICES = readdirSync(DEVICES)
+  .filter((name) => existsSync(resolve(DEVICES, name, 'profile.tsv')))
+  .sort()
 
 const FILES = [
   'midimap/core/host.py',
@@ -15,8 +24,9 @@ const FILES = [
 ]
 const PACKED = pack(new Map(FILES.map((path) => [path, strToU8(path)])))
 
-test('the archive of the repo holds the XL3', () => {
-  expect(devicesIn(archive())).toEqual(['lcxl3'])
+test('the archive of the repo holds every device folder of the repo, the XL3 among them', () => {
+  expect(devicesIn(archive())).toEqual(REPO_DEVICES)
+  expect(REPO_DEVICES).toContain('lcxl3')
   expect(devicesIn(PACKED)).toEqual(['desk', 'lcxl3'])
 })
 

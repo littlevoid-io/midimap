@@ -7,13 +7,14 @@ from typing import NamedTuple
 
 from midimap.core.events import Input, State
 from midimap.core.profile import (
+    ABSOLUTE,
     NOTE_OFF,
     Control,
     sourceName,
     sourceStatus,
 )
 from midimap.core.values import nearest
-from midimap.drivers.settings import ABSOLUTE, Message, Settings
+from midimap.drivers.settings import Message, Settings
 from midimap.drivers.support import Support
 
 FULL = 127
@@ -84,15 +85,18 @@ class Generic:
         return list(self.settings.stop)
 
     def decode(self, sources: dict[str, Control], message: Message) -> Input | Report | None:
-        """`ready` for the answer of the settings, ticks of a relative encoder, else the control input."""
+        """`ready` for the answer of the settings, ticks of a relative encoder (its own encoding, else the `encoder`
+        of the settings), else the control input."""
         ready = self.settings.ready
         if ready is not None and message[:len(ready)] == ready:
             return Report("ready", 1)
-        encoder = self.settings.encoder
         control = sources.get(sourceName(message[0], message[1]) or "") if len(message) == 3 else None
-        if control is not None and control.kind == "encoder" and encoder != ABSOLUTE:
-            return Input(control.name, float(ticks(message[2], encoder)), relative=True)
-        return decode(sources, message)
+        if control is None or control.kind != "encoder":
+            return decode(sources, message)
+        encoding = control.encoding or self.settings.encoder
+        if encoding == ABSOLUTE:
+            return decode(sources, message)
+        return Input(control.name, float(ticks(message[2], encoding)), relative=True)
 
     def feedback(self, controls: list[Control], previous: dict[str, State], states: list[State],
                  floors: Mapping[str, float]) -> list[Message]:

@@ -21,9 +21,11 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 - Code: `core/detection.py` (`Detection`), `core/candidates.py` (`pairs`).
 - The host lists the port names (`Device.scan`) and opens a pair (`Device.open`).
 - Naming: `port`, `role`, `exclude` of the device's driver table ([formats](formats.md#driver-table)).
-- Candidates: names with the `port` token and a unit number (`LCXL3 <n>`); other devices never open.
+- Candidates: names with the `port` token as a whole word; other devices never open.
+- A number after the token is the unit (`LCXL3 <n>`); a name without one is unit 0 (`Minilab3`).
 - Order: lowest unit first; per unit the driver's roles first, equal roles first.
 - XL3 roles: `MIDIIN2`/`MIDIOUT2`, then `DAW`, then the plain port; `MIDIOUT3`, `MIDIOUT4` excluded (`driver.tsv`).
+- MiniLab 3: `MIDIIN`, `MIDIOUT` excluded; only the plain pair `Minilab3` is tried.
 - Each pair gets the start; an answer within `TRY` (1 s) keeps it; else the next pair opens.
 - A driver without a handshake (generic without `ready`): the best pair opens and stays.
 - After the last pair: ports closed, `Status` `no answer from the device`. No candidate: `device not connected`.
@@ -86,6 +88,7 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 - A driver is a module (`lcxl3`) or an object (`Generic`); messages are tuples of bytes.
 - Members: `NAME`, `HANDSHAKE`, `IDENTIFY`, `start`, `stop`, `decode`, `feedback`, `position`, `title`.
 - `Generic` without a driver table: no start, absolute encoders, no feedback, no display, no SysEx.
+- `Generic` decodes each encoder by its profile `encoding`, else by the table's `encoder`.
 - `lcxl3`: Launch Control XL 3 in DAW mode ([notes](../src/midimap/devices/lcxl3/notes.md)).
 - A device is a folder `devices/<id>/`: profile, driver table, notes, an optional `driver.py`.
 - Without `driver.py` the generic driver runs on the device's table; the menu lists it by folder.

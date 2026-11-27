@@ -9,7 +9,6 @@ from midimap.core.profile import (
     PROFILE_COLUMNS,
     Control,
     bindable,
-    expand,
     parseProfile,
     sourceName,
 )
@@ -20,6 +19,7 @@ from midimap.core.rows import (
     renamed,
     toCells,
 )
+from midimap.core.tables import expand
 
 from .helpers import MIDIMAP, lcxl3, table
 
@@ -56,7 +56,9 @@ def test_source_names_follow_midi_in() -> None:
     (["k1", "encoder", "top", "1", "ch1ctrl1", "1"], "not numbers"),
     (["k[1-2]", "encoder", "1", "[1-3]", "ch1ctrl[1-2]", "-"], "ranges differ"),
     (["k[1-2]", "encoder", "1", "[1-2]", "ch1ctrl1", "-"], "sources listed twice"),
-    (["k1", "encoder", "1", "1", "ch1ctrl1", "1", "-", "-", "-", "-", "-", "-", "-", "extra"], "more than 13 cells"),
+    (["k1", "encoder", "1", "1", "ch1ctrl1", "1", *["-"] * 8, "extra"], "more than 14 cells"),
+    (["k1", "encoder", "1", "1", "ch1ctrl1", "1", *["-"] * 7, "relative"], "encoding 'relative'"),
+    (["s1", "fader", "1", "1", "ch1ctrl1", "1", *["-"] * 7, "offset"], "encoding 'offset': an encoder's"),
     (["k1", "encoder", "1", "1", "ch1ctrl1", "1", "-", "-", "-", "-", "-", "wide"], "not numbers"),
     (["k1", "encoder", "1", "1", "-", "1"], "source '-'"),
     (["screen", "display", "1", "1", "ch1ctrl1", "-"], "source 'ch1ctrl1'"),

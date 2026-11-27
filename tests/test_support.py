@@ -5,22 +5,29 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import cast
 
-from midimap.comp.driver import Driver
-from midimap.comp.help import HELP
-from midimap.comp.pagepars import DEVICE_PARS, LED_PARS, PROFILE
+from midimap.devices.catalog import DEVICES, RELATIVE, SUPPORTS, lit
+from midimap.td.comp.driver import Driver
+from midimap.td.comp.help import HELP
+from midimap.td.comp.pagepars import DEVICE_PARS, LED_PARS, PROFILE
 
 from .stand_ins import Value
 from .test_pars import builtPages
 
-SUPPORTED = "me.par.Driver.eval() in ('lcxl3',) and me.op('in_driver').numRows == 0"
+
+def supported(drivers: tuple[str, ...]) -> str:
+    return f"me.par.Driver.eval() in {drivers!r} and me.op('in_driver').numRows == 0"
 
 
 def test_driver_settings_enable_from_what_each_driver_supports() -> None:
     params = builtPages()
-    enabled = {params.ownerComp.par[name].enableExpr for name in ("Relativeencoders", *LED_PARS.values())}
-    assert enabled == {SUPPORTED}
-    assert params.made["Driver"][1]["menuLabels"] == ["Launch Control XL 3", "Generic (no LEDs)"]
-    assert params.made["Driver"][1]["menuNames"] == ["lcxl3", "generic"]
+    wanted = {"Relativeencoders": RELATIVE, **{name: lit(kind) for kind, name in LED_PARS.items()}}
+    assert all("lcxl3" in drivers for drivers in wanted.values())
+    assert {name: params.ownerComp.par[name].enableExpr for name in wanted} == {
+        name: supported(drivers) for name, drivers in wanted.items()}
+    menu = params.made["Driver"][1]
+    assert menu["menuNames"] == [*DEVICES, "generic"] and menu["menuNames"][0] == "lcxl3"
+    assert menu["menuLabels"] == [SUPPORTS[name].label for name in menu["menuNames"]]
+    assert (menu["menuLabels"][0], menu["menuLabels"][-1]) == ("Launch Control XL 3", "Generic (no LEDs)")
 
 
 def test_led_pars_come_from_the_floors_of_the_drivers() -> None:

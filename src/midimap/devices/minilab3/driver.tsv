@@ -1,0 +1,9 @@
+setting	value
+name	MiniLab 3
+port	Minilab3
+exclude	MIDIIN
+exclude	MIDIOUT
+start	F0 00 20 6B 7F 42 02 02 40 6A 20 F7
+start	F0 00 20 6B 7F 42 02 02 40 6A 21 F7
+stop	F0 00 20 6B 7F 42 02 02 40 6A 20 F7
+ready	F0 00 20 6B 7F 42 02 00 40 63

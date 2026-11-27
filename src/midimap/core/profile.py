@@ -1,5 +1,6 @@
 """Device profile: the controls of one controller with their kind, grid position, MIDI source and feedback index, the
-panel layout (spans, joined shapes, legends, icons, widths) and defaults per layer. Fixed kinds are drawn, not bound."""
+panel layout (spans, joined shapes, legends, icons, widths), defaults per layer and the encoding of an encoder. Fixed
+kinds are drawn, not bound."""
 from __future__ import annotations
 
 import re
@@ -7,18 +8,20 @@ from dataclasses import dataclass
 
 from midimap.core.actions import actionLabel, isAction, layerCell
 from midimap.core.spec import ACTIONS
-from midimap.core.tables import DEFAULT, body
+from midimap.core.tables import DEFAULT, body, expand
 
 PROFILE_COLUMNS: tuple[str, ...] = ("control", "kind", "row", "col", "source", "index", "width", "height", "join",
-                                    "legend", "icon", "size", "default")
+                                    "legend", "icon", "size", "default", "encoding")
 # The columns every profile has; the layout columns after them are optional.
 REQUIRED = 6
 KINDS = ("encoder", "fader", "button")
 # `display`: the device screen, which shows the page; `fixed`: a part of the device without a control message;
 # `space`: an empty place, drawn as nothing (a control joined before it reaches to it, as to a narrow control).
 FIXED = ("display", "fixed", "space")
-# A cell range `[13-20]` expands the line: `k[1-8]` with `ch16ctrl[13-20]` is eight controls.
-RANGE = re.compile(r"\[(\d+)-(\d+)\]")
+# Encoders send positions (`absolute`) or ticks: `offset` 64 + ticks, `twos` two's complement (127 = -1), `signed`
+# bit 6 set for down (65 = -1).
+ABSOLUTE = "absolute"
+ENCODINGS = (ABSOLUTE, "offset", "twos", "signed")
 # MIDI In channel names: `ch16ctrl13` (controller), `ch10n37` (note).
 SOURCE = re.compile(r"ch(\d+)(ctrl|n)(\d+)$")
 CONTROLLER, NOTE_ON, NOTE_OFF = 0xB0, 0x90, 0x80
@@ -48,11 +51,13 @@ class Control:
     size: int = 0
     # Default bindings (`core/defaults.py`) as (layer, target): 1 the base layer, `SHIFTED` a Shift binding.
     defaults: tuple[tuple[int, str], ...] = ()
+    # One of `ENCODINGS` for an encoder whose message differs from the driver's; empty: the driver's.
+    encoding: str = ""
 
 
 def parseProfile(cells: list[list[str]]) -> list[Control]:
-    """Rows of the profile table, in table order. Raises on a wrong header, an unknown kind, a bad number or source,
-    ranges of different length in one line, or a control or source listed twice."""
+    """Rows of the profile table, in table order. Raises on a wrong header, an unknown kind, a bad number, source or
+    encoding, ranges of different length in one line, or a control or source listed twice."""
     lines = body(cells, PROFILE_COLUMNS, "profile", REQUIRED)
     controls = [control for number, line in lines for control in _controls(number, line)]
     sources = [control.source for control in controls if control.source]
@@ -66,15 +71,6 @@ def parseProfile(cells: list[list[str]]) -> list[Control]:
 def bindable(profile: list[Control]) -> list[Control]:
     """The controls of a profile that take bindings: every row but those of a fixed kind."""
     return [control for control in profile if control.kind in KINDS]
-
-
-def expand(cell: str) -> list[str]:
-    """`k[1-3]` -> `k1`, `k2`, `k3`; a cell without a range -> itself."""
-    match = RANGE.search(cell)
-    if not match:
-        return [cell]
-    low, high = int(match[1]), int(match[2])
-    return [f"{cell[:match.start()]}{value}{cell[match.end():]}" for value in range(low, high + 1)]
 
 
 def sourceName(status: int, number: int) -> str | None:
@@ -104,7 +100,7 @@ def _controls(lineNumber: int, line: list[str]) -> list[Control]:
 
 
 def _control(lineNumber: int, values: list[str]) -> Control:
-    name, kind, _, _, source, _, _, _, join, legend, icon, _, default = values
+    name, kind, _, _, source, _, _, _, join, legend, icon, _, default, encoding = values
     if kind not in KINDS + FIXED:
         raise ValueError(f"profile line {lineNumber}: kind {kind!r} is not one of {KINDS + FIXED}")
     fixed = kind in FIXED
@@ -113,10 +109,12 @@ def _control(lineNumber: int, values: list[str]) -> Control:
         raise ValueError(f"profile line {lineNumber}: source {source!r}: a source {rule}")
     if fixed and default != DEFAULT:
         raise ValueError(f"profile line {lineNumber}: default {default!r}: a fixed kind has none (`-`)")
+    if encoding != DEFAULT and (kind != "encoder" or encoding not in ENCODINGS):
+        raise ValueError(f"profile line {lineNumber}: encoding {encoding!r}: an encoder's, one of {ENCODINGS}")
     row, column, index, width, height, size = _numbers(lineNumber, values)
-    join, legend, icon = (value if value != DEFAULT else "" for value in (join, legend, icon))
+    join, legend, icon, encoding = (value if value != DEFAULT else "" for value in (join, legend, icon, encoding))
     return Control(name, kind, row, column, "" if fixed else source, index, width, height, join, legend, icon, size,
-                   _defaults(lineNumber, default))
+                   _defaults(lineNumber, default), encoding)
 
 
 def _defaults(lineNumber: int, cell: str) -> tuple[tuple[int, str], ...]:
