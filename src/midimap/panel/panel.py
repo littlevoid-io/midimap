@@ -57,7 +57,8 @@ class PanelExt(Extension):
 
     def onInitTD(self) -> None:
         self.Build()
-        self.Claim()
+        # A frame later: `webserver` (`active`) reads `Serving`, which no cook can read while this extension starts.
+        td.run("args[0].Claim()", self, delayFrames=1, delayRef=self.ownerComp)
         self.View.changed()
 
     def Build(self) -> None:
