@@ -39,7 +39,7 @@ const NOISE = { group: 'noise', color: 'ff8000', type: 'float' }
 // A group at the right edge in two rows: a control tab there goes left of the group tab.
 const GRAIN = { group: 'grain', color: '8000ff', type: 'float' }
 // A group in three islands: one in the top row, one at the left of row 2, a button below the faders.
-const SPLIT = { group: 'trail', color: '40c0c0' }
+const TRAIL = { group: 'trail', color: '40c0c0' }
 // The hold of the fixture: Shift Layer, as the default of the profile.
 export const HOLD = 'layer.shift'
 // The bindings of the fixture by control; `k11` lost its target at the last recall. `k2` and `s1` wait for pickup at
@@ -49,10 +49,10 @@ export const BINDINGS: Record<string, Binding> = {
   k2: { label: 'Period', ...NOISE, physical: 0.85, pickup: true },
   k3: { label: 'Harmonics', ...NOISE, type: 'int', steps: 5 },
   k4: { label: 'Type', ...NOISE, type: 'menu', steps: 4 },
-  k6: { label: 'Mode', ...SPLIT, type: 'menu', steps: 3 },
+  k6: { label: 'Blend', ...TRAIL, type: 'menu', steps: 3 },
   k7: { label: 'Grain', ...GRAIN },
   k8: { label: 'Spread', ...GRAIN, curve: 'Cubic.InOut' },
-  k9: { label: 'Layer', ...SPLIT, type: 'menu', steps: 4 },
+  k9: { label: 'Shape', ...TRAIL, type: 'menu', steps: 4 },
   k15: { label: 'Density', ...GRAIN },
   k16: { label: 'Jitter', ...GRAIN },
   k11: { label: 'Gain', type: 'float', color: '00a0ff', warning: 'missing', curve: 'Sinusoidal.InOut' },
@@ -62,7 +62,7 @@ export const BINDINGS: Record<string, Binding> = {
   b1: { label: 'Bypass', type: 'toggle', color: 'ff4060' },
   b2: { label: 'Flash', type: 'momentary', color: 'ff4060' },
   b3: { label: 'Reset', type: 'pulse', color: 'ff4060' },
-  b11: { label: 'Active', ...SPLIT, type: 'toggle' },
+  b11: { label: 'Visible', ...TRAIL, type: 'toggle' },
   shift: { label: actions.holds[HOLD], type: 'action', target: HOLD, color: 'ffffff' },
 }
 
