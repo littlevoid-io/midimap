@@ -1,6 +1,6 @@
 # Launch Control XL 3
 
-Source: Novation programmer's reference v1.0, and a probe of the device (marked "probed").
+Protocol notes of the Novation Launch Control XL 3 for the driver `lcxl3` and its profile `lcxl3.tsv`. Source: Novation programmer's reference v1.0, and a probe of the device (marked "probed").
 
 ## Ports (Windows)
 
@@ -22,11 +22,11 @@ Source: Novation programmer's reference v1.0, and a probe of the device (marked 
 - Mode report: `B6 1E <mode>` and `B6 1F <mode>` together (probed). 1 = DAW Mixer, 2 = DAW Control, 6-9 = Custom 1-4, 18-29 = Custom 5-16.
 - SysEx header: `F0 00 20 29 02 15`.
 
-## Identity (probed 2026-11-25, 2026-11-26)
+## Identity (probed)
 
 - Request `F0 7E 7F 06 01 F7` on the DAW port: the answer comes one frame later on `MIDIIN2`.
 - Answer: `F0 7E 00 06 02 00 20 29 48 01 00 01 01 02 0C 1B F7` (Novation, family `48 01`).
-- The mapper asks every 2 s to see another host ([device](../../../docs/device.md#another-host)).
+- midimap asks every 2 s to see another host ([device](../../../docs/device.md#another-host)).
 
 ## Controls (probed)
 

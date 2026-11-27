@@ -1,16 +1,18 @@
 # @littlevoid/midimap
 
-Maps the controls of a MIDI controller (Novation Launch Control XL 3) to the params of a web app: ranges, curves, pages, presets, LED feedback and a panel. The midimap logic is Python, run in Pyodide in a worker.
+Maps the controls of a MIDI controller to the params of a web app: ranges, curves, pages, layers, presets, LED feedback and an editing panel. The midimap logic is Python, run in Pyodide in a worker.
 
-- Version 0.1.0, alpha. Not published: `"private": true` blocks `npm publish`.
-- Same source as the TouchDesigner midimap COMP (`src/midimap`).
-- Docs: [browser host](../docs/browser.md), [web page](../docs/web.md), [package](../docs/package.md).
+- Version 0.1.0, alpha. Not on npm yet (planned: `npm install @littlevoid/midimap`).
+- Devices: the browser host drives the Novation Launch Control XL 3 (driver `lcxl3`).
+- Same Python core as the TouchDesigner host: [midimap](https://github.com/littlevoid-io/midimap).
+- Docs: [browser host](https://github.com/littlevoid-io/midimap/blob/main/docs/browser.md), [adapters](https://github.com/littlevoid-io/midimap/blob/main/docs/adapters.md), [package](https://github.com/littlevoid-io/midimap/blob/main/docs/package.md).
+- Licence: MIT.
 
 ## Install
 
-- Node `^20.19.0 || >=22.12.0` (`engines` of `package.json`).
-- The tarball: in `web/`, `npm run library`, then `npm pack` ([build](../docs/package.md#build)).
-- Devices: the browser host drives the Launch Control XL 3 only (driver `lcxl3`).
+- Node `^20.19.0 || >=22.12.0`.
+- From a clone, in `web/`: `npm ci`, then `npm pack` writes `littlevoid-midimap-0.1.0.tgz`.
+- Or link a clone: [local development](https://github.com/littlevoid-io/midimap/blob/main/docs/package.md#local-development).
 
 ```sh
 npm install ./littlevoid-midimap-0.1.0.tgz
@@ -50,7 +52,7 @@ midimap.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto 
 | `@littlevoid/midimap`           | `createMidimap`, `mountPanel`, `ObjectAdapter`, `startDrag(event, targets, owners?)`, `endDrag`, `dragged`; types `Adapter`, `Transport`, `Midimap`, `Dragged` |
 | `@littlevoid/midimap/lil-gui`   | `lilGuiAdapter(gui, name?)`; peer `lil-gui` 0.21                                                                                                               |
 | `@littlevoid/midimap/tweakpane` | `tweakpaneAdapter(pane, name?)`; peer `tweakpane` 4; TypeScript: `@tweakpane/core` for Tweakpane's types                                                       |
-| `@littlevoid/midimap/dialkit`   | `dialkitAdapter(panel)`; peers `@littlevoid/little-dialkit` 0.2, `dialkit` 2.2                                                                                 |
+| `@littlevoid/midimap/dialkit`   | `dialkitAdapter(panel, { unsaved? })`; peers `@littlevoid/little-dialkit` 0.2, `dialkit` 2.2                                                                   |
 | `@littlevoid/midimap/vite`      | Vite plugin `midimap()`                                                                                                                                        |
 | `@littlevoid/midimap/testing`   | `FakeXl3`: a device stand-in for tests and demos (`createMidimap({ midi: async () => xl3.access() })`)                                                         |
 
@@ -74,7 +76,7 @@ midimap.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto 
 - A watched adapter adds `<midimap-drag>` (outline and drag tab) to `<body>` and a document sheet for `[data-midimap-drag]`.
 - A folder dragged onto the panel maps as one group per folder in it, the folder's own params included.
 - Follow maps the active folder and the folders in it, one after another, as one auto group.
-- little-dialkit: the panel's own controls map too, on owner `<id>`, group `Versions` ([controls](../docs/browser.md#little-dialkit-panel-controls)).
-- Targets: `<id>:version.active` (menu); actions `version.save`, `version.saveAs`, `version.reset`, `version.previous`, `version.next`.
-- Edits when midimap switches versions or resets: `dialkitAdapter(panel, { unsaved: 'discard' | 'save' | 'confirm' })`; default `discard`, no prompt.
+- little-dialkit: the panel's version menu and actions map too, on owner `<id>`, source `Versions` ([details](https://github.com/littlevoid-io/midimap/blob/main/docs/adapters.md#little-dialkit)).
+- Edits when midimap switches versions or resets: `unsaved: 'discard' | 'save' | 'confirm'`; default `discard`, no prompt.
 - The store keeps the map and presets in `localStorage` (key `midimap`; option `storage`).
+- `midimap.save()` writes the current preset or the live state, as a project save in TouchDesigner.

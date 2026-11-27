@@ -1,5 +1,3 @@
-Status: built, not checked live
-
 # Web link
 
 A WebSocket link between a page and a TouchDesigner Web Server DAT: handshake, reconnect, roles, the page cursor and size.
@@ -9,8 +7,7 @@ A WebSocket link between a page and a TouchDesigner Web Server DAT: handshake, r
 - The page of the host's Web Render TOP claims the role `panel`; only it sets the cursor and reports its size.
 - No authentication of its own: the host's `accept` check runs at open.
 - No tox: the host passes its Web Server DAT, Web Render TOP and Panel COMP.
-- Part of midimap: host module in `weblink/`, page module in `web/src/weblink/`.
-- User: the midimap panel (`panel/panel.py`, `web/src/socket.ts`).
+- Host module in `weblink/`, page module in `web/src/weblink/`; used by the panel (`panel/panel.py`, `web/src/socket.ts`).
 
 ```mermaid
 flowchart TD
@@ -36,15 +33,13 @@ flowchart TD
 
 - Another version, a message before the hello, or a socket the link did not accept: the socket is closed.
 - Host messages flow after the welcome; the host sends its state from `joined`.
-- Disconnect and pointer leave need no message: the host sees both.
 
 ## Claims
 
 - Rule: the host makes a claim call after every welcome, for any page.
 - Also on the pointer entering the Panel COMP while no page holds the role.
 - Code: `secrets.token_urlsafe(16)`, not tied to a socket, single use, valid 10 s (`LIFETIME`).
-- An unknown, used or expired code claims nothing; codes are never logged.
-- The last claim wins; a claim of the page that holds the role changes nothing.
+- An unknown, used or expired code claims nothing; codes are never logged. The last claim wins.
 - The page sets `globalThis.weblink` before its socket opens; a page without the link ignores the call (`?.`).
 - A claim while the page's socket is closed is dropped; its next hello brings a new call.
 - Each claim makes the page report its cursor and size again.
@@ -54,7 +49,6 @@ flowchart TD
 - `link.size`: the CSS size (`innerWidth`, `innerHeight`) and `devicePixelRatio` the page painted at.
 - Sent two animation frames after the last `resize` (the second runs after a frame at that size was painted).
 - Panel role only; the host gets device pixels: `round(width * ratio)`, `round(height * ratio)` (`painted`).
-- Why in the link: any Web Render TOP host sets a resolution and needs to know when the page painted at it.
 - midimap uses it to show its live page again and to detect a stalled browser ([panel](../../../docs/panel.md#size)).
 
 ## Repaint
@@ -64,7 +58,6 @@ flowchart TD
 - Damage to the page ends that stall; this change was measured to end it at once.
 - The page repaints after every `resize`, before its `link.size`.
 - The host asks for more with `repaint()` (`link.repaint`, panel role only), e.g. while its texture has no frame.
-- A request while one runs adds nothing: its restore is a change too.
 
 | Case | What happens | Covered by |
 |---|---|---|
@@ -78,7 +71,7 @@ flowchart TD
 | A phone or browser tab on the same server | Its hello makes a call; the Web Render TOP's page claims again; the phone never sees a code | Welcome rule |
 | Two Web Render TOPs on one server | Only the host's `render` gets calls; the other page never claims | `render` |
 | Panel's socket closes | Role cleared, arrow | Close |
-| Call made while the Web Render TOP does not cook | Unknown whether it is queued or dropped (live test 3) | Next hello, or the pointer entering the panel |
+| Call made while the Web Render TOP does not cook | May be dropped (manual check 3) | Next hello, or the pointer entering the panel |
 
 ## Page module (`weblink.ts`, `cursor.ts`, `size.ts`, `repaint.ts`)
 
@@ -86,52 +79,23 @@ flowchart TD
 - Socket: `ReconnectingWebSocket` of `partysocket/ws`; 1 s, growing 1.5 times per try, at most 10 s.
 - `maxEnqueuedMessages: 0`: nothing is sent while closed, so nothing stale after a reconnect.
 - The cursor and size watches start with the first claim: other pages never send `link.cursor` or `link.size`.
-- Pointer events on `window` (capture, passive) record the point; one check runs after them (`setTimeout`).
-- Check: computed `cursor` of `elementFromPoint`; a list counts by its last keyword.
-- `auto` is `text` over an editable element, else `default`.
-- Forced drag cursors (`.dragging * { cursor: grabbing !important }`) come through the computed style.
-- The panel page imports it by relative path (`./weblink/weblink`).
-- Tests: `web/tests/weblink/`; lint and tests run with the page (`npm run lint`, `npm run test`).
-- Pages without a build: not supported; a bundle would vendor `partysocket` (needs owner approval).
+- Cursor check after pointer events on `window`: computed `cursor` of `elementFromPoint`; `auto` is `text` over an editable element.
+- Tests: `web/tests/weblink/`, run with the page (`npm test`).
+- Pages without a build: not supported (the link imports `partysocket`).
 
 ## Host module (`link.py`, `codes.py`, `cursor.py`, `paint.py`)
 
 - `WebLink(server, accept, receive, joined, render=None, panel=None, clock, sized=None)`; operators as callables.
 - `sized(size)`: the page holding the role painted at `size` (device pixels).
 - `repaint()`: asks the page holding the role for one repaint (`link.repaint`).
-- Web Server DAT callbacks: `onWebSocketOpen` -> `open`, `onWebSocketReceiveText` -> `receive`, `onWebSocketClose` -> `close`, `onServerStop` -> `stopped`.
+- Web Server DAT callbacks: `onWebSocketOpen`, `onWebSocketReceiveText`, `onWebSocketClose`, `onServerStop` -> `open`, `receive`, `close`, `stopped`.
 - `send(message)`: every welcomed page. `sendPanel(message)`: the page holding the role.
 - `closeAll()`: e.g. after the host's key changed. `inside(over)`: from the Panel Execute value `inside`.
-- `PanelCursor` writes `panel.par.cursor` only on a change; the arrow outside the panel.
+- `PanelCursor` writes `panel.par.cursor` only on a change; the arrow outside the panel ([mapping](../../../docs/panel-host.md#cursor)).
 - The link logs nothing; it never reads or sends the socket address or a key.
-- Tests: `tests/test_weblink_claims.py`, `test_weblink_link.py` (fake server, render and panel) in the repo root.
+- Tests: `tests/test_weblink_claims.py`, `tests/test_weblink_link.py` (fake server, render and panel).
 
-## Cursor mapping
-
-| CSS cursor | TouchDesigner `cursor` |
-|---|---|
-| `default`, `auto` (not editable) | `pointer` (Normal Select) |
-| `pointer`, `grab`, `grabbing` | `linkselect` (Link Select) |
-| `text`, `vertical-text`, `auto` (editable) | `ibeam` (Text Select) |
-| `crosshair`, `cell` | `cross` (Precision Select) |
-| `wait`, `progress` | `busy` (Busy) |
-| `none` | `invisible` (Invisible) |
-| `move`, `all-scroll` | `arrowAll` |
-| `ns-resize`, `row-resize` | `arrowUpDown` |
-| `ew-resize`, `col-resize` | `arrowLeftRight` |
-| Any other (diagonal resize, `not-allowed`) | `pointer` |
-
-- Panel COMP par `cursor` (Derivative `Container_COMP`, `Button_COMP`): the docs list seven names; the menu of 2025.33230 also has arrow cursors (`arrowUpDown`, `arrowLeftRight`, `arrowAll`, diagonals). No grab.
-- `executeJavaScript(script)` runs one line, returns None (`WebrenderTOP_Class`); `inside` (`Panel_Value`).
-
-## Rejected
-
-- Page title and Info DAT: refresh unclear; changes the title; one host only.
-- `executeJavaScript` polling: returns nothing; per-frame Python.
-- A server per link: a port per page; a second socket beside the host's.
-- Own reconnect code: a fixed delay; the library has backoff.
-
-## Live tests (TouchDesigner 2025)
+## Manual checks (TouchDesigner 2025)
 
 1. `op('<panel>').par.cursor.menuNames`: the seven names above.
 2. Hover a button, the reorder page map, a text field: hand, hand, I-beam; empty space: cross.
