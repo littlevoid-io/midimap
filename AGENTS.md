@@ -42,7 +42,8 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 - No stand-in package module: `import midimap` loads the real package outside TouchDesigner too.
 - TD globals for imported modules: `midimap.base.td` (`td.pyi` for the type checkers).
 - The wheel (hatchling, `uv build`) holds `src/midimap` without the toxes; the tox is a release artifact.
-- `midimap.zip` of the browser host packs `core`, `drivers`, `browser`, `devices` (`web/build/sources.ts`).
+- `midimap.zip` of the browser host: the wheel's `core`, `drivers`, `browser`, `devices` files, one rule (`web/build/sources.ts`).
+- npm workspaces in the root `package.json`: `web`, `examples/web-vite`; one lock file, in the root.
 
 ## Code map
 
@@ -71,6 +72,7 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 
 - After a Python change: `uv run ruff check`, `uv run pyright`, `uv run pyrefly check`, `uv run pytest`.
 - After a web change, in `web/`: `npm run lint`, `npx vue-tsc --noEmit`, `npm test`, `npm run fresh`.
+- Install npm packages in the root (`npm ci`); a package path in code resolves through Node, never `node_modules/...`.
 - Type checks cover the files that run without TouchDesigner (`include` of `pyproject.toml`).
 - Reload in TouchDesigner after a Python change: [saving](docs/saving.md#reload-after-a-python-change).
 - Docs: README of about 80 lines; `docs/<topic>.md` of about 100 lines, bullets and tables; each fact in one file.

@@ -32,7 +32,7 @@ jobs:
       # Not here: `tools/toxcheck.py` reads the toxes with `toeexpand` of a TouchDesigner install, so it runs locally
       # only (`docs/saving-toxes.md#check`); pytest covers its rules (`tests/test_toxcheck.py`).
       - run: uv build
-      # No tox in the wheel or the sdist; the profiles and panel pages in the wheel.
+      # No tox in the wheel or the sdist; the device folders (`devices/<id>/`) and the panel pages in the wheel.
       - run: python tools/distcheck.py
       # The wheel in an environment of its own: the package and its run-time files, no repo on `sys.path`.
       - name: Install the wheel
@@ -58,8 +58,10 @@ jobs:
         with:
           node-version: ${{ env.NODE }}
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: package-lock.json
+      # One install at the root: the workspaces `web` and `examples/web-vite`.
       - run: npm ci
+        working-directory: .
       # pytest comes from Pyodide's CDN at test time.
       - run: npm run test:python
       # The traces through the browser host: worker runtime, Python bridge, page client, fake XL3.
@@ -76,13 +78,15 @@ jobs:
         with:
           node-version: ${{ env.NODE }}
           cache: npm
-          cache-dependency-path: web/package-lock.json
-      # The traces are recorded by Python (`uv run --no-project python`).
+          cache-dependency-path: package-lock.json
+      # The traces are recorded by Python (`uv run --no-project python`); a vitest case builds the wheel (`uv build`).
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON }}
       - run: python -m pip install uv
+      # One install at the root: the workspaces `web` and `examples/web-vite`.
       - run: npm ci
+        working-directory: .
       # `src/protocol.ts`, generated from `spec/protocol.json`; the package has no install scripts.
       - run: npm run types
       - run: npm run lint
@@ -101,10 +105,20 @@ jobs:
         with:
           node-version: ${{ env.NODE }}
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: package-lock.json
+      # `midimap.zip` comes from the wheel (`uv build`, `build/wheel.ts`).
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON }}
+      - run: python -m pip install uv
+      # One install at the root: the workspaces `web` and `examples/web-vite`.
       - run: npm ci
+        working-directory: .
       # `prepack` runs `npm run library`: the browser entries, the worker, `midimap.zip`, the Vite plugin, the types.
       - run: npm pack
+      # The example app on the package of the workspace, built by `npm pack` above.
+      - run: npm run build -w examples/web-vite
+        working-directory: .
       # The tarball consumed by an app outside the repo: install, type check, Vite build, Pyodide start.
       - run: npm run test:package -- "$RUNNER_TEMP/consumer"
       - uses: actions/upload-artifact@v7
@@ -133,8 +147,10 @@ jobs:
         with:
           node-version: ${{ env.NODE }}
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: package-lock.json
+      # One install at the root: the workspaces `web` and `examples/web-vite`.
       - run: npm ci
+        working-directory: .
       # Chromium's headless shell and its system packages only.
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run screenshots -- --check --out "$RUNNER_TEMP/screenshots"

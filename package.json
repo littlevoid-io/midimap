@@ -1,0 +1,8 @@
+{
+  "name": "midimap-workspace",
+  "private": true,
+  "workspaces": [
+    "web",
+    "examples/web-vite"
+  ]
+}

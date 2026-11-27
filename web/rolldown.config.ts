@@ -2,18 +2,20 @@
 // for Node, and the type declarations of every entry (one bundled `.d.ts` each; `vue-tsc` reads the components).
 import { defineConfig, type Plugin } from 'rolldown'
 import { dts } from 'rolldown-plugin-dts'
+import { pack } from './build/archive.ts'
 import { ENTRIES, EXTERNAL } from './build/entries.ts'
-import { archive, sources } from './build/sources.ts'
+import { browserEntries, sources } from './build/sources.ts'
+import { wheelEntries } from './build/wheel.ts'
 
-// `midimap.zip` beside the worker: the Python files, packed the same way each time. In watch mode a change of one of
-// them builds the zip again.
+// `midimap.zip` beside the worker: the browser files of the wheel `uv build` makes, packed the same way each time. In
+// watch mode a change of one of them builds the wheel and the zip again.
 const python: Plugin = {
   name: 'midimap-zip',
   buildStart() {
     for (const file of sources().values()) this.addWatchFile(file)
   },
   generateBundle() {
-    this.emitFile({ type: 'asset', fileName: 'midimap.zip', source: archive() })
+    this.emitFile({ type: 'asset', fileName: 'midimap.zip', source: pack(browserEntries(wheelEntries())) })
   },
 }
 

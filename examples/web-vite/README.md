@@ -8,12 +8,15 @@ A Vite app with `@littlevoid/midimap`: lil-gui params mapped to an XL3, the pane
 
 ## Run
 
+In the repo, a workspace of the root `package.json`: `@littlevoid/midimap` resolves to `web/`.
+
 ```sh
-npm install
-npm run dev        # http://localhost:5173; /?fake without a device
-npm run build      # tsc, then dist/ with dist/midimap/
+npm ci                          # in the repo root
+npm run library -w web          # the package in web/dist/ (needs uv)
+npm run dev -w examples/web-vite    # http://localhost:5173; /?fake without a device
+npm run build -w examples/web-vite  # tsc, then dist/ with dist/midimap/
 ```
 
-- Before the package is on npm: in `web/`, `npm pack`; then in a copy of this folder outside the repo, `npm install <path>/littlevoid-midimap-<version>.tgz`.
+- Outside the repo, before the package is on npm: in `web/`, `npm pack`; in a copy of this folder, `npm install <path>/littlevoid-midimap-<version>.tgz`.
 - Do not commit `node_modules` or a lock file that names a local tarball.
 - `?fake`: `FakeXl3` of `@littlevoid/midimap/testing` instead of Web MIDI.

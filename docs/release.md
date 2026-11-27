@@ -19,7 +19,7 @@ flowchart TD
 ## Steps
 
 1. Version: `VERSION` in `src/midimap/version.py`.
-2. In `web/`: `npm version <version> --no-git-tag-version` (`package.json`, `package-lock.json`); `python tools/version.py` passes.
+2. In `web/`: `npm version <version> --no-git-tag-version` (`web/package.json`, root `package-lock.json`); `python tools/version.py` passes.
 3. `CHANGELOG.md`: heading `## <version> (unreleased)` becomes `## <version> (<date>)`.
 4. Screenshots: in `web/`, `npm run screenshots`; review the changed images in `docs/screenshots`, commit them in step 6.
 5. TouchDesigner: save the toxes from a default state ([saving the toxes](saving-toxes.md)); `python tools/toxcheck.py` reports them clean.
@@ -32,6 +32,7 @@ flowchart TD
 12. Approve the job `npm` (Actions, the run, Review deployments); `pypi` too once PyPI is set up.
 13. Check the registries, then publish the draft release.
 
+- A bump outside the example's range (`^0.1.0`): set `@littlevoid/midimap` in `examples/web-vite/package.json` first.
 - PyPI waits for the approval of the Little Void organisation on PyPI: leave `pypi` unapproved until then.
 - The GitHub release and npm go first; `npm` and `pypi` are separate jobs and do not wait for each other.
 - A waiting job fails after 30 days; re-run `pypi` of that run while its artifacts exist (90 days by default).
@@ -55,7 +56,9 @@ flowchart TD
 - Same machine, same Chromium: two runs write identical bytes.
 - Package checks also run in workflow `midimap`; locally in `web/`: `npm run publint`, `npm run attw`.
 - attw runs with profile `esm-only`: the package is ESM only, no CommonJS or `node10` resolution.
-- Python: `uv build`, then `python tools/distcheck.py`: no tox in the wheel or sdist, profiles and panel pages in the wheel.
+- Python: `uv build`, then `python tools/distcheck.py`: no tox in the wheel or sdist, device folders and panel pages in the wheel.
+- PyPI readme: `README.md`, relative links and images made absolute at tag `v<version>` (`hatch-fancy-pypi-readme`).
+- Check it locally: `uv build`, then `uvx twine check --strict dist/*`.
 
 ## One-time setup
 

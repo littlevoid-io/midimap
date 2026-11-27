@@ -80,7 +80,7 @@ flowchart TD
 ## Performance
 
 - `receive` at 1 kHz: p99 about 60 µs; a flush per frame about 1.3 ms, so the session runs in a worker.
-- Runtime about 13 MB (5.4 MB brotli); the Python zip about 60 KB.
+- Runtime about 13 MB (5.4 MB brotli); the Python zip about 136 KB ([build](package.md#build)).
 - `file://` fails: a server is needed, with `application/wasm` for `.wasm` and a JS type for `.mjs`.
 
 ## Limits

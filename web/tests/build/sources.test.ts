@@ -1,12 +1,15 @@
 // The Python files the web build ships in `midimap.zip` (`build/sources.ts`): every module the browser host imports,
 // from its bridge and the driver modules the catalog loads on, and the device tables; nothing of the TouchDesigner host
-// and no device notes. A file missing from the list breaks the worker at run time only.
+// and no device notes. The package takes them from the wheel, the dev server from the tree: both give the same bytes.
+// A file the rule misses breaks the worker at run time only.
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { unzipSync } from 'fflate'
+import { strToU8, unzipSync } from 'fflate'
 import { expect, test } from 'vitest'
+import { pack } from '../../build/archive.ts'
 import { SRC } from '../../build/paths.ts'
-import { archive, sources } from '../../build/sources.ts'
+import { archive, browserEntries, sources } from '../../build/sources.ts'
+import { wheelEntries } from '../../build/wheel.ts'
 
 const BRIDGE = 'midimap/browser/bridge.py'
 const DEVICE = ['midimap/devices/lcxl3/profile.tsv', 'midimap/devices/lcxl3/driver.tsv']
@@ -65,6 +68,24 @@ test('the archive holds the tables of the devices and nothing of the TouchDesign
   expect(paths.filter((path) => TOUCHDESIGNER.test(path))).toEqual([])
   expect(paths.filter((path) => !path.startsWith('midimap/'))).toEqual([])
 })
+
+test('the rule keeps the files of the browser host from the entries of a wheel', () => {
+  const kept = ['midimap/core/host.py', 'midimap/devices/catalog.py', 'midimap/devices/lcxl3/profile.tsv']
+  const dropped = [
+    'midimap/__init__.py',
+    'midimap/midimap.py',
+    'midimap/comp/host.py',
+    'midimap/panel/panel.html',
+    'midimap/devices/lcxl3/notes.md',
+    'midimap-0.1.0.dist-info/METADATA',
+  ]
+  const entries = new Map([...kept, ...dropped].map((path) => [path, strToU8(path)]))
+  expect([...browserEntries(entries).keys()]).toEqual(kept)
+})
+
+test('the archive of the package, from the wheel, is the archive of the dev server, from the source tree', () => {
+  expect(pack(browserEntries(wheelEntries()))).toEqual(archive())
+}, 60_000)
 
 test('the archive is the files on disk, packed the same way each time', () => {
   const packed = archive()

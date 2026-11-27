@@ -38,7 +38,7 @@ In a TouchDesigner 2025 project:
 
 ## Key commands
 
-Python in the repo root, npm in `web/`:
+Python and `npm ci` in the repo root (npm workspaces `web`, `examples/web-vite`), npm scripts in `web/`:
 
 | Command | Effect |
 |---|---|
@@ -48,12 +48,12 @@ Python in the repo root, npm in `web/`:
 | `uv run --no-project python spec/generate.py`, `spec/record.py` | `core/spec.py`, `spec/curves.json`; event traces in `spec/traces` |
 | `python tools/version.py` | Fails when `web/package.json` and `src/midimap/version.py` differ |
 | `uv build` | Wheel and sdist in `dist/`, without the toxes |
-| `npm ci`, `npm run dev` | Packages; dev server on port 5183 ([dev pages](docs/web.md#dev-pages)) |
+| `npm ci` (root), `npm run dev` | Packages of both workspaces; dev server on port 5183 ([dev pages](docs/web.md#dev-pages)) |
 | `npm run build` | `src/midimap/panel/panel.html`; then pulse `reloadsrc` on `panel/webrender` |
 | `npm test`, `npm run test:python`, `npm run test:bridge` | vitest; pytest in Pyodide; traces through the browser host |
 | `npm run test:package [folder]` | The tarball installed, type checked, built and started in an app outside the repo |
 | `npm run lint`, `npm run format` | ESLint; Prettier |
-| `npm run library`, `npm pack`, `npm run library:watch` | The package in `web/dist/`; the tarball; the package on each change |
+| `npm run library`, `npm pack`, `npm run library:watch` | The package in `web/dist/` (runs `uv build`); the tarball; the package on each change |
 | `npm run fresh` | Fails when a generated file differs from a fresh build |
 | `npm run screenshots` | Panel images in `docs/screenshots` from the fixture host, in Chromium ([release](docs/release.md#steps)) |
 | Pulse `Rebuildpanel` (page `Dev`) | `npm run build` from TouchDesigner, then reload the page (needs Node) |

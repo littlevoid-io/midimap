@@ -29,11 +29,14 @@ The npm package `@littlevoid/midimap`, built from `web/`: the browser host, the 
 | `npm run library` | `src/protocol.ts`, then both steps below, into `web/dist/` (not in git) |
 | `vite build --config vite.library.ts` | Browser entries as ES modules; shared chunks `plate.js` (drag state, outline geometry of the panel), `tracker.js` (adapter code) |
 | `rolldown -c rolldown.config.ts` | `runtime/worker.js`, `runtime/midimap.zip`, `vite.js`, every `.d.ts` |
-| `npm run library:watch` | `library` once, then both steps again on each change (`scripts/watch.ts`); the zip also on a change of its Python files |
+| `npm run library:watch` | `library` once, then both steps again on each change (`scripts/watch.ts`); the wheel and zip also on a change of its Python files |
 | `npm pack` | Runs `library` (`prepack`), writes `littlevoid-midimap-0.1.0.tgz` |
 
 - Declarations: `rolldown-plugin-dts` with `vue-tsc` (`tsc.vue`).
-- `midimap.zip`: `archive()` of `build/sources.ts`; paths start at `midimap/`; sorted entries, one fixed time.
+- `midimap.zip`: the entries of a fresh wheel (`uv build`, `build/wheel.ts`, about 1 s) kept by `BROWSER`.
+- `BROWSER` (`build/sources.ts`): `.py` and `.tsv` below `core`, `drivers`, `browser`, `devices`; no dist-info.
+- Zip: 136 KB of the 420 KB wheel; the wheel adds `panel.html` (464 KB) and the TouchDesigner host.
+- `npm run library` and `npm pack` need `uv`; paths start at `midimap/`; sorted entries, one fixed time.
 - `midimap.zip` bytes are the same on every platform: the checkout is LF (`.gitattributes`).
 - `python tools/version.py` fails when the versions differ. CI job `package` uploads the tarball ([spec](spec.md#ci)).
 
@@ -64,23 +67,26 @@ The npm package `@littlevoid/midimap`, built from `web/`: the browser host, the 
 - Files: `worker.js`, `midimap.zip` from `dist/runtime/`; `pyodide/*` from the installed `pyodide`.
 - `midimap({ devices })`: `midimap.zip` repacked once with those device folders (`build/archive.ts`).
 - Repo dev server (`build/repo.ts`): `worker.js` imports `src/host/worker/worker.ts`; `midimap.zip` packed per request.
+- The dev server, vitest and `test:bridge` pack the source tree by `BROWSER`: no `uv build`.
+- A vitest case checks that the wheel and the source tree give the same `midimap.zip` bytes.
 - `mountPanel` calls `Transport.mount(element)`: `WorkerTransport` makes `element` a drop zone (`src/host/zone.ts`).
 
 ## Local development
 
-- In `web/`: `npm link`, then `npm run library:watch`; in the app: `npm link @littlevoid/midimap`.
+- npm workspaces (root `package.json`): `web`, `examples/web-vite`; `npm ci` in the root installs both.
+- The example resolves `@littlevoid/midimap` to `web/` (a link); run `npm run library` in `web/` first.
+- An app outside the repo: in `web/`, `npm link`, then `npm run library:watch`; in the app, `npm link @littlevoid/midimap`.
 - Link the package again after each `npm install` in the app.
 - Two copies of a peer (`lil-gui`, `tweakpane`, `dialkit`) break `instanceof`: list them in `resolve.dedupe` of the app.
 
-## Publishing (planned)
+## Publishing
 
-- Blocked: `"private": true`; `npm publish` refuses. `npm pack` works.
-- To publish: remove `private`, add `"publishConfig": { "access": "public" }`, log in to the `@littlevoid` scope, run `npm publish` in `web/`.
+- Steps, workflow and one-time setup: [release.md](release.md).
 
 ## Consumer check
 
 - Checked: a plain Vite 8 app (no Vue, no Tailwind), the tarball, lil-gui, `FakeXl3`, Chrome.
 - Dev server and `vite preview`: ready in about 1.3 s, binding, LEDs, display, drags, reload; no other origin.
-- Sizes: tarball 331 KB; installed 691 KB plus `pyodide` 13.9 MB; app JS 465 KB.
+- Sizes: tarball 371 KB; installed 804 KB plus `pyodide` 13.9 MB; app JS 465 KB.
 - `tsc` type checks the app against the declarations (`skipLibCheck` off).
 - Not verified: React or Vue apps, Vite 7, a non-root `base`, Firefox, a real XL3.

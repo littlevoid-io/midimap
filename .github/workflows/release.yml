@@ -48,9 +48,9 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - run: uv build
       - run: python tools/distcheck.py
+      # One install at the root: the workspaces `web` and `examples/web-vite`.
       - run: npm ci
-        working-directory: web
-      # `prepack` builds the package.
+      # `prepack` builds the package; `midimap.zip` from a wheel of its own (`uv build`, same bytes as `dist/`).
       - run: npm pack
         working-directory: web
       - uses: actions/upload-artifact@v7
@@ -85,6 +85,7 @@ jobs:
           node-version: ${{ env.NODE }}
           package-manager-cache: false
       - run: npm ci
+        working-directory: .
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run screenshots -- --check --out "$RUNNER_TEMP/screenshots"
       - uses: actions/upload-artifact@v7

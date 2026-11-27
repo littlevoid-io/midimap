@@ -63,9 +63,9 @@ Workflow `.github/workflows/midimap.yml`, on every push and pull request:
 | Job | Steps |
 |---|---|
 | `python` | `uv sync --locked`, ruff, pyright, pyrefly, pytest, `tools/version.py`, `uv build`, wheel import check |
-| `pyodide` | `npm ci`, `test:python`, `test:bridge` |
-| `web` | `npm ci`, `types`, `lint`, `vue-tsc`, `npm test`, `fresh` |
-| `package` | `npm pack`; artifact `midimap-package` |
+| `pyodide` | `npm ci` (root), `test:python`, `test:bridge` |
+| `web` | `npm ci` (root), `types`, `lint`, `vue-tsc`, `npm test` (needs `uv`), `fresh` |
+| `package` | `npm pack` (needs `uv`), example build, `test:package`, publint, attw; artifact `midimap-package` |
 
 - Python 3.11 (TouchDesigner's version); Pyodide runs 3.14.
 - Artifacts: `midimap-wheel`, `midimap-package`.

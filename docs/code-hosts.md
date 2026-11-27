@@ -77,10 +77,11 @@ Host.flush, bind, sendState ── Tells ── end of frame ── bindings, st
 | `web/src/host/` | `createMidimap`, `Client`, `WorkerTransport` (`link.ts`), `DropZone`, `Midi`, store, `Targets`, `ObjectAdapter` |
 | `web/src/host/worker/` | `worker.ts`, `Server`, `Runtime`, `bridgeOf` (`python.ts`) |
 | `web/src/adapters/` | Adapters, `RowListener`, `Hover`, `Overlay`, `frame`, `Marks`, `holdPresses`, `Tracker` ([adapters.md](adapters.md)) |
-| `web/build/` | `sources.ts`, `archive.ts` (`midimap.zip`), `runtime.ts`, `vite.ts` (`midimap()`), `repo.ts`, `entries.ts` |
+| `web/build/` | `sources.ts`, `wheel.ts`, `archive.ts` (`midimap.zip`), `runtime.ts`, `vite.ts` (`midimap()`), `repo.ts`, `entries.ts` |
 | `web/scripts/` | `pytest.ts`, `bridge.ts` and `bridge/`, `fresh.ts`, `watch.ts` |
 | `web/demo.html`, `src/dev/` | Demo page, fixture host, `FakeXl3` (`xl3.ts`) |
 
-- `web/build/sources.ts`: `core`, `drivers`, `browser`, `devices` (tables and driver modules); imports are not followed.
+- `web/build/sources.ts`: rule `BROWSER`, `.py` and `.tsv` of `core`, `drivers`, `browser`, `devices`; imports are not followed.
+- `web/build/wheel.ts`: the entries of a fresh wheel (`uv build`) for the package build.
 - `web/build/archive.ts`: packs `midimap.zip`; `withDevices` keeps the device folders of `midimap({ devices })`.
 - `web/vite.config.ts` adds `repoRuntime()` on the dev server only.

@@ -11,7 +11,7 @@ Maps the controls of a MIDI controller to the params of a web app: ranges, curve
 ## Install
 
 - Node `^20.19.0 || >=22.12.0`.
-- From a clone, in `web/`: `npm ci`, then `npm pack` writes `littlevoid-midimap-0.1.0.tgz`.
+- From a clone: `npm ci` in the root, then `npm pack` in `web/` (needs `uv`) writes `littlevoid-midimap-0.1.0.tgz`.
 - Or link a clone: [local development](https://github.com/littlevoid-io/midimap/blob/main/docs/package.md#local-development).
 
 ```sh

@@ -13,19 +13,19 @@ change nothing. */
   font-family: 'IBM Plex Sans';
   font-weight: 400;
   font-display: block;
-  src: url('../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
 }
 @font-face {
   font-family: 'IBM Plex Sans';
   font-weight: 500;
   font-display: block;
-  src: url('../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
 }
 @font-face {
   font-family: 'IBM Plex Mono';
   font-weight: 400;
   font-display: block;
-  src: url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
 }
 /* The printed icons: Material Symbols Rounded cut to `icons.ts` by the build, axes kept (`symbols.ts`). */
 @font-face {

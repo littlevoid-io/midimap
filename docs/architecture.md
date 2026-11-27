@@ -6,7 +6,7 @@ Layers, flows and data of midimap. Terms: [terms.md](terms.md). Code: [code.md](
 
 | Layer | Code | Owns |
 |---|---|---|
-| Core | `core/`, `drivers/` | Rows, value math, pages, presets, `Session`, host logic (`Host`); no TouchDesigner |
+| Core | `core/`, `drivers/`, `devices/` | Rows, value math, pages, presets, `Session`, host logic (`Host`); no TouchDesigner |
 | TouchDesigner host | `midimap.py`, `comp/`, `base/`, `panel/`, `weblink/` | Ports on TouchDesigner, panel server ([ports.md](ports.md)) |
 | Browser host | `browser/`, `web/src/host` | Ports in a Pyodide worker and on the page ([browser.md](browser.md)) |
 | Page | `web/src` | Layout, geometry, gestures; receives state, sends intents ([web.md](web.md)) |
@@ -89,7 +89,7 @@ sequenceDiagram
 - One standard for both hosts: tsv formats, `spec/protocol.json`, `spec/vectors/`, `spec/traces/`.
 - The parameter owns the value; nothing is added to target COMPs.
 - midimap reads no operator outside its network; outside data enters through inputs.
-- `core` and `drivers` import the standard library only; no TouchDesigner.
+- `core`, `drivers` and `devices` import the standard library only; no TouchDesigner.
 - No edit depends on a modifier key.
 - No bridge process; no per-frame Python in TouchDesigner (the poll runs 4 times a second).
 - Page messages: at most one `state` and one `bindings` per host frame (`core/tells.py`).
