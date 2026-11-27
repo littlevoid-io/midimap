@@ -1,6 +1,6 @@
 # Code map: core
 
-Modules of `core/` and `drivers/`, which import no TouchDesigner. Hosts: [code-hosts.md](code-hosts.md). Page: [web.md](web.md#code).
+Modules of `core/`, `drivers/` and `devices/`, which import no TouchDesigner. Hosts: [code-hosts.md](code-hosts.md). Page: [web.md](web.md#code).
 
 - Paths are relative to `src/midimap`; `spec/`, `tests/`, `tools/`, `web/` sit in the repo root.
 
@@ -62,14 +62,21 @@ Modules of `core/` and `drivers/`, which import no TouchDesigner. Hosts: [code-h
 | Module | Content |
 |---|---|
 | `generic` | `Generic`: any profile, set up by its `Settings` |
-| `settings` | `Settings`, `parseSettings`: the driver table ([formats](formats.md#driver-table)) |
-| `lcxl3` | Launch Control XL 3 ([protocol notes](../src/midimap/profiles/lcxl3.md)) |
+| `settings` | `Settings`, `parseSettings`, `readSettings`: the driver table ([formats](formats.md#driver-table)) |
 | `identity` | MIDI identity request `REQUEST`; `decode` of requests and answers |
 | `support` | `Support` of each driver (`SUPPORT`); `Naming`: its port names |
-| `catalog` | `DRIVERS` of the menu `Driver`, `SUPPORTS`, `DEFAULT`, `RELATIVE`, `FLOORS`, `lit` |
+
+## devices/
+
+| Path | Content |
+|---|---|
+| `catalog` | `DEVICES` found by folder (`discover`), `DRIVERS` of the menu `Driver`, `SUPPORTS`, `DEFAULT`, `RELATIVE`, `FLOORS`, `lit`, `profile` |
+| `<id>/profile.tsv`, `driver.tsv` | Profile and driver table of a device ([formats](formats.md)) |
+| `<id>/driver.py` | Driver module where tables cannot express the device; else `Generic` on its table |
+| `<id>/notes.md` | Protocol and probe notes |
+| `lcxl3/` | Launch Control XL 3 ([protocol notes](../src/midimap/devices/lcxl3/notes.md)) |
 
 ## Other folders
 
-- `profiles/`: device profiles (`<device>.tsv`) and notes.
 - `version.py`: `VERSION`, read by the wheel build; `tools/version.py` checks `web/package.json` against it.
 - `spec/`, `tests/`: [spec.md](spec.md).

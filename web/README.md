@@ -65,6 +65,9 @@ midimap.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto 
 - `midimap/worker.js`, `midimap/midimap.zip`: built into the package.
 - `midimap/pyodide/`: the Pyodide runtime (13 MB) from the `pyodide` dependency.
 - No CDN: the app loads nothing from another origin.
+- Option `devices`: the device folders `midimap.zip` ships, `midimap({ devices: ['lcxl3'] })`; default all.
+- An unknown device throws at config time.
+- `createMidimap({ device: 'lcxl3' })` picks the device; default the first shipped.
 - Without Vite: serve those files at `midimap/` and pass `base` to `createMidimap`.
 
 ## Browser

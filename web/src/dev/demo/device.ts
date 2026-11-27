@@ -4,7 +4,7 @@ import type { FakeXl3 } from '../xl3.ts'
 
 const ANALOG = 0xbf
 const BUTTONS = 0xb0
-// Sliders: name, controller number (`profiles/lcxl3.tsv`).
+// Sliders: name, controller number (`devices/lcxl3/profile.tsv`).
 const SLIDERS: [string, number][] = [
   ['k1', 13],
   ['k2', 14],

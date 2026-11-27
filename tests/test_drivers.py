@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest  # type: ignore[import-not-found]
 
+import midimap.devices.lcxl3.driver as xl3
 from midimap.core.automap import (
     Group,
     cleared,
@@ -18,7 +19,6 @@ from midimap.core.params import Param
 from midimap.core.profile import Control, parseProfile
 from midimap.core.rows import Row
 from midimap.drivers import generic
-from midimap.drivers import lcxl3 as xl3
 from midimap.drivers.generic import Generic, Report, bySource
 from midimap.drivers.settings import Settings
 

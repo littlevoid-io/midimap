@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
 
-import midimap.drivers.lcxl3 as lcxl3
+import midimap.devices.lcxl3.driver as lcxl3
 from midimap.core.connection import SETTLE
 from midimap.core.rows import Row
 

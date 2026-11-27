@@ -68,7 +68,7 @@ export class Client implements Midimap {
   }
 
   // Starts the host on what the store keeps and the params of the adapters; the messages before go out after it.
-  start(base: string, config: Pick<Config, 'driver' | 'relative' | 'ports' | 'flags'>): void {
+  start(base: string, config: Pick<Config, 'device' | 'relative' | 'ports' | 'flags'>): void {
     const { endpoint, store } = this.options
     const full = { ...config, stored: store.getState(), params: this.targets.params(), active: this.targets.active() }
     endpoint.postMessage({ kind: 'start', base, config: full })

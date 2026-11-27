@@ -51,9 +51,10 @@ Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions` ([actions.md](actions
 - Code writes `Preset` on recall, new, rename and delete; the live state writes it empty.
 - A pick of the current preset is ignored; a pick of empty or `_live` recalls the live state.
 - Start and a `Presetfolder` change list the folder again, clear the note and send the state.
-- Each driver declares `SUPPORT` (`drivers/support.py`): menu label, relative encoders, LED floors, port naming, profile.
+- Each driver declares `SUPPORT` (`drivers/support.py`): menu label, relative encoders, LED floors, port naming.
 - `LED_PARS`: one `Ledmin<kind>` per kind with a floor on any driver.
-- Default of `Profile`: that of the default driver, the first of `Driver`.
+- `Driver` lists the device folders (`devices/catalog.py`), `lcxl3` first, then `generic`.
+- Default of `Profile`: `devices/<Driver>/profile.tsv`; `generic` has none: set `Profile` or `in_profile`.
 - `Panelwidth`, `Panelheight`, `Panelx`, `Panely`: read by `Panelopen`, written from the open window.
 - `Panelmode`, `Paneldriveinedit`, `Panelhardwarepositions`, `Preset`, `Changemarks` set by hand send the state.
 - `Pollalways` off: the poll runs while `Followselection` is on or an operator is followed.

@@ -91,7 +91,7 @@ export class Player {
     const access = async () => this.xl3.access()
     this.client = new Client({ endpoint: page, store: this.store, access, clock: () => this.clock.time })
     this.tap(page)
-    this.client.start('', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: flagsOf(setup) })
+    this.client.start('', { device: 'lcxl3', relative: false, ports: AUTOMATIC, flags: flagsOf(setup) })
   }
 
   // The host starts the device; its answer comes one frame later (`Player` of `spec/trace.py`).

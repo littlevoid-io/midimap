@@ -16,8 +16,11 @@ SOURCE = "midimap"
 # The Text DAT in `local/modules` of the tox that registers the importer (`importer.py`).
 IMPORTER = "midimap_importer"
 ZIP = "midimap.zip"
-# Files the bundled modules read next to themselves (`Path(__file__).parent`).
+# Files the bundled modules read next to themselves (`Path(__file__).parent`); also the tables of every device.
 RESOURCES = ("panel/error.html", "panel/loading.html")
+DEVICE_TABLES = "devices/*/*.tsv"
+# The catalog imports the driver module of each device by name (`devices/catalog.py`).
+CATALOG = f"{SOURCE}.devices.catalog"
 IMPORT_LINE = re.compile(rf"^(\s*(?:from|import)\s+){SOURCE}(?=[.\s])", re.MULTILINE)
 PRIVATE_LINE = re.compile(rf"^(?:from|import)\s+{PRIVATE}(?=[.\s])", re.MULTILINE)
 # Fixed time stamps: the same sources give the same zip.
@@ -50,7 +53,14 @@ def closure(sources: Iterable[str], root: Path) -> set[str]:
         found.add(name)
         if not package(root, name):
             pending.extend(imported(moduleFile(root, name).read_text(encoding="utf-8"), root))
+        if name == CATALOG:
+            pending.extend(devices(root))
     return found
+
+
+def devices(root: Path) -> list[str]:
+    """The driver modules of the devices, which the catalog imports by name."""
+    return [f"{SOURCE}.devices.{path.parent.name}.driver" for path in sorted(root.glob("devices/*/driver.py"))]
 
 
 def imported(source: str, root: Path) -> set[str]:
@@ -97,15 +107,16 @@ def exists(root: Path, name: str) -> bool:
 
 
 def archive(names: Iterable[str], root: Path) -> bytes:
-    """The zip of the modules `names` (from `closure`) under the private name, their package inits (all empty) and
-    `RESOURCES`."""
+    """The zip of the modules `names` (from `closure`) under the private name, their package inits (all empty),
+    `RESOURCES` and the device tables."""
     files = {f"{PRIVATE}/__init__.py": ""}
     for name in names:
         held = package(root, name)
         files.update(inits(parts(name), held))
         if not held:
             files[zipPath(*parts(name)) + ".py"] = rename(moduleFile(root, name).read_text(encoding="utf-8"))
-    for resource in RESOURCES:
+    tables = [path.relative_to(root).as_posix() for path in sorted(root.glob(DEVICE_TABLES))]
+    for resource in (*RESOURCES, *tables):
         files[zipPath(resource)] = root.joinpath(resource).read_text(encoding="utf-8")
     return zipped(files)
 

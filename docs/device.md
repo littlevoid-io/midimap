@@ -20,14 +20,16 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 - Either set by hand: that pair, as set, never replaced; an empty side has no port.
 - Code: `core/detection.py` (`Detection`), `core/candidates.py` (`pairs`).
 - The host lists the port names (`Device.scan`) and opens a pair (`Device.open`).
-- Candidates: names with the driver token and a unit number (`LCXL3 <n>`); other devices never open.
+- Naming: `port`, `role`, `exclude` of the device's driver table ([formats](formats.md#driver-table)).
+- Candidates: names with the `port` token and a unit number (`LCXL3 <n>`); other devices never open.
 - Order: lowest unit first; per unit the driver's roles first, equal roles first.
-- XL3 roles: `MIDIIN2`/`MIDIOUT2`, then `DAW`, then the plain port; `MIDIOUT3`, `MIDIOUT4` excluded.
+- XL3 roles: `MIDIIN2`/`MIDIOUT2`, then `DAW`, then the plain port; `MIDIOUT3`, `MIDIOUT4` excluded (`driver.tsv`).
 - Each pair gets the start; an answer within `TRY` (1 s) keeps it; else the next pair opens.
+- A driver without a handshake (generic without `ready`): the best pair opens and stays.
 - After the last pair: ports closed, `Status` `no answer from the device`. No candidate: `device not connected`.
 - Detection starts again at load, `Reload`, a port par change and a reconnect.
 - `Active` off: the stop goes to the best pair; no other pair is tried.
-- A driver without a handshake or without naming (`Generic`): no automatic pick.
+- A driver without naming (no `port`): no automatic pick.
 - Ports in use: `Inportused`, `Outportused`; browser event `ports`. Detection never writes `Inport`, `Outport`.
 
 ## Another host
@@ -65,7 +67,7 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 - An LED shows a level 0..1 (`core/lights.py`, `level`), by the light of the first binding:
   - toggle, momentary, pulse: 0 or 1 by the value (`Light.index`), not by the control's position
   - int, menu: `index / (steps - 1)`; float: the control's position; action: full
-- Brightness: from `Ledmin<kind>` at level 0 to full at 1 (`drivers/lcxl3.py`, `brightness`).
+- Brightness: from `Ledmin<kind>` at level 0 to full at 1 (`devices/lcxl3/driver.py`, `brightness`).
 - XL3: LEDs on encoders and buttons; faders have none (`LIT`). Low button levels look dimmer.
 - The generic driver sends positions, not levels.
 
@@ -84,5 +86,7 @@ Device start, port detection, reconnect, feedback and drivers. Value math: [valu
 - A driver is a module (`lcxl3`) or an object (`Generic`); messages are tuples of bytes.
 - Members: `NAME`, `HANDSHAKE`, `IDENTIFY`, `start`, `stop`, `decode`, `feedback`, `position`, `title`.
 - `Generic` without a driver table: no start, absolute encoders, no feedback, no display, no SysEx.
-- `lcxl3`: Launch Control XL 3 in DAW mode ([notes](../src/midimap/profiles/lcxl3.md)).
-- Another controller: a profile on `in_profile` and a driver table on `in_driver` ([formats](formats.md)).
+- `lcxl3`: Launch Control XL 3 in DAW mode ([notes](../src/midimap/devices/lcxl3/notes.md)).
+- A device is a folder `devices/<id>/`: profile, driver table, notes, an optional `driver.py`.
+- Without `driver.py` the generic driver runs on the device's table; the menu lists it by folder.
+- Another controller: a device folder, or a profile on `in_profile` and a driver table on `in_driver` ([formats](formats.md)).

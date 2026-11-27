@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import midimap.base.td as td
 from midimap.comp.tables import cells
-from midimap.drivers.catalog import DRIVERS
+from midimap.devices.catalog import DRIVERS
 from midimap.drivers.generic import Generic
 from midimap.drivers.settings import ABSOLUTE, Settings, parseSettings
 

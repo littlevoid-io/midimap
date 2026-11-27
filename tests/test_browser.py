@@ -22,10 +22,10 @@ OUTPUTS = ["LCXL3 1 MIDI", "MIDIOUT2 (LCXL3 1 MIDI)", "MIDIOUT3 (LCXL3 1 MIDI)",
 DAW_PORTS = ["MIDIIN2 (LCXL3 1 MIDI)", "MIDIOUT2 (LCXL3 1 MIDI)"]
 
 
-def bridge(stored_map: str = MAP, ports: tuple[str, str] = ("", "")) -> Bridge:
-    """A bridge on the map `stored_map`; `ports` set by the app (both empty: found by name)."""
+def bridge(stored_map: str = MAP, ports: tuple[str, str] = ("", ""), device: str | None = "lcxl3") -> Bridge:
+    """A bridge of `device` on the map `stored_map`; `ports` set by the app (both empty: found by name)."""
     stored = {"map": stored_map, "files": {}, "fields": FIELDS}
-    config = {"driver": "lcxl3", "relative": False, "ports": ports, "flags": FLAGS, "stored": stored,
+    config = {"device": device, "relative": False, "ports": ports, "flags": FLAGS, "stored": stored,
               "params": PARAMS, "active": None}
     return Bridge(json.dumps(config))
 

@@ -1,5 +1,5 @@
 """The driver settings of the `midimap` COMP from what each driver supports (`SUPPORT`): they enable from it, the LED
-pars come from its floors, and the default driver gives the default profile. The catalog itself: `test_catalog.py`."""
+pars come from its floors, and the device of `Driver` gives the profile. The catalog itself: `test_catalog.py`."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -27,8 +27,8 @@ def test_led_pars_come_from_the_floors_of_the_drivers() -> None:
     assert LED_PARS == {"encoder": "Ledminencoder", "button": "Ledminbutton"}
 
 
-def test_the_default_driver_gives_the_default_profile() -> None:
-    assert PROFILE == "me.fileFolder + '/profiles/lcxl3.tsv'"
+def test_the_profile_is_that_of_the_device_driver_names() -> None:
+    assert PROFILE == "me.fileFolder + '/devices/' + me.par.Driver.eval() + '/profile.tsv'"
 
 
 def test_help_of_the_device_settings_names_no_device() -> None:

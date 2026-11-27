@@ -63,7 +63,7 @@ def test_embedded_imports_the_importer_before_the_first_private_import() -> None
 
 def test_closure_follows_imports_also_inside_functions(names: set[str]) -> None:
     assert {"midimap.midimap", "midimap.core.host", "midimap.base.td",
-            "midimap.base.extension", "midimap.weblink.link"} <= names
+            "midimap.base.extension", "midimap.weblink.link", "midimap.devices.lcxl3.driver"} <= names
     assert all(name.startswith("midimap.") for name in names)
     assert not any(name.startswith("midimap.browser") for name in names)
 
@@ -92,6 +92,13 @@ def test_modules_import_from_the_zip_under_the_private_name(bundled: Path) -> No
     assert access.failed(access.NOT_FOUND).status == 404
     assert finder.get_source(host.__name__).startswith('"""')
     assert finder.get_source(PRIVATE) == ""
+
+
+def test_the_catalog_in_the_zip_finds_the_devices_with_their_tables_and_driver_modules(bundled: Path) -> None:
+    catalog = __import__(f"{PRIVATE}.devices.catalog", fromlist=["DRIVERS"])
+    assert list(catalog.DRIVERS) == ["lcxl3", "generic"]
+    assert catalog.DRIVERS["lcxl3"].__name__ == f"{PRIVATE}.devices.lcxl3.driver"
+    assert catalog.profile("lcxl3").is_file() and Path(catalog.FOLDER).is_relative_to(bundled)
 
 
 def test_install_of_the_same_zip_keeps_the_modules_another_replaces_them(names: set[str], bundled: Path) -> None:

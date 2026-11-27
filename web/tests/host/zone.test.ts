@@ -12,7 +12,7 @@ function mounted() {
   const posted: ToWorker[] = []
   const endpoint: Endpoint<ToWorker, FromWorker> = { postMessage: (message) => posted.push(message), onmessage: null }
   const client = new Client({ endpoint, store: createStored(STORAGE), access: () => Promise.reject(new Error('none')) })
-  client.start('/', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
+  client.start('/', { device: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
   const element = document.createElement('div')
   element.getBoundingClientRect = () => ({ left: 100, top: 50, width: 200, height: 100 }) as DOMRect
   const release = client.transport.mount(element)

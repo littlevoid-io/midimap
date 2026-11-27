@@ -65,16 +65,17 @@ class Generic:
     """The driver interface of `lcxl3` (`NAME`, `HANDSHAKE`, `IDENTIFY`, `SUPPORT`, `start`, `stop`, `decode`,
     `feedback`, `position`, `title`) for any controller, from its `Settings`."""
 
-    # No settings of the `midimap` COMP: the driver table sets the encoder mode; no LED floors, ports or profile.
-    SUPPORT = Support("Generic (no LEDs)")
     # No identity requests: not every device answers them, and SysEx to an unknown device is left out.
     IDENTIFY = False
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, label: str = ""):
+        """`label`: the item in the menu `Driver`; empty: the name of the settings."""
         self.settings = settings
         # The name of the device on the panel; whether the device answers the start (`ready`).
         self.NAME = settings.name
         self.HANDSHAKE = settings.ready is not None
+        # No settings of the `midimap` COMP: the driver table sets the encoder mode and the ports; no LED floors.
+        self.SUPPORT = Support(label or settings.name, naming=settings.naming)
 
     def start(self, controls: list[Control], relative: bool = False) -> list[Message]:
         return list(self.settings.start)

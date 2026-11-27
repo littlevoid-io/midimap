@@ -1,14 +1,15 @@
 // Replays recorded event traces (`spec/traces`) through the browser host, to show that its ports behave as the ports
 // in memory the traces were recorded on: Pyodide in Node with the files of `midimap.zip`, the worker and page sides of
 // the host in this process (`bridge/player.ts`). Each input must change what the trace says, seen from the page
-// (`bridge/observer.ts`). Run from `web/`: `npm run test:bridge`.
+// (`bridge/observer.ts`). Then a device of tables only (`bridge/devices.ts`). Run from `web/`: `npm run test:bridge`.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { loadPyodide } from 'pyodide'
 import { REPO } from '../build/paths.ts'
 import { archive } from '../build/sources.ts'
-import { SOURCES, unpack } from '../src/host/worker/python.ts'
+import { unpack } from '../src/host/worker/python.ts'
+import { checkDevice, writeDevice } from './bridge/devices.ts'
 import { Observer, type Observed } from './bridge/observer.ts'
 import { Player, type Setup, type Step } from './bridge/player.ts'
 
@@ -21,16 +22,15 @@ const FIELDS = ['page', 'layer', 'preset', 'mode']
 // The map text of the rows of a setup, as `spec/trace.py` builds its table.
 const MAP = `
 import json
-from pathlib import Path
 from midimap.core.defaults import defaults
 from midimap.core.presets import cellsText, textCells
 from midimap.core.profile import bindable, parseProfile
 from midimap.core.rows import Row, toCells
+from midimap.devices.catalog import profile
 
 def mapText(text):
     setup = json.loads(text)
-    profiles = Path("${SOURCES}/midimap/profiles")
-    controls = bindable(parseProfile(textCells((profiles / f"{setup['driver']}.tsv").read_text())))
+    controls = bindable(parseProfile(textCells(profile(setup["device"]).read_text())))
     return cellsText(toCells((defaults(controls) if setup["defaults"] else []) + [Row(**row) for row in setup["rows"]]))
 
 mapText
@@ -67,6 +67,7 @@ function compare(actual: Observed, expected: Observed, start: boolean): string {
 const pyodide = await loadPyodide()
 const files = archive()
 unpack(pyodide, files)
+writeDevice(pyodide)
 const mapText = pyodide.runPython(MAP) as (text: string) => string
 let failed = 0
 for (const name of TRACES) {
@@ -88,4 +89,6 @@ for (const name of TRACES) {
   )
 }
 process.stdout.write(`${TRACES.length - failed} of ${TRACES.length} traces pass through the browser host\n`)
-process.exitCode = failed > 0 ? 1 : 0
+const device = checkDevice(pyodide, files)
+process.stdout.write(device ? `fail device of tables only: ${device}\n` : 'pass device of tables only\n')
+process.exitCode = failed > 0 || device ? 1 : 0

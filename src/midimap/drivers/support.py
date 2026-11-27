@@ -1,5 +1,5 @@
-"""What a driver supports (`SUPPORT` of each driver): the pars of the `midimap` COMP enable from it, the default driver
-sets the default profile, and `Naming` finds the ports of the device (`core/detection.py`)."""
+"""What a driver supports (`SUPPORT` of each driver): the pars of the `midimap` COMP enable from it, and `Naming` finds
+the ports of the device (`core/detection.py`), from the port settings of its driver table (`settings.py`)."""
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -27,5 +27,3 @@ class Support:
     floors: Mapping[str, float] = field(default_factory=dict)
     # How its ports are found while `Inport` and `Outport` are empty; None: they are not.
     naming: Naming | None = None
-    # The profile file in `profiles/`.
-    profile: str = ""

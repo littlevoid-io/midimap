@@ -16,14 +16,15 @@ The only place these docs name file locations; update it when files move.
 
 | What | Path |
 |---|---|
-| Profile | `src/midimap/profiles/<id>.tsv` |
-| Notes | `src/midimap/profiles/<id>.md` |
-| Driver table (generic driver) | `src/midimap/profiles/<id>.driver.tsv` |
-| Python driver (draft) | `src/midimap/drivers/<id>.py`, tests `tests/test_<id>.py` |
-| Driver menu | `src/midimap/drivers/catalog.py` |
+| Device folder | `src/midimap/devices/<id>/`: found by its profile, no registration |
+| Profile | `src/midimap/devices/<id>/profile.tsv` |
+| Notes | `src/midimap/devices/<id>/notes.md` |
+| Driver table (name, ports; generic settings) | `src/midimap/devices/<id>/driver.tsv` |
+| Python driver (draft) | `src/midimap/devices/<id>/driver.py`, tests `tests/test_<id>.py` |
+| Driver menu | `src/midimap/devices/catalog.py`: one item per device folder |
 | Probe log | `tests/probes/<id>.tsv` |
 | Panel icons | `web/src/icons.ts` |
-| Reference device | `lcxl3`: profile, notes, `drivers/lcxl3.py`, `tests/test_drivers.py` |
+| Reference device | `lcxl3`: `devices/lcxl3/` (profile, notes, driver table, `driver.py`), `tests/test_drivers.py` |
 
 - `<id>`: lowercase letters and digits, the model's short name (`lcxl3`).
 - The check of every profile, with its driver table: `tests/test_devicetools.py`.

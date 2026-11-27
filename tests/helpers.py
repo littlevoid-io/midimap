@@ -22,7 +22,7 @@ def table(path: Path) -> list[list[str]]:
 
 def lcxl3() -> list[Control]:
     """The controls of the XL3 profile that take bindings."""
-    return bindable(parseProfile(table(MIDIMAP / "profiles" / "lcxl3.tsv")))
+    return bindable(parseProfile(table(MIDIMAP / "devices" / "lcxl3" / "profile.tsv")))
 
 
 def vectors(kind: str) -> list[dict[str, Any]]:

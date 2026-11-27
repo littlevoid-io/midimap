@@ -14,7 +14,7 @@ from midimap.core.memory import (
 from midimap.core.memorysurface import MemorySurface
 from midimap.core.ports import Ports
 from midimap.core.registry import Registry
-from midimap.drivers.catalog import DRIVERS
+from midimap.devices.catalog import DRIVERS
 
 from .helpers import lcxl3
 

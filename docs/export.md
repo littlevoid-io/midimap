@@ -82,7 +82,8 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 - `Build` is the short git commit, with `+dirty` when tracked files are changed (`export/revision.py`).
 - The zip holds the export modules: `midimap.py` imports `export/build.py` for `Export`.
 - The copy loads `panel` from the saved `panel.tox`: save it before an export when its operators changed.
-- `Profile` default `me.fileFolder + '/profiles/lcxl3.tsv'`: cleared in the copy; `table_profile` holds the profile.
+- `Profile` default `me.fileFolder + '/devices/' + me.par.Driver.eval() + '/profile.tsv'`: cleared in the copy; `table_profile` holds the profile.
+- The zip holds every device: driver modules (the catalog imports them by name) and tables (`export/bundle.py`).
 - A second midimap COMP in one project shares the preset folder `presets` unless one is changed.
 - An export run while the timeline is paused: not checked.
 - The extension may start before the copy is destroyed; its delayed start then hits a deleted COMP (textport only).

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest  # type: ignore[import-not-found]
 
-import midimap.drivers.lcxl3 as lcxl3
+import midimap.devices.lcxl3.driver as lcxl3
 from midimap.core.drops import Dropped
 from midimap.core.events import Input
 from midimap.core.messages import bindingsOf, receive

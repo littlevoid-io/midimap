@@ -1,5 +1,5 @@
 """The tools of a new device (`docs/new-device.md`): `tools/profilecheck.py` with `tools/profilefindings.py`, and
-`tools/probelog.py`. Every profile in `profiles/` passes the check."""
+`tools/probelog.py`. Every device folder in `devices/` passes the check."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -24,9 +24,9 @@ from tools.profilefindings import cells as covered
 
 from .helpers import MIDIMAP
 
-# A profile `<id>.tsv` and, for the generic driver, its driver table `<id>.driver.tsv`.
-DRIVER = ".driver.tsv"
-PROFILES = sorted(path for path in (MIDIMAP / "profiles").glob("*.tsv") if not path.name.endswith(DRIVER))
+# A device folder `devices/<id>/`: its profile `profile.tsv` and its driver table `driver.tsv`.
+DRIVER = "driver.tsv"
+PROFILES = sorted((MIDIMAP / "devices").glob("*/profile.tsv"))
 HEAD = list(PROFILE_COLUMNS[:8])
 
 
@@ -92,9 +92,9 @@ def test_a_parse_error_is_reported_with_exit_code_1(tmp_path: Path) -> None:
     assert (text, code) == ("Error: profile line 2: kind 'knob' is not one of " + str(KINDS + FIXED), 1)
 
 
-@pytest.mark.parametrize("path", PROFILES, ids=[path.name for path in PROFILES])
+@pytest.mark.parametrize("path", PROFILES, ids=[path.parent.name for path in PROFILES])
 def test_every_profile_passes_the_check(path: Path) -> None:
-    driver = path.with_name(path.name.removesuffix(".tsv") + DRIVER)
+    driver = path.with_name(DRIVER)
     text, code = report(path, driver if driver.is_file() else None)
     assert code == 0, text
 

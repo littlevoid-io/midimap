@@ -5,8 +5,6 @@ files and the map (`observer.py`). `record.py` writes the traces; `tests/test_tr
 CPython and in Pyodide."""
 from __future__ import annotations
 
-from pathlib import Path
-
 from midimap.core import fields
 from midimap.core.defaults import defaults
 from midimap.core.drops import Dropped
@@ -24,11 +22,10 @@ from midimap.core.presets import textCells
 from midimap.core.profile import bindable, parseProfile
 from midimap.core.registry import Registry
 from midimap.core.rows import Row, toCells
-from midimap.drivers.catalog import DRIVERS
+from midimap.devices.catalog import DEVICES, profile
 from spec.observer import Json, Observer
 from spec.scenarios import FRAME
 
-PROFILES = Path(__file__).parents[1] / "src" / "midimap" / "profiles"
 # No port set: the host finds them by name (`core/detection.py`).
 AUTOMATIC = ("", "")
 # The reported fields (`core/fields.py`) that are properties of the store; the others are its flags.
@@ -36,7 +33,7 @@ PROPERTIES = ("Page", "Layer", "Preset")
 
 
 class Player(Observer):
-    """A host of the `setup` of a scenario: `driver` (its profile is `profiles/<driver>.tsv`), the MIDI `ports` the
+    """A host of the `setup` of a scenario: `device` (a folder of `devices/`), the MIDI `ports` the
     host sees (`inputs`, `outputs`; none is set: the host finds them), `owners` (par values by owner path), `rows` (by
     `Row` field), `defaults` (the default rows of the profile first), store `flags`, and the `answer` of the device to
     its start (None: none). The host loads and starts the device; the answer comes one frame later. Each input is one
@@ -44,7 +41,7 @@ class Player(Observer):
 
     def __init__(self, setup: dict[str, Json]):
         super().__init__()
-        self.profile = parseProfile(textCells((PROFILES / f"{setup['driver']}.tsv").read_text(encoding="utf-8")))
+        self.profile = parseProfile(textCells(profile(setup["device"]).read_text(encoding="utf-8")))
         self.controls = controls = bindable(self.profile)
         self.registry = Registry()
         for path, values in setup["owners"].items():
@@ -52,7 +49,7 @@ class Player(Observer):
         rows = (defaults(controls) if setup["defaults"] else []) + [Row(**row) for row in setup["rows"]]
         self.store = MemoryStore(toCells(rows), **setup["flags"])
         self.files, self.history, self.surface = MemoryFiles(), MemoryHistory(), MemorySurface()
-        self.device = MemoryDevice(DRIVERS[setup["driver"]], choice=AUTOMATIC)
+        self.device = MemoryDevice(DEVICES[setup["device"]], choice=AUTOMATIC)
         self.device.inputs, self.device.outputs = setup["ports"]["inputs"], setup["ports"]["outputs"]
         self.host = Host(Ports(self.store, self.registry, self.registry, self.files, self.history, self.device,
                                self.surface))

@@ -30,7 +30,7 @@ from midimap.comp.panelpars import (
 )
 from midimap.core.actions import ACTION_PARS, LAYER, PRESET
 from midimap.core.spec import ACTIONS
-from midimap.drivers.catalog import RELATIVE, SUPPORTS, lit
+from midimap.devices.catalog import RELATIVE, SUPPORTS, lit
 
 if TYPE_CHECKING:
     from midimap.base.params import ParamManager

@@ -3,6 +3,7 @@
 ## 0.1.0 (unreleased)
 
 - Python core with drivers for the Launch Control XL 3 and for any controller set up by a driver table.
+- Devices as folders (`devices/<id>/`: profile, driver table, notes, optional driver module), found by the catalog; port naming in the driver table; option `device` of `createMidimap` and `devices` of `midimap()`.
 - Mapping: drops, groups, Follow, pages, pins, layers with holds and Shift bindings, copy and paste, undo.
 - Presets with a live state, change marks and target renames in preset files.
 - TouchDesigner host: `midimap.tox` with an editing and performing panel, served locally with a key.

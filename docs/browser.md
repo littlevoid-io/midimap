@@ -49,6 +49,8 @@ flowchart TD
 9. `mountPanel(element, midimap.transport)`: on `connect` the worker sends `bindings`, then `state`.
 
 - Option `ports`: the pair set by the app, opened without a scan; default `AUTOMATIC` (`["", ""]`).
+- Option `device`: a device folder in `midimap.zip` (`lcxl3`); default the first shipped.
+- A device not shipped: `Bridge` raises, `midimap.ready` rejects.
 - No Web MIDI: the note shows as the status.
 - Ready about 2.3 s after navigation, of which Pyodide takes about 1.3 s; a reload about 1.6 s.
 
@@ -83,7 +85,8 @@ flowchart TD
 
 ## Limits
 
-- Driver `lcxl3` only; ports found by name, checked on the Windows names only.
+- Devices: those of `midimap.zip`; a device of tables only runs on the generic driver.
+- Ports found by name, checked on the Windows names only.
 - Web MIDI needs a secure context and SysEx permission; Chrome and Edge; no Safari.
 - Not verified: the browser host with a real XL3, other browsers, `relative: true`.
 - No save trigger: the app calls `midimap.save()`.

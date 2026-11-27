@@ -1,0 +1,7 @@
+setting	value
+name	Launch Control XL 3
+port	LCXL3
+role	MIDIIN2 MIDIOUT2
+role	DAW DAW
+exclude	MIDIOUT3
+exclude	MIDIOUT4

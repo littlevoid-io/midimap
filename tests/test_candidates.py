@@ -1,9 +1,9 @@
-"""The port pairs that may be the device (`core/candidates.py`), by the naming of the XL3 driver: candidates by its
-token, excluded ports, the order of roles and units."""
+"""The port pairs that may be the device (`core/candidates.py`), by the naming of the XL3 (its driver table):
+candidates by its token, excluded ports, the order of roles and units."""
 from __future__ import annotations
 
 from midimap.core.candidates import pairs
-from midimap.drivers.lcxl3 import NAMING
+from midimap.devices.catalog import SUPPORTS
 
 # The MIDI ports TouchDesigner sees on Windows with one XL3 plugged in (2026-11-26).
 INPUTS = ["loopMIDI Port", "LCXL3 1 MIDI", "MIDIIN2 (LCXL3 1 MIDI)"]
@@ -11,6 +11,9 @@ OUTPUTS = ["Microsoft GS Wavetable Synth", "loopMIDI Port", "LCXL3 1 MIDI", "MID
            "MIDIOUT3 (LCXL3 1 MIDI)", "MIDIOUT4 (LCXL3 1 MIDI)"]
 DAW = ("MIDIIN2 (LCXL3 1 MIDI)", "MIDIOUT2 (LCXL3 1 MIDI)")
 PLAIN = ("LCXL3 1 MIDI", "LCXL3 1 MIDI")
+# The naming of the XL3 ports, from its driver table.
+NAMING = SUPPORTS["lcxl3"].naming
+assert NAMING is not None
 # The pairs of these ports in the order they are tried.
 WINDOWS = [DAW, PLAIN, ("MIDIIN2 (LCXL3 1 MIDI)", "LCXL3 1 MIDI"), ("LCXL3 1 MIDI", "MIDIOUT2 (LCXL3 1 MIDI)")]
 

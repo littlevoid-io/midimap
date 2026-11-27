@@ -53,7 +53,8 @@ export async function checkPython(folder: string): Promise<void> {
 import sys
 sys.path.insert(0, ${JSON.stringify(SOURCES)})
 import midimap.browser.bridge as bridge
-bridge.PROFILES.joinpath("lcxl3.tsv").is_file() and callable(bridge.Bridge)
+import midimap.devices.catalog as catalog
+catalog.profile("lcxl3").is_file() and "lcxl3" in bridge.DEVICES and callable(bridge.Bridge)
 `) as boolean
-  check(found, 'the bridge or its profile is missing from midimap.zip')
+  check(found, 'the bridge or the XL3 device is missing from midimap.zip')
 }

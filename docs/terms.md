@@ -10,7 +10,7 @@ Terms of midimap and the scope of what it does. Layers: [architecture.md](archit
 | host | What runs `core` and serves the panel: TouchDesigner, or a browser (Pyodide, Web MIDI) |
 | panel | The web page of midimap; in TouchDesigner also its COMP `panel` |
 | driver | IO for one device (`lcxl3`, `generic`) |
-| profile | The device layout file (`profiles/<device>.tsv`) |
+| profile | The device layout file (`devices/<id>/profile.tsv`) |
 | map | The bindings table: `table_map`, `Mapfile` |
 | mapping | Controls to parameters and actions: the map, Follow, pages |
 | target | A parameter, `<owner>:<parameter>`, or an action |

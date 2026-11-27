@@ -1,6 +1,6 @@
 // The Python files the web build ships in `midimap.zip` (`build/sources.ts`): every module the browser host imports,
-// from its bridge on, and the profile it reads; nothing of the TouchDesigner host. A file missing from the list breaks
-// the worker at run time only.
+// from its bridge and the driver modules the catalog loads on, and the device tables; nothing of the TouchDesigner host
+// and no device notes. A file missing from the list breaks the worker at run time only.
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { unzipSync } from 'fflate'
@@ -9,7 +9,9 @@ import { SRC } from '../../build/paths.ts'
 import { archive, sources } from '../../build/sources.ts'
 
 const BRIDGE = 'midimap/browser/bridge.py'
-const PROFILE = 'midimap/profiles/lcxl3.tsv'
+const DEVICE = ['midimap/devices/lcxl3/profile.tsv', 'midimap/devices/lcxl3/driver.tsv']
+// The driver modules of the devices: the catalog imports them by name.
+const DRIVER = /^midimap\/devices\/[^/]+\/driver\.py$/
 const TOUCHDESIGNER = /^midimap\/(comp|panel|base|weblink|export)\//
 // `from midimap.a import (b, c)`, `from midimap.a import b`, `import midimap.a.b`; also inside functions.
 const IMPORT = /^\s*(?:from\s+(midimap(?:\.\w+)+)\s+import\s+(\([^)]*\)|[^\n#]+)|import\s+(midimap(?:\.\w+)+))/gm
@@ -46,17 +48,20 @@ function reached(start: string): Set<string> {
   return seen
 }
 
-test('the archive holds every module the bridge imports, directly or through others', () => {
+test('the archive holds every module the bridge and the device drivers import, directly or through others', () => {
   const shipped = new Set(sources().keys())
-  const imported = reached(BRIDGE)
+  const drivers = [...shipped].filter((path) => DRIVER.test(path))
+  const imported = new Set([BRIDGE, ...drivers].flatMap((start) => [...reached(start)]))
   expect(imported).toContain('midimap/core/host.py')
-  expect(imported).toContain('midimap/drivers/lcxl3.py')
+  expect(imported).toContain('midimap/devices/catalog.py')
+  expect(drivers).toEqual(['midimap/devices/lcxl3/driver.py'])
   expect([...imported].filter((path) => !shipped.has(path))).toEqual([])
 })
 
-test('the archive holds the profile of the default driver and nothing of the TouchDesigner host', () => {
+test('the archive holds the tables of the devices and nothing of the TouchDesigner host or the notes', () => {
   const paths = [...sources().keys()]
-  expect(paths).toContain(PROFILE)
+  expect(paths).toEqual(expect.arrayContaining(DEVICE))
+  expect(paths.filter((path) => path.endsWith('.md'))).toEqual([])
   expect(paths.filter((path) => TOUCHDESIGNER.test(path))).toEqual([])
   expect(paths.filter((path) => !path.startsWith('midimap/'))).toEqual([])
 })

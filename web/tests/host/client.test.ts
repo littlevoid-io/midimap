@@ -33,7 +33,7 @@ test('messages before the start wait for it; the start carries the params of the
   midimap.add(new ObjectAdapter('synth', { gain: { style: 'float', value: 0.5 } }))
   midimap.act('page.next')
   expect(posted).toEqual([])
-  midimap.start('/midimap/', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
+  midimap.start('/midimap/', { device: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
   expect(posted.map((message) => message.kind)).toEqual(['start', 'params', 'active', 'act'])
   const start = posted[0]
   expect(start?.kind === 'start' && start.config.params).toEqual([
@@ -43,7 +43,7 @@ test('messages before the start wait for it; the start carries the params of the
 
 test('a scan request is answered with the port names of the device and its id', async () => {
   const { midimap, posted, receive } = client()
-  midimap.start('', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
+  midimap.start('', { device: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
   receive({ kind: 'scan', id: 2 })
   await new Promise((resolve) => setTimeout(resolve))
   expect(posted.at(-1)).toEqual({
@@ -64,7 +64,7 @@ test('the ports open go to the app', () => {
 
 test('an open request opens the ports and is answered with its id', async () => {
   const { midimap, posted, receive } = client()
-  midimap.start('', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
+  midimap.start('', { device: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
   receive({ kind: 'open', id: 3, ports: PORTS })
   await new Promise((resolve) => setTimeout(resolve))
   expect(posted.at(-1)).toEqual({ kind: 'opened', id: 3, connected: true, note: '' })
@@ -72,7 +72,7 @@ test('an open request opens the ports and is answered with its id', async () => 
 
 test('device messages go to the device, its input to the worker with its time', async () => {
   const { midimap, posted, receive, xl3 } = client()
-  midimap.start('', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
+  midimap.start('', { device: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
   receive({ kind: 'open', id: 1, ports: PORTS })
   await new Promise((resolve) => setTimeout(resolve))
   receive({ kind: 'device', messages: [[0x9f, 12, 127]] })
@@ -101,7 +101,7 @@ test('a bind call goes to the worker; a reveal of the worker to the adapter', ()
   const opened: string[] = []
   Object.assign(adapter, { open: (owner: string) => opened.push(owner) })
   midimap.add(adapter)
-  midimap.start('', { driver: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
+  midimap.start('', { device: 'lcxl3', relative: false, ports: AUTOMATIC, flags: FLAGS })
   midimap.bind(['synth/osc:gain'], 'k2')
   receive({ kind: 'reveal', owners: ['synth/osc'] })
   expect(posted.at(-1)).toEqual({ kind: 'bind', targets: ['synth/osc:gain'], control: 'k2' })

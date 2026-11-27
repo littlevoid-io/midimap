@@ -41,7 +41,7 @@ dev = ["pyrefly>=1.5.0", "pyright>=1.1.414", "pytest>=9.2.0", "ruff>=0.17.6"]
 [tool.hatch.version]
 path = "src/midimap/version.py"
 
-# Every file below `src/midimap` that git tracks, without the toxes: the hosts read `profiles/*.tsv` and
+# Every file below `src/midimap` that git tracks, without the toxes: the hosts read `devices/*/*.tsv` and
 # `panel/*.html` at run time. The tox is a release artifact (`Exporttox`). `tools/distcheck.py` checks both archives.
 [tool.hatch.build.targets.wheel]
 packages = ["src/midimap"]
@@ -76,12 +76,14 @@ ignore = [
 include = [
   "src/midimap/core",
   "src/midimap/drivers",
+  "src/midimap/devices",
   "src/midimap/browser",
   "src/midimap/version.py",
   "spec",
   "tools",
   "tests/test_traces.py",
   "tests/test_browser.py",
+  "tests/test_browser_devices.py",
 ]
 extraPaths = ["src"]
 pythonVersion = "3.11"
@@ -91,12 +93,14 @@ search-path = ["src", "."]
 project-includes = [
   "src/midimap/core",
   "src/midimap/drivers",
+  "src/midimap/devices",
   "src/midimap/browser",
   "src/midimap/version.py",
   "spec",
   "tools",
   "tests/test_traces.py",
   "tests/test_browser.py",
+  "tests/test_browser_devices.py",
 ]
 
 [tool.pytest.ini_options]

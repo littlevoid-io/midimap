@@ -6,7 +6,6 @@ them (`targets.py`); `Device` and `Surface` as requests to the page (`device.py`
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from midimap.browser.device import BrowserDevice
@@ -19,19 +18,18 @@ from midimap.core.memory import MemoryFiles, MemoryHistory, MemoryStore
 from midimap.core.ports import Ports
 from midimap.core.presets import textCells
 from midimap.core.profile import parseProfile
-from midimap.drivers.catalog import DRIVERS
+from midimap.devices.catalog import DEVICES, profile
 
 if TYPE_CHECKING:
     from midimap.browser.device import Out
     from midimap.core.profile import Control
 
-PROFILES = Path(__file__).parents[1] / "profiles"
 
 
 class Bridge:
-    """Built from the `Config` of the page (`messages.ts`): `driver` (its profile is `profiles/<driver>.tsv`),
+    """Built from the `Config` of the page (`messages.ts`): `device` (a folder of `devices/`; None: the first),
     `relative`, `ports` (in, out; both empty: found by name), `flags`, what the page kept (`stored`), the `params` of
-    its adapters and its `active` owner. The first input is `load`."""
+    its adapters and its `active` owner. The first input is `load`. Raises on a device not in `midimap.zip`."""
 
     def __init__(self, text: str):
         config = json.loads(text)
@@ -42,13 +40,13 @@ class Bridge:
         self.targets = BrowserTargets()
         self.targets.update(config["params"])
         self.targets.follow(config["active"])
+        device = shipped(config["device"])
         inport, outport = config["ports"]
-        self.device = BrowserDevice(DRIVERS[config["driver"]], config["relative"], (inport, outport), self.outbox)
+        self.device = BrowserDevice(DEVICES[device], config["relative"], (inport, outport), self.outbox)
         self.surface = BrowserSurface(self.outbox)
         self.host = Host(Ports(self.store, self.targets, self.targets, self.files, self.history, self.device,
                                self.surface))
-        profile = (PROFILES / f"{config['driver']}.tsv").read_text(encoding="utf-8")
-        self.profile: list[Control] = parseProfile(textCells(profile))
+        self.profile: list[Control] = parseProfile(textCells(profile(device).read_text(encoding="utf-8")))
         self.mirror = Mirror(self.store, self.files, config["stored"])
         self._steps: tuple[str | None, str | None] = (None, None)
 
@@ -79,3 +77,12 @@ class Bridge:
         if names != self._steps:
             self._steps = names
             self.outbox.append({"kind": "history", "undo": names[0], "redo": names[1]})
+
+
+def shipped(device: str | None) -> str:
+    """The id of `device` (None: the first device shipped, `DEFAULT` where shipped); raises when its folder is not in
+    `midimap.zip`."""
+    name = next(iter(DEVICES)) if device is None else device
+    if name not in DEVICES:
+        raise ValueError(f"device {name!r} is not one of the devices shipped {tuple(DEVICES)} (`midimap({{ devices }})`)")
+    return name

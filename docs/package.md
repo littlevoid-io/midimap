@@ -62,6 +62,7 @@ The npm package `@littlevoid/midimap`, built from `web/`: the browser host, the 
 - `worker.js` imports `./pyodide/pyodide.mjs`; Pyodide then loads its files from `pyodide/`.
 - `midimap()` serves `midimap/` below Vite's `base` in dev and emits it on build.
 - Files: `worker.js`, `midimap.zip` from `dist/runtime/`; `pyodide/*` from the installed `pyodide`.
+- `midimap({ devices })`: `midimap.zip` repacked once with those device folders (`build/archive.ts`).
 - Repo dev server (`build/repo.ts`): `worker.js` imports `src/host/worker/worker.ts`; `midimap.zip` packed per request.
 - `mountPanel` calls `Transport.mount(element)`: `WorkerTransport` makes `element` a drop zone (`src/host/zone.ts`).
 

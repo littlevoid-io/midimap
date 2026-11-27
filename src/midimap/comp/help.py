@@ -8,10 +8,10 @@ USED = "The port open now: the one set, or the one found while both ports are em
 LED_MIN = "On supported devices only. LED brightness at the lowest value, or of a button that is off."
 HELP = {
     "Active": "Off: the device is released (it leaves its host mode) and input is ignored.",
-    "Driver": "How midimap talks to the device. Generic: any controller its profile describes, without LEDs. A "
-              "table on `in_driver` replaces it.",
-    "Profile": "The device's controls as a tsv file: kind, grid position, MIDI message, LED. A table on `in_profile` "
-               "replaces it.",
+    "Driver": "How midimap talks to the device: one item per folder of `devices`. Generic: any controller its "
+              "profile describes, without LEDs. A table on `in_driver` replaces it.",
+    "Profile": "The device's controls as a tsv file: kind, grid position, MIDI message, LED. Default: the profile of "
+               "the `Driver` device. A table on `in_profile` replaces it.",
     "Inport": PORT,
     "Outport": PORT,
     "Inportused": USED,

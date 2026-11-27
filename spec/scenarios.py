@@ -33,7 +33,7 @@ FRAME = 1 / 60
 def setup(rows: list[dict[str, Any]], answer: list[int] | None = DAW_ON, **flags: bool) -> dict[str, Any]:
     """The XL3 on the `PORTS` of Windows with its default rows, the operators of `OWNERS`, then `rows`; `Active` on and
     the `answer` of the device to the start."""
-    return {"driver": "lcxl3", "ports": PORTS, "owners": OWNERS, "defaults": True, "rows": rows,
+    return {"device": "lcxl3", "ports": PORTS, "owners": OWNERS, "defaults": True, "rows": rows,
             "flags": {"Active": True, **flags}, "answer": answer}
 
 

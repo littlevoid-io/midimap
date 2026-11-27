@@ -11,7 +11,7 @@ from midimap.core.snapshot import snapshot, stateCells
 
 from .helpers import MIDIMAP, binding, table
 
-PROFILE = parseProfile(table(MIDIMAP / "profiles" / "lcxl3.tsv"))
+PROFILE = parseProfile(table(MIDIMAP / "devices" / "lcxl3" / "profile.tsv"))
 
 
 @pytest.mark.parametrize("style, mode, expected", [

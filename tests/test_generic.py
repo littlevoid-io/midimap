@@ -1,4 +1,4 @@
-"""Generic driver set up by a driver table, profile sources, and the map file path."""
+"""Generic driver set up by a driver table (its port naming too), profile sources, and the map file path."""
 from __future__ import annotations
 
 import os
@@ -10,6 +10,7 @@ from midimap.core.paths import collapsed
 from midimap.core.profile import parseProfile, sourceStatus
 from midimap.drivers.generic import Generic, Report, bySource, ticks
 from midimap.drivers.settings import Settings, parseSettings
+from midimap.drivers.support import Naming, Support
 
 PROFILE = parseProfile([["control", "kind", "row", "col", "source", "index"],
                         ["k1", "encoder", "1", "1", "ch2ctrl10", "10"], ["s1", "fader", "2", "1", "ch1ctrl3", "-"],
@@ -22,6 +23,15 @@ TABLE = [["setting", "value"], ["name", "Twister"], ["start", "B0 7F 01"], ["sta
 def test_a_driver_table_sets_every_setting() -> None:
     assert parseSettings(TABLE) == Settings("Twister", ((0xB0, 0x7F, 1), (0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7)),
                                             ((0xB0, 0x7F, 0),), (0xF0, 0x7E, 0x00, 0x06, 0x02), "twos", "value")
+
+
+def test_port_settings_name_the_ports_and_the_driver_finds_them_by_it() -> None:
+    lines = [["port", "TWISTER"], ["role", "MIDIIN2 MIDIOUT2"], ["role", "DAW DAW"], ["exclude", "DIN"]]
+    settings = parseSettings([["setting", "value"], *lines])
+    naming = Naming("TWISTER", (("MIDIIN2", "MIDIOUT2"), ("DAW", "DAW")), ("DIN",))
+    assert settings == Settings(naming=naming)
+    assert Generic(settings).SUPPORT == Support("MIDI controller", naming=naming)
+    assert Generic(Settings(), "Generic").SUPPORT == Support("Generic")
 
 
 def test_missing_and_default_settings_keep_their_defaults() -> None:
@@ -39,6 +49,10 @@ def test_missing_and_default_settings_keep_their_defaults() -> None:
     ([["start", "B0 80 01"]], "message 'B0 80 01'"),
     ([["start", "F0 7E 7F"]], "message 'F0 7E 7F'"),
     ([["start", "zz"]], "message 'zz'"),
+    ([["port", "A"], ["port", "B"]], "settings given twice ['port']"),
+    ([["port", "A"], ["role", "MIDIIN2"]], "driver line 3: role 'MIDIIN2' is not the text of the in and of the out"),
+    ([["role", "DAW DAW"]], "role and exclude need a port"),
+    ([["exclude", "DIN"]], "role and exclude need a port"),
 ])
 def test_an_invalid_driver_table_raises(lines: list[list[str]], error: str) -> None:
     with pytest.raises(ValueError, match=error.replace("[", r"\[").replace("]", r"\]")):

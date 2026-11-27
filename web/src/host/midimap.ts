@@ -57,6 +57,8 @@ export interface MidimapOptions {
   key?: string
   // Toggles of midimap; default `FLAGS`.
   flags?: Partial<Flags>
+  // The device: a folder of `devices/` that `midimap({ devices })` ships (`lcxl3`); default: the first shipped.
+  device?: string
   // Encoders send ticks: they get no positions.
   relative?: boolean
   // MIDI in and out port names; default `AUTOMATIC`: the ports of the device found by their names.
@@ -87,7 +89,7 @@ export function createMidimap(options: MidimapOptions = {}): Midimap {
   const access = options.midi ?? requestMidi
   const client = new Client({ endpoint, store, access, events: options.events, terminate: () => worker.terminate() })
   const config = {
-    driver: 'lcxl3' as const,
+    device: options.device ?? null,
     relative: options.relative ?? false,
     ports: options.ports ?? AUTOMATIC,
     flags: { ...FLAGS, ...options.flags },

@@ -1,4 +1,4 @@
-// The controls of the fixture host: the Launch Control XL 3 as `profiles/lcxl3.tsv` lays it out, some of them bound.
+// The controls of the fixture host: the Launch Control XL 3 as `devices/lcxl3/profile.tsv` lays it out, some of them bound.
 import actions from '../../../spec/actions.json'
 import type { ControlState } from '../protocol'
 

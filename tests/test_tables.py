@@ -68,7 +68,7 @@ def test_bad_profile_lines_raise(line: list[str], message: str) -> None:
 
 
 def test_the_profile_lays_out_the_map() -> None:
-    profile = parseProfile(table(MIDIMAP / "profiles" / "lcxl3.tsv"))
+    profile = parseProfile(table(MIDIMAP / "devices" / "lcxl3" / "profile.tsv"))
     named = {control.name: control for control in profile}
     assert named["s1"] == Control("s1", "fader", 4, 3, "ch16ctrl5", 5, 1, 4)
     assert named["pageup"] == Control("pageup", "button", 2, 1, "ch1ctrl106", 106, 1, 1, "page", "Page", "chevron-up",

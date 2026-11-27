@@ -7,10 +7,11 @@ from midimap.core.connection import NO_ANSWER, SETTLE
 from midimap.core.detection import TRY
 from midimap.core.host import Host
 from midimap.core.memory import MemoryDevice, MemoryStore
-from midimap.drivers.catalog import DRIVERS
+from midimap.devices.catalog import DRIVERS
 from midimap.drivers.generic import Generic
 from midimap.drivers.identity import REQUEST
 from midimap.drivers.settings import Settings
+from midimap.drivers.support import Naming
 
 from .rig import Rig
 from .test_candidates import DAW, INPUTS, OUTPUTS, PLAIN, WINDOWS
@@ -110,6 +111,22 @@ def test_a_driver_without_naming_finds_nothing_its_empty_ports_stay_empty() -> N
         started(device)
         wait(device, 2)
         assert device.tried == [AUTOMATIC]
+
+
+def test_a_driver_with_naming_and_without_a_handshake_keeps_the_best_pair_without_an_answer() -> None:
+    naming = Naming("LCXL3", (("MIDIIN2", "MIDIOUT2"),), ("MIDIOUT3", "MIDIOUT4"))
+    device = MemoryDevice(Generic(Settings(naming=naming)), choice=AUTOMATIC)
+    started(device)
+    wait(device, 3)
+    assert (device.tried, device.ports, device.status) == ([DAW], DAW, "ready")
+
+
+def test_a_driver_with_naming_and_a_handshake_tries_the_pairs_in_turn() -> None:
+    naming = Naming("LCXL3", (("MIDIIN2", "MIDIOUT2"),))
+    device = MemoryDevice(Generic(Settings(ready=DAW_ON, naming=naming)), choice=AUTOMATIC)
+    started(device)
+    wait(device, 1)
+    assert device.tried[:2] == [DAW, PLAIN]
 
 
 def test_a_device_off_is_released_on_the_best_pair_without_trying_others() -> None:

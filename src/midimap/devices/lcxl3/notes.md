@@ -1,6 +1,6 @@
 # Launch Control XL 3
 
-Protocol notes of the Novation Launch Control XL 3 for the driver `lcxl3` and its profile `lcxl3.tsv`. Source: Novation programmer's reference v1.0, and a probe of the device (marked "probed").
+Protocol notes of the Novation Launch Control XL 3 for the driver `lcxl3` and its profile `profile.tsv`. Source: Novation programmer's reference v1.0, and a probe of the device (marked "probed").
 
 ## Ports (Windows)
 
@@ -12,7 +12,7 @@ Protocol notes of the Novation Launch Control XL 3 for the driver `lcxl3` and it
 
 - `MIDIIN2` / `MIDIOUT2` is the Windows name of a device's second port. A number after the name is the list position and changes.
 - Confirm the port with the handshake: the device echoes the enable message (probed).
-- Detection (`NAMING` in `drivers/lcxl3.py`): token `LCXL3`, roles `MIDIIN2`/`MIDIOUT2` then `DAW`, `MIDIOUT3`/`MIDIOUT4` excluded ([device](../../../docs/device.md#port-detection)).
+- Detection (port settings of `driver.tsv`): token `LCXL3`, roles `MIDIIN2`/`MIDIOUT2` then `DAW`, `MIDIOUT3`/`MIDIOUT4` excluded: gear on the DIN outputs would get the start ([device](../../../../docs/device.md#port-detection)).
 - `DAW` is the expected macOS name: not verified.
 - Assumed, as the fake XL3 models it: only the DAW port answers the enable message. Not probed.
 
@@ -26,7 +26,7 @@ Protocol notes of the Novation Launch Control XL 3 for the driver `lcxl3` and it
 
 - Request `F0 7E 7F 06 01 F7` on the DAW port: the answer comes one frame later on `MIDIIN2`.
 - Answer: `F0 7E 00 06 02 00 20 29 48 01 00 01 01 02 0C 1B F7` (Novation, family `48 01`).
-- midimap asks every 2 s to see another host ([device](../../../docs/device.md#another-host)).
+- midimap asks every 2 s to see another host ([device](../../../../docs/device.md#another-host)).
 
 ## Controls (probed)
 
@@ -41,12 +41,12 @@ Protocol notes of the Novation Launch Control XL 3 for the driver `lcxl3` and it
 | Shift | CC 63, channel 7; LED owned by the device |
 | Mode | No control message; sends the mode report; LED owned by the device |
 
-- Button names in `lcxl3.tsv` follow the press order and the product photo: Page up / down, Track left / right, Record above Play.
-- Defaults (`default`): Shift is Shift Layer; Page up / down change pages, first / last with Shift; Track left / right step the layer with Shift ([layers](../../../docs/layers.md#defaults)).
+- Button names in `profile.tsv` follow the press order and the product photo: Page up / down, Track left / right, Record above Play.
+- Defaults (`default`): Shift is Shift Layer; Page up / down change pages, first / last with Shift; Track left / right step the layer with Shift ([layers](../../../../docs/layers.md#defaults)).
 
 ## Layout
 
-Grid of `lcxl3.tsv` (`row`, `col`), from the product photo. Columns 1-2: the left block; columns 3-10: the eight strips.
+Grid of `profile.tsv` (`row`, `col`), from the product photo. Columns 1-2: the left block; columns 3-10: the eight strips.
 
 | Row | Left block | Strips |
 |---|---|---|
@@ -59,7 +59,7 @@ Grid of `lcxl3.tsv` (`row`, `col`), from the product photo. Columns 1-2: the lef
 
 - `novation` (CC 104) is placed on the small square next to Solo/Arm: an assumption.
 - Display and Mode are no controls and have no line.
-- Spans and sizes: `width`, `height`, `size` of `lcxl3.tsv` ([formats](../../../docs/formats.md#profile)).
+- Spans and sizes: `width`, `height`, `size` of `profile.tsv` ([formats](../../../../docs/formats.md#profile)).
 
 ## Encoders
 

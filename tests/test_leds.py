@@ -8,7 +8,7 @@ from midimap.core.flashes import FLASH
 from midimap.core.lights import level
 from midimap.core.params import Binding, Param
 from midimap.core.rows import Row
-from midimap.drivers.lcxl3 import LED_MIN, lit
+from midimap.devices.lcxl3.driver import LED_MIN, lit
 
 from .edit_world import Desk
 from .helpers import Host, binding

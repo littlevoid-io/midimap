@@ -5,7 +5,8 @@ from typing import TYPE_CHECKING
 
 from midimap.base.params import setIfChanged, sortPage
 from midimap.comp.help import HELP
-from midimap.drivers.catalog import DEFAULT, FLOORS
+from midimap.devices.catalog import FLOORS, FOLDER
+from midimap.devices.catalog import PROFILE as PROFILE_FILE
 
 if TYPE_CHECKING:
     from midimap.base.params import ParamManager
@@ -19,8 +20,8 @@ MAP_PARS = ("Mapfile", "Root", "Page", "Pages", "Layer", "Unbound", "Preset", "C
 DEVICE_PARS = ("Profile", "Relativeencoders", *LED_PARS.values())
 # The default map file, relative to the project folder: the working copy of the map, beside the stored states.
 MAP_FILE = "presets/_working.map.tsv"
-# The profile of the default driver, in the folder of `midimap.tox`.
-PROFILE = f"me.fileFolder + '/profiles/{DEFAULT.profile}'"
+# The profile of the device `Driver` names, in the folder of `midimap.tox` (`devices/<id>/profile.tsv`).
+PROFILE = f"me.fileFolder + '/{FOLDER.name}/' + me.par.Driver.eval() + '/{PROFILE_FILE}'"
 # The items of the menu `Preset`: the live state and the presets in the folder (`Presets.menu`).
 PRESETS = "me.ext.MidimapExt.Presets.menu"
 

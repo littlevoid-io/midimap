@@ -22,7 +22,8 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 
 ## Behaviour rules
 
-- `core` and `drivers` import the standard library only; no TouchDesigner, no host code.
+- `core`, `drivers` and `devices` import the standard library only; no TouchDesigner, no host code.
+- A device is one folder `devices/<id>/`; the catalog finds it, nothing registers it.
 - A behaviour shared by both hosts lives in `core`, with a vector in `spec/vectors/` or a trace in `spec/traces/`.
 - A new page message: change `spec/protocol.json` and `core/protocol.py`; a test compares them.
 - Tables of actions, styles, curves, palette: edit `spec/*.json`, then run `spec/generate.py`.
@@ -41,19 +42,19 @@ Setup, commands and troubleshooting: [README.md](README.md). Docs index: [README
 - No stand-in package module: `import midimap` loads the real package outside TouchDesigner too.
 - TD globals for imported modules: `midimap.base.td` (`td.pyi` for the type checkers).
 - The wheel (hatchling, `uv build`) holds `src/midimap` without the toxes; the tox is a release artifact.
-- `midimap.zip` of the browser host packs `core`, `drivers`, `browser`, `profiles/lcxl3.tsv` (`web/build/sources.ts`).
+- `midimap.zip` of the browser host packs `core`, `drivers`, `browser`, `devices` (`web/build/sources.ts`).
 
 ## Code map
 
 | Path | Content |
 |---|---|
-| `src/midimap/core`, `drivers` | Rules, value math, host logic, drivers ([code.md](docs/code.md)) |
+| `src/midimap/core`, `drivers` | Rules, value math, host logic, the generic driver ([code.md](docs/code.md)) |
 | `src/midimap/comp`, `midimap.py`, `*exec_*.py`, `*_callbacks.py` | TouchDesigner host of the COMP ([code-hosts.md](docs/code-hosts.md)) |
 | `src/midimap/panel`, `weblink` | Panel COMP, panel server, web link |
 | `src/midimap/base` | TouchDesigner helpers: extension base, pars, TD globals, threads |
 | `src/midimap/export` | Standalone tox export ([export.md](docs/export.md)) |
 | `src/midimap/browser` | Browser host ports and bridge (Python) |
-| `src/midimap/profiles` | Device profiles and notes |
+| `src/midimap/devices` | One folder per device: profile, notes, driver table, driver module; the catalog |
 | `spec/` | Protocol schema, tables, vectors, traces ([spec.md](docs/spec.md)) |
 | `tests/` | pytest suite |
 | `web/src` | Panel page, browser host (`host/`), adapters (`adapters/`), dev pages (`dev/`) |

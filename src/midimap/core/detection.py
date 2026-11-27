@@ -20,7 +20,8 @@ class Detection:
     """`start` opens the ports of a start and calls `begin(connected)` once they are open: the ports set by hand
     (`Device.chosen`), else the best pair found (`automatic`). After a start sent on a found pair, `wait`: without
     `keep` within `TRY` seconds the next pair opens; after the last, `failed`. No pair found: the ports close and
-    `begin(False)`. A driver without `naming` or without a handshake finds nothing: its empty ports stay empty."""
+    `begin(False)`. A driver without a handshake gets the best pair only, kept without an answer. A driver without
+    `naming` finds nothing: its empty ports stay empty."""
 
     def __init__(self, device: Device, begin: Callable[[bool], None], failed: Callable[[], None]):
         self._device = device
@@ -38,7 +39,7 @@ class Detection:
         self._tried = 0
         device = self._device
         chosen, driver = device.chosen(), device.current()
-        naming = None if any(chosen) or not driver.HANDSHAKE else driver.SUPPORT.naming
+        naming = None if any(chosen) else driver.SUPPORT.naming
         self.automatic = naming is not None
         if naming is not None:
             device.scan(partial(self._scanned, self._run, naming))
@@ -56,12 +57,13 @@ class Detection:
 
     def wait(self) -> None:
         """A start went to the ports open: a found pair gets `TRY` seconds to answer (`keep`)."""
-        if self.automatic and self._tried:
+        if self.automatic and self._tried and self._device.current().HANDSHAKE:
             self._device.later(TRY, partial(self._timeout, self._run))
 
     def _scanned(self, run: int, naming: Naming, inputs: list[str], outputs: list[str]) -> None:
         if run == self._run:
-            self._pairs = pairs(naming, inputs, outputs)
+            found = pairs(naming, inputs, outputs)
+            self._pairs = found if self._device.current().HANDSHAKE else found[:1]
             self._next(run)
 
     def _next(self, run: int) -> None:

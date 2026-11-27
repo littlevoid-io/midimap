@@ -1,7 +1,9 @@
-"""Novation Launch Control XL 3 driver, DAW mode (second USB port). Protocol and probe notes: `profiles/lcxl3.md`."""
+"""Novation Launch Control XL 3 driver, DAW mode (second USB port). Name and ports: `driver.tsv`; protocol and probe
+notes: `notes.md`."""
 from __future__ import annotations
 
 from collections.abc import Mapping
+from pathlib import Path
 
 import midimap.drivers.identity as identity
 from midimap.core.events import Input, State
@@ -10,10 +12,12 @@ from midimap.core.profile import Control
 from midimap.core.values import nearest
 from midimap.drivers.generic import FULL, Message, Report
 from midimap.drivers.generic import decode as decodeControl
-from midimap.drivers.support import Naming, Support
+from midimap.drivers.settings import readSettings
+from midimap.drivers.support import Support
 
-# The name of the device on the panel.
-NAME = "Launch Control XL 3"
+# The name of the device on the panel and the naming of its ports.
+SETTINGS = readSettings(Path(__file__).with_name("driver.tsv"))
+NAME = SETTINGS.name
 # The device answers the start: it is ready once it echoed the enable message.
 HANDSHAKE = True
 # The device answers the identity request (`identity.py`): a host sees another host on it.
@@ -42,12 +46,8 @@ LIT = ("encoder", "button")
 # The brightness at position 0 per kind with an LED.
 Floors = Mapping[str, float]
 FLOORS: Floors = dict.fromkeys(LIT, LED_MIN)
-# The ports of a unit (`LCXL3 1`): the DAW port first (Windows: the second USB port, `MIDIIN2`, `MIDIOUT2`; macOS,
-# not verified: `DAW`), then the plain port. `MIDIOUT3` and `MIDIOUT4` are the DIN outputs: gear plugged in there would
-# get the start.
-NAMING = Naming("LCXL3", roles=(("MIDIIN2", "MIDIOUT2"), ("DAW", "DAW")), excluded=("MIDIOUT3", "MIDIOUT4"))
-# Relative encoders, LED floors, the naming of its ports, the profile.
-SUPPORT = Support(NAME, relative=True, floors=FLOORS, naming=NAMING, profile="lcxl3.tsv")
+# Relative encoders, LED floors, the naming of its ports.
+SUPPORT = Support(NAME, relative=True, floors=FLOORS, naming=SETTINGS.naming)
 
 
 def sysex(*data: int) -> Message:

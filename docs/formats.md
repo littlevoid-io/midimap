@@ -4,7 +4,7 @@ Tab-separated tables with a header line: profile, map, values, driver table. `-`
 
 ## Profile
 
-`profiles/<device>.tsv`: one line per control, in the order auto-map fills them.
+`devices/<id>/profile.tsv`: one line per control, in the order auto-map fills them.
 
 ```
 control	kind	row	col	source	index	width	height	join	legend	icon	size	default
@@ -30,7 +30,7 @@ display	display	1	1	-	-	2	1
 - `space`: an empty place; with a `size`, the control joined before it reaches it.
 - A `size` control sits at the end of its tracks.
 - `default`: entries separated by spaces, one per layer at most (`page.previous shift=page.first`); [defaults](layers.md#defaults).
-- XL3 profile notes: [profiles/lcxl3.md](../src/midimap/profiles/lcxl3.md).
+- XL3 profile notes: [devices/lcxl3/notes.md](../src/midimap/devices/lcxl3/notes.md).
 - The columns after `index` are optional.
 - `[a-b]` expands the line; every range of a line has the same length.
 
@@ -81,11 +81,14 @@ noise1:Mode	2
 
 ## Driver table
 
-A table on input 1 (`in_driver`) sets up the generic driver for any device.
+`devices/<id>/driver.tsv`, or a table on input 1 (`in_driver`): the device name, its ports, the generic driver setup.
 
 ```
 setting	value
 name	Desk Controller
+port	DESK
+role	MIDIIN2 MIDIOUT2
+exclude	MIDIOUT3
 start	F0 7E 7F 06 01 F7
 ready	F0 7E
 encoder	twos
@@ -99,7 +102,12 @@ feedback	value
 | `ready` | ready at start | First bytes of the answer that makes the device ready |
 | `encoder` | `absolute` | `absolute`, or ticks: `offset` (64 + ticks), `twos` (127 = -1), `signed` (65 = -1) |
 | `feedback` | `none` | `value`: each control with an `index` gets its position (0-127) |
+| `port` | not found by name | Device text in its port names, before the unit number (`DESK 1`) |
+| `role`, `exclude` | none | In and out text of a preferred port, in order; text of ports never tried; repeat |
 
 - SysEx runs from `F0` to `F7`.
+- A device with a driver module (`driver.py`) reads `name` and the port settings only.
+- `role` and `exclude` need a `port`. XL3 table: [driver.tsv](../src/midimap/devices/lcxl3/driver.tsv).
+- Port detection: [device](device.md#port-detection).
 - `feedback` `value` sends on the source message type, number `index`.
 - Profile sources: channel 1-16, number 0-127. Errors show in `Status`, like map errors.
