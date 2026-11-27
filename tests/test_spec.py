@@ -1,12 +1,13 @@
-"""The tables of `midi/mapper/spec` (actions, styles, curve names, palette), shared with the web page: `core/spec.py`
+"""The tables of `midimap/spec` (actions, styles, curve names, palette), shared with the web page: `core/spec.py`
 and the curve names of `curves.json` are generated (`spec/generate.py`), the names from `core/easing`."""
 from __future__ import annotations
 
 from pathlib import Path
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.spec import CURVES
-from littlelib.midi.mapper.spec.generate import outputs
+
+from midimap.core.spec import CURVES
+from midimap.spec.generate import outputs
 
 GENERATED = outputs()
 

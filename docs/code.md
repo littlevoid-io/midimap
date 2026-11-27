@@ -84,11 +84,11 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `support` | `Support`: what a driver supports (`SUPPORT` of each driver); `Naming`: its port names |
 | `catalog` | `DRIVERS` of the menu `Driver`, `SUPPORTS`, `DEFAULT`, `RELATIVE`, `FLOORS`, `lit` |
 
-## comp/ (parts of `MapperExt`)
+## comp/ (parts of `MidimapExt`)
 
 | Module | Content |
 |---|---|
-| `binder` | `Binder`, base of `MapperExt`: `Host` on the TouchDesigner ports; `Bind`, `Receive`, `Drive`, `Poll`, `Flush` delegate |
+| `binder` | `Binder`, base of `MidimapExt`: `Host` on the TouchDesigner ports; `Bind`, `Receive`, `Drive`, `Poll`, `Flush` delegate |
 | `surface` | `CompSurface`: `table_bindings`, `table_state`, page `Controls`, `PanelExt.Link`, frame end |
 | `help` | Help texts of the pars |
 | `device` | `Device`: the Device port only; `configure`, `chosen`, `scan`, `open`, `close`, `show` (`Status`), `later`, `now`, `send` |
@@ -99,23 +99,23 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 | `store` | `ParStore`: the Store port on `table_map`, `Page`, `Pages`, `Layer`, `Preset`, `Panelmode`, `Selected` |
 | `tables` | `cells`, `fill` of a table DAT |
 | `undo` | `UndoStack`: the History port on the undo stack of TouchDesigner |
-| `pars` | Page `Mapper`: sections, enable expressions; page `Actions` with `Actionshead`; `PAGES` order |
+| `pars` | Page `Midimap`: sections, enable expressions; page `Actions` with `Actionshead`; `PAGES` order |
 | `devpars` | Page `Dev` (`buildDev`): `Exporttox`, `Exportpath`, `Rebuildpanel`; `DEVELOPMENT`, `EXPORT_PATH`, `exportPath`, `dropDev` |
-| `panelpars` | Section `Panel` of page `Mapper` (`startPanel`), page `Panel`; `MODES` of `Panelmode`, `PANEL_URL` |
+| `panelpars` | Section `Panel` of page `Midimap` (`startPanel`), page `Panel`; `MODES` of `Panelmode`, `PANEL_URL` |
 | `pagepars` | Pages `Map` (`buildMap`, with `Mapfile`, `MAP_FILE`) and `Device` (`buildDevice`); `LED_PARS` |
 | `controls` | Page `Controls`: one par per control, `controlPar`, `bindExpression`, `controlLayout`, `bindControls`; `laidOut` skips a rebuild |
 | `files` | `FolderFiles`: the Files port on the preset folder (atomic writes); `presetFolder`, `collapse` |
 
 ## Root of the folder
 
-- `mapper.py`: `MapperExt(Binder)`: `Load`, `Changed`, `Reconnect`, `Relight`, `StartPresets`, `Save`, `Export`.
+- `midimap.py`: `MidimapExt(Binder)`: `Load`, `Changed`, `Reconnect`, `Relight`, `StartPresets`, `Save`, `Export`.
 - `Load`: `Host.load`, then `Host.connect`; an invalid table shows in `Status` (`Connection.note`).
 - `Changed`: a table of `datexec_tables`; `table_map` holding the rows bound loads nothing.
 - An edit writes `table_map` and binds at once: one bind per edit and per recall.
 - `Host.apply`: the one write entry of values and actions ([values.md](values.md#write-path)).
-- `parexec_mapper`: store fields go to `fields.changed`, `Actions` pulses to `Host.act`.
+- `parexec_midimap`: store fields go to `fields.changed`, `Actions` pulses to `Host.act`.
 - `Drive`: a control input from the page; `PanelExt` calls it in `perform`, in `edit` with `Paneldriveinedit`.
-- `MapperExt` members: `Host`; its parts as `Map`, `Edits`, `Groups`, `Pages`, `Pins`, `Presets`, `Undo`, `Clipboard`.
+- `MidimapExt` members: `Host`; its parts as `Map`, `Edits`, `Groups`, `Pages`, `Pins`, `Presets`, `Undo`, `Clipboard`.
 - `*_callbacks.py`, `*exec_*.py`, `execute_devices.py`, `execute_save.py`: callbacks of the COMP.
 
 ## panel/ (panel COMP)
@@ -138,7 +138,10 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 ## base/ (TouchDesigner host helpers)
 
-The mapper imports nothing from the rest of littlelib; import root `littlelib.midi.mapper`.
+- Import root `midimap`: `modules/midimap` with an empty `__init__.py`; no littlelib import.
+- Importable once the folder that holds `midimap/` is on `sys.path` (tests: `pythonpath` of `pytest.ini`).
+- No stand-in package module: `import midimap` loads the real package outside TouchDesigner too.
+- `spec/record.py` puts `modules` on `sys.path` (`importable`).
 
 | Module | Content |
 |---|---|

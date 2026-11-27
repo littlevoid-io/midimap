@@ -5,17 +5,17 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.display import LIVE as LIVE_LABEL
-from littlelib.midi.mapper.core.library import Library
-from littlelib.midi.mapper.core.names import LIVE
-from littlelib.midi.mapper.core.presets import writes
+from midimap.core.display import LIVE as LIVE_LABEL
+from midimap.core.library import Library
+from midimap.core.names import LIVE
+from midimap.core.presets import writes
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.events import Result
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.plans import Plan
-    from littlelib.midi.mapper.core.state import State
-    from littlelib.midi.mapper.core.storage import Files
+    from midimap.core.events import Result
+    from midimap.core.mapping import Mapping
+    from midimap.core.plans import Plan
+    from midimap.core.state import State
+    from midimap.core.storage import Files
 
 Apply = Callable[[list["Result"]], list[str]]
 
@@ -38,7 +38,7 @@ class Recalls(Library):
         self._recalled(planned.after if forward else planned.before, planned.values[forward], preset)
 
     def bound(self) -> None:
-        """After a bind (`MapperExt.Bind`): the renames it followed reach the preset files; the map is compared."""
+        """After a bind (`MidimapExt.Bind`): the renames it followed reach the preset files; the map is compared."""
         if self.current in self.retarget(self._map.renames):
             self._load(self.current)
         self.marks.compare()

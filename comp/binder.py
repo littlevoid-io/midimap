@@ -1,18 +1,18 @@
-"""The host of `MapperExt` on the ports of this COMP (`core/host.py`), its promoted parts and the device input. Loading
-and the device lifecycle: `mapper.py`."""
+"""The host of `MidimapExt` on the ports of this COMP (`core/host.py`), its promoted parts and the device input. Loading
+and the device lifecycle: `midimap.py`."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.base.extension import Extension
-from littlelib.midi.mapper.comp.device import Device
-from littlelib.midi.mapper.comp.files import FolderFiles, presetFolder
-from littlelib.midi.mapper.comp.owners import NetworkOwners
-from littlelib.midi.mapper.comp.store import ParStore
-from littlelib.midi.mapper.comp.surface import CompSurface
-from littlelib.midi.mapper.comp.targets import ParTargets
-from littlelib.midi.mapper.comp.undo import UndoStack
-from littlelib.midi.mapper.core.host import Host
-from littlelib.midi.mapper.core.ports import Ports
-from littlelib.midi.mapper.drivers.generic import Message
+from midimap.base.extension import Extension
+from midimap.comp.device import Device
+from midimap.comp.files import FolderFiles, presetFolder
+from midimap.comp.owners import NetworkOwners
+from midimap.comp.store import ParStore
+from midimap.comp.surface import CompSurface
+from midimap.comp.targets import ParTargets
+from midimap.comp.undo import UndoStack
+from midimap.core.host import Host
+from midimap.core.ports import Ports
+from midimap.drivers.generic import Message
 
 
 class Binder(Extension):

@@ -1,18 +1,19 @@
-"""Mapper map edits and the state snapshot. The vectors (`midi/mapper/spec/vectors`) are shared with the web
+"""midimap map edits and the state snapshot. The vectors (`midimap/spec/vectors`) are shared with the web
 port."""
 from __future__ import annotations
 
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.colors import (
+
+from midimap.core.colors import (
     SPREAD,
     fresh,
     loosened,
     neighbors,
     tinted,
 )
-from littlelib.midi.mapper.core.edit import (
+from midimap.core.edit import (
     assign,
     clear,
     colored,
@@ -25,9 +26,9 @@ from littlelib.midi.mapper.core.edit import (
     span,
     unused,
 )
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.core.snapshot import snapshot
-from littlelib.midi.mapper.core.spec import PALETTE
+from midimap.core.rows import Row
+from midimap.core.snapshot import snapshot
+from midimap.core.spec import PALETTE
 
 from .helpers import lcxl3, vectors
 

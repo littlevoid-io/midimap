@@ -5,16 +5,16 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import NamedTuple
 
-from littlelib.midi.mapper.core.events import Input, State
-from littlelib.midi.mapper.core.profile import (
+from midimap.core.events import Input, State
+from midimap.core.profile import (
     NOTE_OFF,
     Control,
     sourceName,
     sourceStatus,
 )
-from littlelib.midi.mapper.core.values import nearest
-from littlelib.midi.mapper.drivers.settings import ABSOLUTE, Message, Settings
-from littlelib.midi.mapper.drivers.support import Support
+from midimap.core.values import nearest
+from midimap.drivers.settings import ABSOLUTE, Message, Settings
+from midimap.drivers.support import Support
 
 FULL = 127
 # Relative encoders: 64 is no motion in `offset`, and bit 6 marks a move down in `twos` and `signed`.
@@ -65,7 +65,7 @@ class Generic:
     """The driver interface of `lcxl3` (`NAME`, `HANDSHAKE`, `IDENTIFY`, `SUPPORT`, `start`, `stop`, `decode`,
     `feedback`, `position`, `title`) for any controller, from its `Settings`."""
 
-    # No settings of the `mapper` COMP: the driver table sets the encoder mode; no LED floors, ports or profile.
+    # No settings of the `midimap` COMP: the driver table sets the encoder mode; no LED floors, ports or profile.
     SUPPORT = Support("Generic (no LEDs)")
     # No identity requests: not every device answers them, and SysEx to an unknown device is left out.
     IDENTIFY = False

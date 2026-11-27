@@ -5,8 +5,8 @@ import logging
 import sys
 from typing import TypeVar
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.base.params import ParamManager
+import midimap.base.td as td
+from midimap.base.params import ParamManager
 
 T = TypeVar("T")
 # Parent of the extension loggers (`midimap.<extension class>`).

@@ -1,21 +1,21 @@
 from __future__ import annotations
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.comp.binder import Binder
-from littlelib.midi.mapper.comp.controls import buildControls
-from littlelib.midi.mapper.comp.devpars import exportPath
-from littlelib.midi.mapper.comp.files import collapse
-from littlelib.midi.mapper.comp.panelpars import ensureKey
-from littlelib.midi.mapper.comp.pars import buildPages
-from littlelib.midi.mapper.comp.tables import cells
-from littlelib.midi.mapper.core.profile import bindable, parseProfile
-from littlelib.midi.mapper.export.build import export
+import midimap.base.td as td
+from midimap.comp.binder import Binder
+from midimap.comp.controls import buildControls
+from midimap.comp.devpars import exportPath
+from midimap.comp.files import collapse
+from midimap.comp.panelpars import ensureKey
+from midimap.comp.pars import buildPages
+from midimap.comp.tables import cells
+from midimap.core.profile import bindable, parseProfile
+from midimap.export.build import export
 
 # The table of `datexec_tables` that an edit writes and binds at once.
 MAP_TABLE = "table_map"
 
 
-class MapperExt(Binder):
+class MidimapExt(Binder):
     """MIDI controller mapped to parameters (`docs/code.md`). `Load` reads the profile, driver and map tables and
     starts the device or binds (`Host.connect`); `Reconnect` and `Relight` run the device; `Export` writes
     `midimap.tox`. The host, its parts, `Bind`, `Drive`, `Receive`, `Poll` and `Flush`: `comp/binder.py`."""

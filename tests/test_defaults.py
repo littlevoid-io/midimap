@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.actions import SHIFTED
-from littlelib.midi.mapper.core.automap import Group, cleared
-from littlelib.midi.mapper.core.defaults import defaults, restored
-from littlelib.midi.mapper.core.profile import PROFILE_COLUMNS, parseProfile
-from littlelib.midi.mapper.core.rows import Row
+
+from midimap.core.actions import SHIFTED
+from midimap.core.automap import Group, cleared
+from midimap.core.defaults import defaults, restored
+from midimap.core.profile import PROFILE_COLUMNS, parseProfile
+from midimap.core.rows import Row
 
 from .helpers import lcxl3
 

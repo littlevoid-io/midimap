@@ -12,7 +12,7 @@ const HOST = 'ws://127.0.0.1:9981'
 // Builds one file, `../panel/panel.html`, which TouchDesigner serves: scripts and styles are inlined. The components
 // compile in custom element mode only for their styles: those come as strings, which the panel adopts into the tree
 // it renders in (`src/sheets.ts`), never into the document head of a host page. The dev server also serves the
-// worker, Pyodide and `mapper.zip` for the browser host (`demo.html`); the build of the panel has none of them. The
+// worker, Pyodide and `midimap.zip` for the browser host (`demo.html`); the build of the panel has none of them. The
 // package: `vite.library.ts`, `rolldown.config.ts`.
 export default defineConfig(({ command }) => ({
   plugins: [

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from littlelib.midi.mapper.base.extension import requireExtension
-from littlelib.midi.mapper.panel.drops import dropped
-from littlelib.midi.mapper.panel.panel import PanelExt
+from midimap.base.extension import requireExtension
+from midimap.panel.drops import dropped
+from midimap.panel.panel import PanelExt
 
 
 def onHoverStartGetAccept(comp: PanelCOMP, info: dict[str, Any]) -> bool:

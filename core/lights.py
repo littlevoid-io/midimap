@@ -5,12 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.params import ACTION, Binding
-from littlelib.midi.mapper.core.spec import HELD
-from littlelib.midi.mapper.core.values import isOn, nearest, toPosition
+from midimap.core.params import ACTION, Binding
+from midimap.core.spec import HELD
+from midimap.core.values import isOn, nearest, toPosition
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.events import State
+    from midimap.core.events import State
 
 # Light types that are off or on: `index` 0 or 1.
 SWITCHES = ("toggle", "momentary", "pulse")

@@ -22,7 +22,7 @@ ERROR_HEADERS = {
     "Cache-Control": "no-store",
     "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
 }
-OPEN = ("Open the panel from its mapper COMP, page Panel: Open (Panelopen) on this machine; on another machine, "
+OPEN = ("Open the panel from its midimap COMP, page Panel: Open (Panelopen) on this machine; on another machine, "
         "with Network Access (Panelnetworkaccess) on, the address in URL (Panelurl) or its QR code (Show QR Code, "
         "Panelshowqrcode).")
 
@@ -41,12 +41,12 @@ NOT_FOUND = Error(404, "Not Found", "Not found", "The panel has one page, at /."
 NOT_ALLOWED = Error(405, "Method Not Allowed", "Method not allowed", "The panel answers GET requests only.",
                     headers={"Allow": METHOD})
 NO_KEY = Error(403, "Forbidden", "No key", "This address has no key. The panel opens only with the key of "
-               "its mapper COMP (Key, Panelkey).")
-WRONG_KEY = Error(403, "Forbidden", "Wrong key", "The key in this address is not the key of the mapper COMP "
+               "its midimap COMP (Key, Panelkey).")
+WRONG_KEY = Error(403, "Forbidden", "Wrong key", "The key in this address is not the key of the midimap COMP "
                   "(Key, Panelkey).")
 NOT_BUILT = Error(500, "Internal Server Error", "Page not built", "The page of the panel (panel/panel.html) is "
-                  "missing or empty.", "Build it: pulse Rebuild Panel (Rebuildpanel) on the mapper COMP (needs Node), "
-                  "or run npm run build in midi/mapper/web.")
+                  "missing or empty.", "Build it: pulse Rebuild Panel (Rebuildpanel) on the midimap COMP (needs Node), "
+                  "or run npm run build in midimap/web.")
 
 
 @dataclass(frozen=True)

@@ -8,9 +8,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from littlelib.midi.mapper.browser.device import Out
-    from littlelib.midi.mapper.core.params import Binding
-    from littlelib.midi.mapper.core.protocol import ToPage
+    from midimap.browser.device import Out
+    from midimap.core.params import Binding
+    from midimap.core.protocol import ToPage
 
 
 class BrowserSurface:

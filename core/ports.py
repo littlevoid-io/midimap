@@ -9,11 +9,11 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING, NamedTuple, Protocol
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.actions import Listed
-    from littlelib.midi.mapper.core.device import Device
-    from littlelib.midi.mapper.core.params import Param
-    from littlelib.midi.mapper.core.storage import Files, History, Store
-    from littlelib.midi.mapper.core.surface import Surface
+    from midimap.core.actions import Listed
+    from midimap.core.device import Device
+    from midimap.core.params import Param
+    from midimap.core.storage import Files, History, Store
+    from midimap.core.surface import Surface
 
 # Where the parameter dialog lists a par: owner path, built-in after custom, page index, order, vector index.
 Order = tuple[str, bool, int, float, int]

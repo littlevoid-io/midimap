@@ -1,24 +1,20 @@
 """Records the event traces: plays each scenario of `scenarios.py` on the Python host (`trace.py`) and writes
 `traces/<scenario>.json`, one step per line; traces of scenarios that are gone are removed. The same scenarios give
-the same bytes. Run: `uv run --no-project python modules/littlelib/midi/mapper/spec/record.py`."""
+the same bytes. Run: `uv run --no-project python modules/midimap/spec/record.py`."""
 from __future__ import annotations
 
 import json
 import sys
-import types
 from pathlib import Path
 from typing import Any
 
 TRACES = Path(__file__).resolve().parent / "traces"
-LITTLELIB = Path(__file__).resolve().parents[3]
+MODULES = Path(__file__).resolve().parents[2]
 
 
-def standalone() -> None:
-    """Makes `littlelib` importable without its package init, which needs TouchDesigner (as the mapper's `tests/conftest.py`)."""
-    sys.path.insert(0, str(LITTLELIB.parent))
-    package = types.ModuleType("littlelib")
-    package.__path__ = [str(LITTLELIB)]
-    sys.modules.setdefault("littlelib", package)
+def importable() -> None:
+    """Puts the folder of the import root `midimap` on `sys.path`."""
+    sys.path.insert(0, str(MODULES))
 
 
 def text(name: str, scenario: dict[str, Any], start: Any, outputs: list[Any]) -> str:
@@ -31,10 +27,10 @@ def text(name: str, scenario: dict[str, Any], start: Any, outputs: list[Any]) ->
 
 
 def main() -> None:
-    standalone()
-    from littlelib.midi.mapper.spec.observer import plain
-    from littlelib.midi.mapper.spec.scenarios import SCENARIOS
-    from littlelib.midi.mapper.spec.trace import Player
+    importable()
+    from midimap.spec.observer import plain
+    from midimap.spec.scenarios import SCENARIOS
+    from midimap.spec.trace import Player
 
     TRACES.mkdir(exist_ok=True)
     for old in TRACES.glob("*.json"):

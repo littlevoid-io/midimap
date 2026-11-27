@@ -1,4 +1,4 @@
-"""Pars of the panel (`panel`): its section `Panel` on page `Mapper` (on, open, QR code), and page `Panel`: its mode,
+"""Pars of the panel (`panel`): its section `Panel` on page `Midimap` (on, open, QR code), and page `Panel`: its mode,
 port, key and network access."""
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ import secrets
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, get_args
 
-from littlelib.midi.mapper.base.params import sortPage
-from littlelib.midi.mapper.comp.help import HELP
-from littlelib.midi.mapper.core.protocol import Mode
+from midimap.base.params import sortPage
+from midimap.comp.help import HELP
+from midimap.core.protocol import Mode
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.base.params import ParamManager
+    from midimap.base.params import ParamManager
 
 PANEL_PAGE = "Panel"
-# The pars of the section `Panel` of page `Mapper`.
+# The pars of the section `Panel` of page `Midimap`.
 START_PARS = ("Panelactive", "Panelopen", "Panelshowqrcode")
 # The pars of page `Panel` in order: the panel, the place of its window, the section `Access` (key and network) under
 # its header. The rebuild of the page is on page `Dev` (`devpars.py`).
@@ -48,7 +48,7 @@ Ensure = Callable[..., Any]
 
 
 def startPanel(page: Page, ensure: Ensure) -> None:
-    """The section `Panel` of page `Mapper`: the panel on or off, open it, show its QR code."""
+    """The section `Panel` of page `Midimap`: the panel on or off, open it, show its QR code."""
     ensure(page, "Panelactive", "Toggle", True, label="Panel Active", help=HELP["Panelactive"])
     ensure(page, "Panelopen", "Pulse", label="Open Panel", help=HELP["Panelopen"])
     ensure(page, "Panelshowqrcode", "Pulse", label="Show Panel QR Code", help=HELP["Panelshowqrcode"])

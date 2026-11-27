@@ -2,11 +2,12 @@
 start sends them once the device answered, a resend (`relight`, a reconnect) sends them again."""
 from __future__ import annotations
 
-import littlelib.midi.mapper.drivers.lcxl3 as lcxl3
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.connection import SETTLE
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.drivers.settings import Message
+
+import midimap.drivers.lcxl3 as lcxl3
+from midimap.core.connection import SETTLE
+from midimap.core.rows import Row
+from midimap.drivers.settings import Message
 
 from .edit_world import DAW_ON, Desk
 

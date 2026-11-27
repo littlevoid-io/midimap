@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-import littlelib.midi.mapper.base.td as td
+import midimap.base.td as td
 
 
 class Share:

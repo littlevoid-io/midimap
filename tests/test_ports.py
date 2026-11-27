@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.memory import MemoryFiles, MemoryHistory, MemoryStore
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.registry import Registry
+from midimap.core.memory import MemoryFiles, MemoryHistory, MemoryStore
+from midimap.core.params import Param
+from midimap.core.registry import Registry
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.ports import Owners, Targets
-    from littlelib.midi.mapper.core.storage import Files, History, Store
+    from midimap.core.ports import Owners, Targets
+    from midimap.core.storage import Files, History, Store
 
 
 def test_the_store_keeps_a_copy_of_the_map_table_and_its_toggles_are_off_by_default() -> None:

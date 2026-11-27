@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, NamedTuple
 
-from littlelib.midi.mapper.core.actions import PARAMETER
-from littlelib.midi.mapper.core.automap import joined
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.pins import pin, pinnedGroups
-from littlelib.midi.mapper.core.plans import Plan, plan
-from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.actions import PARAMETER
+from midimap.core.automap import joined
+from midimap.core.params import Param
+from midimap.core.pins import pin, pinnedGroups
+from midimap.core.plans import Plan, plan
+from midimap.core.profile import Control
+from midimap.core.rows import Row
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.mapping import Mapping
+    from midimap.core.mapping import Mapping
 
 # Targets of every par each operator with a group had at a check, by the name of its group.
 Known = dict[str, frozenset[str]]

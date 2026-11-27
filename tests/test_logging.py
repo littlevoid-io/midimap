@@ -7,7 +7,8 @@ import sys
 from collections.abc import Iterator
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.base import extension
+
+from midimap.base import extension
 
 
 @pytest.fixture
@@ -35,5 +36,5 @@ def test_handler_installed_once(parent: logging.Logger) -> None:
 @pytest.mark.usefixtures("parent")
 def test_info_line_printed_once(capsys: pytest.CaptureFixture[str]) -> None:
     extension.parentLogger()
-    extension.parentLogger().getChild("MapperExt").info("midimap.tox written")
+    extension.parentLogger().getChild("MidimapExt").info("midimap.tox written")
     assert capsys.readouterr().out == "midimap.tox written\n"

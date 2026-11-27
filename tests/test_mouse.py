@@ -7,9 +7,9 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.panel.mouse import Mouse
 
 import __main__
+from midimap.panel.mouse import Mouse
 
 REST = (0.0, 1.0)
 

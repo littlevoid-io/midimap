@@ -5,15 +5,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.captures import capture
-from littlelib.midi.mapper.core.clipboard import Clip, copied, landed, pasted
-from littlelib.midi.mapper.core.notes import PINNED
-from littlelib.midi.mapper.core.plans import Plan, plan, refused
-from littlelib.midi.mapper.core.rows import pinned
+from midimap.core.captures import capture
+from midimap.core.clipboard import Clip, copied, landed, pasted
+from midimap.core.notes import PINNED
+from midimap.core.plans import Plan, plan, refused
+from midimap.core.rows import pinned
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.protocol import Act, Update
+    from midimap.core.mapping import Mapping
+    from midimap.core.protocol import Act, Update
 
 # The note of a paste before any copy.
 EMPTY = "Nothing copied yet"

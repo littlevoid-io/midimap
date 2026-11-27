@@ -3,8 +3,8 @@ to the bindings it reached: its release acts on them, whatever the control is bo
 layer); the new bindings never saw a press and get no release. Layer holds: `holds.py`."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.events import Input
-from littlelib.midi.mapper.core.params import Binding
+from midimap.core.events import Input
+from midimap.core.params import Binding
 
 
 class Presses:

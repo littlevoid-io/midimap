@@ -1,12 +1,13 @@
-"""Mapper value math, pages and layers. The vectors (`midi/mapper/spec/vectors`) are shared with the web port."""
+"""midimap value math, pages and layers. The vectors (`midimap/spec/vectors`) are shared with the web port."""
 from __future__ import annotations
 
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.automap import Group
-from littlelib.midi.mapper.core.easing import EASINGS
-from littlelib.midi.mapper.core.pages import (
+
+from midimap.core.automap import Group
+from midimap.core.easing import EASINGS
+from midimap.core.pages import (
     bindings,
     layered,
     missing,
@@ -14,9 +15,9 @@ from littlelib.midi.mapper.core.pages import (
     pageCount,
     shown,
 )
-from littlelib.midi.mapper.core.params import ACTION, Param, action, resolve
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.core.values import (
+from midimap.core.params import ACTION, Param, action, resolve
+from midimap.core.rows import Row
+from midimap.core.values import (
     held,
     isOn,
     nearest,

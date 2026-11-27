@@ -9,7 +9,7 @@ A preset holds the manual map and its values, recalled on demand. The live state
 - A stem with one file is no preset; its name still counts as taken.
 - Captured: the manual map rows and the values of their float, int, menu and toggle targets.
 - Left out: pulse and momentary pars, pars driven by an expression or export.
-- Left out: auto group, page shown, selection, profile, driver, mapper pars.
+- Left out: auto group, page shown, selection, profile, driver, midimap pars.
 - Current: one named preset, or the live state (`Preset` empty).
 - `Presetfolder` default `presets`, relative to the project folder; empty: the project folder.
 - Presets are always on.
@@ -21,10 +21,10 @@ A preset holds the manual map and its values, recalled on demand. The live state
 - `_working.map.tsv` (`Mapfile`) is the map in use, written on every edit: the file to edit by hand.
 - Every other file is a stored state: an edit of it shows only after a recall.
 - Live state current: no change marks, `differs` false; Save, Reset, Rename and Delete do nothing.
-- Its files are written when the mapper leaves it for a named preset: recall, redo, New.
+- Its files are written when midimap leaves it for a named preset: recall, redo, New.
 - Also written by a project save while it is current.
 - While a named preset is current its files stay untouched.
-- So it always holds the mapper as it was last edited freely.
+- So it always holds midimap as it was last edited freely.
 - A recall of it (`Live` in the list, `Preset` empty or `_live`): one undo step, as any recall.
 - A missing live file is skipped: map or values stay.
 
@@ -41,14 +41,14 @@ flowchart TD
 | Action | Effect | Undo |
 |---|---|---|
 | Recall | Map rows, then values; the preset becomes current | One step |
-| New | Both files from the mapper as `preset01`, `preset02`, ...; it becomes current | None |
+| New | Both files from midimap as `preset01`, `preset02`, ...; it becomes current | None |
 | Duplicate | Copies both files under the next free number ([naming](#naming)); current unchanged | None |
-| Save | The mapper into the files of the current preset | None |
+| Save | The map and values into the files of the current preset | None |
 | Reset | Recall of the current preset | One step |
 | Rename | Both files of the current preset renamed | None |
 | Delete | Both files deleted at once | One step |
 
-- Duplicate of the live state is New: a preset from the mapper, which becomes current.
+- Duplicate of the live state is New: a preset from midimap, which becomes current.
 - Delete of the current preset recalls the live state in the same undo step.
 - Undo of that delete writes both files back; the preset is current again.
 - Delete of another preset changes nothing live; undo writes its files back.
@@ -62,7 +62,7 @@ flowchart TD
 - Device actions: `preset.<name>` (lit while current); `preset.next`, `preset.previous` cycle the named presets.
 - From the live state `preset.next` recalls the first preset by name, `preset.previous` the last.
 - `preset.new`: New. `preset.save`: Save. `preset.reset`: Reset. Save and Reset do nothing in Live.
-- `preset.save`, `preset.reset` buttons are lit while the mapper differs (`differs`; off with `Changemarks` off).
+- `preset.save`, `preset.reset` buttons are lit while midimap differs (`differs`; off with `Changemarks` off).
 - Same actions as pulses on page `Actions` ([component.md](component.md#actions)).
 - A profile `default` may name a preset action. Pin `preset.*` rows: a recalled map without them loses the button.
 
@@ -148,7 +148,7 @@ flowchart TD
 
 ## Interface
 
-- Pars: `Presetfolder` (page `Mapper`); `Preset`, `Changemarks` (page `Map`).
+- Pars: `Presetfolder` (page `Midimap`); `Preset`, `Changemarks` (page `Map`).
 - `Preset` menu: `_live` labelled `Live (no preset)`, then the names.
 - `Presets` (`core/presetplans.py`): `recall`, `reset`, `revert`, `remove`, `act`, `pick` return a `Plan`.
 - `Recalls` (`core/recalls.py`): `settle` applies one; `bound` follows a bind.

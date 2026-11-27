@@ -19,7 +19,7 @@ Stack and build of the panel page in `web/`. Commands: [README](../README.md#key
 - The panel talks to its host only through the transport; `src/state/host.ts` sends through it.
 - Messages are plain JSON (`spec/protocol.json`): they survive `structuredClone`, so a worker can carry them.
 - `src/socket.ts`: the TouchDesigner transport, the web link to the address of the page.
-- `mapper.transport`: the browser host transport, to the worker ([browser.md](browser.md)).
+- `midimap.transport`: the browser host transport, to the worker ([browser.md](browser.md)).
 - `Transport.mount(element)` (optional): called on mount; the browser host makes `element` a drop zone.
 - Embedded (default): renders in a shadow root of `element`; host page styles do not reach it.
 - Styles: constructed sheets adopted by the shadow root (`src/sheets.ts`); nothing goes into `<head>`.

@@ -1,6 +1,6 @@
-"""The Python package of `midimap.tox` (`docs/export.md`): the modules the DATs of the mapper import (all in the mapper,
-below the import root `littlelib`), under the private name `PRIVATE`, zipped. No TouchDesigner: the export script
-(`build.py`) hands in the DAT texts."""
+"""The Python package of `midimap.tox` (`docs/export.md`): the modules the DATs of midimap import (below the import
+root `midimap`), under the private name `PRIVATE`, zipped. No TouchDesigner: the export script (`build.py`) hands in
+the DAT texts."""
 from __future__ import annotations
 
 import ast
@@ -10,14 +10,14 @@ from collections.abc import Iterable
 from io import BytesIO
 from pathlib import Path, PurePosixPath
 
-# The top-level name of the bundled modules; `littlelib` itself may be loaded beside it.
+# The top-level name of the bundled modules; `midimap` itself may be loaded beside it.
 PRIVATE = "_midimap"
-SOURCE = "littlelib"
+SOURCE = "midimap"
 # The Text DAT in `local/modules` of the tox that registers the importer (`importer.py`).
 IMPORTER = "midimap_importer"
 ZIP = "midimap.zip"
 # Files the bundled modules read next to themselves (`Path(__file__).parent`).
-RESOURCES = ("midi/mapper/panel/error.html", "midi/mapper/panel/loading.html")
+RESOURCES = ("panel/error.html", "panel/loading.html")
 IMPORT_LINE = re.compile(rf"^(\s*(?:from|import)\s+){SOURCE}(?=[.\s])", re.MULTILINE)
 PRIVATE_LINE = re.compile(rf"^(?:from|import)\s+{PRIVATE}(?=[.\s])", re.MULTILINE)
 # Fixed time stamps: the same sources give the same zip.
@@ -25,7 +25,7 @@ STAMP = (1980, 1, 1, 0, 0, 0)
 
 
 def rename(source: str) -> str:
-    """`source` with its littlelib imports under the private name; other text stays."""
+    """`source` with its midimap imports under the private name; other text stays."""
     return IMPORT_LINE.sub(rf"\g<1>{PRIVATE}", source)
 
 
@@ -39,8 +39,8 @@ def embedded(source: str) -> str:
 
 
 def closure(sources: Iterable[str], root: Path) -> set[str]:
-    """The littlelib modules `sources` import, directly or through each other (also those under `TYPE_CHECKING`).
-    `root`: the littlelib folder."""
+    """The midimap modules `sources` import, directly or through each other (also those under `TYPE_CHECKING`).
+    `root`: the midimap folder."""
     found: set[str] = set()
     pending = [name for source in sources for name in imported(source, root)]
     while pending:
@@ -54,7 +54,7 @@ def closure(sources: Iterable[str], root: Path) -> set[str]:
 
 
 def imported(source: str, root: Path) -> set[str]:
-    """The littlelib modules one source imports. A name imported from a package must be a module: the bundled
+    """The midimap modules one source imports. A name imported from a package must be a module: the bundled
     package inits are empty."""
     names: set[str] = set()
     for node in ast.walk(ast.parse(source)):

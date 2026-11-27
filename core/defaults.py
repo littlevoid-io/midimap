@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.profile import Control
+from midimap.core.rows import Row
 
 
 def defaults(controls: Iterable[Control]) -> list[Row]:

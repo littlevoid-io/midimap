@@ -10,10 +10,10 @@ from collections.abc import Callable
 from logging import Logger
 from pathlib import Path
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.base.threads import getThreadManager
-from littlelib.midi.mapper.core.protocol import ToPage
-from littlelib.midi.mapper.panel.loading import Loading
+import midimap.base.td as td
+from midimap.base.threads import getThreadManager
+from midimap.core.protocol import ToPage
+from midimap.panel.loading import Loading
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 # Frames from the written file to the restart (`text_page` reads it first).
@@ -22,7 +22,7 @@ SETTLE = 2
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 OPTIONS = {"cwd": WEB, "check": True, "text": True, "stdout": subprocess.PIPE, "stderr": subprocess.STDOUT,
            "creationflags": HIDDEN}
-NO_WEB = "No web folder beside the mapper: the tox holds the built page, not its sources. Rebuild Panel does nothing."
+NO_WEB = "No web folder beside midimap: the tox holds the built page, not its sources. Rebuild Panel does nothing."
 NO_NODE = "npm is not on the PATH: the page is built with Node."
 
 

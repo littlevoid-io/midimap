@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.pins import pinnedGroups
-from littlelib.midi.mapper.core.rows import pinned
+from midimap.core.pins import pinnedGroups
+from midimap.core.rows import pinned
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.drops import Dropped
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.protocol import Edit
+    from midimap.core.drops import Dropped
+    from midimap.core.mapping import Mapping
+    from midimap.core.protocol import Edit
 
 # The note of an edit of something pinned.
 PINNED = "Pinned: unpin to change"
@@ -18,8 +18,8 @@ PINNED = "Pinned: unpin to change"
 BUTTONS = "Actions can only be assigned to buttons"
 # The note of a drop in the mode `perform`.
 PERFORM = "Perform: switch to Edit to map"
-# The note of a drop of pars of the mapper none of which is an action.
-MAPPER_PARS = "Only the Actions pars of the mapper bind"
+# The note of a drop of pars of midimap none of which is an action.
+MIDIMAP_PARS = "Only the Actions pars of midimap bind"
 # The note of a drop of operators that offer no par (`Owners.drivable`).
 NO_PARS = "No custom parameters to map (built-in ones: turn on Built-in Pars)"
 

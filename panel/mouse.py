@@ -7,10 +7,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-import littlelib.midi.mapper.base.td as td
+import midimap.base.td as td
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.protocol import ToPage
+    from midimap.core.protocol import ToPage
 
 Point = tuple[float, float]
 

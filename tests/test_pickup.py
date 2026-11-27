@@ -1,8 +1,9 @@
-"""Mapper pickup: the physical position of each control and whether a fader waits for soft takeover."""
+"""midimap pickup: the physical position of each control and whether a fader waits for soft takeover."""
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.session import Session
+
+from midimap.core.session import Session
 
 from .helpers import Host, binding, lcxl3
 

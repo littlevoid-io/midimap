@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any, Protocol, cast
 
-import littlelib.midi.mapper.base.td as td
+import midimap.base.td as td
 
 
 class ThreadManager(Protocol):

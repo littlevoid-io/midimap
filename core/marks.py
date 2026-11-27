@@ -6,12 +6,12 @@ from collections import Counter
 from collections.abc import Callable, Container, Iterable, Mapping
 from typing import NamedTuple
 
-from littlelib.midi.mapper.core.actions import presetName
-from littlelib.midi.mapper.core.events import State
-from littlelib.midi.mapper.core.lights import Light
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.core.values import TOLERANCE, nearest
+from midimap.core.actions import presetName
+from midimap.core.events import State
+from midimap.core.lights import Light
+from midimap.core.params import Param
+from midimap.core.rows import Row
+from midimap.core.values import TOLERANCE, nearest
 
 # Why a recall could not apply a value: its par is not found, or an expression or an export drives it.
 MISSING, DRIVEN = "missing", "driven"

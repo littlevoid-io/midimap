@@ -1,9 +1,9 @@
 # @littlevoid/midimap
 
-Maps the controls of a MIDI controller (Novation Launch Control XL 3) to the params of a web app: ranges, curves, pages, presets, LED feedback and a panel. The mapper logic is Python, run in Pyodide in a worker.
+Maps the controls of a MIDI controller (Novation Launch Control XL 3) to the params of a web app: ranges, curves, pages, presets, LED feedback and a panel. The midimap logic is Python, run in Pyodide in a worker.
 
 - Version 0.1.0, alpha. Not published: `"private": true` blocks `npm publish`.
-- Built in the TouchDesigner mapper of littlelib (`modules/littlelib/midi/mapper`).
+- Same source as the TouchDesigner midimap COMP (`modules/midimap`).
 - Docs: [browser host](../docs/browser.md), [web page](../docs/web.md), [package](../docs/package.md).
 
 ## Install
@@ -29,7 +29,7 @@ export default defineConfig({ plugins: [midimap()] })
 ```ts
 // main.ts
 import GUI from 'lil-gui'
-import { createMapper, mountPanel } from '@littlevoid/midimap'
+import { createMidimap, mountPanel } from '@littlevoid/midimap'
 import { lilGuiAdapter } from '@littlevoid/midimap/lil-gui'
 
 const params = { speed: 1, mode: 'orbit' }
@@ -37,33 +37,33 @@ const gui = new GUI({ title: 'camera' })
 gui.add(params, 'speed', 0, 4, 0.01)
 gui.add(params, 'mode', ['orbit', 'fly'])
 
-const mapper = createMapper() // asks for Web MIDI with SysEx
-mapper.add(lilGuiAdapter(gui))
-mountPanel(document.getElementById('panel')!, mapper.transport)
-mapper.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto the panel: its tab, or Alt
+const midimap = createMidimap() // asks for Web MIDI with SysEx
+midimap.add(lilGuiAdapter(gui))
+mountPanel(document.getElementById('panel')!, midimap.transport)
+midimap.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto the panel: its tab, or Alt
 ```
 
 ## Entries
 
-| Import                          | Content                                                                                                                                                      |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@littlevoid/midimap`           | `createMapper`, `mountPanel`, `ObjectAdapter`, `startDrag(event, targets, owners?)`, `endDrag`, `dragged`; types `Adapter`, `Transport`, `Mapper`, `Dragged` |
-| `@littlevoid/midimap/lil-gui`   | `lilGuiAdapter(gui, name?)`; peer `lil-gui` 0.21                                                                                                             |
-| `@littlevoid/midimap/tweakpane` | `tweakpaneAdapter(pane, name?)`; peer `tweakpane` 4; TypeScript: `@tweakpane/core` for Tweakpane's types                                                     |
-| `@littlevoid/midimap/dialkit`   | `dialkitAdapter(panel)`; peers `@littlevoid/little-dialkit` 0.2, `dialkit` 2.2                                                                               |
-| `@littlevoid/midimap/vite`      | Vite plugin `midimap()`                                                                                                                                      |
-| `@littlevoid/midimap/testing`   | `FakeXl3`: a device stand-in for tests and demos (`createMapper({ midi: async () => xl3.access() })`)                                                        |
+| Import                          | Content                                                                                                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@littlevoid/midimap`           | `createMidimap`, `mountPanel`, `ObjectAdapter`, `startDrag(event, targets, owners?)`, `endDrag`, `dragged`; types `Adapter`, `Transport`, `Midimap`, `Dragged` |
+| `@littlevoid/midimap/lil-gui`   | `lilGuiAdapter(gui, name?)`; peer `lil-gui` 0.21                                                                                                               |
+| `@littlevoid/midimap/tweakpane` | `tweakpaneAdapter(pane, name?)`; peer `tweakpane` 4; TypeScript: `@tweakpane/core` for Tweakpane's types                                                       |
+| `@littlevoid/midimap/dialkit`   | `dialkitAdapter(panel)`; peers `@littlevoid/little-dialkit` 0.2, `dialkit` 2.2                                                                                 |
+| `@littlevoid/midimap/vite`      | Vite plugin `midimap()`                                                                                                                                        |
+| `@littlevoid/midimap/testing`   | `FakeXl3`: a device stand-in for tests and demos (`createMidimap({ midi: async () => xl3.access() })`)                                                         |
 
 - `dragged()` returns what the current drag carries (`{ targets, owners }`, null without one), for an own drop zone:
-  `zone.ondrop = (event) => { const items = dragged(); if (items) mapper.drop(items, u, v) }`
+  `zone.ondrop = (event) => { const items = dragged(); if (items) midimap.drop(items, u, v) }`
 
 ## Vite plugin
 
 - Serves `midimap/` below the app's base in dev; emits it into the build.
-- `midimap/worker.js`, `midimap/mapper.zip`: built into the package.
+- `midimap/worker.js`, `midimap/midimap.zip`: built into the package.
 - `midimap/pyodide/`: the Pyodide runtime (13 MB) from the `pyodide` dependency.
 - No CDN: the app loads nothing from another origin.
-- Without Vite: serve those files at `midimap/` and pass `base` to `createMapper`.
+- Without Vite: serve those files at `midimap/` and pass `base` to `createMidimap`.
 
 ## Browser
 
@@ -76,5 +76,5 @@ mapper.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto t
 - Follow maps the active folder and the folders in it, one after another, as one auto group.
 - little-dialkit: the panel's own controls map too, on owner `<id>`, group `Versions` ([controls](../docs/browser.md#little-dialkit-panel-controls)).
 - Targets: `<id>:version.active` (menu); actions `version.save`, `version.saveAs`, `version.reset`, `version.previous`, `version.next`.
-- Edits when the mapper switches versions or resets: `dialkitAdapter(panel, { unsaved: 'discard' | 'save' | 'confirm' })`; default `discard`, no prompt.
+- Edits when midimap switches versions or resets: `dialkitAdapter(panel, { unsaved: 'discard' | 'save' | 'confirm' })`; default `discard`, no prompt.
 - The store keeps the map and presets in `localStorage` (key `midimap`; option `storage`).

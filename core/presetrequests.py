@@ -6,11 +6,11 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.host import Host
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.plans import Plan
-    from littlelib.midi.mapper.core.presetplans import Presets
-    from littlelib.midi.mapper.core.protocol import Act, Snapshot, ToHost
+    from midimap.core.host import Host
+    from midimap.core.mapping import Mapping
+    from midimap.core.plans import Plan
+    from midimap.core.presetplans import Presets
+    from midimap.core.protocol import Act, Snapshot, ToHost
 
 
 def recalled(host: Host, edit: Act, selected: list[str]) -> Plan | None:

@@ -5,25 +5,26 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.actions import ACTION_PARS, presetName
-from littlelib.midi.mapper.core.drags import Drags
-from littlelib.midi.mapper.core.drops import Dropped, planned, refusal
-from littlelib.midi.mapper.core.events import State
-from littlelib.midi.mapper.core.lights import Light
-from littlelib.midi.mapper.core.marks import lighted
-from littlelib.midi.mapper.core.names import RESERVED
-from littlelib.midi.mapper.core.notes import BUTTONS, MAPPER_PARS, PERFORM
-from littlelib.midi.mapper.core.params import action
-from littlelib.midi.mapper.core.registry import Owner, Parameter
-from littlelib.midi.mapper.core.rows import Row, parseMap
-from littlelib.midi.mapper.core.spec import ACTIONS
+
+from midimap.core.actions import ACTION_PARS, presetName
+from midimap.core.drags import Drags
+from midimap.core.drops import Dropped, planned, refusal
+from midimap.core.events import State
+from midimap.core.lights import Light
+from midimap.core.marks import lighted
+from midimap.core.names import RESERVED
+from midimap.core.notes import BUTTONS, MIDIMAP_PARS, PERFORM
+from midimap.core.params import action
+from midimap.core.registry import Owner, Parameter
+from midimap.core.rows import Row, parseMap
+from midimap.core.spec import ACTIONS
 
 from .helpers import lcxl3
 from .preset_world import World
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.plans import Plan
-    from littlelib.midi.mapper.core.protocol import Drop, Mode
+    from midimap.core.plans import Plan
+    from midimap.core.protocol import Drop, Mode
 
 ROWS = [Row("k1", "noise1:Amp"), Row("k2", "noise1:Seed")]
 
@@ -113,7 +114,7 @@ def test_an_action_par_on_an_encoder_is_refused_with_a_note(world: World) -> Non
 
 def test_other_pars_of_the_mapper_are_refused_with_a_note_and_others_bind_as_parameters(world: World) -> None:
     refused = dropping(world, "Page", "b1")
-    assert refused is not None and (refused.note, refused.changes()) == (MAPPER_PARS, False)
+    assert refused is not None and (refused.note, refused.changes()) == (MIDIMAP_PARS, False)
     planned = dropping(world, "Tx", "k3", world.geo)
     assert planned is not None and Row("k3", "geo1:Tx", 1) in [row._replace(color=None) for row in planned.after[0]]
 

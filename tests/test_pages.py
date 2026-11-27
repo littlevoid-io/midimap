@@ -1,20 +1,21 @@
-"""Mapper pages: pages moved and removed, the auto group on them, the device title, the first and last page."""
+"""midimap pages: pages moved and removed, the auto group on them, the device title, the first and last page."""
 from __future__ import annotations
 
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.automap import (
+
+from midimap.core.automap import (
     Group,
     groupWithoutPage,
     groupWithPageMoved,
 )
-from littlelib.midi.mapper.core.display import titleLines
-from littlelib.midi.mapper.core.pages import pageNote, shownAfterRemoval
-from littlelib.midi.mapper.core.paging import Pages
-from littlelib.midi.mapper.core.requests import acted
-from littlelib.midi.mapper.core.rows import (
+from midimap.core.display import titleLines
+from midimap.core.pages import pageNote, shownAfterRemoval
+from midimap.core.paging import Pages
+from midimap.core.requests import acted
+from midimap.core.rows import (
     Row,
     parseMap,
     renumbered,
@@ -26,9 +27,9 @@ from .edit_world import Desk
 from .helpers import vectors
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.host import Host
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.protocol import Act
+    from midimap.core.host import Host
+    from midimap.core.mapping import Mapping
+    from midimap.core.protocol import Act
 
 ROWS = [Row("pagedown", "page.next"), Row("k1", "a:X", 1), Row("k1", "a:Y", 2), Row("k2", "a:Z", 3)]
 

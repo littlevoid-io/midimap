@@ -12,11 +12,11 @@ REFRESH = '<meta http-equiv="refresh" content="1">'
 # The characters of the build output the page shows at most: the end, where the error is.
 TAIL = 4000
 BUILDING = {"state": "running", "status": "Building", "title": "Building the panel",
-            "text": "The page of the panel is built again (npm run build in midi/mapper/web). It loads once the "
+            "text": "The page of the panel is built again (npm run build in midimap/web). It loads once the "
                     "build ends.", "hint": "This takes a few seconds."}
 FAILED = {"state": "failed", "status": "Build failed", "title": "The panel could not be built",
-          "text": "npm run build in midi/mapper/web failed. Its output:",
-          "hint": "Fix the error, then pulse Rebuild Panel (Rebuildpanel) on the mapper COMP. Opening the panel "
+          "text": "npm run build in midimap/web failed. Its output:",
+          "hint": "Fix the error, then pulse Rebuild Panel (Rebuildpanel) on the midimap COMP. Opening the panel "
                   "again shows the last built page, if there is one."}
 
 

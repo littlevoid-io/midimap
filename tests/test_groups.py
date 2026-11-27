@@ -1,9 +1,9 @@
-"""Mapper groups (`core/groups.py`) on the ports in memory (`edit_world.py`): an operator mapped as a group, its edits
+"""midimap groups (`core/groups.py`) on the ports in memory (`edit_world.py`): an operator mapped as a group, its edits
 as undo steps, its layout in dialog order, and the auto group moved, sorted and saved to the map."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.groups import Groups
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.groups import Groups
+from midimap.core.rows import Row
 
 from .edit_world import Desk
 

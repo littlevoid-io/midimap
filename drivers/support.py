@@ -1,4 +1,4 @@
-"""What a driver supports (`SUPPORT` of each driver): the pars of the `mapper` COMP enable from it, the default driver
+"""What a driver supports (`SUPPORT` of each driver): the pars of the `midimap` COMP enable from it, the default driver
 sets the default profile, and `Naming` finds the ports of the device (`core/detection.py`)."""
 from __future__ import annotations
 

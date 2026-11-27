@@ -3,10 +3,11 @@ most once each, and only when they changed unless an event asks for the state or
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.events import Input
-from littlelib.midi.mapper.core.fields import changed
-from littlelib.midi.mapper.core.messages import receive
-from littlelib.midi.mapper.core.rows import Row
+
+from midimap.core.events import Input
+from midimap.core.fields import changed
+from midimap.core.messages import receive
+from midimap.core.rows import Row
 
 from .edit_world import Desk
 

@@ -5,12 +5,12 @@ from __future__ import annotations
 from collections.abc import Collection
 from typing import NamedTuple
 
-from littlelib.midi.mapper.core.automap import Group
-from littlelib.midi.mapper.core.edit import span
-from littlelib.midi.mapper.core.pages import layered
-from littlelib.midi.mapper.core.pins import pin
-from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.automap import Group
+from midimap.core.edit import span
+from midimap.core.pages import layered
+from midimap.core.pins import pin
+from midimap.core.profile import Control
+from midimap.core.rows import Row
 
 
 class Clip(NamedTuple):

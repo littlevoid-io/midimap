@@ -5,11 +5,11 @@ import { dts } from 'rolldown-plugin-dts'
 import { ENTRIES, EXTERNAL } from './build/entries.ts'
 import { archive } from './build/sources.ts'
 
-// `mapper.zip` beside the worker: the Python files, packed the same way each time.
+// `midimap.zip` beside the worker: the Python files, packed the same way each time.
 const python: Plugin = {
-  name: 'mapper-zip',
+  name: 'midimap-zip',
   generateBundle() {
-    this.emitFile({ type: 'asset', fileName: 'mapper.zip', source: archive() })
+    this.emitFile({ type: 'asset', fileName: 'midimap.zip', source: archive() })
   },
 }
 

@@ -2,7 +2,7 @@
 import { expect, test } from 'vitest'
 import { Client } from '../../src/host/client.ts'
 import { endDrag, startDrag } from '../../src/host/drags.ts'
-import { AUTOMATIC, FLAGS } from '../../src/host/mapper.ts'
+import { AUTOMATIC, FLAGS } from '../../src/host/midimap.ts'
 import type { Endpoint, FromWorker, ToWorker } from '../../src/host/messages.ts'
 import { createStored } from '../../src/host/store.ts'
 

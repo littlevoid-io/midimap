@@ -1,7 +1,7 @@
 // The browser entries of the package `@littlevoid/midimap` as ES modules in `dist/`. Vue, Reka UI, VueUse, the panel
 // styles and its fonts are bundled: the panel is an app of its own in a shadow root, so an app of any framework, with
 // or without Tailwind, mounts it as it is. External: what an app shares with the package (`zustand` for its store; the
-// panel libraries the adapters hand values to, whose classes `instanceof` must match). The worker, `mapper.zip`, the
+// panel libraries the adapters hand values to, whose classes `instanceof` must match). The worker, `midimap.zip`, the
 // Vite plugin and the type declarations: `rolldown.config.ts`.
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'

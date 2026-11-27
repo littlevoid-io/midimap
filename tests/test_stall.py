@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, cast
 
-from littlelib.midi.mapper.panel.stall import (
+from midimap.panel.stall import (
     INTERVAL,
     LIMIT,
     WAIT,

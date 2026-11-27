@@ -1,14 +1,15 @@
-"""Mapper layers (`docs/layers.md`): the rows of one layer, merged back, the number of layers, the live rows of a
+"""midimap layers (`docs/layers.md`): the rows of one layer, merged back, the number of layers, the live rows of a
 layer, and the layer shown: the current layer, holds, layer steps and picks on the panel."""
 from __future__ import annotations
 
 import pytest
-from littlelib.midi.mapper.core.actions import actionLabel, heldLayer
-from littlelib.midi.mapper.core.automap import Group
-from littlelib.midi.mapper.core.layers import joined, layerCount, within
-from littlelib.midi.mapper.core.pages import composed, pageNote
-from littlelib.midi.mapper.core.params import ACTION
-from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
+
+from midimap.core.actions import actionLabel, heldLayer
+from midimap.core.automap import Group
+from midimap.core.layers import joined, layerCount, within
+from midimap.core.pages import composed, pageNote
+from midimap.core.params import ACTION
+from midimap.core.rows import Row, parseMap, toCells
 
 from .helpers import Host, binding
 

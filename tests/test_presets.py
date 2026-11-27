@@ -1,14 +1,15 @@
 """Presets without TouchDesigner: the values file, the capture, differs, names, stepping, renames and the marks. The
-vectors (`midi/mapper/spec/vectors`) are shared with the web port."""
+vectors (`midimap/spec/vectors`) are shared with the web port."""
 from __future__ import annotations
 
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.actions import actionLabel, presetName
-from littlelib.midi.mapper.core.events import State
-from littlelib.midi.mapper.core.lights import Light
-from littlelib.midi.mapper.core.marks import (
+
+from midimap.core.actions import actionLabel, presetName
+from midimap.core.events import State
+from midimap.core.lights import Light
+from midimap.core.marks import (
     DRIVEN,
     MISSING,
     changedTargets,
@@ -19,7 +20,7 @@ from littlelib.midi.mapper.core.marks import (
     sameRows,
     warned,
 )
-from littlelib.midi.mapper.core.names import (
+from midimap.core.names import (
     copyName,
     freeName,
     listed,
@@ -27,8 +28,8 @@ from littlelib.midi.mapper.core.names import (
     stepped,
     taken,
 )
-from littlelib.midi.mapper.core.params import Param, action
-from littlelib.midi.mapper.core.presets import (
+from midimap.core.params import Param, action
+from midimap.core.presets import (
     captured,
     cellsText,
     formatted,
@@ -37,7 +38,7 @@ from littlelib.midi.mapper.core.presets import (
     valueCells,
     writes,
 )
-from littlelib.midi.mapper.core.rows import Row, parseMap
+from midimap.core.rows import Row, parseMap
 
 from .helpers import vectors
 

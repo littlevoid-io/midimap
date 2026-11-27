@@ -11,8 +11,8 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.device import Device
-    from littlelib.midi.mapper.core.events import State
+    from midimap.core.device import Device
+    from midimap.core.events import State
 
 FLASH = 0.2
 # A timer of the host may end a little early (TouchDesigner: whole frames): a flash this close to its end is over.

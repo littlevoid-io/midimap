@@ -1,26 +1,26 @@
-"""Custom pars of the `mapper` COMP: page `Mapper` in sections (the primary setup), then pages `Panel`
+"""Custom pars of the `midimap` COMP: page `Midimap` in sections (the primary setup), then pages `Panel`
 (`panelpars.py`), `Map` and `Device` (`pagepars.py`), `Actions`, `Controls` (`controls.py`) and `Dev` (`devpars.py`)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.base.params import (
+from midimap.base.params import (
     orderPages,
     requirePar,
     setIfChanged,
     sortPage,
     sortPages,
 )
-from littlelib.midi.mapper.comp.devpars import DEV_PAGE, buildDev
-from littlelib.midi.mapper.comp.help import HELP
-from littlelib.midi.mapper.comp.pagepars import (
+from midimap.comp.devpars import DEV_PAGE, buildDev
+from midimap.comp.help import HELP
+from midimap.comp.pagepars import (
     DEVICE_PAGE,
     LED_PARS,
     MAP_PAGE,
     buildDevice,
     buildMap,
 )
-from littlelib.midi.mapper.comp.panelpars import (
+from midimap.comp.panelpars import (
     PANEL_ENABLED,
     PANEL_PAGE,
     START_PARS,
@@ -28,17 +28,17 @@ from littlelib.midi.mapper.comp.panelpars import (
     buildPanel,
     startPanel,
 )
-from littlelib.midi.mapper.core.actions import ACTION_PARS, LAYER, PRESET
-from littlelib.midi.mapper.core.spec import ACTIONS
-from littlelib.midi.mapper.drivers.catalog import RELATIVE, SUPPORTS, lit
+from midimap.core.actions import ACTION_PARS, LAYER, PRESET
+from midimap.core.spec import ACTIONS
+from midimap.drivers.catalog import RELATIVE, SUPPORTS, lit
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.base.params import ParamManager
+    from midimap.base.params import ParamManager
 
-MAPPER_PAGE = "Mapper"
+MIDIMAP_PAGE = "Midimap"
 # The read-only pars of the ports open, with their labels: those set, or those found while both are empty.
 USED = {"Inportused": "In Port Used", "Outportused": "Out Port Used"}
-# Header par of each section of the `Mapper` page: its label and its pars, in order.
+# Header par of each section of the `Midimap` page: its label and its pars, in order.
 SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Devicehead": ("Device", ("Active", "Driver", "Inport", "Outport", "Reload", "Status", *USED)),
     "Presetshead": ("Presets", ("Presetfolder",)),
@@ -52,7 +52,7 @@ ACTIONS_PAGE = "Actions"
 ACTIONS_HEADER = "Actionshead"
 ACTION_OWNERS = "Actionowners"
 CONTROLS_PAGE = "Controls"
-PAGES = (MAPPER_PAGE, PANEL_PAGE, MAP_PAGE, DEVICE_PAGE, ACTIONS_PAGE, CONTROLS_PAGE, DEV_PAGE)
+PAGES = (MIDIMAP_PAGE, PANEL_PAGE, MAP_PAGE, DEVICE_PAGE, ACTIONS_PAGE, CONTROLS_PAGE, DEV_PAGE)
 # Pars that are greyed out while their expression is false: they do nothing then.
 # A table on `in_profile` or `in_driver` takes the place of `Profile` or of `Driver` and its settings.
 BUILTIN_DRIVER = "me.op('in_driver').numRows == 0"
@@ -79,9 +79,9 @@ PORTS = {"Inport": "tdu.ParMenu(sysinfo.MIDIInputs)", "Outport": "tdu.ParMenu(sy
 
 
 def buildPages(params: ParamManager) -> Page:
-    """Pages `Mapper`, `Panel`, `Map`, `Device`, `Actions` and `Dev`, sorted in the order of `PAGES` with `Controls`
-    (`controls.py`); returns `Mapper`."""
-    page = params.ensurePage(MAPPER_PAGE, setToCurrent=False)
+    """Pages `Midimap`, `Panel`, `Map`, `Device`, `Actions` and `Dev`, sorted in the order of `PAGES` with `Controls`
+    (`controls.py`); returns `Midimap`."""
+    page = params.ensurePage(MIDIMAP_PAGE, setToCurrent=False)
     ensure = params.ensureParameter
     for index, (header, (label, _)) in enumerate(SECTIONS.items()):
         ensure(page, header, "Header", label=label, startSection=index > 0)
@@ -95,11 +95,11 @@ def buildPages(params: ParamManager) -> Page:
     buildDev(params)
     for name, expression in ENABLED.items():
         setIfChanged(requirePar(params.ownerComp, name), "enableExpr", expression)
-    sortMapperPages(params.ownerComp)
+    sortMidimapPages(params.ownerComp)
     return page
 
 
-def sortMapperPages(comp: COMP) -> None:
+def sortMidimapPages(comp: COMP) -> None:
     """The pages in the order of `PAGES`; pages not made yet are left out."""
     sortPages(comp, *orderPages([str(page.name) for page in comp.customPages], list(PAGES), []))
 
@@ -120,7 +120,7 @@ def _actions(params: ParamManager) -> None:
 
 
 def _setup(page: Page, ensure: Ensure) -> None:
-    """The sections `Device`, `Presets` and `Follow` of page `Mapper`."""
+    """The sections `Device`, `Presets` and `Follow` of page `Midimap`."""
     ensure(page, "Active", "Toggle", True, help=HELP["Active"])
     ensure(page, "Driver", "Menu", next(iter(SUPPORTS)), menuNames=list(SUPPORTS),
            menuLabels=[support.label for support in SUPPORTS.values()], help=HELP["Driver"])

@@ -6,8 +6,8 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.params import Binding
-    from littlelib.midi.mapper.core.protocol import ToPage
+    from midimap.core.params import Binding
+    from midimap.core.protocol import ToPage
 
 
 class Surface(Protocol):

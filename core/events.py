@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from littlelib.midi.mapper.core.lights import Light
+from midimap.core.lights import Light
 
 
 class Input(NamedTuple):

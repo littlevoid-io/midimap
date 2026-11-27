@@ -5,16 +5,16 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.actions import isAction
-from littlelib.midi.mapper.core.captures import capture
-from littlelib.midi.mapper.core.names import LIVE, listed, taken
-from littlelib.midi.mapper.core.presets import cellsText, valueCells
-from littlelib.midi.mapper.core.rows import toCells
-from littlelib.midi.mapper.core.texts import renamePresets
+from midimap.core.actions import isAction
+from midimap.core.captures import capture
+from midimap.core.names import LIVE, listed, taken
+from midimap.core.presets import cellsText, valueCells
+from midimap.core.rows import toCells
+from midimap.core.texts import renamePresets
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.storage import Files, Texts
+    from midimap.core.mapping import Mapping
+    from midimap.core.storage import Files, Texts
 
 
 class Folder:

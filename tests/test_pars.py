@@ -1,19 +1,19 @@
 """Custom pages of the mapper, built on a stand-in of `ParamManager`. Run from the repo root:
-`python -m pytest modules/littlelib/midi/mapper/tests`."""
+`python -m pytest modules/midimap/tests`."""
 from __future__ import annotations
 
 from typing import Any, cast
 
-from littlelib.midi.mapper.comp.help import HELP
-from littlelib.midi.mapper.comp.pagepars import DEVICE_PARS, MAP_PARS
-from littlelib.midi.mapper.comp.panelpars import (
+from midimap.comp.help import HELP
+from midimap.comp.pagepars import DEVICE_PARS, MAP_PARS
+from midimap.comp.panelpars import (
     ACCESS_PARS,
     PANEL_ENABLED,
     PANEL_PARS,
     START_PARS,
     buildPanel,
 )
-from littlelib.midi.mapper.comp.pars import (
+from midimap.comp.pars import (
     ACTION_OWNERS,
     ACTIONS_HEADER,
     PAGES,
@@ -22,7 +22,7 @@ from littlelib.midi.mapper.comp.pars import (
     USED,
     buildPages,
 )
-from littlelib.midi.mapper.core.actions import ACTION_PARS
+from midimap.core.actions import ACTION_PARS
 
 from .stand_ins import Value
 
@@ -48,7 +48,7 @@ class Made(Value):
 
 
 class Comp:
-    """The `mapper` COMP: its pages in the order `sortCustomPages` named, and a par per name with its `enableExpr`."""
+    """The `midimap` COMP: its pages in the order `sortCustomPages` named, and a par per name with its `enableExpr`."""
 
     def __init__(self, pages: dict[str, Page]):
         self.pages = pages
@@ -129,8 +129,8 @@ def test_the_start_page_holds_the_primary_setup_in_sections() -> None:
                           "Followhead", "Followselection", "Followedoperator",
                           "Panelhead", *START_PARS)
     assert START_PARS == ("Panelactive", "Panelopen", "Panelshowqrcode")
-    assert sorted(params.pages["Mapper"].made) == sorted(SETUP_PARS)
-    assert params.pages["Mapper"].sorted == SETUP_PARS
+    assert sorted(params.pages["Midimap"].made) == sorted(SETUP_PARS)
+    assert params.pages["Midimap"].sorted == SETUP_PARS
     assert params.made["Panelhead"] == ("Header", {"label": "Panel", "startSection": True})
     labels = {name: params.made[name][1]["label"] for name in START_PARS}
     assert labels == {"Panelactive": "Panel Active", "Panelopen": "Open Panel", "Panelshowqrcode": "Show Panel QR Code"}
@@ -141,7 +141,7 @@ def test_the_start_page_holds_the_primary_setup_in_sections() -> None:
 
 def test_the_pages_come_in_order_and_each_par_sits_on_one_page() -> None:
     params = builtPages()
-    assert PAGES == ("Mapper", "Panel", "Map", "Device", "Actions", "Controls", "Dev")
+    assert PAGES == ("Midimap", "Panel", "Map", "Device", "Actions", "Controls", "Dev")
     assert params.ownerComp.order == PAGES
     assert params.pages["Map"].sorted == MAP_PARS
     assert MAP_PARS[:2] == ("Mapfile", "Root")

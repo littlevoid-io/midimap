@@ -3,14 +3,14 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-import littlelib.midi.mapper.drivers.identity as identity
-from littlelib.midi.mapper.core.events import Input, State
-from littlelib.midi.mapper.core.lights import level
-from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.values import nearest
-from littlelib.midi.mapper.drivers.generic import FULL, Message, Report
-from littlelib.midi.mapper.drivers.generic import decode as decodeControl
-from littlelib.midi.mapper.drivers.support import Naming, Support
+import midimap.drivers.identity as identity
+from midimap.core.events import Input, State
+from midimap.core.lights import level
+from midimap.core.profile import Control
+from midimap.core.values import nearest
+from midimap.drivers.generic import FULL, Message, Report
+from midimap.drivers.generic import decode as decodeControl
+from midimap.drivers.support import Naming, Support
 
 # The name of the device on the panel.
 NAME = "Launch Control XL 3"

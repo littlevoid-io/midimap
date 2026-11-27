@@ -1,20 +1,20 @@
 """A map on the ports in memory (`core/memory.py`, `core/registry.py`): `Desk` runs the core host (`core/host.py`) as
-`MapperExt` does, over the controls of the XL3: the device is started and answers one frame later. Presets over fixed owners: `preset_world.py`."""
+`MidimapExt` does, over the controls of the XL3: the device is started and answers one frame later. Presets over fixed owners: `preset_world.py`."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.holds import Holds
-from littlelib.midi.mapper.core.host import Host
-from littlelib.midi.mapper.core.memory import (
+from midimap.core.holds import Holds
+from midimap.core.host import Host
+from midimap.core.memory import (
     MemoryDevice,
     MemoryFiles,
     MemoryHistory,
     MemoryStore,
 )
-from littlelib.midi.mapper.core.memorysurface import MemorySurface
-from littlelib.midi.mapper.core.ports import Ports
-from littlelib.midi.mapper.core.registry import Parameter, Registry
-from littlelib.midi.mapper.core.rows import Row, toCells
-from littlelib.midi.mapper.drivers.catalog import DRIVERS
+from midimap.core.memorysurface import MemorySurface
+from midimap.core.ports import Ports
+from midimap.core.registry import Parameter, Registry
+from midimap.core.rows import Row, toCells
+from midimap.drivers.catalog import DRIVERS
 
 from .helpers import lcxl3
 

@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from littlelib.midi.mapper.core.actions import heldLayer
-from littlelib.midi.mapper.core.drive import (
+from midimap.core.actions import heldLayer
+from midimap.core.drive import (
     Read,
     acted,
     based,
@@ -17,13 +17,13 @@ from littlelib.midi.mapper.core.drive import (
     waits,
     written,
 )
-from littlelib.midi.mapper.core.events import Action, Input, Result, State
-from littlelib.midi.mapper.core.holds import Holds
-from littlelib.midi.mapper.core.lights import light
-from littlelib.midi.mapper.core.params import ACTION, Binding, tint
-from littlelib.midi.mapper.core.presses import Presses
-from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.values import isOn, nearest, valueText
+from midimap.core.events import Action, Input, Result, State
+from midimap.core.holds import Holds
+from midimap.core.lights import light
+from midimap.core.params import ACTION, Binding, tint
+from midimap.core.presses import Presses
+from midimap.core.profile import Control
+from midimap.core.values import isOn, nearest, valueText
 
 # Travel per relative tick, and the 7-bit resolution of a device position.
 STEP = 1 / 127

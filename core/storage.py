@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.protocol import Mode
+    from midimap.core.protocol import Mode
 
 # The texts of the map and the values file of a preset; None: no such file.
 Texts = tuple[str | None, str | None]

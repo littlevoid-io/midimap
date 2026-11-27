@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.edit import live
-from littlelib.midi.mapper.core.pins import pin, unpinned
-from littlelib.midi.mapper.core.plans import Plan, plan, refused
+from midimap.core.edit import live
+from midimap.core.pins import pin, unpinned
+from midimap.core.plans import Plan, plan, refused
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.groups import Groups
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.rows import Row
+    from midimap.core.groups import Groups
+    from midimap.core.mapping import Mapping
+    from midimap.core.rows import Row
 
 
 class Pins:

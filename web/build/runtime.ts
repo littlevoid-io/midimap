@@ -1,5 +1,5 @@
 // The files the browser host loads at run time, in `midimap/` below the app's base: the worker (`worker.js`), the
-// Python files (`mapper.zip`) and the Pyodide runtime (`pyodide/`, from the `pyodide` package). A dev server serves
+// Python files (`midimap.zip`) and the Pyodide runtime (`pyodide/`, from the `pyodide` package). A dev server serves
 // them, a build emits them. The package plugin (`vite.ts`) reads them from the package, the repo (`repo.ts`) from the
 // sources.
 import { readFileSync } from 'node:fs'

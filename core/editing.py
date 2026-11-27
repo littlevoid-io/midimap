@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.colors import fresh, loosened, tinted
-from littlelib.midi.mapper.core.defaults import restored
-from littlelib.midi.mapper.core.edit import (
+from midimap.core.colors import fresh, loosened, tinted
+from midimap.core.defaults import restored
+from midimap.core.edit import (
     assign,
     clear,
     colored,
@@ -18,14 +18,14 @@ from littlelib.midi.mapper.core.edit import (
     shifted,
     unused,
 )
-from littlelib.midi.mapper.core.plans import Plan, plan
-from littlelib.midi.mapper.core.rows import pinned
+from midimap.core.plans import Plan, plan
+from midimap.core.rows import pinned
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.rows import Row
+    from midimap.core.mapping import Mapping
+    from midimap.core.rows import Row
 
 
 class Edits:

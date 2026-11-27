@@ -1,9 +1,9 @@
-"""Mapper binding edits (`core/editing.py`) on the ports in memory (`edit_world.py`): drops with an insert, moves,
+"""midimap binding edits (`core/editing.py`) on the ports in memory (`edit_world.py`): drops with an insert, moves,
 packs, clears, colors, curves, groups and defaults as undo steps, and the auto rows under them."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.editing import Edits
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.editing import Edits
+from midimap.core.rows import Row
 
 from .edit_world import Desk
 

@@ -5,11 +5,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.messages import bindingsOf, stateOf
+from midimap.core.messages import bindingsOf, stateOf
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.host import Host
-    from littlelib.midi.mapper.core.protocol import Snapshot
+    from midimap.core.host import Host
+    from midimap.core.protocol import Snapshot
 
 
 class Tells:

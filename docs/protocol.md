@@ -31,7 +31,7 @@ Messages of page and host, the panel server and panel input.
 - `state` and `bindings`: at most once each per host frame, at its end (`core/tells.py`).
 - `state` is sent when its content changed, or after an event that asks for it (below).
 - `bindings` is sent when the bindings table changed.
-- In `state`: what changes with values, a recall (a `Host.apply`) or a par of `mapper`.
+- In `state`: what changes with values, a recall (a `Host.apply`) or a par of `midimap`.
 - So `state` carries `mode`, `presets`, `preset`, `differs`, `note`, `changed` and `warning`.
 - `presets`: the named presets, sorted; with every `state`, so the list never lags the current preset.
 - The preset folder is listed again for each `state`.
@@ -40,9 +40,9 @@ Messages of page and host, the panel server and panel input.
 - `note`: the last preset note (empty: none).
 - The host sends `state` after each preset file action and after a project save.
 - Also after device input, a page `drive` or a poll that changed `presets`, `preset`, `differs` or `note`.
-- `mode`: par `Panelmode` of `mapper`. Preset fields: `core/presetrequests.py`.
-- `editDrive`: par `Paneldriveinedit` of `mapper`; the page shows its `Edit` hit areas only while on.
-- `positions`: par `Panelhardwarepositions` of `mapper`; encoders and faders show device position and pickup travel.
+- `mode`: par `Panelmode` of `midimap`. Preset fields: `core/presetrequests.py`.
+- `editDrive`: par `Paneldriveinedit` of `midimap`; the page shows its `Edit` hit areas only while on.
+- `positions`: par `Panelhardwarepositions` of `midimap`; encoders and faders show device position and pickup travel.
 - `draft`: the page shown is past the last page with rows; pinned rows do not count.
 - `layer`: the layer shown, from 1: the active hold's, else `Layer` (the current layer); `layers`: the layer count.
 - `layer` of a control: the layer of its binding, 0 a Shift binding; a layer 1 or Shift binding on another layer falls through.
@@ -60,8 +60,8 @@ Messages of page and host, the panel server and panel input.
 | `act` | An action on a target |
 | `update` | Properties of the rows of a target; the name of a preset |
 | `drive` | A control input: `value` a position 0..1; a button 1 pressed, 0 released |
-| `switch` | Sets the mode of the mapper: `edit` or `perform` |
-| `layer` | A pick: sets `Layer` of the mapper (from 1 to one past `layers`), pauses holds until the next hold event |
+| `switch` | Sets the mode of midimap: `edit` or `perform` |
+| `layer` | A pick: sets `Layer` of the midimap COMP (from 1 to one past `layers`), pauses holds until the next hold event |
 
 - `act` actions: `move`, `remove`, `sort`, `keep`, `group`, `ungroup`, `add`, `restore`, `recall`, `reset`, `save`, `copy`, `paste`.
 - `copy` of a control or the selection: the host keeps rows and values; no edit, never previewed.
@@ -71,7 +71,7 @@ Messages of page and host, the panel server and panel input.
 - `move` of a page: to the place `page` of `act` (its new number); `page` is 0 for other actions.
 - A page move needs both numbers on pages with rows; the draft does not move.
 - No page `add`: `+` sends `page` with the step to the draft.
-- Preset `add`: a copy under the next free number ([naming](presets.md#naming)); of `name` empty (live state): a new preset from the mapper.
+- Preset `add`: a copy under the next free number ([naming](presets.md#naming)); of `name` empty (live state): a new preset from midimap.
 - Preset `remove`: deletes `name`, one undo step; the current one returns to the live state.
 - Preset `recall` of `name` empty: the live state.
 - `reset` of the preset: map and values; of a control, selection, group or auto group: values only.
@@ -96,7 +96,7 @@ Messages of page and host, the panel server and panel input.
 ## Panel server
 
 - A Web Server DAT serves the page on 127.0.0.1 only.
-- Page and socket need the key: `Panelkey` of the mapper, saved with the project.
+- Page and socket need the key: `Panelkey` of the midimap COMP, saved with the project.
 - `Panelkeyrequired` off: no key is needed; every machine that reaches the port drives the panel.
 - A change of `Panelkey` or `Panelkeyrequired` closes every socket; a page with the key connects again.
 - Sockets run the web link ([README](../weblink/README.md)): hello, welcome, then the messages above.

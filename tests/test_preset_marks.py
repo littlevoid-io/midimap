@@ -5,14 +5,15 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.presetrequests import stated
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.core.snapshot import snapshot
+
+from midimap.core.presetrequests import stated
+from midimap.core.rows import Row
+from midimap.core.snapshot import snapshot
 
 from .preset_world import World
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.protocol import Snapshot
+    from midimap.core.protocol import Snapshot
 
 # `noise1:Amp` on page 1, `geo1:Tx` on page 2; page 1 is shown.
 ROWS = [Row("k1", "noise1:Amp", 1), Row("k1", "geo1:Tx", 2), Row("b1", "preset.save")]

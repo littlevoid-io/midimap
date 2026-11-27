@@ -4,20 +4,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.connection import Connection
-from littlelib.midi.mapper.core.display import titleLines
-from littlelib.midi.mapper.core.feedback import Feedback, placed
-from littlelib.midi.mapper.core.flashes import Flashes
-from littlelib.midi.mapper.core.mapping import Mapping
-from littlelib.midi.mapper.core.session import Session
-from littlelib.midi.mapper.core.snapshot import bindingCells
+from midimap.core.connection import Connection
+from midimap.core.display import titleLines
+from midimap.core.feedback import Feedback, placed
+from midimap.core.flashes import Flashes
+from midimap.core.mapping import Mapping
+from midimap.core.session import Session
+from midimap.core.snapshot import bindingCells
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.events import State
-    from littlelib.midi.mapper.core.ports import Ports
-    from littlelib.midi.mapper.core.presetplans import Presets
-    from littlelib.midi.mapper.core.profile import Control
-    from littlelib.midi.mapper.core.tells import Tells
+    from midimap.core.events import State
+    from midimap.core.ports import Ports
+    from midimap.core.presetplans import Presets
+    from midimap.core.profile import Control
+    from midimap.core.tells import Tells
 
 
 class Live:

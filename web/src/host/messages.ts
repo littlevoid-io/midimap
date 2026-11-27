@@ -5,7 +5,7 @@ import type { Snapshot, ToHost, ToPage } from '../protocol.ts'
 import type { Param } from './adapter.ts'
 import type { Dragged } from './drags.ts'
 
-// The toggles of the mapper the app sets (TouchDesigner: pars of the `mapper` COMP).
+// The toggles of the mapper the app sets (TouchDesigner: pars of the `midimap` COMP).
 export type Flag =
   'Active' | 'Followselection' | 'Followclosegaps' | 'Changemarks' | 'Paneldriveinedit' | 'Panelhardwarepositions'
 export type Flags = Record<Flag, boolean>
@@ -46,7 +46,7 @@ export interface Config {
   active: string | null
 }
 
-// Start times of the worker in ms: Pyodide loaded and `mapper.zip` fetched, the bridge built (files unpacked and
+// Start times of the worker in ms: Pyodide loaded and `midimap.zip` fetched, the bridge built (files unpacked and
 // imported), the host loaded (map read, ports asked for), the sum from `start`.
 export interface Times {
   runtime: number
@@ -55,7 +55,7 @@ export interface Times {
   total: number
 }
 
-// Page -> worker. `start` comes first; `base`: where `pyodide/` and `mapper.zip` are served. `bind`: targets bound to a
+// Page -> worker. `start` comes first; `base`: where `pyodide/` and `midimap.zip` are served. `bind`: targets bound to a
 // control by a call of the app, as if dropped on it.
 export type ToWorker =
   | { kind: 'start'; base: string; config: Config }

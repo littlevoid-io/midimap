@@ -1,18 +1,19 @@
-"""Mapper session: control input to parameter writes, soft takeover, states and encoder sync."""
+"""midimap session: control input to parameter writes, soft takeover, states and encoder sync."""
 from __future__ import annotations
 
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.events import Action, Result, State, Write
-from littlelib.midi.mapper.core.lights import Light
-from littlelib.midi.mapper.core.params import (
+
+from midimap.core.events import Action, Result, State, Write
+from midimap.core.lights import Light
+from midimap.core.params import (
     ACTION,
     AUTO_COLOR,
     MANUAL_COLOR,
     Binding,
 )
-from littlelib.midi.mapper.core.spec import LINEAR
+from midimap.core.spec import LINEAR
 
 from .helpers import Host, binding, lcxl3, vectors
 

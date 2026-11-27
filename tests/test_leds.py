@@ -3,11 +3,12 @@ switch off or on by its value, a step at `index / (steps - 1)`, a float at its p
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.flashes import FLASH
-from littlelib.midi.mapper.core.lights import level
-from littlelib.midi.mapper.core.params import Binding, Param
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.drivers.lcxl3 import LED_MIN, lit
+
+from midimap.core.flashes import FLASH
+from midimap.core.lights import level
+from midimap.core.params import Binding, Param
+from midimap.core.rows import Row
+from midimap.drivers.lcxl3 import LED_MIN, lit
 
 from .edit_world import Desk
 from .helpers import Host, binding

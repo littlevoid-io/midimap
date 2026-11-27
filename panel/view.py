@@ -10,21 +10,21 @@ from collections.abc import Callable
 from logging import Logger
 from typing import Any
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.panel.place import Place
-from littlelib.midi.mapper.panel.size import Resize, Size, milliseconds
-from littlelib.midi.mapper.panel.stall import Release, framed
+import midimap.base.td as td
+from midimap.panel.place import Place
+from midimap.panel.size import Resize, Size, milliseconds
+from midimap.panel.stall import Release, framed
 
 
 class View:
-    """`repaint` asks the page of `webrender` for a repaint; `mapper`: the mapper COMP, which holds the place of the
+    """`repaint` asks the page of `webrender` for a repaint; `midimap`: the midimap COMP, which holds the place of the
     window."""
 
     def __init__(self, ownerComp: containerCOMP, write: Callable[[str, Any], None], repaint: Callable[[], None],
-                 mapper: Callable[[], OP], logger: Logger):
+                 midimap: Callable[[], OP], logger: Logger):
         self._comp, self._write, self._repaint, self._logger = ownerComp, write, repaint, logger
         self._resize = Resize(ownerComp, self._apply)
-        self._place = Place(ownerComp, mapper)
+        self._place = Place(ownerComp, midimap)
         self._release = Release()
 
     @property

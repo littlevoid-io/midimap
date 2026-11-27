@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import cast
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.comp.targets import (
+import midimap.base.td as td
+from midimap.comp.targets import (
     ROOT,
     ParTargets,
     actionOwners,
@@ -16,8 +16,8 @@ from littlelib.midi.mapper.comp.targets import (
     ownerPath,
     within,
 )
-from littlelib.midi.mapper.core.actions import Listed
-from littlelib.midi.mapper.core.ports import Order
+from midimap.core.actions import Listed
+from midimap.core.ports import Order
 
 # Built-in pages every operator of a family has (SOPs have none): their pars are not offered.
 COMMON = {"COMP": ("Extensions", "Common"), "CHOP": ("Common",), "TOP": ("Common",), "POP": ("Common",),

@@ -2,13 +2,14 @@
 requests every period, the own answers not counted, a foreign answer or request shown in the status until it is gone."""
 from __future__ import annotations
 
-import littlelib.midi.mapper.drivers.lcxl3 as lcxl3
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.core.sharing import ANSWER, GONE, PERIOD, SHARED
-from littlelib.midi.mapper.drivers.generic import Generic, Report
-from littlelib.midi.mapper.drivers.identity import REQUEST, decode
-from littlelib.midi.mapper.drivers.settings import Settings
+
+import midimap.drivers.lcxl3 as lcxl3
+from midimap.core.rows import Row
+from midimap.core.sharing import ANSWER, GONE, PERIOD, SHARED
+from midimap.drivers.generic import Generic, Report
+from midimap.drivers.identity import REQUEST, decode
+from midimap.drivers.settings import Settings
 
 from .edit_world import Desk
 

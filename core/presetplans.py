@@ -7,17 +7,17 @@ from collections.abc import Iterable
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.actions import presetName
-from littlelib.midi.mapper.core.captures import capture
-from littlelib.midi.mapper.core.display import LIVE as LIVE_LABEL
-from littlelib.midi.mapper.core.names import LIVE, stepped
-from littlelib.midi.mapper.core.pages import pageCount
-from littlelib.midi.mapper.core.plans import Plan
-from littlelib.midi.mapper.core.recalls import Recalls
-from littlelib.midi.mapper.core.texts import parsedPreset
+from midimap.core.actions import presetName
+from midimap.core.captures import capture
+from midimap.core.display import LIVE as LIVE_LABEL
+from midimap.core.names import LIVE, stepped
+from midimap.core.pages import pageCount
+from midimap.core.plans import Plan
+from midimap.core.recalls import Recalls
+from midimap.core.texts import parsedPreset
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.rows import Row
+    from midimap.core.rows import Row
 
 # Device actions that step through the named presets.
 STEPS = {"preset.next": 1, "preset.previous": -1}

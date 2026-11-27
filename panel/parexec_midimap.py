@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from littlelib.midi.mapper.base.extension import requireExtension
-from littlelib.midi.mapper.panel.panel import PanelExt
+from midimap.base.extension import requireExtension
+from midimap.panel.panel import PanelExt
 
 
 def onValueChange(par: Par, prev) -> None:

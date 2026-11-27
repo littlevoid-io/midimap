@@ -3,10 +3,11 @@ or read on, and at least `FLASH` seconds from when they came on, the host wrote 
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.events import Action, Write
-from littlelib.midi.mapper.core.flashes import FLASH
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.rows import Row
+
+from midimap.core.events import Action, Write
+from midimap.core.flashes import FLASH
+from midimap.core.params import Param
+from midimap.core.rows import Row
 
 from .edit_world import Desk
 

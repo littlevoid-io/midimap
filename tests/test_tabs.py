@@ -5,13 +5,13 @@ from __future__ import annotations
 from collections import Counter
 from typing import Literal
 
-from littlelib.midi.mapper.core.automap import Group, gathered, lay
-from littlelib.midi.mapper.core.hints import alters
-from littlelib.midi.mapper.core.owners import driven
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.plans import Plan
-from littlelib.midi.mapper.core.protocol import Target
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.automap import Group, gathered, lay
+from midimap.core.hints import alters
+from midimap.core.owners import driven
+from midimap.core.params import Param
+from midimap.core.plans import Plan
+from midimap.core.protocol import Target
+from midimap.core.rows import Row
 
 from .helpers import lcxl3
 

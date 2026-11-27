@@ -2,10 +2,11 @@
 readiness by reports and their receive time, input while ready, reconnects that settle, and the status."""
 from __future__ import annotations
 
-import littlelib.midi.mapper.drivers.lcxl3 as lcxl3
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.connection import SETTLE
-from littlelib.midi.mapper.core.rows import Row
+
+import midimap.drivers.lcxl3 as lcxl3
+from midimap.core.connection import SETTLE
+from midimap.core.rows import Row
 
 from .edit_world import DAW_ON, Desk
 

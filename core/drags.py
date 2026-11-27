@@ -6,8 +6,8 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.drops import Dropped
-    from littlelib.midi.mapper.core.protocol import Drop, Hit, ToPage
+    from midimap.core.drops import Dropped
+    from midimap.core.protocol import Drop, Hit, ToPage
 
 
 class Drags:

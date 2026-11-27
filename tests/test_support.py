@@ -1,22 +1,22 @@
-"""What each mapper driver supports (`SUPPORT`): the driver settings of the `mapper` COMP enable from it, and the
+"""What each mapper driver supports (`SUPPORT`): the driver settings of the `midimap` COMP enable from it, and the
 default driver gives the default profile; a driver with `naming` finds its ports."""
 from __future__ import annotations
 
 from types import SimpleNamespace
 from typing import cast
 
-from littlelib.midi.mapper.comp.driver import Driver
-from littlelib.midi.mapper.comp.help import HELP
-from littlelib.midi.mapper.comp.pagepars import DEVICE_PARS, LED_PARS, PROFILE
-from littlelib.midi.mapper.drivers.catalog import (
+from midimap.comp.driver import Driver
+from midimap.comp.help import HELP
+from midimap.comp.pagepars import DEVICE_PARS, LED_PARS, PROFILE
+from midimap.drivers.catalog import (
     DEFAULT,
     FLOORS,
     RELATIVE,
     SUPPORTS,
     lit,
 )
-from littlelib.midi.mapper.drivers.generic import Generic
-from littlelib.midi.mapper.drivers.support import Support
+from midimap.drivers.generic import Generic
+from midimap.drivers.support import Support
 
 from .stand_ins import Value
 from .test_pars import builtPages

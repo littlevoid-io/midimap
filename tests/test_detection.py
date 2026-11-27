@@ -3,22 +3,22 @@ a timeout, the end after the last, reconnects, ports set by hand, and drivers th
 order: `test_candidates.py`."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.connection import NO_ANSWER, SETTLE
-from littlelib.midi.mapper.core.detection import TRY
-from littlelib.midi.mapper.core.host import Host
-from littlelib.midi.mapper.core.memory import (
+from midimap.core.connection import NO_ANSWER, SETTLE
+from midimap.core.detection import TRY
+from midimap.core.host import Host
+from midimap.core.memory import (
     MemoryDevice,
     MemoryFiles,
     MemoryHistory,
     MemoryStore,
 )
-from littlelib.midi.mapper.core.memorysurface import MemorySurface
-from littlelib.midi.mapper.core.ports import Ports
-from littlelib.midi.mapper.core.registry import Registry
-from littlelib.midi.mapper.drivers.catalog import DRIVERS
-from littlelib.midi.mapper.drivers.generic import Generic
-from littlelib.midi.mapper.drivers.identity import REQUEST
-from littlelib.midi.mapper.drivers.settings import Settings
+from midimap.core.memorysurface import MemorySurface
+from midimap.core.ports import Ports
+from midimap.core.registry import Registry
+from midimap.drivers.catalog import DRIVERS
+from midimap.drivers.generic import Generic
+from midimap.drivers.identity import REQUEST
+from midimap.drivers.settings import Settings
 
 from .helpers import lcxl3
 from .test_candidates import DAW, INPUTS, OUTPUTS, PLAIN, WINDOWS

@@ -6,18 +6,19 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.actions import SHIFTED, Listed, available
-from littlelib.midi.mapper.core.drops import Dropped, planned
-from littlelib.midi.mapper.core.menu import shifts
-from littlelib.midi.mapper.core.messages import receive, stateOf
-from littlelib.midi.mapper.core.notes import BUTTONS, PINNED
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.rows import Row
+
+from midimap.core.actions import SHIFTED, Listed, available
+from midimap.core.drops import Dropped, planned
+from midimap.core.menu import shifts
+from midimap.core.messages import receive, stateOf
+from midimap.core.notes import BUTTONS, PINNED
+from midimap.core.params import Param
+from midimap.core.rows import Row
 
 from .edit_world import Desk
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.protocol import Changes, Drop, Properties, Update
+    from midimap.core.protocol import Changes, Drop, Properties, Update
 
 
 @pytest.fixture

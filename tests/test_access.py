@@ -4,7 +4,8 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from littlelib.midi.mapper.panel.access import (
+
+from midimap.panel.access import (
     NO_KEY,
     NOT_ALLOWED,
     NOT_BUILT,

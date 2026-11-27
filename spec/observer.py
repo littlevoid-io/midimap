@@ -7,13 +7,13 @@ import json
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.memory import (
+    from midimap.core.memory import (
         MemoryDevice,
         MemoryFiles,
         MemoryStore,
     )
-    from littlelib.midi.mapper.core.memorysurface import MemorySurface
-    from littlelib.midi.mapper.core.registry import Registry
+    from midimap.core.memorysurface import MemorySurface
+    from midimap.core.registry import Registry
 
 # The fields of the store a step reports when they change.
 FIELDS = ("page", "pages", "layer", "preset", "mode", "selected")

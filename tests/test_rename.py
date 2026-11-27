@@ -6,14 +6,15 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.comp.controls import bindExpression
-from littlelib.midi.mapper.core.actions import SHIFTED
-from littlelib.midi.mapper.core.holds import Holds
-from littlelib.midi.mapper.core.layers import within
-from littlelib.midi.mapper.core.mapping import Mapping
-from littlelib.midi.mapper.core.memory import MemoryStore
-from littlelib.midi.mapper.core.registry import Owner, Registry
-from littlelib.midi.mapper.core.rows import MAP_COLUMNS, Row, parseMap, toCells
+
+from midimap.comp.controls import bindExpression
+from midimap.core.actions import SHIFTED
+from midimap.core.holds import Holds
+from midimap.core.layers import within
+from midimap.core.mapping import Mapping
+from midimap.core.memory import MemoryStore
+from midimap.core.registry import Owner, Registry
+from midimap.core.rows import MAP_COLUMNS, Row, parseMap, toCells
 
 from .helpers import lcxl3
 

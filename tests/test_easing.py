@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.easing import EASINGS
+
+from midimap.core.easing import EASINGS
 
 
 @pytest.mark.parametrize("name", list(EASINGS))

@@ -5,17 +5,17 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.defaults import defaults
-from littlelib.midi.mapper.core.followed import Followed, Saved
-from littlelib.midi.mapper.core.layers import joined, layerCount, stepped, within
-from littlelib.midi.mapper.core.pages import pageCount
-from littlelib.midi.mapper.core.rows import Row, parseMap, toCells
+from midimap.core.defaults import defaults
+from midimap.core.followed import Followed, Saved
+from midimap.core.layers import joined, layerCount, stepped, within
+from midimap.core.pages import pageCount
+from midimap.core.rows import Row, parseMap, toCells
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.holds import Holds
-    from littlelib.midi.mapper.core.ports import Owners
-    from littlelib.midi.mapper.core.profile import Control
-    from littlelib.midi.mapper.core.storage import Store
+    from midimap.core.holds import Holds
+    from midimap.core.ports import Owners
+    from midimap.core.profile import Control
+    from midimap.core.storage import Store
 
 # The rows of the map and the auto group: what an edit changes and an undo brings back.
 State = tuple[list[Row], Saved]

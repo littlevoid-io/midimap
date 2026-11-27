@@ -1,9 +1,9 @@
 """Preview of an edit: what it changes on a page."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.params import tint
-from littlelib.midi.mapper.core.protocol import Change
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.params import tint
+from midimap.core.protocol import Change
+from midimap.core.rows import Row
 
 # Live rows of a page as (row, auto), as `pages.layered` gives them.
 Live = list[tuple[Row, bool]]

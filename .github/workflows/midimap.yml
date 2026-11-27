@@ -1,27 +1,26 @@
-# The MIDI mapper (`midi/mapper` of littlelib): the Python checks that run without TouchDesigner, the mapper pytest
-# suite and the traces through the browser host in Pyodide, the panel checks and the staleness check of the generated files (`web/scripts/fresh.ts`),
-# and the npm package `@littlevoid/midimap`, built and packed (not published: `"private": true`).
-# In td-littlelib, where `modules/littlelib` is the repo root: LITTLELIB is `.`, and the `paths` lose `modules/littlelib/`.
-name: mapper
+# midimap (`modules/midimap`): the Python checks that run without TouchDesigner, the repo pytest suite and the
+# midimap traces through the browser host in Pyodide, the panel checks and the staleness check of the generated files
+# (`web/scripts/fresh.ts`), and the npm package `@littlevoid/midimap`, built and packed (not published: `"private": true`).
+name: midimap
 
 on:
   push:
     paths:
-      - modules/littlelib/midi/mapper/**
+      - modules/midimap/**
       - pyproject.toml
       - pyrefly.toml
       - pytest.ini
-      - .github/workflows/mapper.yml
+      - .github/workflows/midimap.yml
   pull_request:
     paths:
-      - modules/littlelib/midi/mapper/**
+      - modules/midimap/**
       - pyproject.toml
       - pyrefly.toml
       - pytest.ini
-      - .github/workflows/mapper.yml
+      - .github/workflows/midimap.yml
 
 env:
-  LITTLELIB: modules/littlelib
+  MIDIMAP: modules/midimap
   # TouchDesigner's version of Python; Pyodide runs 3.14.
   PYTHON: '3.11'
   NODE: '26'
@@ -39,8 +38,7 @@ jobs:
       # The rest of the repo needs TouchDesigner's library (`.venv/td-lib`) to type check.
       - name: Type check the files that run without TouchDesigner
         run: |
-          mapper="$LITTLELIB/midi/mapper"
-          free="$mapper/core $mapper/drivers $mapper/spec $mapper/browser $mapper/tests/test_traces.py $mapper/tests/test_browser.py"
+          free="$MIDIMAP/core $MIDIMAP/drivers $MIDIMAP/spec $MIDIMAP/browser $MIDIMAP/tests/test_traces.py $MIDIMAP/tests/test_browser.py"
           uvx pyright --pythonpath "$(command -v python)" $free
           uvx pyrefly check --python-interpreter-path "$(command -v python)" $free
       - run: python -m pytest
@@ -49,14 +47,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ${{ env.LITTLELIB }}/midi/mapper/web
+        working-directory: ${{ env.MIDIMAP }}/web
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE }}
           cache: npm
-          cache-dependency-path: ${{ env.LITTLELIB }}/midi/mapper/web/package-lock.json
+          cache-dependency-path: ${{ env.MIDIMAP }}/web/package-lock.json
       - run: npm ci
       # pytest comes from Pyodide's CDN at test time.
       - run: npm run test:python
@@ -67,14 +65,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ${{ env.LITTLELIB }}/midi/mapper/web
+        working-directory: ${{ env.MIDIMAP }}/web
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE }}
           cache: npm
-          cache-dependency-path: ${{ env.LITTLELIB }}/midi/mapper/web/package-lock.json
+          cache-dependency-path: ${{ env.MIDIMAP }}/web/package-lock.json
       # The traces are recorded by Python (`uv run --no-project python`).
       - uses: actions/setup-python@v7
         with:
@@ -92,19 +90,19 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ${{ env.LITTLELIB }}/midi/mapper/web
+        working-directory: ${{ env.MIDIMAP }}/web
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE }}
           cache: npm
-          cache-dependency-path: ${{ env.LITTLELIB }}/midi/mapper/web/package-lock.json
+          cache-dependency-path: ${{ env.MIDIMAP }}/web/package-lock.json
       - run: npm ci
-      # `prepack` runs `npm run library`: the browser entries, the worker, `mapper.zip`, the Vite plugin, the types.
+      # `prepack` runs `npm run library`: the browser entries, the worker, `midimap.zip`, the Vite plugin, the types.
       - run: npm pack
       - uses: actions/upload-artifact@v6
         with:
           name: midimap-package
-          path: ${{ env.LITTLELIB }}/midi/mapper/web/littlevoid-midimap-*.tgz
+          path: ${{ env.MIDIMAP }}/web/littlevoid-midimap-*.tgz
           if-no-files-found: error

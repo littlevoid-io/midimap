@@ -3,9 +3,9 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.rows import (
+from midimap.core.params import Param
+from midimap.core.profile import Control
+from midimap.core.rows import (
     Row,
     pinned,
     renamed,
@@ -13,7 +13,7 @@ from littlelib.midi.mapper.core.rows import (
     withoutPage,
     withPageMoved,
 )
-from littlelib.midi.mapper.core.spec import SWITCHES
+from midimap.core.spec import SWITCHES
 
 # Control kinds a parameter takes, in order of preference: everything but switches, and switches (toggle, pulse).
 CONTINUOUS = ("encoder", "fader")

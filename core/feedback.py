@@ -5,10 +5,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.device import Device
-    from littlelib.midi.mapper.core.display import Lines
-    from littlelib.midi.mapper.core.events import State
-    from littlelib.midi.mapper.core.profile import Control
+    from midimap.core.device import Device
+    from midimap.core.display import Lines
+    from midimap.core.events import State
+    from midimap.core.profile import Control
 
 
 def placed(states: list[State], moves: list[tuple[str, float]]) -> list[State]:

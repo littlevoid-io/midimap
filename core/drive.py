@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from littlelib.midi.mapper.core.events import Action, Input, Write
-from littlelib.midi.mapper.core.params import Binding
-from littlelib.midi.mapper.core.spec import CYCLED, HELD
-from littlelib.midi.mapper.core.values import clamp, held, isOn, nextStep, toValue
+from midimap.core.events import Action, Input, Write
+from midimap.core.params import Binding
+from midimap.core.spec import CYCLED, HELD
+from midimap.core.values import clamp, held, isOn, nextStep, toValue
 
 Read = Callable[[str], float]
 # Soft takeover: a fader within this distance of the parameter's position picks it up.

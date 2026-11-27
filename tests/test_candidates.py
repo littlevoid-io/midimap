@@ -2,8 +2,8 @@
 token, excluded ports, the order of roles and units."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.candidates import pairs
-from littlelib.midi.mapper.drivers.lcxl3 import NAMING
+from midimap.core.candidates import pairs
+from midimap.drivers.lcxl3 import NAMING
 
 # The MIDI ports TouchDesigner sees on Windows with one XL3 plugged in (2026-11-26).
 INPUTS = ["loopMIDI Port", "LCXL3 1 MIDI", "MIDIIN2 (LCXL3 1 MIDI)"]

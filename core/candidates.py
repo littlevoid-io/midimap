@@ -6,7 +6,7 @@ import re
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.drivers.support import Naming
+    from midimap.drivers.support import Naming
 
 # An in and an out port name.
 Pair = tuple[str, str]

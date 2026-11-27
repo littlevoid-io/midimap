@@ -3,7 +3,7 @@ layer they show over the current layer (`Layer`). The last hold event wins; a pi
 the next one."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.actions import SHIFTED
+from midimap.core.actions import SHIFTED
 
 
 class Holds:

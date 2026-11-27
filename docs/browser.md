@@ -1,6 +1,6 @@
 # Browser host
 
-The mapper without TouchDesigner: `core` runs in Pyodide in a worker; Web MIDI, adapters, store and panel run on the page.
+midimap without TouchDesigner: `core` runs in Pyodide in a worker; Web MIDI, adapters, store and panel run on the page.
 
 Status: built 2026-11-25; not checked with a real XL3 ([limits](#limits)). Plan: [PLAN.md](../PLAN.md#web-port). Decisions: [web-port.md](web-port.md). Package: [package.md](package.md).
 
@@ -16,7 +16,7 @@ flowchart TD
   client <-->|postMessage| host[Python host]
 ```
 
-- Page: `createMapper`, `Client`, `Midi`, adapters, `Targets`, store, `WorkerTransport`, the panel ([code](#code)).
+- Page: `createMidimap`, `Client`, `Midi`, adapters, `Targets`, store, `WorkerTransport`, the panel ([code](#code)).
 - Worker: `Server`, `Runtime` (TypeScript) around `Bridge` and `Host` (Python in Pyodide).
 - Page and worker pass JSON messages: `ToWorker`, `FromWorker` (`web/src/host/messages.ts`).
 - Panel messages pass unchanged (`spec/protocol.json`).
@@ -40,16 +40,16 @@ flowchart TD
 
 ## Start
 
-1. `createMapper(options)` starts the module worker `<base>worker.js`; once the store is hydrated, the client posts `start`.
+1. `createMidimap(options)` starts the module worker `<base>worker.js`; once the store is hydrated, the client posts `start`.
 2. `start` carries the config, the stored data, the params and the active owner; earlier messages follow it.
-3. The worker fetches `mapper.zip` and loads Pyodide from `<base>pyodide/` in parallel; `base` defaults to `midimap/` ([run time](package.md#run-time)).
-4. `bridgeOf` unpacks the zip to `/home/pyodide/mapper` and builds `Bridge(config)`.
+3. The worker fetches `midimap.zip` and loads Pyodide from `<base>pyodide/` in parallel; `base` defaults to `midimap/` ([run time](package.md#run-time)).
+4. `bridgeOf` unpacks the zip (paths from `midimap/`) to `/home/pyodide/midimap`, puts it on `sys.path`, builds `Bridge(config)`.
 5. Input `load`: `Host.load`, `connect`, `presets.start`; the device posts `scan`; an invalid map shows as the status.
-6. The worker posts `ready` with `Times` (ms): `mapper.ready` resolves; a failed boot rejects it.
+6. The worker posts `ready` with `Times` (ms): `midimap.ready` resolves; a failed boot rejects it.
 7. The page lists the Web MIDI port names (`Midi.scan`) and answers `scanned` with the request `id`.
 8. The device posts `open` with a pair ([detection](device.md#port-detection)); `Midi.open` answers `opened`.
 9. The worker posts `ports` with the pair open, `["", ""]` once closed: the event `ports`.
-10. `mountPanel(element, mapper.transport)`: on `connect` the worker sends `bindings`, then `state`.
+10. `mountPanel(element, midimap.transport)`: on `connect` the worker sends `bindings`, then `state`.
 
 - Option `ports`: the pair set by the app; default `AUTOMATIC` (`["", ""]`): found by name.
 - Ports set by the app open without a scan.
@@ -77,7 +77,7 @@ flowchart TD
 - Zustand vanilla store with `persist`; storage key `midimap` (option `key`), version 1.
 - Writer: the Python host only, through `stored` messages (`Mirror.changes`); the worker reads it once, at `start`.
 - Persists on each `stored` message: an input changed the map, a file or a field.
-- The app reads `mapper.store` (`getState`, `subscribe`); `flags` are options, not stored.
+- The app reads `midimap.store` (`getState`, `subscribe`); `flags` are options, not stored.
 - Other storage: a Zustand `StateStorage` as option `storage`; `start` waits for its hydration.
 
 ## Adapter contract
@@ -99,13 +99,13 @@ interface Adapter {
 ```
 
 - Target `<owner>:<name>`; owner `<panel>` or `<panel>/<folder>`, folders joined by `/`.
-- `mapper.add(adapter)` returns its removal; two params with one `id` throw.
+- `midimap.add(adapter)` returns its removal; two params with one `id` throw.
 - `ObjectAdapter` (`objects.ts`): a plain object, for demos and tests.
 - `dialkitAdapter(panel)`, `lilGuiAdapter(gui, name?)`, `tweakpaneAdapter(pane, name?)`: `web/src/adapters/`; owners by folder titles or keys.
 - [Tweakpane](#tweakpane): folders and tab pages are owners; values through the binding's controller.
 - [little-dialkit panel controls](#little-dialkit-panel-controls): version menu; actions save, save as, reset, previous, next.
 - Actions go to the host as flagged pulses (`action: true`): on a button's menu, buttons only, not followed ([mapping](mapping.md#actions)).
-- Assigning: drag a row or folder of an adapter onto the panel; Follow on `active()`; `mapper.bind(targets, control)`.
+- Assigning: drag a row or folder of an adapter onto the panel; Follow on `active()`; `midimap.bind(targets, control)`.
 - A press or focus in a folder makes it the active owner; so does a press on its handle.
 
 ## Adapter drags
@@ -137,7 +137,7 @@ interface Adapter {
 - Several targets bind from the control hit on, to the controls of their kind (`Edits.place`).
 - Drop zone: the element of `mountPanel` (`WorkerTransport.mount`, `zone.ts`); no app code.
 - Own rows: `startDrag(event, targets, owners)`, `endDrag()`, `dragged()` ([package](package.md#entries)).
-- Own drop zones: `mapper.drag(items)`, `point`, `drop(items, u, v)`; `items` is `Dragged` (`targets`, `owners`).
+- Own drop zones: `midimap.drag(items)`, `point`, `drop(items, u, v)`; `items` is `Dragged` (`targets`, `owners`).
 
 ## little-dialkit panel controls
 
@@ -152,7 +152,7 @@ interface Adapter {
 | `reset` | action | discards the edits, after asking | `panel.actions.reset`; titled `Reset` |
 | `previous`, `next` | action | the version before or after, wrapping (keys `[`, `]`) | `versions.select`; no row |
 
-- `dialkitAdapter(panel, { unsaved })`: edits on the selected version when the mapper switches or resets (not the user's clicks).
+- `dialkitAdapter(panel, { unsaved })`: edits on the selected version when midimap switches or resets (not the user's clicks).
 
 | `unsaved` | `active`, `previous`, `next` | `reset` |
 |---|---|---|
@@ -164,7 +164,7 @@ interface Adapter {
 - A new, removed or renamed version changes the menu's options: a `params` change (`DialStore` commit, `kit.subscribe`).
 - Rows: the version button and the three action buttons; a press on an action holds it, as a pulse row.
 - The toolbar and the action row around them drag the five actions: they land on buttons.
-- `previous`, `next`: from that toolbar tab, a root drag, a button's menu or `mapper.bind`; Follow skips actions.
+- `previous`, `next`: from that toolbar tab, a root drag, a button's menu or `midimap.bind`; Follow skips actions.
 - A press in the toolbar makes the root active.
 - DOM: not part of little-dialkit's API (0.2.0); the action buttons are found by their `title`.
 
@@ -207,21 +207,21 @@ interface Adapter {
 - Fake XL3 ports: the Windows names of one XL3, `MIDIOUT3`, `MIDIOUT4` included; only the DAW pair answers.
 - The demo shows the ports in use under the status.
 - `npm test`: vitest, also `tests/host` (client, MIDI, runtime, store, targets, fake XL3).
-- `npm run test:python`: the mapper pytest suite in Pyodide under Node.
+- `npm run test:python`: the midimap pytest suite in Pyodide under Node.
 - `npm run test:bridge`: 11 of the 14 traces through the browser host in Node; not `device`, `fields`, `program`.
 - A trace `reconnect` step unplugs and plugs the fake XL3 (`detect`).
 - After the start, the page messages of each step must equal the trace exactly.
-- `tests/test_browser.py`: the bridge on CPython. CI: job `pyodide` of `mapper.yml`.
+- `tests/test_browser.py`: the bridge on CPython. CI: job `pyodide` of `midimap.yml`.
 
 ## Code
 
 | Path | Content |
 |---|---|
 | `browser/` | `Bridge` (`bridge.py`), `HANDLERS` (`inputs.py`), `BrowserDevice`, `BrowserTargets`, `BrowserSurface`, `Mirror` |
-| `web/src/host/` | `createMapper` (`mapper.ts`), `Client`, `WorkerTransport` (`link.ts`), `DropZone` (`zone.ts`), `drags.ts`, `Midi`, store, `Targets`, `Adapter`, `ObjectAdapter`, messages |
+| `web/src/host/` | `createMidimap` (`midimap.ts`), `Client`, `WorkerTransport` (`link.ts`), `DropZone` (`zone.ts`), `drags.ts`, `Midi`, store, `Targets`, `Adapter`, `ObjectAdapter`, messages |
 | `web/src/adapters/` | `dialkitAdapter` (`Versions`: the version menu and actions), `lilGuiAdapter`, `tweakpaneAdapter` (`tweakpane/blades.ts`: tree, params; `tweakpane/values.ts`: read, write), `RowListener` (`rows.ts`: drag starts, active folder, `folderOwners`), `Hover`, `Overlay`, `frame`, `Marks`, `holdPresses`, `Tracker` |
 | `web/src/host/worker/` | `worker.ts`, `Server` (`serve.ts`), `Runtime` (`runtime.ts`), `bridgeOf` (`python.ts`) |
-| `web/build/sources.ts` | Files of `mapper.zip`: `core`, `drivers`, `browser`, `profiles/lcxl3.tsv`; imports not followed; `archive()` |
+| `web/build/sources.ts` | Files of `midimap.zip`: `core`, `drivers`, `browser`, `profiles/lcxl3.tsv`; imports not followed; `archive()` |
 | `web/build/runtime.ts` | `runtimePlugin`: serves `midimap/` in dev, emits it on build; `pyodideFiles` |
 | `web/build/vite.ts`, `web/build/repo.ts` | `midimap()` of the package; `repoRuntime()` of this repo's dev server ([package](package.md#run-time)) |
 | `web/vite.config.ts` | Adds `repoRuntime()` on the dev server only: the panel build has none of it |
@@ -235,4 +235,4 @@ interface Adapter {
 - Not verified: browsers other than Chrome; `relative: true`.
 - Web MIDI needs a secure context and SysEx permission; no Safari.
 - Driver `lcxl3` only; ports found by name, checked on the Windows names only.
-- No save trigger: the app calls `mapper.save()`.
+- No save trigger: the app calls `midimap.save()`.

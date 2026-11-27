@@ -2,24 +2,24 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-import littlelib.midi.mapper.base.td as td
+import midimap.base.td as td
 import TDFunctions as tdf
-from littlelib.midi.mapper.base.extension import Extension, requireExtension
-from littlelib.midi.mapper.core.messages import receive
-from littlelib.midi.mapper.mapper import MapperExt
-from littlelib.midi.mapper.panel.access import answer, keyed, respond, socketKey
-from littlelib.midi.mapper.panel.keys import chord
-from littlelib.midi.mapper.panel.mouse import Mouse
-from littlelib.midi.mapper.panel.port import free
-from littlelib.midi.mapper.panel.rebuild import Rebuild
-from littlelib.midi.mapper.panel.share import Share
-from littlelib.midi.mapper.panel.view import View
-from littlelib.midi.mapper.weblink.link import WebLink
+from midimap.base.extension import Extension, requireExtension
+from midimap.core.messages import receive
+from midimap.midimap import MidimapExt
+from midimap.panel.access import answer, keyed, respond, socketKey
+from midimap.panel.keys import chord
+from midimap.panel.mouse import Mouse
+from midimap.panel.port import free
+from midimap.panel.rebuild import Rebuild
+from midimap.panel.share import Share
+from midimap.panel.view import View
+from midimap.weblink.link import WebLink
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core import drags
-    from littlelib.midi.mapper.core.host import Host
-    from littlelib.midi.mapper.core.protocol import ToHost
+    from midimap.core import drags
+    from midimap.core.host import Host
+    from midimap.core.protocol import ToHost
 
 HELP = {
     "Selected": "Controls selected on the panel, separated by spaces.",
@@ -44,10 +44,10 @@ class PanelExt(Extension):
                             lambda: ownerComp.opex("webrender").asType(td.webrenderTOP), lambda: ownerComp,
                             sized=lambda size: self.View.painted(size))
         self._rebuild = Rebuild(ownerComp, self._logger, self.Link.send)
-        self.Mouse = Mouse(ownerComp, self.Link.sendPanel, lambda: parent.Mapper.par.Panelmode.eval() == "perform")
-        self.Share = Share(ownerComp, lambda: parent.Mapper.par.Panelurl.eval())
+        self.Mouse = Mouse(ownerComp, self.Link.sendPanel, lambda: parent.Midimap.par.Panelmode.eval() == "perform")
+        self.Share = Share(ownerComp, lambda: parent.Midimap.par.Panelurl.eval())
         self.View = View(ownerComp.asType(td.containerCOMP), lambda name, value: setattr(self, name, value),
-                         self.Link.repaint, lambda: parent.Mapper, self._logger)
+                         self.Link.repaint, lambda: parent.Midimap, self._logger)
         # Read by expressions: the size of `webrender`; the held frame shown (`switch_view`).
         tdf.createProperty(self, "Resolution", self.View.size, dependable=True)
         tdf.createProperty(self, "Held", False, dependable=True)
@@ -74,7 +74,7 @@ class PanelExt(Extension):
 
     def _key(self) -> str | None:
         """The key a socket needs (`Panelkey` of the mapper); None while `Panelkeyrequired` is off."""
-        pars = parent.Mapper.par
+        pars = parent.Midimap.par
         return pars.Panelkey.eval() if pars.Panelkeyrequired.eval() else None
 
     @property
@@ -87,7 +87,7 @@ class PanelExt(Extension):
         receive(self._host(), message)
 
     def _host(self) -> Host:
-        return requireExtension(parent.Mapper, MapperExt).Host
+        return requireExtension(parent.Midimap, MidimapExt).Host
 
     def Key(self, key: str, character: str, ctrl: bool = False, shift: bool = False) -> None:
         """A key pressed while the panel has the focus, for the page: text typed into a field of it; with Ctrl, a
@@ -108,7 +108,7 @@ class PanelExt(Extension):
     def Claim(self) -> None:
         """Starts the server on `Panelport`, moved up to the first port no program serves (`port.py`); `Panelactive`
         off: no server. Called at the start, when the panel opens and when `Panelactive` changes."""
-        pars = parent.Mapper.par
+        pars = parent.Midimap.par
         active = bool(pars.Panelactive.eval())
         if self.Serving and active:
             return

@@ -34,11 +34,11 @@ flowchart TD
 | `Targets` | `describe(name, handle)` | `Param`; None for a par without a number |
 | `Targets` | `read`, `write`, `writable` | Value in par units; `write` False for a driven par |
 | `Owners` | `current()` | The operator Follow follows; None without one |
-| `Owners` | `key(owner)`, `owner(key)` | Owner path and back; None when gone or inside the mapper |
+| `Owners` | `key(owner)`, `owner(key)` | Owner path and back; None when gone or inside the midimap COMP |
 | `Owners` | `offers(owner)` | Pars a control can drive, by target, dialog order |
 | `Owners` | `present(owner)` | Targets of every par, also those not offered |
-| `Owners` | `inside(handle)`, `order(handle)` | Par of the mapper; dialog sort key (`Order`) |
-| `Owners` | `drivable(owner)`, `own(handle)` | A control can drive a par of it; action par name of the mapper |
+| `Owners` | `inside(handle)`, `order(handle)` | Par of the midimap COMP; dialog sort key (`Order`) |
+| `Owners` | `drivable(owner)`, `own(handle)` | A control can drive a par of it; action par name of the midimap COMP |
 | `Owners` | `open(handles)` | Opens the parameter dialog of each owner once |
 | `Files` | `names()` | File names of the preset folder |
 | `Files` | `read(name)`, `write(name, texts)` | `Texts`: map and values text, None for no file |
@@ -104,7 +104,7 @@ Step: `stays` = TouchDesigner side; `2A`, `2B`, `3` moved into `core` ([history]
 | `core/host`, `feedback`, `writes`, `clips` (was `comp/binder`, `hardware`, `clipboard`) | 3, done | All seven ports |
 | `core/messages`, `requests`, `presetrequests`, `hints`, `notes` (were in `panel/`) | 3, done | `Host`, `Store.selected`, `Owners` |
 | `core/drops`, `drags` (were `panel/drops`, `drags`, `dialogs`) | 3, done | `Dropped`, `Owners.drivable`, `own`, `open` |
-| `core/live`, `connection`, `fields`, `clock` (were in `comp/device`, `mapper`, `parexec_mapper`) | H, done | `Device`, `Store` |
+| `core/live`, `connection`, `fields`, `clock` (were in `comp/device`, `midimap`, `parexec_midimap`) | H, done | `Device`, `Store` |
 | `comp/store`, `targets`, `owners`, `files`, `undo`, `device`, `surface`, `tables` | stays | The TouchDesigner ports |
 | `comp/binder`, `controls`, `driver`, `ports` | stays | Builds `Host`; MIDI operators, page `Controls` |
 | `comp/pars`, `panelpars`, `pagepars`, `help` | stays | Custom pars of the COMP |

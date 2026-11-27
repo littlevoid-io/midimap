@@ -8,9 +8,9 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.panel.view import View
 
 import __main__
+from midimap.panel.view import View
 
 
 class Operator:

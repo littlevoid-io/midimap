@@ -3,11 +3,12 @@ its press reached."""
 from __future__ import annotations
 
 import pytest
-from littlelib.midi.mapper.core.actions import SHIFTED
-from littlelib.midi.mapper.core.events import Write
-from littlelib.midi.mapper.core.params import Binding
-from littlelib.midi.mapper.core.registry import Registry
-from littlelib.midi.mapper.core.writes import applied
+
+from midimap.core.actions import SHIFTED
+from midimap.core.events import Write
+from midimap.core.params import Binding
+from midimap.core.registry import Registry
+from midimap.core.writes import applied
 
 from .helpers import Host, binding
 

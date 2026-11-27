@@ -1,14 +1,14 @@
-"""Pages `Map` and `Device` of the `mapper` COMP: the map and preset settings, the profile and the LED floors."""
+"""Pages `Map` and `Device` of the `midimap` COMP: the map and preset settings, the profile and the LED floors."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.base.params import setIfChanged, sortPage
-from littlelib.midi.mapper.comp.help import HELP
-from littlelib.midi.mapper.drivers.catalog import DEFAULT, FLOORS
+from midimap.base.params import setIfChanged, sortPage
+from midimap.comp.help import HELP
+from midimap.drivers.catalog import DEFAULT, FLOORS
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.base.params import ParamManager
+    from midimap.base.params import ParamManager
 
 MAP_PAGE = "Map"
 DEVICE_PAGE = "Device"
@@ -22,7 +22,7 @@ MAP_FILE = "presets/_working.map.tsv"
 # The profile of the default driver, in the folder of the tox of the mapper.
 PROFILE = f"me.fileFolder + '/profiles/{DEFAULT.profile}'"
 # The items of the menu `Preset`: the live state and the presets in the folder (`Presets.menu`).
-PRESETS = "me.ext.MapperExt.Presets.menu"
+PRESETS = "me.ext.MidimapExt.Presets.menu"
 
 
 def buildMap(params: ParamManager) -> None:

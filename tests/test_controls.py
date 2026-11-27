@@ -1,19 +1,19 @@
-"""Page `Controls` of the mapper. Run from the repo root: `python -m pytest modules/littlelib/midi/mapper/tests`."""
+"""Page `Controls` of the mapper. Run from the repo root: `python -m pytest modules/midimap/tests`."""
 from __future__ import annotations
 
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.comp.controls import (
+
+import __main__
+from midimap.comp.controls import (
     Listed,
     bindControls,
     controlLayout,
     laidOut,
 )
-from littlelib.midi.mapper.core.profile import Control
-
-import __main__
+from midimap.core.profile import Control
 
 from .helpers import binding
 from .stand_ins import ParMode, Value

@@ -3,11 +3,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.presets import parseValues, renamedPreset, textCells
-from littlelib.midi.mapper.core.rows import Row, parseMap
+from midimap.core.presets import parseValues, renamedPreset, textCells
+from midimap.core.rows import Row, parseMap
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.storage import Files
+    from midimap.core.storage import Files
 
 
 def parsedPreset(files: Files, name: str) -> tuple[list[Row] | None, dict[str, str]]:

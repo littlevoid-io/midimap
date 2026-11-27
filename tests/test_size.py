@@ -5,7 +5,9 @@ from __future__ import annotations
 from typing import Any, cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.panel.size import (
+
+import __main__
+from midimap.panel.size import (
     MAXIMUM,
     MINIMUM,
     THROTTLE,
@@ -13,8 +15,6 @@ from littlelib.midi.mapper.panel.size import (
     Resize,
     clamp,
 )
-
-import __main__
 
 
 class Panel:

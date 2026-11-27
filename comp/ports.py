@@ -1,15 +1,15 @@
-"""MIDI ports of the `mapper` COMP: the ports set by hand (`Inport`, `Outport`), `table_device`, which `midiin` and
+"""MIDI ports of the `midimap` COMP: the ports set by hand (`Inport`, `Outport`), `table_device`, which `midiin` and
 `midiout` read, whether they opened the ports, and the ports open (`Inportused`, `Outportused`)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.base.params import setIfChanged
-from littlelib.midi.mapper.comp.tables import fill
+import midimap.base.td as td
+from midimap.base.params import setIfChanged
+from midimap.comp.tables import fill
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.candidates import Pair
+    from midimap.core.candidates import Pair
 
 DEVICE_HEADER = ("id", "indevice", "outdevice", "definition", "channel")
 # The MIDI operator of each port, in the order of a pair: in, out.

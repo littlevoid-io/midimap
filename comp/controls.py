@@ -1,18 +1,18 @@
-"""Page `Controls` of the `mapper` COMP: one par per control of the profile, in sections by kind and row, each bound to
+"""Page `Controls` of the `midimap` COMP: one par per control of the profile, in sections by kind and row, each bound to
 the target of its binding."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.base.params import requirePar, setIfChanged, sortPage
-from littlelib.midi.mapper.comp.pars import CONTROLS_PAGE, sortMapperPages
-from littlelib.midi.mapper.core.params import ACTION
+import midimap.base.td as td
+from midimap.base.params import requirePar, setIfChanged, sortPage
+from midimap.comp.pars import CONTROLS_PAGE, sortMidimapPages
+from midimap.core.params import ACTION
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.base.params import ParamManager
-    from littlelib.midi.mapper.core.params import Binding
-    from littlelib.midi.mapper.core.profile import Control
+    from midimap.base.params import ParamManager
+    from midimap.core.params import Binding
+    from midimap.core.profile import Control
 
 KINDS = {"encoder": "Encoders", "fader": "Faders", "button": "Buttons"}
 # The pars of the page in order: name, header label (None: the par of a control), separator above.
@@ -56,7 +56,7 @@ def buildControls(params: ParamManager, controls: list[Control]) -> None:
             else:
                 params.ensureParameter(page, name, "Header", label=label, startSection=separated)
         sortPage(page, *layout)
-    sortMapperPages(params.ownerComp)
+    sortMidimapPages(params.ownerComp)
 
 
 def laidOut(listed: Listed, layout: Layout) -> bool:

@@ -5,7 +5,7 @@ import re
 from collections.abc import Iterable
 from typing import NamedTuple
 
-from littlelib.midi.mapper.core.actions import (
+from midimap.core.actions import (
     LAYER,
     PARAMETER,
     PRESET,
@@ -14,8 +14,8 @@ from littlelib.midi.mapper.core.actions import (
     actionLabel,
     isAction,
 )
-from littlelib.midi.mapper.core.spec import ACTIONS, CURVES, HOLDS
-from littlelib.midi.mapper.core.tables import DEFAULT, body, number, trimmed
+from midimap.core.spec import ACTIONS, CURVES, HOLDS
+from midimap.core.tables import DEFAULT, body, number, trimmed
 
 MAP_COLUMNS: tuple[str, ...] = ("control", "target", "page", "mode", "min", "max", "curve", "label", "color",
                                  "group", "pin", "layer")

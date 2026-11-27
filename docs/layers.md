@@ -9,7 +9,7 @@ More than one mapping per page: a layer is a set of rows laid over the base rows
 - Layers are numbered from 1, like pages; layer 1 is the base.
 - Map rows have a `layer` cell; `-` is layer 1, `shift` a Shift binding.
 - A row on a higher layer replaces the base binding of its control; other controls keep theirs (fall through).
-- `Layer` of the mapper is the current layer: panel picks and layer steps set it.
+- `Layer` of the midimap COMP is the current layer: panel picks and layer steps set it.
 - The layer shown: that of the active hold, else the current layer. Device and panel show the same.
 - Holds: Shift Layer (`layer.shift`) shows the layer above the current one; `layer.<n>` shows layer `n`.
 - Shift bindings are live while Shift Layer is held, on whatever layer it lands.

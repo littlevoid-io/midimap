@@ -1,6 +1,6 @@
 # Architecture
 
-Layers, flows and data of the mapper. Setup: [README](../README.md). Terms: [terms.md](terms.md). Code map: [code.md](code.md).
+Layers, flows and data of midimap. Setup: [README](../README.md). Terms: [terms.md](terms.md). Code map: [code.md](code.md).
 
 ## Layers
 
@@ -17,7 +17,7 @@ flowchart TD
 | Layer | Code | Owns |
 |---|---|---|
 | Core | `core/`, `drivers/` | Rows, value math, pages, `Session`, host logic (`Host`); no TouchDesigner |
-| Host | `mapper.py`, `comp/`, `base/` | Ports on TouchDesigner: target pars, undo stack, MIDI ports; wires events to `Host` |
+| Host | `midimap.py`, `comp/`, `base/` | Ports on TouchDesigner: target pars, undo stack, MIDI ports; wires events to `Host` |
 | Browser host | `browser/`, `web/src/host` | Ports in a Pyodide worker and on the page: adapters, Web MIDI, store ([browser.md](browser.md)) |
 | Panel | `panel/`, `weblink/` | Page server, web link, selection, key check |
 | Page | `web/` | Layout, geometry, gestures; receives state, sends intents |
@@ -71,12 +71,12 @@ sequenceDiagram
 | Map rows: groups, pins, pages, curves, ranges | `table_map` | `Mapfile` tsv |
 | Profile | `table_profile`, or a table on `in_profile` | `Profile` tsv |
 | Driver settings | `Driver`, or a table on `in_driver` | toe |
-| Parameter values | The target pars | With the target; the mapper stores none |
+| Parameter values | The target pars | With the target; midimap stores none |
 | Auto group | `Followed` | Memory |
 | Copied rows and values | `Clipboard` | Memory; kept across recalls |
 | Pickup, physical positions | `Session` | Memory; faders and buttons kept across `Load` |
 | Presets, live state | `Presets` (`core/presetplans.py`) | `<name>.map.tsv`, `<name>.values.tsv`, `_live.*` in `Presetfolder` |
-| Page, layer, current preset, mode | `Page`, `Layer`, `Preset`, `Panelmode` of `mapper` (`ParStore`) | toe |
+| Page, layer, current preset, mode | `Page`, `Layer`, `Preset`, `Panelmode` of `midimap` (`ParStore`) | toe |
 | Selection | `Selected` of `panel` | toe |
 | Undo steps | TouchDesigner undo stack | Memory; map rows, auto group; `values`, `preset`, `removed` of a `Plan` |
 
@@ -84,18 +84,18 @@ sequenceDiagram
 
 ```
 table_profile, in_profile ── switch_profile ─┐
-in_driver ───────────────────────────────────┼─ datexec_tables ── MapperExt.Changed ── MapperExt.Load
+in_driver ───────────────────────────────────┼─ datexec_tables ── MidimapExt.Changed ── MidimapExt.Load
 table_map ───────────────────────────────────┘   (not for table_map holding the rows bound: an edit binds at once)
-execute_devices ── MapperExt.Reconnect ── Host.reconnect ── Host.start (0.5 s after the last change)
-midiin ── midiin_callbacks ── MapperExt.Receive ── Host.receive ── targets; preset fields changed ── Host.sendState
-parexec_mapper (control, setup pars) ── MapperExt.Flush / Bind / Load / Relight ── midiout
-parexec_mapper (store and panel fields, Actions) ── fields.changed / Host.act
-parexec_mapper (Presetfolder) ── MapperExt.StartPresets ── Presets.start
-execute_save (project pre-save) ── MapperExt.Save ── Host.save
-opexec_targets (target owners) ── MapperExt.Bind
-lfo_poll ── chopexec_poll ── MapperExt.Poll ── Host.poll ── Mapping.poll ── Host.bind; Joins.check ── Undo.commit
+execute_devices ── MidimapExt.Reconnect ── Host.reconnect ── Host.start (0.5 s after the last change)
+midiin ── midiin_callbacks ── MidimapExt.Receive ── Host.receive ── targets; preset fields changed ── Host.sendState
+parexec_midimap (control, setup pars) ── MidimapExt.Flush / Bind / Load / Relight ── midiout
+parexec_midimap (store and panel fields, Actions) ── fields.changed / Host.act
+parexec_midimap (Presetfolder) ── MidimapExt.StartPresets ── Presets.start
+execute_save (project pre-save) ── MidimapExt.Save ── Host.save
+opexec_targets (target owners) ── MidimapExt.Bind
+lfo_poll ── chopexec_poll ── MidimapExt.Poll ── Host.poll ── Mapping.poll ── Host.bind; Joins.check ── Undo.commit
                                                  Marks.stale ── Host.flush; preset fields changed ── Host.sendState
-MapperExt.Flush / Bind ── table_state, table_bindings (shown only)
+MidimapExt.Flush / Bind ── table_state, table_bindings (shown only)
 Host.flush / bind / sendState ── Tells.ask ── end of frame (run endFrame) ── bindings, state ── PanelExt.Link ── page
 panel webserver (page welcomed) ── Tells.publish
 ```
@@ -104,9 +104,9 @@ panel webserver (page welcomed) ── Tells.publish
 
 - One standard for TouchDesigner and web: tsv formats, `spec/protocol.json`, `spec/vectors/`, `spec/traces/`.
 - The parameter owns the value; nothing is added to target COMPs.
-- The mapper reads no operator outside its network; outside data enters through inputs.
+- midimap reads no operator outside its network; outside data enters through inputs.
 - `core` and `drivers` import no TouchDesigner.
 - No edit depends on a modifier key.
 - No bridge process; no per-frame Python in TouchDesigner (the poll runs 4 times a second).
 - Page messages: at most one `state` and one `bindings` per host frame (`core/tells.py`).
-- The panel server is local by default and needs the key of the mapper (`Panelkey`) while `Panelkeyrequired` is on.
+- The panel server is local by default and needs the key of the midimap COMP (`Panelkey`) while `Panelkeyrequired` is on.

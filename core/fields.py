@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.host import Host
+    from midimap.core.host import Host
 
 # Fields of the panel that only the `state` message shows.
 PANEL = ("Panelmode", "Paneldriveinedit", "Panelhardwarepositions")

@@ -3,9 +3,10 @@ applied, one undo step brings map, values and the current preset back; marks, wa
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.events import State
-from littlelib.midi.mapper.core.lights import Light
-from littlelib.midi.mapper.core.rows import Row
+
+from midimap.core.events import State
+from midimap.core.lights import Light
+from midimap.core.rows import Row
 
 from .helpers import lcxl3
 from .preset_world import World

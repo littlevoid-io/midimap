@@ -8,7 +8,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 
 | Export | Source | Content |
 |---|---|---|
-| `.` | `src/index.ts` | `createMapper`, `FLAGS`, `mountPanel`, `ObjectAdapter`, `startDrag`, `endDrag`, `dragged`, types (`Adapter`, `Action`, `Param`, ...) |
+| `.` | `src/index.ts` | `createMidimap`, `FLAGS`, `mountPanel`, `ObjectAdapter`, `startDrag`, `endDrag`, `dragged`, types (`Adapter`, `Action`, `Param`, ...) |
 | `./dialkit` | `src/adapters/dialkit.ts` | `dialkitAdapter(panel, { unsaved })`: controls, the version menu, and the actions save, save as, reset, previous, next ([browser](browser.md#little-dialkit-panel-controls)); types `DialKitOptions`, `Unsaved` |
 | `./lil-gui` | `src/adapters/lilgui.ts` | `lilGuiAdapter` |
 | `./tweakpane` | `src/adapters/tweakpane.ts` | `tweakpaneAdapter(pane, name?)` ([browser](browser.md#tweakpane)) |
@@ -16,7 +16,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 | `./vite` | `build/vite.ts` | Vite plugin `midimap()` (Node) |
 
 - `dragged()`: what the drag in progress carries (`Dragged`: `targets`, `owners`), null without one; public.
-- For an own drop zone: `zone.ondrop = (event) => { const items = dragged(); if (items) mapper.drop(items, u, v) }`.
+- For an own drop zone: `zone.ondrop = (event) => { const items = dragged(); if (items) midimap.drop(items, u, v) }`.
 - Entry list and externals: `build/entries.ts`.
 - One `.d.ts` per entry, shared types in `dist/adapter.d.ts`.
 - `sideEffects: false`; no install scripts (`prepare` removed: `npm run types` generates `src/protocol.ts`).
@@ -27,13 +27,13 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 |---|---|
 | `npm run library` | `src/protocol.ts`, then both steps below, into `web/dist/` (not in git) |
 | `vite build --config vite.library.ts` | Browser entries as ES modules; shared chunks `plate.js` (drag state, outline geometry of the panel), `tracker.js` (adapter code) |
-| `rolldown -c rolldown.config.ts` | `runtime/worker.js`, `runtime/mapper.zip`, `vite.js`, every `.d.ts` |
+| `rolldown -c rolldown.config.ts` | `runtime/worker.js`, `runtime/midimap.zip`, `vite.js`, every `.d.ts` |
 | `npm pack` | Runs `library` (`prepack`), writes `littlevoid-midimap-0.1.0.tgz` |
 
 - Declarations: `rolldown-plugin-dts` with `vue-tsc` (`tsc.vue`).
-- `mapper.zip`: `archive()` of `build/sources.ts`; sorted entries, one fixed time.
-- `mapper.zip` bytes follow the line endings of the checkout (CRLF on Windows).
-- CI: job `package` of `mapper.yml` packs and uploads the tarball as artifact `midimap-package`; green 2026-11-26.
+- `midimap.zip`: `archive()` of `build/sources.ts`; paths start at `midimap/`; sorted entries, one fixed time.
+- `midimap.zip` bytes follow the line endings of the checkout (CRLF on Windows).
+- CI: job `package` of `midimap.yml` packs and uploads the tarball as artifact `midimap-package`; green 2026-11-26.
 
 ## Bundled and external
 
@@ -43,7 +43,7 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 | Panel CSS, Tailwind | Bundled as strings, adopted by the shadow root | The app needs no Tailwind or CSS import |
 | Fonts (IBM Plex, Material Symbols cut) | Data URLs in `index.js` | No font files to serve, no network |
 | Adapter drag styles | Strings in `tracker.js`: overlay and tab in a shadow root with the panel tokens, mark sheet adopted by the document | No CSS import; selectors only `[data-midimap-drag]` |
-| `zustand` | Dependency, external | `Mapper.store` and `storage` use its types |
+| `zustand` | Dependency, external | `Midimap.store` and `storage` use its types |
 | `pyodide` | Dependency, never bundled | The plugin serves its files; one version for module and runtime |
 | `lil-gui`, `tweakpane`, `dialkit`, `@littlevoid/little-dialkit` | Optional peers, external | Adapters use the app's classes (`instanceof`) |
 | `@tweakpane/core` | Dev dependency, external; types only | Tweakpane's declarations import it; a TypeScript app installs it too |
@@ -55,12 +55,12 @@ Status: built 2026-11-25, version 0.1.0, not published. Usage for app developers
 
 ## Run time
 
-- `createMapper` starts `new Worker(new URL('worker.js', base), { type: 'module' })`.
+- `createMidimap` starts `new Worker(new URL('worker.js', base), { type: 'module' })`.
 - `base` defaults to `midimap/` of the document; the app's bundler never sees the worker.
 - `worker.js` imports `./pyodide/pyodide.mjs`; Pyodide then loads its files from `pyodide/`.
 - `midimap()` serves `midimap/` below Vite's `base` in dev and emits it on build.
-- Files: `worker.js`, `mapper.zip` from `dist/runtime/`; `pyodide/*` from the installed `pyodide`.
-- Repo dev server (`build/repo.ts`): `worker.js` imports `src/host/worker/worker.ts`; `mapper.zip` packed per request.
+- Files: `worker.js`, `midimap.zip` from `dist/runtime/`; `pyodide/*` from the installed `pyodide`.
+- Repo dev server (`build/repo.ts`): `worker.js` imports `src/host/worker/worker.ts`; `midimap.zip` packed per request.
 - `mountPanel` calls `Transport.mount(element)`: `WorkerTransport` makes `element` a drop zone (`src/host/zone.ts`).
 
 ## Publishing
@@ -76,8 +76,8 @@ Record of 2026-11-25: a plain Vite 8 app outside the repo (no Vue, no Tailwind),
 
 | Check | Dev server | Production build, `vite preview` |
 |---|---|---|
-| `mapper.ready` (worker ms total) | 1274 | 1300 |
-| `mapper.bind`, knob move, LED and display SysEx | Pass | Pass |
+| `midimap.ready` (worker ms total) | 1274 | 1300 |
+| `midimap.bind`, knob move, LED and display SysEx | Pass | Pass |
 | Alt-drag of a lil-gui row onto the panel (synthetic drag events) | Pass | Pass |
 | Reload restores the map | Pass | Pass |
 | Requests to another origin | None | None |

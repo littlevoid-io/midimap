@@ -5,19 +5,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
 
-import littlelib.midi.mapper.drivers.lcxl3 as lcxl3
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.drops import Dropped
-from littlelib.midi.mapper.core.events import Input
-from littlelib.midi.mapper.core.messages import bindingsOf, receive
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.drivers.generic import Report
+
+import midimap.drivers.lcxl3 as lcxl3
+from midimap.core.drops import Dropped
+from midimap.core.events import Input
+from midimap.core.messages import bindingsOf, receive
+from midimap.core.rows import Row
+from midimap.drivers.generic import Report
 
 from .edit_world import Desk
 from .preset_world import World
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.protocol import Act, Snapshot, ToHost
+    from midimap.core.protocol import Act, Snapshot, ToHost
 
 ROWS = [Row("k1", "noise1:Amp"), Row("k2", "noise1:Seed")]
 

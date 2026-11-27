@@ -9,9 +9,9 @@ import time
 from collections.abc import Callable
 from typing import Any, Literal, TypedDict
 
-from littlelib.midi.mapper.weblink.codes import Codes
-from littlelib.midi.mapper.weblink.cursor import PanelCursor
-from littlelib.midi.mapper.weblink.paint import REPAINT, painted
+from midimap.weblink.codes import Codes
+from midimap.weblink.cursor import PanelCursor
+from midimap.weblink.paint import REPAINT, painted
 
 VERSION = 1
 PREFIX = "link."

@@ -2,9 +2,9 @@
 holds, also outside the map, and the stored texts it keeps."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.captures import capture
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.captures import capture
+from midimap.core.params import Param
+from midimap.core.rows import Row
 
 from .preset_world import World
 

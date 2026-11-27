@@ -1,11 +1,11 @@
 // The element of a mounted panel as a drop zone for targets dragged from the rows of the page (HTML drag and drop,
 // `drags.ts`): the host marks where a drop would bind and binds it to the control the panel finds there. Points are
 // (u, v) of the element, from its bottom left. `WorkerTransport.mount` sets it up: an app needs no code for it.
-import type { Mapper } from './mapper.ts'
+import type { Midimap } from './midimap.ts'
 import { dragged } from './drags.ts'
 
 // What a drop zone tells the host.
-export type Drops = Pick<Mapper, 'drag' | 'point' | 'drop'>
+export type Drops = Pick<Midimap, 'drag' | 'point' | 'drop'>
 
 export class DropZone {
   private readonly element: HTMLElement

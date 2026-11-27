@@ -4,10 +4,10 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.presets import capturable, captured
+from midimap.core.presets import capturable, captured
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.mapping import Mapping
+    from midimap.core.mapping import Mapping
 
 
 def capture(mapping: Mapping, targets: Iterable[str], stored: dict[str, str]) -> dict[str, str]:

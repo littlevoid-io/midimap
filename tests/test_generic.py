@@ -4,11 +4,12 @@ from __future__ import annotations
 import os
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.events import Input, State
-from littlelib.midi.mapper.core.paths import collapsed
-from littlelib.midi.mapper.core.profile import parseProfile, sourceStatus
-from littlelib.midi.mapper.drivers.generic import Generic, Report, bySource, ticks
-from littlelib.midi.mapper.drivers.settings import Settings, parseSettings
+
+from midimap.core.events import Input, State
+from midimap.core.paths import collapsed
+from midimap.core.profile import parseProfile, sourceStatus
+from midimap.drivers.generic import Generic, Report, bySource, ticks
+from midimap.drivers.settings import Settings, parseSettings
 
 PROFILE = parseProfile([["control", "kind", "row", "col", "source", "index"],
                         ["k1", "encoder", "1", "1", "ch2ctrl10", "10"], ["s1", "fader", "2", "1", "ch1ctrl3", "-"],

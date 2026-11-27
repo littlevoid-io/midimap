@@ -16,15 +16,15 @@ Rules of drops, actions, groups, the auto group, pins, pages, copy and paste, an
 - `Builtinpars` on: built-in pars too, after custom ones, without the family's common pages.
 - Common pages: `Common`; COMPs also `Extensions`; SOPs none.
 - A dropped par with a row on the page keeps its group and color: the row moves.
-- An `Actions` par of the mapper dropped on a button binds its action (`preset.next`), not the par.
+- An `Actions` par of the midimap COMP dropped on a button binds its action (`preset.next`), not the par.
 - Header `Actionshead` of page `Actions` says so: `Drag onto a panel button to map`.
-- So the map stays portable: an action target does not depend on where the mapper sits.
+- So the map stays portable: an action target does not depend on where the midimap COMP sits.
 - On an encoder or fader an action par binds nothing: footer `Actions can only be assigned to buttons`.
-- A drop with an action par binds only the actions among its pars; other mapper pars bind nothing.
+- A drop with an action par binds only the actions among its pars; other midimap pars bind nothing.
 - The action row carries the current page, as any drop; pin it to keep it on every page.
 - A pinned button refuses it: footer `Pinned: unpin to change`.
 - A dragged par arrives as `ParGroup` or `Par`; both bind the same.
-- Mapper pars without an action: refused on hover and drop, footer `Only the Actions pars of the mapper bind`.
+- midimap pars without an action: refused on hover and drop, footer `Only the Actions pars of midimap bind`.
 - Mode `Perform`: every drop is refused, footer `Perform: switch to Edit to map`.
 - Refusals (`drops.refusal`): a `changes` answer with `refused`; the drop's plan changes nothing.
 - A refused drag of pars sends `hover` with `insert` false: no insert bar.
@@ -88,7 +88,7 @@ Rules of drops, actions, groups, the auto group, pins, pages, copy and paste, an
 - Then the operators nested in it (`Owners.nested`): none in TouchDesigner; the folders below a folder in the browser.
 - Start: the selected control (first in profile order) on the page shown, or the next free.
 - No selection: where the auto group before started.
-- The next selection replaces it; operators without usable pars, the mapper and its content are skipped.
+- The next selection replaces it; operators without usable pars, the midimap COMP and its content are skipped.
 - Flagged pulses (`Param.action`) are left out: Follow maps content, not functions.
 - Memory only: gone with the project or an extension reload.
 - Blue with a dashed edge; `Followedoperator` names its operator.

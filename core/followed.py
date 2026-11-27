@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.automap import (
+from midimap.core.automap import (
     Group,
     cleared,
     groupWithoutPage,
@@ -12,13 +12,13 @@ from littlelib.midi.mapper.core.automap import (
     lay,
     retargeted,
 )
-from littlelib.midi.mapper.core.edit import remapped
+from midimap.core.edit import remapped
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.params import Param
-    from littlelib.midi.mapper.core.ports import Owners
-    from littlelib.midi.mapper.core.profile import Control
-    from littlelib.midi.mapper.core.rows import Row
+    from midimap.core.params import Param
+    from midimap.core.ports import Owners
+    from midimap.core.profile import Control
+    from midimap.core.rows import Row
 
 # The group and its operator (an `Owners` handle; None without one).
 Saved = tuple[Group | None, object]

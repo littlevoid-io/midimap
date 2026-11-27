@@ -6,8 +6,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
-from littlelib.midi.mapper.core.actions import PRESET
-from littlelib.midi.mapper.core.spec import ACTIONS
+from midimap.core.actions import PRESET
+from midimap.core.spec import ACTIONS
 
 SUFFIXES = (".map.tsv", ".values.tsv")
 # Characters a file stem cannot hold.

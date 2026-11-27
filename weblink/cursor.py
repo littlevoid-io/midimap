@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from littlelib.midi.mapper.base.params import setIfChanged
+from midimap.base.params import setIfChanged
 
 # The arrow of TouchDesigner (Normal Select): CSS names without an entry show it.
 ARROW = "pointer"

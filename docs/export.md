@@ -1,19 +1,20 @@
 # Export
 
-`midimap.tox`: the mapper as one tox without external files. Spike record: [web-port](web-port.md#spikes-2026-11-25).
+`midimap.tox`: the midimap COMP as one tox without external files. Spike record: [web-port](web-port.md#spikes-2026-11-25).
 
 ## Export
 
-Pulse `Exporttox` (page `Dev` of `mapper`).
+Pulse `Exporttox` (page `Dev` of `midimap`).
 
-- Writes to `Exportpath` (`MapperExt.Export`).
+- Writes to `Exportpath` (`MidimapExt.Export`).
 - Textport: `midimap.tox written to <path>` (info) or `The export of midimap.tox failed: <error>`.
-- `Exportpath` default: expression `EXPORT_PATH` (`comp/devpars.py`), `dist/midimap.tox` in the folder of the mapper tox (git-ignored).
-- In code: `export(source, path)` in `export/build.py`.
+- `Exportpath` default: expression `EXPORT_PATH` (`comp/devpars.py`), `dist/midimap.tox` in the folder of `midimap.tox` (git-ignored).
+- In this project: `modules/midimap/dist/midimap.tox`.
+- In code: `export(source, path)` in `export/build.py`; `ROOT` there is the midimap folder.
 - The source COMP is only read: no par, file or tox of it changes.
 - The copy is built in `midimap_export` beside the source and destroyed afterwards.
 - An existing `midimap_export` stops the export: destroy it first.
-- `midimap_export` gets a placeholder `externaltox` in the mapper folder: never loaded or saved.
+- `midimap_export` gets a placeholder `externaltox` in the folder of the source tox: never loaded or saved.
 - With it, the `fileFolder` expressions of the copy name the source's files while staged.
 - After a Python change of the export: reload the module (`importlib.reload`).
 
@@ -23,12 +24,12 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 
 | Step | What | Why |
 |---|---|---|
-| 1 | Parent shortcut `Mapper` on the empty copy | `parent.Mapper` of the panel operators names the copy from their first cook |
+| 1 | Parent shortcut `Midimap` on the empty copy | `parent.Midimap` of the panel operators names the copy from their first cook |
 | 2 | Custom pars copied, reset to defaults, page `Dev` destroyed, then `NEUTRAL` | No operator exists yet: the live values do nothing |
 | 3 | `table_device`, `table_map`, `table_state`, `table_bindings` copied alone, emptied | The MIDI operators read their ports from `table_device` |
 | 4 | The other operators copied | `midiin`: `Active` off; `midiout`: no port; `webserver`, `webrender`: `Panelactive` off |
 | 5 | `opexec_targets` watches nothing; `execute_save` off until the save | No preset file is written while staged |
-| 6 | Extension pars set last | `MapperExt` starts with the copy complete and neutral |
+| 6 | Extension pars set last | `MidimapExt` starts with the copy complete and neutral |
 
 - `NEUTRAL`: `Active`, `Panelactive`, `Followselection`, `Pollalways` off; `Driver` `generic`; `Inport`, `Outport`, `Panelkey`, `Mapfile`, `Profile`, `Preset` empty.
 - Empty ports are found by name; the generic driver finds none: no port opens, nothing is sent.
@@ -47,16 +48,16 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 
 | Part | Where in the tox |
 |---|---|
-| Network of `mapper` and `panel` | The COMP `midimap`; `externaltox` empty |
+| Network of `midimap` and `panel` | The COMP `midimap`; `externaltox` empty |
 | Python files of the DATs | Their text; sync off, `file` empty; imports renamed |
 | `panel.html` | `panel/text_page` |
 | Profile | `table_profile`: the XL3 profile; `Profile` empty |
-| Modules: the mapper modules the DATs import | `midimap.zip` in the VFS of `midimap` |
+| Modules: the midimap modules the DATs import | `midimap.zip` in the VFS of `midimap` |
 | Importer | `local/modules/midimap_importer` (`export/importer.py`) |
 
-- Size before the littlelib cut (2026-11-26): tox 378 KB; zip 164 KB with 114 modules, 13 package inits, 2 HTML files.
-- Closure after the cut: 124 modules, all in the mapper folder (2026-11-26).
-- Private name: `littlelib` becomes `_midimap` in every import; the zip holds `_midimap/...`.
+- Size (2026-11-26, after the rename): tox 385 KB; zip of 133 entries.
+- Private name: `SOURCE` (`midimap`) becomes `PRIVATE` (`_midimap`) in every import (`export/bundle.py`).
+- Zip layout: `_midimap/<package>/<module>.py`, empty package inits, `_midimap/panel/*.html`.
 - Every package init is empty, `_midimap/__init__.py` too: an import of a name from a package init fails the export.
 - The module set: imports of the DAT texts, followed through the files (`bundle.closure`).
 - File expressions: pars whose expression or default names `fileFolder`, found and cleared (`export/library.py`).
@@ -77,11 +78,11 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 - The tox holds the built page (one HTML file with scripts, styles, fonts), not its sources in `web/`.
 - Page `Dev` is removed from the tox: its pars (`DEVELOPMENT` in `comp/devpars.py`), then the page (`dropDev`).
 - `dropDev` raises when page `Dev` holds a par not in `DEVELOPMENT`.
-- The zip holds the export modules: `mapper.py` imports `export/build.py` for `Export`.
+- The zip holds the export modules: `midimap.py` imports `export/build.py` for `Export`.
 - The copy loads `panel` from the saved `panel.tox`: save it before an export when its operators changed.
 - `Profile` default `me.fileFolder + '/profiles/lcxl3.tsv'`: cleared in the copy; `table_profile` holds the profile.
-- A second mapper in one project shares the preset folder `presets` unless one is changed.
+- A second midimap COMP in one project shares the preset folder `presets` unless one is changed.
 - An export run while the timeline is paused: not checked.
 - The extension may start before the copy is destroyed; its delayed start then hits a deleted COMP (textport only).
-- A second mapper on this machine: the panel port moves up from 9981 ([protocol](protocol.md#port)).
+- A second midimap COMP on this machine: the panel port moves up from 9981 ([protocol](protocol.md#port)).
 - Checked by the owner 2026-11-26: a project outside the repo, beside `main.toe`. Not checked: macOS.

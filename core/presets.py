@@ -5,11 +5,11 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Mapping
 
-from littlelib.midi.mapper.core.events import Write
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.rows import parseMap, renamed, toCells
-from littlelib.midi.mapper.core.spec import CAPTURED
-from littlelib.midi.mapper.core.tables import DEFAULT, body
+from midimap.core.events import Write
+from midimap.core.params import Param
+from midimap.core.rows import parseMap, renamed, toCells
+from midimap.core.spec import CAPTURED
+from midimap.core.tables import DEFAULT, body
 
 VALUE_COLUMNS: tuple[str, ...] = ("target", "value")
 # Whole values up to this size are written without a point.

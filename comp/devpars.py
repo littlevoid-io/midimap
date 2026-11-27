@@ -1,16 +1,16 @@
-"""Page `Dev` of the `mapper` COMP: pars for work on the mapper itself, not part of the exported tox: the export of
+"""Page `Dev` of the `midimap` COMP: pars for work on the mapper itself, not part of the exported tox: the export of
 `midimap.tox` (`export/build.py`) and the rebuild of the panel page."""
 from __future__ import annotations
 
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.base.params import requirePar, sortPage
-from littlelib.midi.mapper.comp.help import HELP
+import midimap.base.td as td
+from midimap.base.params import requirePar, sortPage
+from midimap.comp.help import HELP
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.base.params import ParamManager
+    from midimap.base.params import ParamManager
 
 DEV_PAGE = "Dev"
 # The pars of page `Dev` in order; the export destroys them and the page on its copy (`dropDev`).

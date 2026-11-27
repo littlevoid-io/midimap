@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from typing import Any, cast
 
-from littlelib.midi.mapper.core.actions import PARAMETER
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.registry import Owner, Parameter, Registry
-from littlelib.midi.mapper.core.spec import STYLES
+from midimap.core.actions import PARAMETER
+from midimap.core.params import Param
+from midimap.core.registry import Owner, Parameter, Registry
+from midimap.core.spec import STYLES
 
 # A param of the page: `id`, `label`, `style`, `value`; `low`, `high` (`float`, `int`), `options` (`menu`), `group`;
 # `action` (a pulse that is an action of its source, `Adapter.actions`).

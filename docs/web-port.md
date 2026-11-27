@@ -4,7 +4,7 @@ Status: steps 1 to 7 and the browser host built by 2026-11-25 ([browser.md](brow
 
 ## Summary
 
-- Goal: the mapper logic in a browser, with Web MIDI and DialKit / lil-gui targets, without drift from TouchDesigner.
+- Goal: the midimap logic in a browser, with Web MIDI and DialKit / lil-gui targets, without drift from TouchDesigner.
 - All three agree: Python is the reference; a rewrite in a third language (Rust, Haxe, F#) is rejected.
 - All three agree: the host logic in `comp/` must move into `core` first, on every route.
 - Split: run the Python files in the browser (Pyodide) or port them to TypeScript by hand.
@@ -17,7 +17,7 @@ Status: steps 1 to 7 and the browser host built by 2026-11-25 ([browser.md](brow
 |---|---|
 | `core` + `drivers` | 35 files, 2849 lines; stdlib only (`re`, `math`, `collections`, `dataclasses`) |
 | Host logic in `comp/` + `panel/` | about 4000 lines; plans, pages, edits, groups, pins, presets need TouchDesigner only through `Mapping` and `targets` |
-| Tests | 637 mapper tests cover 99% of `core`; they also pass on CPython 3.14 (the Pyodide version) |
+| Tests | 637 Python tests cover 99% of `core`; they also pass on CPython 3.14 (the Pyodide version) |
 | `spec/vectors/` | 20 files, 261 cases, hand-written; they reach 54% of `core`; TypeScript reads 3 kinds |
 | Already in TypeScript | `easing.ts`, fixture host `src/dev` (about 300 lines of stand-in rules) |
 | Cost per MIDI event (CPython) | input 3 µs; with states and feedback 214 µs |
@@ -50,13 +50,13 @@ flowchart TD
 
 1. Move plan, page, edit, group, pin and preset logic from `comp/` into `core`, behind ports: `Store` (rows), `Targets` (find, read, write, describe), `Files` (preset texts), `History` (undo). Done 2026-11-24: seven ports, one `core/host.py` ([ports](ports.md)), checked in TouchDesigner.
 2. Move `ACTIONS`, styles and the curve name table (with the little-dialkit names) into `spec/` as data. Done 2026-11-25: `spec/*.json`, generated into `core/spec.py` by `spec/generate.py`; TypeScript imports the JSON; curve names come from `core/easing` (`utils/easing` until 2026-11-26).
-3. Conformance suite: vectors split by kind, event traces recorded from Python (`spec/record.py`), a check that fails on stale traces, stale `protocol.ts` or a stale `panel.html`. Done 2026-11-25: `spec/vectors/`, `spec/traces/`, `npm run fresh`, workflow `mapper.yml` (green on GitHub 2026-11-26).
+3. Conformance suite: vectors split by kind, event traces recorded from Python (`spec/record.py`), a check that fails on stale traces, stale `protocol.ts` or a stale `panel.html`. Done 2026-11-25: `spec/vectors/`, `spec/traces/`, `npm run fresh`, workflow `midimap.yml` (green on GitHub 2026-11-26).
 4. Panel as one component, `mountPanel(element, transport, options?)`: `panel.html` is a shell with the socket transport; a web app mounts it in its page with a transport to the worker. Done 2026-11-25 ([mount](web.md#mount)): shadow root by default, `page: true` in TouchDesigner; TouchDesigner check pending; library build in the package (step 7).
 5. Adapter per panel library: `params()`, `read(target)`, `write(target, value)`, `watch(changed)`, `open(owner)`. Done 2026-11-25: plain object, little-dialkit, lil-gui (`web/src/adapters/`; [adapter contract](browser.md#adapter-contract)).
    - Target `<owner>:<name>`; the plan said `<panelId>:<path>` (open).
-   - Assigning: rows Alt-dragged onto the panel, the active folder as the followed owner, `mapper.bind(targets, control)`.
+   - Assigning: rows Alt-dragged onto the panel, the active folder as the followed owner, `midimap.bind(targets, control)`.
 6. Map and presets as the same tsv texts in a Zustand vanilla store with `persist`: localStorage by default, the app swaps the storage. Done 2026-11-25 with the browser host ([store](browser.md#store)).
-7. One npm package built in CI: `createMapper`, `mountPanel`, adapters as subpath exports, a Vite plugin that serves and emits the worker, Pyodide and `mapper.zip`. Done 2026-11-25: `@littlevoid/midimap` 0.1.0, packed, not published ([package.md](package.md)); CI job `package` green 2026-11-26.
+7. One npm package built in CI: `createMidimap`, `mountPanel`, adapters as subpath exports, a Vite plugin that serves and emits the worker, Pyodide and `midimap.zip`. Done 2026-11-25: `@littlevoid/midimap` 0.1.0, packed, not published ([package.md](package.md)); CI job `package` green 2026-11-26.
 
 Diagram of both hosts and the build: [data-flow.html](data-flow.html).
 
@@ -67,7 +67,7 @@ Record of 2026-11-24, `web/spike` (removed 2026-11-25; its pytest runner is `npm
 | Measure | Result | Pass |
 |---|---|---|
 | Cold start until the first event (under 5 s) | 2.05 s / 2.05 s; 10.6 s at 4x CPU throttle | Pass |
-| Bundle (`dist/`) | 13.3 MB raw, 6.3 MB gzip, 5.4 MB brotli; `mapper.zip` 59 KB | - |
+| Bundle (`dist/`) | 13.3 MB raw, 6.3 MB gzip, 5.4 MB brotli; Python zip 59 KB | - |
 | `receive` at 1 kHz for 60 s, p99 (under 1 ms) | 60 / 65 µs; median 15 µs; max 0.40 / 0.81 ms | Pass |
 | Flush per animation frame (states, feedback) | median 1.3 / 1.4 ms, p99 2.1 ms | - |
 | `file://` | Fails: module script and `fetch` blocked from origin `null` | Server needed |
@@ -92,8 +92,8 @@ Record of 2026-11-24, `web/spike` (removed 2026-11-25; its pytest runner is `npm
 | Pyodide files in git | Commit (10+ MB per upgrade); build on install | Build on install (owner); the Vite plugin `midimap()` does |
 | Who uses the web build | Own projects; public npm users | Own projects first: runtime size matters less |
 | Repo for `web/` (Q12) | Stay; split | Stay: core, spec and web change in one commit |
-| Values on the web | Mapper presets; little-dialkit versions | Mapper presets; little-dialkit is a target (owner, 2026-11-24) |
-| Binding curve and DialKit slider curve | Independent; linked | Independent: 24 mapper curves have no DialKit name |
+| Values on the web | midimap presets; little-dialkit versions | midimap presets; little-dialkit is a target (owner, 2026-11-24) |
+| Binding curve and DialKit slider curve | Independent; linked | Independent: 24 midimap curves have no DialKit name |
 | CI or pre-commit for the checks | None today | CI (owner, 2026-11-24) |
 | Panel form | Component with shells; separate document; both | Component with shells (owner, 2026-11-25) |
 | Stores on the web | Zustand vanilla; Pinia; none | Zustand vanilla with `persist`; undo stays in Python (owner, 2026-11-25) |
@@ -102,7 +102,7 @@ Record of 2026-11-24, `web/spike` (removed 2026-11-25; its pytest runner is `npm
 | Home | td-littlelib; own repo | Local for now; own repo later (owner, 2026-11-25) |
 | Tox without external files | Unsynced DATs; zip in the tox | Zip in the VFS of the COMP with an importer ([spikes](#spikes-2026-11-25)) |
 | Two hosts on one device | Ignore; warn; arbitrate | Warn in the status bar (owner, 2026-11-25) |
-| Standalone tox build | By hand; export script run in TouchDesigner | Export script: bakes `midimap` and the mapper modules it imports into a copy (owner, 2026-11-25); built 2026-11-26 ([export](export.md)) |
+| Standalone tox build | By hand; export script run in TouchDesigner | Export script: bakes `midimap` and the Python modules it imports into a copy (owner, 2026-11-25); built 2026-11-26 ([export](export.md)) |
 
 ## Spikes (2026-11-25)
 
@@ -118,7 +118,7 @@ TouchDesigner 2025.33230; temporary operators, removed afterwards.
 | XL3 answers the identity request `F0 7E 7F 06 01 F7` | Yes, one frame later on MIDI In; the driver ignores it |
 
 - Put the finder first in `sys.meta_path`: behind `PathFinder` it leaves `None` entries in `sys.path_importer_cache`.
-- Disk references of `mapper` today: 2 `externaltox`, 19 synced DATs (18 `.py`, `panel.html`), `table_map`, `table_profile`, `error.html` read by `access.py`.
+- Disk references of the COMP on 2026-11-25: 2 `externaltox`, 19 synced DATs (18 `.py`, `panel.html`), `table_map`, `table_profile`, `error.html` read by `access.py`.
 - For a tox without files: sync off, HTML and profile embedded, package from the zip; presets stay on disk.
 - Identity requests carry no nonce: a host tracks its own requests and treats any other reply as a second host.
 - Built 2026-11-26 on this record: [another host](device.md#another-host).

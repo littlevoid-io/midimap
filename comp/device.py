@@ -1,4 +1,4 @@
-"""Device side of the `mapper` COMP, the `Device` port of `core/device.py`: driver, ports (`ports.py`), `Status`,
+"""Device side of the `midimap` COMP, the `Device` port of `core/device.py`: driver, ports (`ports.py`), `Status`,
 messages through `midiout` and the clock of TouchDesigner. The driver: `driver.py`; start, readiness and reconnects:
 `core/connection.py`; which ports: `core/detection.py`."""
 from __future__ import annotations
@@ -7,16 +7,16 @@ from collections.abc import Callable, Mapping
 from functools import partial
 from typing import TYPE_CHECKING
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.base.params import requirePar, setIfChanged
-from littlelib.midi.mapper.comp.driver import Driver
-from littlelib.midi.mapper.comp.pagepars import LED_PARS
-from littlelib.midi.mapper.comp.ports import Ports
+import midimap.base.td as td
+from midimap.base.params import requirePar, setIfChanged
+from midimap.comp.driver import Driver
+from midimap.comp.pagepars import LED_PARS
+from midimap.comp.ports import Ports
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.candidates import Pair
-    from littlelib.midi.mapper.drivers.generic import Message
-    from littlelib.midi.mapper.drivers.settings import Settings
+    from midimap.core.candidates import Pair
+    from midimap.drivers.generic import Message
+    from midimap.drivers.settings import Settings
 
 SYSEX = 0xF0
 
@@ -31,7 +31,7 @@ class Device:
 
     def configure(self, settings: Settings | None) -> bool:
         """Takes the driver `settings` (None: the driver of `Driver`). True when they changed: the device starts
-        again. A change of `Inport` or `Outport` restarts it through `parexec_mapper`."""
+        again. A change of `Inport` or `Outport` restarts it through `parexec_midimap`."""
         return self.driver.configure(settings)
 
     def chosen(self) -> Pair:

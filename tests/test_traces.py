@@ -1,4 +1,4 @@
-"""The event traces of `midi/mapper/spec/traces` (recorded by `spec/record.py`) played again on the core host: each
+"""The event traces of `midimap/spec/traces` (recorded by `spec/record.py`) played again on the core host: each
 input changes what the trace holds. Runs on CPython and, by `npm run test:python` of `web`, in Pyodide."""
 from __future__ import annotations
 
@@ -6,12 +6,13 @@ import json
 from pathlib import Path
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.spec.scenarios import SCENARIOS
-from littlelib.midi.mapper.spec.trace import Player
 
-from .helpers import MAPPER
+from midimap.spec.scenarios import SCENARIOS
+from midimap.spec.trace import Player
 
-TRACES = sorted((MAPPER / "spec" / "traces").glob("*.json"))
+from .helpers import MIDIMAP
+
+TRACES = sorted((MIDIMAP / "spec" / "traces").glob("*.json"))
 
 
 def test_every_scenario_has_a_trace() -> None:

@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import math
 
-from littlelib.midi.mapper.core.easing import EASINGS
-from littlelib.midi.mapper.core.params import Binding
+from midimap.core.easing import EASINGS
+from midimap.core.params import Binding
 
 # Bisection steps of `toPosition`: 2^-40 of the control's travel.
 STEPS = 40

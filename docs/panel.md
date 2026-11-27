@@ -86,7 +86,7 @@ The page in `panel`: display, selection, tab bar and drags. Edit rules: [mapping
 - Units: panel units (`dpiscaling` Use DPI Scale), from the bottom left of the primary display.
 - An open window comes to the front where it is (`setForeground`).
 - The window's place goes to those pars (`Place.store`) when a resize settles and when the pointer enters or leaves.
-- Also before a project save (`execute_save` of `mapper`): the save stores the place.
+- Also before a project save (`execute_save` of `midimap`): the save stores the place.
 - A move followed by a close without the pointer entering again is not stored: a window has no move or close event.
 - A place on a display that is gone: `single` (Keep on Single Display) of `window_panel` shifts the window onto a display.
 - A viewer opened another way (network editor, shortcut) opens at the last `w`, `h`; its place is not stored.

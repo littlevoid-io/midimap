@@ -1,10 +1,10 @@
-"""The undo stack of TouchDesigner as the `History` of the `mapper` COMP (`core/storage.py`); `core/undo.py` commits the
+"""The undo stack of TouchDesigner as the `History` of the `midimap` COMP (`core/storage.py`); `core/undo.py` commits the
 plans onto it."""
 from __future__ import annotations
 
 from collections.abc import Callable
 
-import littlelib.midi.mapper.base.td as td
+import midimap.base.td as td
 
 
 class UndoStack:

@@ -3,9 +3,9 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from littlelib.midi.mapper.core.actions import actionLabel
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.core.spec import LINEAR, STEPPED, SWITCHES
+from midimap.core.actions import actionLabel
+from midimap.core.rows import Row
+from midimap.core.spec import LINEAR, STEPPED, SWITCHES
 
 ACTION = "action"
 # Colors of a binding without a color of its own: a row of the map, a row of the auto group.

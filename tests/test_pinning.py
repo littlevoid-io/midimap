@@ -1,11 +1,11 @@
-"""Mapper pins as plans (`core/pinning.py`) on the ports in memory (`edit_world.py`): bindings and groups pinned and
+"""midimap pins as plans (`core/pinning.py`) on the ports in memory (`edit_world.py`): bindings and groups pinned and
 unpinned, a pin that does not fit, and the auto rows where the rows in the way land."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.groups import Groups
-from littlelib.midi.mapper.core.pinning import Pins
-from littlelib.midi.mapper.core.pins import TOO_LARGE
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.groups import Groups
+from midimap.core.pinning import Pins
+from midimap.core.pins import TOO_LARGE
+from midimap.core.rows import Row
 
 from .edit_world import Desk
 

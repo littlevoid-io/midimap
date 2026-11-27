@@ -2,7 +2,7 @@
 export, its file relative to the project folder (`conftest.py`), the rebuild of the panel."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.comp.devpars import DEVELOPMENT
+from midimap.comp.devpars import DEVELOPMENT
 
 from .test_pars import builtPages
 

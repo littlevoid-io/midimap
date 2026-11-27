@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "mapper protocol",
+  "title": "midimap protocol",
   "description": "JSON messages between the map UI (the page) and its host. A message is one of ToPage or ToHost; `type` tells which.",
   "$defs": {
     "ControlState": {

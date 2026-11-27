@@ -5,11 +5,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from littlelib.midi.mapper.core.presets import cellsText, textCells
+from midimap.core.presets import cellsText, textCells
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.browser.device import Out
-    from littlelib.midi.mapper.core.memory import MemoryFiles, MemoryStore
+    from midimap.browser.device import Out
+    from midimap.core.memory import MemoryFiles, MemoryStore
 
 # The fields of the store the page keeps: what TouchDesigner saves with its pars.
 FIELDS = ("page", "layer", "preset", "mode")

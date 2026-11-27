@@ -8,15 +8,15 @@ from collections.abc import Callable
 from functools import partial
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.detection import Detection
-from littlelib.midi.mapper.core.sharing import SHARED, Sharing
-from littlelib.midi.mapper.drivers.identity import IDENTITY
+from midimap.core.detection import Detection
+from midimap.core.sharing import SHARED, Sharing
+from midimap.drivers.identity import IDENTITY
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.device import Device
-    from littlelib.midi.mapper.core.profile import Control
-    from littlelib.midi.mapper.core.storage import Store
-    from littlelib.midi.mapper.drivers.generic import Report
+    from midimap.core.device import Device
+    from midimap.core.profile import Control
+    from midimap.core.storage import Store
+    from midimap.drivers.generic import Report
 
 # Device modes in which the host owns the controls (XL3: DAW Mixer, DAW Control).
 HOST_MODES = (1, 2)

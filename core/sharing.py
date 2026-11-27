@@ -8,10 +8,10 @@ from collections.abc import Callable
 from functools import partial
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.drivers.identity import ANSWERED, REQUEST
+from midimap.drivers.identity import ANSWERED, REQUEST
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.device import Device
+    from midimap.core.device import Device
 
 # Seconds between the identity requests of a host while it uses the device.
 PERIOD = 2.0

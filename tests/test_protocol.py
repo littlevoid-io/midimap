@@ -1,5 +1,5 @@
-"""Protocol of the map UI: the typed dicts against `midi/mapper/spec/protocol.json`, edit previews and the bindings
-table. The vectors (`midi/mapper/spec/vectors`) are shared with the web port."""
+"""Protocol of the map UI: the typed dicts against `midimap/spec/protocol.json`, edit previews and the bindings
+table. The vectors (`midimap/spec/vectors`) are shared with the web port."""
 from __future__ import annotations
 
 import json
@@ -7,14 +7,15 @@ from types import NoneType, UnionType
 from typing import Any, Literal, get_args, get_origin, get_type_hints, is_typeddict
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core import protocol
-from littlelib.midi.mapper.core.preview import changes
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.core.snapshot import bindingCells, bound
 
-from .helpers import MAPPER, binding, vectors
+from midimap.core import protocol
+from midimap.core.preview import changes
+from midimap.core.rows import Row
+from midimap.core.snapshot import bindingCells, bound
 
-SCHEMA: dict[str, Any] = json.loads((MAPPER / "spec" / "protocol.json").read_text(encoding="utf-8"))["$defs"]
+from .helpers import MIDIMAP, binding, vectors
+
+SCHEMA: dict[str, Any] = json.loads((MIDIMAP / "spec" / "protocol.json").read_text(encoding="utf-8"))["$defs"]
 PLAIN = {str: "string", int: "integer", float: "number", bool: "boolean"}
 UNIONS = {"ToPage": protocol.ToPage, "ToHost": protocol.ToHost, "Edit": protocol.Edit}
 

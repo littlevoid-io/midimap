@@ -5,15 +5,15 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.clock import Clock
-from littlelib.midi.mapper.core.names import SUFFIXES
-from littlelib.midi.mapper.core.storage import Texts
+from midimap.core.clock import Clock
+from midimap.core.names import SUFFIXES
+from midimap.core.storage import Texts
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.candidates import Pair
-    from littlelib.midi.mapper.core.device import Driver
-    from littlelib.midi.mapper.core.protocol import Mode
-    from littlelib.midi.mapper.drivers.settings import Message
+    from midimap.core.candidates import Pair
+    from midimap.core.device import Driver
+    from midimap.core.protocol import Mode
+    from midimap.drivers.settings import Message
 
 
 class MemoryStore:

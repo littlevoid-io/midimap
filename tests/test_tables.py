@@ -1,9 +1,10 @@
-"""Mapper profile and map tables. Run from the repo root: `python -m pytest modules/littlelib/midi/mapper/tests`."""
+"""midimap profile and map tables. Run from the repo root: `python -m pytest modules/midimap/tests`."""
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.actions import SHIFTED
-from littlelib.midi.mapper.core.profile import (
+
+from midimap.core.actions import SHIFTED
+from midimap.core.profile import (
     FIXED,
     PROFILE_COLUMNS,
     Control,
@@ -12,7 +13,7 @@ from littlelib.midi.mapper.core.profile import (
     parseProfile,
     sourceName,
 )
-from littlelib.midi.mapper.core.rows import (
+from midimap.core.rows import (
     MAP_COLUMNS,
     Row,
     parseMap,
@@ -20,7 +21,7 @@ from littlelib.midi.mapper.core.rows import (
     toCells,
 )
 
-from .helpers import MAPPER, lcxl3, table
+from .helpers import MIDIMAP, lcxl3, table
 
 PROFILE = list(PROFILE_COLUMNS)
 MAP = list(MAP_COLUMNS)
@@ -67,7 +68,7 @@ def test_bad_profile_lines_raise(line: list[str], message: str) -> None:
 
 
 def test_the_profile_lays_out_the_map() -> None:
-    profile = parseProfile(table(MAPPER / "profiles" / "lcxl3.tsv"))
+    profile = parseProfile(table(MIDIMAP / "profiles" / "lcxl3.tsv"))
     named = {control.name: control for control in profile}
     assert named["s1"] == Control("s1", "fader", 4, 3, "ch16ctrl5", 5, 1, 4)
     assert named["pageup"] == Control("pageup", "button", 2, 1, "ch1ctrl106", 106, 1, 1, "page", "Page", "chevron-up",

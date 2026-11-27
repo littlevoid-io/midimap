@@ -3,8 +3,8 @@ answers on its port, to every host that has the port open. A request or an answe
 another host on the device (`core/sharing.py`)."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.drivers.generic import Report
-from littlelib.midi.mapper.drivers.settings import END, SYSEX, Message
+from midimap.drivers.generic import Report
+from midimap.drivers.settings import END, SYSEX, Message
 
 # Non-realtime universal SysEx, General Information; byte 4: 1 a request, 2 an answer.
 UNIVERSAL, INFORMATION = 0x7E, 0x06

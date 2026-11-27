@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.marks import (
+from midimap.core.marks import (
     changedTargets,
     kept,
     lighted,
@@ -14,14 +14,14 @@ from littlelib.midi.mapper.core.marks import (
     sameRows,
     warned,
 )
-from littlelib.midi.mapper.core.snapshot import stateCells
+from midimap.core.snapshot import stateCells
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.events import State
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.marks import Missed
-    from littlelib.midi.mapper.core.profile import Control
-    from littlelib.midi.mapper.core.rows import Row
+    from midimap.core.events import State
+    from midimap.core.mapping import Mapping
+    from midimap.core.marks import Missed
+    from midimap.core.profile import Control
+    from midimap.core.rows import Row
 
 
 class Marks:

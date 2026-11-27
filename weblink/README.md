@@ -9,8 +9,8 @@ A WebSocket link between a page and a TouchDesigner Web Server DAT: handshake, r
 - The page of the host's Web Render TOP claims the role `panel`; only it sets the cursor and reports its size.
 - No authentication of its own: the host's `accept` check runs at open.
 - No tox: the host passes its Web Server DAT, Web Render TOP and Panel COMP.
-- Part of the mapper: host module in `weblink/`, page module in `web/src/weblink/`.
-- User: the mapper panel (`panel/panel.py`, `web/src/socket.ts`).
+- Part of midimap: host module in `weblink/`, page module in `web/src/weblink/`.
+- User: the midimap panel (`panel/panel.py`, `web/src/socket.ts`).
 
 ```mermaid
 flowchart TD
@@ -55,7 +55,7 @@ flowchart TD
 - Sent two animation frames after the last `resize` (the second runs after a frame at that size was painted).
 - Panel role only; the host gets device pixels: `round(width * ratio)`, `round(height * ratio)` (`painted`).
 - Why in the link: any Web Render TOP host sets a resolution and needs to know when the page painted at it.
-- The mapper uses it to show its live page again and to detect a stalled browser ([panel](../docs/panel.md#size)).
+- midimap uses it to show its live page again and to detect a stalled browser ([panel](../docs/panel.md#size)).
 
 ## Repaint
 
@@ -104,7 +104,7 @@ flowchart TD
 - `closeAll()`: e.g. after the host's key changed. `inside(over)`: from the Panel Execute value `inside`.
 - `PanelCursor` writes `panel.par.cursor` only on a change; the arrow outside the panel.
 - The link logs nothing; it never reads or sends the socket address or a key.
-- Tests: `tests/test_weblink_claims.py`, `test_weblink_link.py` (fake server, render and panel) in the mapper folder.
+- Tests: `tests/test_weblink_claims.py`, `test_weblink_link.py` (fake server, render and panel) in `modules/midimap`.
 
 ## Cursor mapping
 

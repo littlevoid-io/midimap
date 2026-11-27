@@ -6,9 +6,9 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.panel.place import Place
 
 import __main__
+from midimap.panel.place import Place
 
 from .stand_ins import Value
 

@@ -1,11 +1,11 @@
-"""Mapper joins: the pars an operator gets after it has a group join that group; pars it had do not. `Joins` on the
+"""midimap joins: the pars an operator gets after it has a group join that group; pars it had do not. `Joins` on the
 ports in memory (`edit_world.py`). An auto group from a start control."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.automap import Group, joined, lay
-from littlelib.midi.mapper.core.joins import Joins, Source, grown
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.automap import Group, joined, lay
+from midimap.core.joins import Joins, Source, grown
+from midimap.core.params import Param
+from midimap.core.rows import Row
 
 from .edit_world import Desk
 from .helpers import lcxl3

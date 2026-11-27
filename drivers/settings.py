@@ -1,4 +1,4 @@
-"""Settings of the generic driver, from a driver table (`in_driver` of the `mapper` COMP): the name of the device, the
+"""Settings of the generic driver, from a driver table (`in_driver` of the `midimap` COMP): the name of the device, the
 messages that start and stop it, the answer that makes it ready, the encoder mode and the light feedback. One setting
 per line; `start` and `stop` repeat, in sending order. A setting that is missing keeps its default."""
 from __future__ import annotations
@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TypeVar
 
-from littlelib.midi.mapper.core.tables import DEFAULT, body
+from midimap.core.tables import DEFAULT, body
 
 SETTINGS_COLUMNS: tuple[str, ...] = ("setting", "value")
 # Encoders send positions (`absolute`) or ticks: `offset` 64 + ticks, `twos` two's complement (127 = -1), `signed`

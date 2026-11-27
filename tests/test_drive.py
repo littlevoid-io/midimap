@@ -1,4 +1,4 @@
-"""Mapper page input (`Session.drive`): device positions stay, encoders follow, and the writes reach the target pars
+"""midimap page input (`Session.drive`): device positions stay, encoders follow, and the writes reach the target pars
 through the write loop of `Host.apply`, on stand-ins for the TD pars."""
 from __future__ import annotations
 
@@ -6,13 +6,13 @@ from types import SimpleNamespace
 from typing import cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.comp.targets import ParTargets, read
-from littlelib.midi.mapper.core.events import Input
-from littlelib.midi.mapper.core.params import ACTION
-from littlelib.midi.mapper.core.session import Session
-from littlelib.midi.mapper.core.writes import applied
 
 import __main__
+from midimap.comp.targets import ParTargets, read
+from midimap.core.events import Input
+from midimap.core.params import ACTION
+from midimap.core.session import Session
+from midimap.core.writes import applied
 
 from .helpers import Host, binding, lcxl3
 

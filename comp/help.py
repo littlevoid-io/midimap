@@ -1,4 +1,4 @@
-"""Help texts of the pars of the `Mapper`, `Panel`, `Map`, `Device` and `Actions` pages."""
+"""Help texts of the pars of the `Midimap`, `Panel`, `Map`, `Device` and `Actions` pages."""
 from __future__ import annotations
 
 PORT = ("MIDI port name. Both empty (default): the driver finds the ports of the device by their names and keeps the "
@@ -8,7 +8,7 @@ USED = "The port open now: the one set, or the one found while both ports are em
 LED_MIN = "On supported devices only. LED brightness at the lowest value, or of a button that is off."
 HELP = {
     "Active": "Off: the device is released (it leaves its host mode) and input is ignored.",
-    "Driver": "How the mapper talks to the device. Generic: any controller its profile describes, without LEDs. A "
+    "Driver": "How midimap talks to the device. Generic: any controller its profile describes, without LEDs. A "
               "table on `in_driver` replaces it.",
     "Profile": "The device's controls as a tsv file: kind, grid position, MIDI message, LED. A table on `in_profile` "
                "replaces it.",
@@ -16,7 +16,7 @@ HELP = {
     "Outport": PORT,
     "Inportused": USED,
     "Outportused": USED,
-    "Relativeencoders": "On supported devices only. On: encoders send steps, not positions. Off: the mapper sets "
+    "Relativeencoders": "On supported devices only. On: encoders send steps, not positions. Off: midimap sets "
                         "their positions.",
     "Ledminencoder": LED_MIN,
     "Ledminbutton": LED_MIN,
@@ -48,7 +48,7 @@ HELP = {
     "Followclosegaps": "What: pars of the followed operator move up to fill empty controls. When: the operator shows "
                        "or hides pars, or a control is cleared or taken. Off: each par keeps its control.",
 }
-# The panel: section `Panel` of page `Mapper`, and page `Panel`.
+# The panel: section `Panel` of page `Midimap`, and page `Panel`.
 HELP |= {
     "Panelactive": "The panel: a web page served on 127.0.0.1 and shown in a Web Render TOP. Off: no server, no "
                    "browser.",
@@ -58,7 +58,7 @@ HELP |= {
                         "in Perform.",
     "Panelhardwarepositions": "On: show where each bound encoder and fader sits on the device, and how far it must "
                               "move to pick up the value.",
-    "Panelport": "Port of the panel. Each mapper COMP needs its own.",
+    "Panelport": "Port of the panel. Each midimap COMP needs its own.",
     "Panelopen": "Open the panel in a window where it was (page Panel: X, Y, Width, Height); an open one comes to "
                  "the front.",
     "Panelwidth": "Width of the panel window in panel units (pixels at 100 % display scaling). Follows the open "
@@ -78,10 +78,10 @@ HELP |= {
     "Panelshowqrcode": "Open a window with the QR code of `URL`, the link and a Copy button. Needs `Network Access` "
                        "on.",
     "Rebuildpanel": "For work on the page: build it again from `web` (needs Node), then reload it.",
-    "Exporttox": "For work on the mapper: write it as one tox without littlelib and without files (`midimap.tox`) to "
-                 "`Export Path`. The mapper itself does not change.",
+    "Exporttox": "For work on midimap: write it as one tox without files (`midimap.tox`) to `Export Path`. The "
+                 "source COMP does not change.",
     "Exportpath": "File the export writes, relative to the project folder or absolute. Default: "
-                  "`dist/midimap.tox` in the folder of the mapper tox.",
+                  "`dist/midimap.tox` in the folder of `midimap.tox`.",
 }
 # Page `Actions`: what a pulse does; a drop of the par on a button of the panel binds its action (`DROP`).
 DROP = " Drop it on a button of the panel to bind the action there."
@@ -94,8 +94,8 @@ HELP |= {name: text + DROP for name, text in {
     "Layernext": "Make the next layer current, up to the empty layer after the last one.",
     "Presetnext": "Recall the next preset by name; from the live state the first.",
     "Presetprevious": "Recall the previous preset by name; from the live state the last.",
-    "Presetnew": "Save the mapper as a new preset (`preset01`, `preset02`, ...), which becomes current.",
-    "Presetsave": "Save the mapper into the current preset. Does nothing in the live state.",
+    "Presetnew": "Save midimap as a new preset (`preset01`, `preset02`, ...), which becomes current.",
+    "Presetsave": "Save midimap into the current preset. Does nothing in the live state.",
     "Presetreset": "Recall the current preset: map and values. Does nothing in the live state.",
 }.items()}
 HELP["Actionshead"] = ("Drag a pulse of this page by its label onto a button of the panel: that button runs the "

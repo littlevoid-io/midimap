@@ -1,4 +1,4 @@
-// The module worker of the browser host (`createMapper`): Pyodide and `mapper.zip` from `base` on the app's origin.
+// The module worker of the browser host (`createMidimap`): Pyodide and `midimap.zip` from `base` on the app's origin.
 import { loadPyodide } from 'pyodide'
 import type { Config, Endpoint, FromWorker, ToWorker } from '../messages.ts'
 import { bridgeOf } from './python.ts'
@@ -7,8 +7,8 @@ import { Server } from './serve.ts'
 
 async function boot(base: string, config: Config) {
   const begin = performance.now()
-  const archive = fetch(new URL('mapper.zip', base)).then((response) => {
-    if (!response.ok) throw new Error(`mapper.zip: ${response.status} ${response.statusText}`)
+  const archive = fetch(new URL('midimap.zip', base)).then((response) => {
+    if (!response.ok) throw new Error(`midimap.zip: ${response.status} ${response.statusText}`)
     return response.arrayBuffer()
   })
   const pyodide = await loadPyodide({ indexURL: new URL('pyodide/', base).href })

@@ -6,12 +6,12 @@ from __future__ import annotations
 from collections import Counter
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.pins import pinnedGroups
+from midimap.core.pins import pinnedGroups
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.host import Host
-    from littlelib.midi.mapper.core.plans import Plan
-    from littlelib.midi.mapper.core.protocol import Target
+    from midimap.core.host import Host
+    from midimap.core.plans import Plan
+    from midimap.core.protocol import Target
 
 
 def unsorted(host: Host) -> list[Target]:

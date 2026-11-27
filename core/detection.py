@@ -6,11 +6,11 @@ from collections.abc import Callable
 from functools import partial
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.candidates import Pair, pairs
+from midimap.core.candidates import Pair, pairs
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.device import Device
-    from littlelib.midi.mapper.drivers.support import Naming
+    from midimap.core.device import Device
+    from midimap.drivers.support import Naming
 
 # Seconds a found pair has to answer the start before the next pair opens.
 TRY = 1.0

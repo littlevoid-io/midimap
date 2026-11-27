@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Collection, Mapping
 
-from littlelib.midi.mapper.core.events import State
-from littlelib.midi.mapper.core.lights import Light
-from littlelib.midi.mapper.core.params import Binding, tint
-from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.protocol import (
+from midimap.core.events import State
+from midimap.core.lights import Light
+from midimap.core.params import Binding, tint
+from midimap.core.profile import Control
+from midimap.core.protocol import (
     Bindings,
     Bound,
     ControlState,

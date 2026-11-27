@@ -1,8 +1,8 @@
-"""The device of the browser host (`midi/mapper/browser/device.py`) on JSON inputs: the scan of the port names, the
+"""The device of the browser host (`midimap/browser/device.py`) on JSON inputs: the scan of the port names, the
 pairs opened in turn, the answers of the page, reconnects. The bridge and its helpers: `test_browser.py`."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.detection import TRY
+from midimap.core.detection import TRY
 
 from .test_browser import (
     DAW_ON,

@@ -3,11 +3,12 @@ its recall; delete back to it; duplicate; the `Preset` menu; the `Changemarks` t
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.events import State
-from littlelib.midi.mapper.core.lights import Light
-from littlelib.midi.mapper.core.presetrequests import stated
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.core.snapshot import snapshot
+
+from midimap.core.events import State
+from midimap.core.lights import Light
+from midimap.core.presetrequests import stated
+from midimap.core.rows import Row
+from midimap.core.snapshot import snapshot
 
 from .helpers import lcxl3
 from .preset_world import World

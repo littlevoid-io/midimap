@@ -5,11 +5,11 @@ from __future__ import annotations
 from collections.abc import Collection, Sequence
 from itertools import count
 
-from littlelib.midi.mapper.core.actions import isAction
-from littlelib.midi.mapper.core.pages import onPage
-from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.rows import COLOR, Row, pinned
-from littlelib.midi.mapper.core.spec import CURVES, LINEAR
+from midimap.core.actions import isAction
+from midimap.core.pages import onPage
+from midimap.core.profile import Control
+from midimap.core.rows import COLOR, Row, pinned
+from midimap.core.spec import CURVES, LINEAR
 
 
 def span(controls: list[Control], start: str, count: int, pins: Collection[str] = ()) -> list[str]:

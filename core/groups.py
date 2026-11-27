@@ -3,18 +3,18 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.automap import Group, gathered, settled
-from littlelib.midi.mapper.core.colors import loosened, tinted
-from littlelib.midi.mapper.core.edit import colored, grouped
-from littlelib.midi.mapper.core.pages import shown
-from littlelib.midi.mapper.core.plans import Plan, plan
+from midimap.core.automap import Group, gathered, settled
+from midimap.core.colors import loosened, tinted
+from midimap.core.edit import colored, grouped
+from midimap.core.pages import shown
+from midimap.core.plans import Plan, plan
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.params import Param
-    from littlelib.midi.mapper.core.rows import Row
+    from midimap.core.mapping import Mapping
+    from midimap.core.params import Param
+    from midimap.core.rows import Row
 
 
 class Groups:

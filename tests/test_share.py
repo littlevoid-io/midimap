@@ -6,9 +6,9 @@ from types import SimpleNamespace
 from typing import cast
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.panel.share import Share
 
 import __main__
+from midimap.panel.share import Share
 
 
 class Window:

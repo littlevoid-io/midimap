@@ -4,10 +4,10 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterable
 
-from littlelib.midi.mapper.core.pages import onPage
-from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.core.spec import PALETTE
+from midimap.core.pages import onPage
+from midimap.core.profile import Control
+from midimap.core.rows import Row
+from midimap.core.spec import PALETTE
 
 # The palette in the order colors are tried: each one far from the one before it.
 STRIDE = 5

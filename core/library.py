@@ -5,15 +5,15 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.folder import Folder
-from littlelib.midi.mapper.core.names import LIVE, copyName, freeName, nameNote
-from littlelib.midi.mapper.core.presetmarks import Marks
-from littlelib.midi.mapper.core.texts import parsedPreset
+from midimap.core.folder import Folder
+from midimap.core.names import LIVE, copyName, freeName, nameNote
+from midimap.core.presetmarks import Marks
+from midimap.core.texts import parsedPreset
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.rows import Row
-    from littlelib.midi.mapper.core.storage import Files
+    from midimap.core.mapping import Mapping
+    from midimap.core.rows import Row
+    from midimap.core.storage import Files
 
 # The preset fields of the `state` message: `presets`, `preset`, `differs`, `note`.
 Shown = tuple[tuple[str, ...], str, bool, str]
@@ -72,7 +72,7 @@ class Library(Folder):
             self._keep(self.current, self._values)
 
     def saveProject(self) -> None:
-        """A project save (`MapperExt.Save`): the files of the current preset, or of the live state, where their text
+        """A project save (`MidimapExt.Save`): the files of the current preset, or of the live state, where their text
         changed. An `OSError` goes to the note."""
         if self.current:
             self.save()

@@ -1,16 +1,16 @@
-"""TouchDesigner side of the state of the `mapper` COMP (`Store` of `core/storage.py`): `table_map`, the pars `Page`,
+"""TouchDesigner side of the state of the `midimap` COMP (`Store` of `core/storage.py`): `table_map`, the pars `Page`,
 `Pages`, `Layer`, `Preset`, `Panelmode` and its toggles, and `Selected` of `panel`. Writes set a par only when its value
 changes."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import littlelib.midi.mapper.base.td as td
-import littlelib.midi.mapper.comp.tables as tables
-from littlelib.midi.mapper.base.params import setIfChanged
+import midimap.base.td as td
+import midimap.comp.tables as tables
+from midimap.base.params import setIfChanged
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.protocol import Mode
+    from midimap.core.protocol import Mode
 
 
 class ParStore:

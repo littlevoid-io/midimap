@@ -1,4 +1,4 @@
-"""Table DATs of the `mapper` and `panel` COMPs as cells: read, and written where they differ."""
+"""Table DATs of the `midimap` and `panel` COMPs as cells: read, and written where they differ."""
 from __future__ import annotations
 
 

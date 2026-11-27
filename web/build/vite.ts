@@ -1,5 +1,5 @@
-// The Vite plugin of the package (`@littlevoid/midimap/vite`): serves and emits `midimap/` for `createMapper`. The
-// worker and `mapper.zip` were built into the package (`runtime/` beside this file, `rolldown.config.ts`); Pyodide
+// The Vite plugin of the package (`@littlevoid/midimap/vite`): serves and emits `midimap/` for `createMidimap`. The
+// worker and `midimap.zip` were built into the package (`runtime/` beside this file, `rolldown.config.ts`); Pyodide
 // comes from the `pyodide` package it depends on. Nothing is fetched from elsewhere.
 import { createRequire } from 'node:module'
 import { dirname } from 'node:path'
@@ -15,7 +15,7 @@ export function midimap(): Plugin {
   const pyodide = dirname(createRequire(import.meta.url).resolve('pyodide/package.json'))
   const files = {
     'worker.js': built('worker.js', 'text/javascript'),
-    'mapper.zip': built('mapper.zip', 'application/zip'),
+    'midimap.zip': built('midimap.zip', 'application/zip'),
   }
   return runtimePlugin({ ...pyodideFiles(pyodide), ...files })
 }

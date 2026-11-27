@@ -45,7 +45,7 @@ flowchart TD
 | Other pars of a renamed owner, absent live | No | Exact match only ([rules](#rules)) |
 | Operator moved by cut and paste or collapse | No | A new operator; the held par is invalid |
 | Undo of the rename | Yes, late | No OP Execute callback on undo: the reverse pair applies at the next bind |
-| Two mappers, one folder | Same `Root` only | Second pass is idempotent; other `Root`: same text, other pars |
+| Two midimap COMPs, one folder | Same `Root` only | Second pass is idempotent; other `Root`: same text, other pars |
 | File open, changed or locked | Partly | Read fresh; an unsaved editor buffer can overwrite; write error skips |
 | Many presets | Yes | Only on a rename: two reads per preset, writes of changed files |
 | Version control | Yes | Shown as modified; the user commits or reverts |
@@ -64,7 +64,7 @@ An owner is renamed, then the rename is undone:
 ```mermaid
 sequenceDiagram
   participant T as TouchDesigner
-  participant S as Mapper
+  participant S as midimap
   participant F as Preset files
   T->>S: name change
   S->>F: rewrite matches

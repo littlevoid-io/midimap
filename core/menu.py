@@ -5,14 +5,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.actions import SHIFTED, actionLabel, isAction
-from littlelib.midi.mapper.core.notes import BUTTONS, PINNED
-from littlelib.midi.mapper.core.plans import refused, whole
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.actions import SHIFTED, actionLabel, isAction
+from midimap.core.notes import BUTTONS, PINNED
+from midimap.core.plans import refused, whole
+from midimap.core.rows import Row
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.host import Host
-    from littlelib.midi.mapper.core.plans import Plan
+    from midimap.core.host import Host
+    from midimap.core.plans import Plan
 
 
 def known(host: Host, target: str) -> bool:

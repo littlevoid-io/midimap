@@ -7,26 +7,26 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from littlelib.midi.mapper.core import fields
-from littlelib.midi.mapper.core.defaults import defaults
-from littlelib.midi.mapper.core.drops import Dropped
-from littlelib.midi.mapper.core.host import Host
-from littlelib.midi.mapper.core.memory import (
+from midimap.core import fields
+from midimap.core.defaults import defaults
+from midimap.core.drops import Dropped
+from midimap.core.host import Host
+from midimap.core.memory import (
     MemoryDevice,
     MemoryFiles,
     MemoryHistory,
     MemoryStore,
 )
-from littlelib.midi.mapper.core.memorysurface import MemorySurface
-from littlelib.midi.mapper.core.messages import receive
-from littlelib.midi.mapper.core.ports import Ports
-from littlelib.midi.mapper.core.presets import textCells
-from littlelib.midi.mapper.core.profile import bindable, parseProfile
-from littlelib.midi.mapper.core.registry import Registry
-from littlelib.midi.mapper.core.rows import Row, toCells
-from littlelib.midi.mapper.drivers.catalog import DRIVERS
-from littlelib.midi.mapper.spec.observer import Json, Observer
-from littlelib.midi.mapper.spec.scenarios import FRAME
+from midimap.core.memorysurface import MemorySurface
+from midimap.core.messages import receive
+from midimap.core.ports import Ports
+from midimap.core.presets import textCells
+from midimap.core.profile import bindable, parseProfile
+from midimap.core.registry import Registry
+from midimap.core.rows import Row, toCells
+from midimap.drivers.catalog import DRIVERS
+from midimap.spec.observer import Json, Observer
+from midimap.spec.scenarios import FRAME
 
 PROFILES = Path(__file__).parents[1] / "profiles"
 # No port set: the host finds them by name (`core/detection.py`).

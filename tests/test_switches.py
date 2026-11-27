@@ -1,9 +1,10 @@
-"""Mapper switches on encoders and faders: a toggle, a pulse or a momentary is on from the middle up; it writes only
+"""midimap switches on encoders and faders: a toggle, a pulse or a momentary is on from the middle up; it writes only
 when the control crosses the middle, without soft takeover; its control keeps its position."""
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.events import Write
+
+from midimap.core.events import Write
 
 from .helpers import Host, binding
 

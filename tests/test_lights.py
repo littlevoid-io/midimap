@@ -2,15 +2,16 @@
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.events import State
-from littlelib.midi.mapper.core.lights import Light, light
-from littlelib.midi.mapper.core.params import ACTION
-from littlelib.midi.mapper.core.profile import parseProfile
-from littlelib.midi.mapper.core.snapshot import snapshot, stateCells
 
-from .helpers import MAPPER, binding, table
+from midimap.core.events import State
+from midimap.core.lights import Light, light
+from midimap.core.params import ACTION
+from midimap.core.profile import parseProfile
+from midimap.core.snapshot import snapshot, stateCells
 
-PROFILE = parseProfile(table(MAPPER / "profiles" / "lcxl3.tsv"))
+from .helpers import MIDIMAP, binding, table
+
+PROFILE = parseProfile(table(MIDIMAP / "profiles" / "lcxl3.tsv"))
 
 
 @pytest.mark.parametrize("style, mode, expected", [

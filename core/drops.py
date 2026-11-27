@@ -4,24 +4,24 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, NamedTuple
 
-from littlelib.midi.mapper.core.actions import ACTION_PARS
-from littlelib.midi.mapper.core.notes import (
+from midimap.core.actions import ACTION_PARS
+from midimap.core.notes import (
     BUTTONS,
-    MAPPER_PARS,
+    MIDIMAP_PARS,
     NO_PARS,
     PERFORM,
     PINNED,
     fixed,
     noted,
 )
-from littlelib.midi.mapper.core.plans import changed, refused
-from littlelib.midi.mapper.core.requests import acted, updated
+from midimap.core.plans import changed, refused
+from midimap.core.requests import acted, updated
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.host import Host
-    from littlelib.midi.mapper.core.plans import Plan
-    from littlelib.midi.mapper.core.ports import Owners
-    from littlelib.midi.mapper.core.protocol import Changes, Edit, Preview
+    from midimap.core.host import Host
+    from midimap.core.plans import Plan
+    from midimap.core.ports import Owners
+    from midimap.core.protocol import Changes, Edit, Preview
 
 
 class Dropped(NamedTuple):
@@ -67,7 +67,7 @@ def refusal(host: Host, items: Dropped) -> str:
     own = all(owners.inside(par) for par in items.pars) and not actionsOf(owners, items.pars)
     if items.sources and not items.pars:
         return "" if any(owners.drivable(source) for source in items.sources) else NO_PARS
-    return MAPPER_PARS if own and not items.sources else ""
+    return MIDIMAP_PARS if own and not items.sources else ""
 
 
 def actionsOf(owners: Owners, pars: list[object]) -> list[str]:

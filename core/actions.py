@@ -4,12 +4,12 @@ from __future__ import annotations
 import re
 from typing import NamedTuple
 
-from littlelib.midi.mapper.core.spec import ACTIONS, HOLDS
+from midimap.core.spec import ACTIONS, HOLDS
 
 # A target with `:` is a parameter (`<owner>:<parameter>`); every other target is one of the actions (`ACTIONS`,
 # `HOLDS` of `core/spec.py`).
 PARAMETER = ":"
-# The pulse par of each action on the page `Actions` of the mapper COMP (`Pagenext`): a pulse runs the action, a
+# The pulse par of each action on the page `Actions` of the midimap COMP (`Pagenext`): a pulse runs the action, a
 # drop of the par on a button binds it.
 ACTION_PARS = {action.replace(".", "").capitalize(): action for action in ACTIONS}
 PRESET = "preset."

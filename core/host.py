@@ -4,28 +4,28 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.clips import Clipboard
-from littlelib.midi.mapper.core.drags import Drags
-from littlelib.midi.mapper.core.drops import refusal
-from littlelib.midi.mapper.core.editing import Edits
-from littlelib.midi.mapper.core.events import Action, Input
-from littlelib.midi.mapper.core.groups import Groups
-from littlelib.midi.mapper.core.joins import Joins
-from littlelib.midi.mapper.core.live import Live
-from littlelib.midi.mapper.core.paging import Pages
-from littlelib.midi.mapper.core.pinning import Pins
-from littlelib.midi.mapper.core.presetplans import Presets
-from littlelib.midi.mapper.core.session import Session
-from littlelib.midi.mapper.core.tells import Tells
-from littlelib.midi.mapper.core.undo import Undo
-from littlelib.midi.mapper.core.writes import acted, applied
-from littlelib.midi.mapper.drivers.generic import Report, bySource
+from midimap.core.clips import Clipboard
+from midimap.core.drags import Drags
+from midimap.core.drops import refusal
+from midimap.core.editing import Edits
+from midimap.core.events import Action, Input
+from midimap.core.groups import Groups
+from midimap.core.joins import Joins
+from midimap.core.live import Live
+from midimap.core.paging import Pages
+from midimap.core.pinning import Pins
+from midimap.core.presetplans import Presets
+from midimap.core.session import Session
+from midimap.core.tells import Tells
+from midimap.core.undo import Undo
+from midimap.core.writes import acted, applied
+from midimap.drivers.generic import Report, bySource
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.events import Result
-    from littlelib.midi.mapper.core.ports import Ports
-    from littlelib.midi.mapper.core.profile import Control
-    from littlelib.midi.mapper.drivers.settings import Message
+    from midimap.core.events import Result
+    from midimap.core.ports import Ports
+    from midimap.core.profile import Control
+    from midimap.drivers.settings import Message
 
 
 class Host(Live):

@@ -31,7 +31,7 @@ const GRIP = [9, 15].flatMap((x) => [6, 12, 18].map((y) => `<circle cx="${x}" cy
 
 const MARKUP = `<style>${STYLES}</style><div class="glass"></div>
 <svg aria-hidden="true"><path class="edge" /><path class="outline" /></svg>
-<div class="tab" draggable="true" title="Drag onto the mapper panel"><svg viewBox="0 0 24 24">${GRIP}</svg></div>`
+<div class="tab" draggable="true" title="Drag onto the midimap panel"><svg viewBox="0 0 24 24">${GRIP}</svg></div>`
 
 // The element and its bar the overlay is drawn for.
 export interface Framed {

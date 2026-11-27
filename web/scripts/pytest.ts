@@ -10,7 +10,7 @@ import os, sys
 import pytest
 sys.dont_write_bytecode = True
 os.chdir(${JSON.stringify(MOUNT)})
-code = int(pytest.main(["-q", "-p", "no:cacheprovider", "-rfEs", *ARGUMENTS, "modules/littlelib/midi/mapper/tests"]))
+code = int(pytest.main(["-q", "-p", "no:cacheprovider", "-rfEs", *ARGUMENTS, "modules/midimap/tests"]))
 `
 
 const started = performance.now()

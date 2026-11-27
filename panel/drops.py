@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.core.drops import Dropped
+import midimap.base.td as td
+from midimap.core.drops import Dropped
 
 
 def droppedPars(item: Any) -> list[Par]:

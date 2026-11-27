@@ -1,25 +1,25 @@
 """The inputs of the browser host (`bridge.py`), by kind: what the page sends (`ToWorker` of
 `web/src/host/messages.ts`) and what the worker runtime adds (`load`, `fire`, `frame`). Each wires an event to the core
-host, as the callbacks of the `mapper` COMP do in TouchDesigner."""
+host, as the callbacks of the `midimap` COMP do in TouchDesigner."""
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from littlelib.midi.mapper.core.drops import Dropped, planned
-from littlelib.midi.mapper.core.fields import FIELDS, changed
-from littlelib.midi.mapper.core.messages import receive
-from littlelib.midi.mapper.core.profile import bindable
+from midimap.core.drops import Dropped, planned
+from midimap.core.fields import FIELDS, changed
+from midimap.core.messages import receive
+from midimap.core.profile import bindable
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.browser.bridge import Bridge
-    from littlelib.midi.mapper.core.protocol import Drop
+    from midimap.browser.bridge import Bridge
+    from midimap.core.protocol import Drop
 
 Message = dict[str, Any]
 
 
 def load(bridge: Bridge, message: Message) -> None:
-    """The start (`MapperExt.Load`, `StartPresets`): an invalid map shows as the status and starts nothing."""
+    """The start (`MidimapExt.Load`, `StartPresets`): an invalid map shows as the status and starts nothing."""
     host = bridge.host
     try:
         host.load(bridge.profile, bindable(bridge.profile))
@@ -106,7 +106,7 @@ def history(bridge: Bridge, message: Message) -> None:
 
 
 def flag(bridge: Bridge, message: Message) -> None:
-    """A toggle of the mapper set by the app: `Active` starts the device again (`RESTART` of `parexec_mapper`), a field
+    """A toggle of the mapper set by the app: `Active` starts the device again (`RESTART` of `parexec_midimap`), a field
     goes to the host (`core/fields.py`)."""
     name, host = message["name"], bridge.host
     bridge.store.flags[name] = bool(message["value"])

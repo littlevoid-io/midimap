@@ -4,8 +4,8 @@ Adjust parameters from the panel: a cell acts like its control on the device.
 
 ## Modes
 
-- One mode for the mapper, held by the host, shared by every page.
-- Held in par `Panelmode` of `mapper` (menu `edit`, `perform`); `switch` sets it; `state` carries it.
+- One mode for midimap, held by the host, shared by every page.
+- Held in par `Panelmode` of `midimap` (menu `edit`, `perform`); `switch` sets it; `state` carries it.
 - `Edit` (default): change the mapping: select, drag, drop, tab bar. `panel` ignores `drive` then, unless `Paneldriveinedit`.
 - `Perform`: use the controls; a cell sends `drive`.
 - `Perform` turns off selection, drags, tab bar, Delete, page add and remove.

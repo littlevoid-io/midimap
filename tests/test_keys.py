@@ -1,4 +1,4 @@
-from littlelib.midi.mapper.panel.keys import chord
+from midimap.panel.keys import chord
 
 
 def test_chord_holds_ctrl_and_the_key() -> None:

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.rows import Row
 
 
 def within(rows: Iterable[Row], layer: int) -> list[Row]:

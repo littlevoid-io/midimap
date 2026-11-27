@@ -5,9 +5,9 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import cast
 
-from littlelib.midi.mapper.core.actions import PARAMETER, Listed
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.ports import Order
+from midimap.core.actions import PARAMETER, Listed
+from midimap.core.params import Param
+from midimap.core.ports import Order
 
 # How the mapping sees a par by default: a float over 0..1.
 FLOAT = Param("", "", "float")

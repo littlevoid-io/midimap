@@ -9,21 +9,21 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from littlelib.midi.mapper.browser.device import BrowserDevice
-from littlelib.midi.mapper.browser.inputs import HANDLERS
-from littlelib.midi.mapper.browser.mirror import Mirror, restore
-from littlelib.midi.mapper.browser.surface import BrowserSurface
-from littlelib.midi.mapper.browser.targets import BrowserTargets
-from littlelib.midi.mapper.core.host import Host
-from littlelib.midi.mapper.core.memory import MemoryFiles, MemoryHistory, MemoryStore
-from littlelib.midi.mapper.core.ports import Ports
-from littlelib.midi.mapper.core.presets import textCells
-from littlelib.midi.mapper.core.profile import parseProfile
-from littlelib.midi.mapper.drivers.catalog import DRIVERS
+from midimap.browser.device import BrowserDevice
+from midimap.browser.inputs import HANDLERS
+from midimap.browser.mirror import Mirror, restore
+from midimap.browser.surface import BrowserSurface
+from midimap.browser.targets import BrowserTargets
+from midimap.core.host import Host
+from midimap.core.memory import MemoryFiles, MemoryHistory, MemoryStore
+from midimap.core.ports import Ports
+from midimap.core.presets import textCells
+from midimap.core.profile import parseProfile
+from midimap.drivers.catalog import DRIVERS
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.browser.device import Out
-    from littlelib.midi.mapper.core.profile import Control
+    from midimap.browser.device import Out
+    from midimap.core.profile import Control
 
 PROFILES = Path(__file__).parents[1] / "profiles"
 

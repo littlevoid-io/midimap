@@ -1,11 +1,11 @@
-// The page side of the browser host: what an app holds (`Mapper`). It talks to the worker over an endpoint, hands the
+// The page side of the browser host: what an app holds (`Midimap`). It talks to the worker over an endpoint, hands the
 // panel its messages (`transport`), runs the MIDI ports (`midi.ts`), routes the writes of the host to the adapters
 // (`targets.ts`) and keeps what the host keeps (`store.ts`).
 import type { Adapter } from './adapter.ts'
 import type { Dragged } from './drags.ts'
 import { WorkerTransport } from './link.ts'
 import type { Config, Endpoint, Flag, FromWorker, Ports, Times, ToWorker } from './messages.ts'
-import type { Mapper, MapperEvents } from './mapper.ts'
+import type { Midimap, MidimapEvents } from './midimap.ts'
 import { Midi } from './midi.ts'
 import { keep, type StoredStore, type StoredView } from './store.ts'
 import { Targets } from './targets.ts'
@@ -14,7 +14,7 @@ export interface ClientOptions {
   endpoint: Endpoint<ToWorker, FromWorker>
   store: StoredStore
   access: () => Promise<MIDIAccess>
-  events?: Partial<MapperEvents>
+  events?: Partial<MidimapEvents>
   // Seconds on the clock of the worker of a MIDI time stamp (`clockOf`).
   clock?: (timeStamp: number) => number
   // Ends the worker.
@@ -23,7 +23,7 @@ export interface ClientOptions {
 
 type Handlers = { [Kind in FromWorker['kind']]: (message: Extract<FromWorker, { kind: Kind }>) => void }
 
-export class Client implements Mapper {
+export class Client implements Midimap {
   readonly ready: Promise<Times>
   readonly transport: WorkerTransport
   readonly store: StoredView
@@ -122,7 +122,7 @@ export class Client implements Mapper {
 
   close(): void {
     this.midi.close()
-    this.transport.close('the mapper is closed')
+    this.transport.close('midimap is closed')
     this.options.endpoint.onmessage = null
     this.options.terminate?.()
   }

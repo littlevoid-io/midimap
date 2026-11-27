@@ -4,7 +4,7 @@
 import type { PyodideAPI } from 'pyodide'
 import { FakeXl3 } from '../../src/dev/xl3.ts'
 import { Client } from '../../src/host/client.ts'
-import { AUTOMATIC, FLAGS as DEFAULTS } from '../../src/host/mapper.ts'
+import { AUTOMATIC, FLAGS as DEFAULTS } from '../../src/host/midimap.ts'
 import type { Endpoint, Flag, Flags, FromWorker, ToWorker } from '../../src/host/messages.ts'
 import { ObjectAdapter } from '../../src/host/objects.ts'
 import { createStored, EMPTY } from '../../src/host/store.ts'
@@ -23,7 +23,7 @@ export interface Setup {
 // One input, `{kind: value}`; `reconnect`: the fake XL3 is unplugged and plugged in again.
 export type Step = Record<string, unknown>
 
-// The toggles of the mapper, as `createMapper` has them.
+// The toggles of the mapper, as `createMidimap` has them.
 const FLAGS = Object.keys(DEFAULTS) as Flag[]
 const FRAME = 1 / 60
 

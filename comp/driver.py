@@ -1,11 +1,11 @@
-"""The driver of the `mapper` COMP: the one `Driver` names, or a generic driver set up by the table on `in_driver`."""
+"""The driver of the `midimap` COMP: the one `Driver` names, or a generic driver set up by the table on `in_driver`."""
 from __future__ import annotations
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.comp.tables import cells
-from littlelib.midi.mapper.drivers.catalog import DRIVERS
-from littlelib.midi.mapper.drivers.generic import Generic
-from littlelib.midi.mapper.drivers.settings import ABSOLUTE, Settings, parseSettings
+import midimap.base.td as td
+from midimap.comp.tables import cells
+from midimap.drivers.catalog import DRIVERS
+from midimap.drivers.generic import Generic
+from midimap.drivers.settings import ABSOLUTE, Settings, parseSettings
 
 
 class Driver:

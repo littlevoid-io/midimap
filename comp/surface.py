@@ -1,4 +1,4 @@
-"""The `Surface` of `core/surface.py` on the `mapper` COMP: `table_bindings`, the pars of page `Controls`, the watched
+"""The `Surface` of `core/surface.py` on the `midimap` COMP: `table_bindings`, the pars of page `Controls`, the watched
 target owners (`opexec_targets`), `Unbound`, `Followedoperator`, `table_state`, the pages of the panel and the end of
 the frame."""
 from __future__ import annotations
@@ -6,23 +6,23 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, cast
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.base.params import setIfChanged
-from littlelib.midi.mapper.comp.controls import bindControls
-from littlelib.midi.mapper.comp.tables import fill
-from littlelib.midi.mapper.core.pages import missing
+import midimap.base.td as td
+from midimap.base.params import setIfChanged
+from midimap.comp.controls import bindControls
+from midimap.comp.tables import fill
+from midimap.core.pages import missing
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.host import Host
-    from littlelib.midi.mapper.core.params import Binding
-    from littlelib.midi.mapper.core.protocol import ToPage
-    from littlelib.midi.mapper.weblink.link import WebLink
+    from midimap.core.host import Host
+    from midimap.core.params import Binding
+    from midimap.core.protocol import ToPage
+    from midimap.weblink.link import WebLink
 
 BINDINGS, STATE = "table_bindings", "table_state"
 
 
 class CompSurface:
-    """`host` returns the host this COMP runs (`MapperExt.Host`). The tables show what the pages get from the core
+    """`host` returns the host this COMP runs (`MidimapExt.Host`). The tables show what the pages get from the core
     host (`core/tells.py`)."""
 
     def __init__(self, ownerComp: COMP, host: Callable[[], Host]):
@@ -61,5 +61,5 @@ class CompSurface:
 
     def _link(self) -> WebLink:
         """The web link of `panel` (`PanelExt.Link`)."""
-        # `panel/panel.py` imports `MapperExt`: an import of `PanelExt` here would be circular.
+        # `panel/panel.py` imports `MidimapExt`: an import of `PanelExt` here would be circular.
         return getattr(self._comp.opex("panel").ext, "PanelExt").Link

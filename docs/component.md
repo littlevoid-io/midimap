@@ -1,12 +1,12 @@
 # Component
 
-Pars and TouchDesigner behavior of `mapper.tox`. Network: [architecture.md](architecture.md#network).
+Pars and TouchDesigner behavior of `midimap.tox`. Network: [architecture.md](architecture.md#network).
 
 ## Pars
 
-Page order: `Mapper`, `Panel`, `Map`, `Device`, `Actions`, `Controls`, `Dev`.
+Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions`, `Controls`, `Dev`.
 
-Page `Mapper`: primary setup only, in the sections `Device`, `Presets`, `Follow` and `Panel`:
+Page `Midimap`: primary setup only, in the sections `Device`, `Presets`, `Follow` and `Panel`:
 
 | Par | Purpose |
 |---|---|
@@ -58,12 +58,12 @@ Page `Device`:
 | `Relativeencoders` | Encoders send ticks instead of positions; counts only on a driver that supports it |
 | `Ledminencoder`, `Ledminbutton` | LED level at position 0 / button off (0..1, default 0.15) |
 
-Page `Dev`: work on the mapper itself; not in the exported tox ([export](export.md#export)):
+Page `Dev`: work on midimap itself; not in the exported tox ([export](export.md#export)):
 
 | Par | Purpose |
 |---|---|
 | `Exporttox` | Export Tox: writes `midimap.tox` to `Exportpath`; logs the file or the failure |
-| `Exportpath` | Export Path (file save): default `<mapper folder>/dist/midimap.tox`, shown relative to the project folder |
+| `Exportpath` | Export Path (file save): default `<midimap.tox folder>/dist/midimap.tox`, shown relative to the project folder |
 | `Rebuildpanel` | Rebuild Panel (under a separator): `npm run build` in `web`, reload the Web Render TOP |
 
 - `Exportpath` default: expression `EXPORT_PATH` (`comp/devpars.py`); no path is stored.
@@ -73,10 +73,10 @@ Page `Dev`: work on the mapper itself; not in the exported tox ([export](export.
 - Each driver declares `SUPPORT` (`drivers/support.py`): menu label, relative encoders, LED floors, port naming, profile.
 - `LED_PARS`: one `Ledmin<kind>` per kind with a floor on any driver; defaults from its first driver.
 - Default of `Profile`: that of the default driver, the first of `Driver`. `Inport`, `Outport` default empty.
-- A port par change restarts the device (`parexec_mapper`, `Load`).
+- A port par change restarts the device (`parexec_midimap`, `Load`).
 - `Inportused`, `Outportused` exist after `Build`; before it the ports in use are not shown.
 
-- The web panel offers the rest of the map and preset work: those pars sit on `Map`, not `Mapper`.
+- The web panel offers the rest of the map and preset work: those pars sit on `Map`, not `Midimap`.
 - `Build` moves a par to another page by destroying and recreating it: it comes back at its default.
 - Port menus: `menuSource` `tdu.ParMenu(sysinfo.MIDIInputs)` / `MIDIOutputs`, read each time a menu opens.
 - A device plugged in or unplugged while TouchDesigner runs updates the menu; the par value stays.
@@ -97,7 +97,7 @@ Page `Dev`: work on the mapper itself; not in the exported tox ([export](export.
 - `Panelwidth`, `Panelheight`, `Panelx`, `Panely`: read by `Panelopen`, written from the open window; not read at start.
 - `Rebuildpanel` needs Node; the page header shows `Rebuilding`; a failed build is logged.
 - `Panelnetworkaccess` off (default): 127.0.0.1 only. `Panelurl` is read-only.
-- `Panelactive` or `Panelnetworkaccess` off closes `window_qr` (`parexec_mapper` of `mapper`, `Share.close`).
+- `Panelactive` or `Panelnetworkaccess` off closes `window_qr` (`parexec_midimap` of `midimap`, `Share.close`).
 - `Status`: `off`, `waiting for the device`, `ready`, `device left host mode`, `reconnecting`, `device not connected`, `no answer from the device`.
 - `Controls`: a header per kind (`Encodershead`, `Fadershead`, `Buttonshead`), a separator per row of the device.
 
@@ -137,7 +137,7 @@ actions start a section. Last, in a section: `Actionowners`.
 ## Presets
 
 - Model, actions and marks: [presets.md](presets.md).
-- `Preset` menu: `menuSource` is `MapperExt.Presets.menu`: `_live` (label `Live (no preset)`), then the names.
+- `Preset` menu: `menuSource` is `MidimapExt.Presets.menu`: `_live` (label `Live (no preset)`), then the names.
 - Code writes `Preset` on recall, new, rename and delete; the live state writes it empty.
 - A pick of the current preset is ignored; a pick of empty or `_live` recalls the live state.
 - A `Presetfolder` change lists the folder again, clears the note and sends the state to the panel.
@@ -166,11 +166,11 @@ actions start a section. Last, in a section: `Actionowners`.
 ## Targets
 
 - Control pars bind to their targets; targets stay constant, editable pars.
-- A change from device, target UI or script reaches `parexec_mapper`, which sends feedback.
+- A change from device, target UI or script reaches `parexec_midimap`, which sends feedback.
 - Toggles read 0 / 1, menus their index on the control pars.
 - Pulse targets are pulsed on press and not bound.
 - Targets driven by an expression or an export are not written.
-- Pars of the mapper COMP are not bound; its `Actions` pars bind their actions instead.
+- Pars of the midimap COMP are not bound; its `Actions` pars bind their actions instead.
 - A renamed or moved owner, or a renamed par, keeps its rows; table and file are rewritten.
 - A control par binds its owner by id, only while the owner is at the bound path.
 - An owner rename is followed at once: `opexec_targets`, else the next `Flush` (`Mapping.moved`).

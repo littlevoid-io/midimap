@@ -1,18 +1,18 @@
-"""Helpers of the mapper tests: the files of `midi/mapper`, and short constructors."""
+"""Helpers of the mapper tests: the files of `midimap`, and short constructors."""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 from typing import Any
 
-from littlelib.midi.mapper.core.events import Action, Input, Result, State, Write
-from littlelib.midi.mapper.core.layers import stepped
-from littlelib.midi.mapper.core.params import Binding
-from littlelib.midi.mapper.core.profile import Control, bindable, parseProfile
-from littlelib.midi.mapper.core.session import Session
-from littlelib.midi.mapper.core.spec import LINEAR, STEPS
+from midimap.core.events import Action, Input, Result, State, Write
+from midimap.core.layers import stepped
+from midimap.core.params import Binding
+from midimap.core.profile import Control, bindable, parseProfile
+from midimap.core.session import Session
+from midimap.core.spec import LINEAR, STEPS
 
-MAPPER = Path(__file__).parents[1]
+MIDIMAP = Path(__file__).parents[1]
 
 
 def table(path: Path) -> list[list[str]]:
@@ -21,12 +21,12 @@ def table(path: Path) -> list[list[str]]:
 
 def lcxl3() -> list[Control]:
     """The controls of the XL3 profile that take bindings."""
-    return bindable(parseProfile(table(MAPPER / "profiles" / "lcxl3.tsv")))
+    return bindable(parseProfile(table(MIDIMAP / "profiles" / "lcxl3.tsv")))
 
 
 def vectors(kind: str) -> list[dict[str, Any]]:
     """The cases of one kind (`spec/vectors/<kind>.json`), shared with the web port."""
-    return json.loads((MAPPER / "spec" / "vectors" / f"{kind}.json").read_text(encoding="utf-8"))
+    return json.loads((MIDIMAP / "spec" / "vectors" / f"{kind}.json").read_text(encoding="utf-8"))
 
 
 def binding(control: str = "k1", target: str = "a:X", mode: str = "range", low: float = 0.0, high: float = 1.0,

@@ -1,4 +1,4 @@
-// The browser host of the mapper: `createMapper` starts the Python `core` (Pyodide) in a worker, with Web MIDI and the
+// The browser host of the mapper: `createMidimap` starts the Python `core` (Pyodide) in a worker, with Web MIDI and the
 // store on the page. The worker, Pyodide and the Python files come from the app's own origin (`midimap/`, served and
 // emitted by the Vite plugin `midimap()`, `build/vite.ts`).
 import type { StateStorage } from 'zustand/middleware'
@@ -10,7 +10,7 @@ import type { Endpoint, Flag, Flags, FromWorker, Ports, Times, ToWorker } from '
 import { requestMidi } from './midi.ts'
 import { createStored, hydrated, type StoredView } from './store.ts'
 
-export interface MapperEvents {
+export interface MidimapEvents {
   // The device status changed (also in the `state` of the panel).
   status(status: string): void
   // The MIDI ports open now (in, out): those of `ports`, or those found; empty: none.
@@ -21,7 +21,7 @@ export interface MapperEvents {
   error(message: string): void
 }
 
-export interface Mapper {
+export interface Midimap {
   // Resolves once the host runs, with its start times; rejects when it cannot start.
   readonly ready: Promise<Times>
   // For `mountPanel`.
@@ -49,8 +49,8 @@ export interface Mapper {
   close(): void
 }
 
-export interface MapperOptions {
-  // Where `worker.js`, `pyodide/` and `mapper.zip` are served; default `midimap/` of the document.
+export interface MidimapOptions {
+  // Where `worker.js`, `pyodide/` and `midimap.zip` are served; default `midimap/` of the document.
   base?: string | URL
   // Where the store is kept (`localStorage` by default), and its key there (`midimap`).
   storage?: StateStorage
@@ -63,10 +63,10 @@ export interface MapperOptions {
   ports?: Ports
   // Web MIDI with SysEx; default `requestMidi`. A fake for tests and demos.
   midi?: () => Promise<MIDIAccess>
-  events?: Partial<MapperEvents>
+  events?: Partial<MidimapEvents>
 }
 
-// The defaults of the toggles, as on the `mapper` COMP.
+// The defaults of the toggles, as on the `midimap` COMP.
 export const FLAGS: Flags = {
   Active: true,
   Followselection: false,
@@ -75,11 +75,11 @@ export const FLAGS: Flags = {
   Paneldriveinedit: true,
   Panelhardwarepositions: true,
 }
-// No port set: the host finds them, as `Inport` and `Outport` left empty on the `mapper` COMP.
+// No port set: the host finds them, as `Inport` and `Outport` left empty on the `midimap` COMP.
 export const AUTOMATIC: Ports = ['', '']
 
 // The worker is a file of `base` as well, not a module of the app's bundle: no bundler has to find or rewrite it.
-export function createMapper(options: MapperOptions = {}): Mapper {
+export function createMidimap(options: MidimapOptions = {}): Midimap {
   const base = new URL(options.base ?? 'midimap/', document.baseURI).href
   const worker = new Worker(new URL('worker.js', base), { type: 'module' })
   const endpoint: Endpoint<ToWorker, FromWorker> = worker

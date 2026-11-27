@@ -69,7 +69,7 @@ pagedown	page.last	-	-	-	-	-	-	-	-	-	shift
 - A file may lack the columns after `target`: the next edit writes them.
 - A `pin` with a `page` is a parse error.
 - `preset.<name>`: recalls that preset; default label `<name>`. `preset.next`, `preset.previous`: by name.
-- `preset.new`: a new preset from the mapper. `preset.save`, `preset.reset`: of the current preset.
+- `preset.new`: a new preset from midimap. `preset.save`, `preset.reset`: of the current preset.
 - `preset.<next, previous, new, save, reset>` are actions: a preset with such a name cannot be bound.
 - `layer.<n>`: holds layer `n` (from 1) while pressed; default label `Hold layer <n>`.
 - `layer.shift`: Shift Layer, holds the layer above the current one while pressed.

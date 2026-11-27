@@ -3,9 +3,9 @@ The name and value of a control on touch or change are the device's own temporar
 device."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.automap import Group
-from littlelib.midi.mapper.core.pages import pageCount, pageNote
-from littlelib.midi.mapper.core.rows import Row
+from midimap.core.automap import Group
+from midimap.core.pages import pageCount, pageNote
+from midimap.core.rows import Row
 
 # The label of the live state: the preset line without a current preset, also in the menu `Preset` and in notes.
 LIVE = "Live"

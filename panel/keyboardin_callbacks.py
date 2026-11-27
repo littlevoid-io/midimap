@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from littlelib.midi.mapper.base.extension import requireExtension
-from littlelib.midi.mapper.panel.panel import PanelExt
+from midimap.base.extension import requireExtension
+from midimap.panel.panel import PanelExt
 
 
 def onKey(dat: keyboardinDAT, keyInfo: Any) -> None:

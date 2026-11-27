@@ -2,10 +2,10 @@
 (`pages.onPage`) and every layout skips the control. Pinning moves the rows in the way to free controls."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.automap import CONTINUOUS, SWITCH, kindSlots
-from littlelib.midi.mapper.core.pages import onPage, pageCount
-from littlelib.midi.mapper.core.profile import Control
-from littlelib.midi.mapper.core.rows import Row, pinned
+from midimap.core.automap import CONTINUOUS, SWITCH, kindSlots
+from midimap.core.pages import onPage, pageCount
+from midimap.core.profile import Control
+from midimap.core.rows import Row, pinned
 
 # Why a pin is refused: the note of its plan.
 TOO_LARGE = "Too large to pin: a page has fewer free controls of its kind"

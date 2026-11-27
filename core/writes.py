@@ -5,16 +5,16 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.actions import PRESET
-from littlelib.midi.mapper.core.events import Action, Result
-from littlelib.midi.mapper.core.spec import STEPS
+from midimap.core.actions import PRESET
+from midimap.core.events import Action, Result
+from midimap.core.spec import STEPS
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.mapping import Mapping
-    from littlelib.midi.mapper.core.paging import Pages
-    from littlelib.midi.mapper.core.plans import Plan
-    from littlelib.midi.mapper.core.ports import Targets
-    from littlelib.midi.mapper.core.presetplans import Presets
+    from midimap.core.mapping import Mapping
+    from midimap.core.paging import Pages
+    from midimap.core.plans import Plan
+    from midimap.core.ports import Targets
+    from midimap.core.presetplans import Presets
 
 
 def applied(results: list[Result], found: dict[str, object], targets: Targets, act: Callable[[str], None]) -> list[str]:

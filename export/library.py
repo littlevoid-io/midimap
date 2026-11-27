@@ -1,8 +1,8 @@
 """Pars of the export copy (`build.py`) that name files beside the tox of the mapper, and their clearing."""
 from __future__ import annotations
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.base.params import setIfChanged
+import midimap.base.td as td
+from midimap.base.params import setIfChanged
 
 # Expressions that name files beside the tox of the mapper: file pars of synced DATs, `externaltox` of `panel`, the
 # `Profile` default.

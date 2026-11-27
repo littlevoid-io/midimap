@@ -3,7 +3,8 @@ another preset and its undo, the project save, the rename pass and file errors."
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.rows import Row
+
+from midimap.core.rows import Row
 
 from .preset_world import World
 

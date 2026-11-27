@@ -1,10 +1,11 @@
-"""Mapper drivers (`lcxl3`, `generic`) and auto-map, against the shared vectors."""
+"""midimap drivers (`lcxl3`, `generic`) and auto-map, against the shared vectors."""
 from __future__ import annotations
 
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.automap import (
+
+from midimap.core.automap import (
     Group,
     cleared,
     gathered,
@@ -12,14 +13,14 @@ from littlelib.midi.mapper.core.automap import (
     retargeted,
     settled,
 )
-from littlelib.midi.mapper.core.events import Input, State
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.profile import Control, parseProfile
-from littlelib.midi.mapper.core.rows import Row
-from littlelib.midi.mapper.drivers import generic
-from littlelib.midi.mapper.drivers import lcxl3 as xl3
-from littlelib.midi.mapper.drivers.generic import Generic, Report, bySource
-from littlelib.midi.mapper.drivers.settings import Settings
+from midimap.core.events import Input, State
+from midimap.core.params import Param
+from midimap.core.profile import Control, parseProfile
+from midimap.core.rows import Row
+from midimap.drivers import generic
+from midimap.drivers import lcxl3 as xl3
+from midimap.drivers.generic import Generic, Report, bySource
+from midimap.drivers.settings import Settings
 
 from .helpers import lcxl3, vectors
 

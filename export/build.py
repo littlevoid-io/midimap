@@ -1,5 +1,5 @@
-"""Export of `midimap.tox` (`docs/export.md`): a copy of the mapper COMP without littlelib and without files. Run in
-TouchDesigner: pulse `Exporttox` (`MapperExt.Export`).
+"""Export of `midimap.tox` (`docs/export.md`): a copy of the midimap COMP without files. Run in TouchDesigner: pulse
+`Exporttox` (`MidimapExt.Export`).
 
 The copy is inert: its pars are made neutral (no ports, `Active` and `Panelactive` off, no key) before any of its
 operators exists, and the tables it opens ports or files from are emptied before the operators that read them are
@@ -8,12 +8,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import littlelib.midi.mapper.base.td as td
-import littlelib.midi.mapper.export.importer as importer
-from littlelib.midi.mapper.base.params import requirePar, setIfChanged
-from littlelib.midi.mapper.comp.devpars import dropDev
-from littlelib.midi.mapper.comp.ports import Ports
-from littlelib.midi.mapper.export.bundle import (
+import midimap.base.td as td
+import midimap.export.importer as importer
+from midimap.base.params import requirePar, setIfChanged
+from midimap.comp.devpars import dropDev
+from midimap.comp.ports import Ports
+from midimap.export.bundle import (
     IMPORTER,
     PRIVATE,
     ZIP,
@@ -21,10 +21,10 @@ from littlelib.midi.mapper.export.bundle import (
     closure,
     embedded,
 )
-from littlelib.midi.mapper.export.defaults import unset
-from littlelib.midi.mapper.export.library import clear, expressions
+from midimap.export.defaults import unset
+from midimap.export.library import clear, expressions
 
-LIBRARY = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[1]
 # The temporary COMP beside the source that holds the copy; `Root` of the copy points at it, so nothing binds.
 STAGE = "midimap_export"
 NAME = "midimap"
@@ -76,7 +76,7 @@ def stage(source: COMP) -> COMP:
 
 def neutralize(copy: COMP, source: COMP) -> None:
     """The custom pars of `source` on `copy`, at their defaults, unbound, then `NEUTRAL`; the parent shortcut, so
-    `parent.Mapper` of the copied operators names the copy from their first cook (`webserver`, `webrender`), and the
+    `parent.Midimap` of the copied operators names the copy from their first cook (`webserver`, `webrender`), and the
     operator viewer (the panel). Page `Dev` is removed (`dropDev`). `copy` has no operators yet."""
     for name in ("parentshortcut", "opviewer"):
         requirePar(copy, name).val = requirePar(source, name).val
@@ -113,7 +113,7 @@ def python(dat: DAT) -> bool:
 def package(copy: COMP, sources: list[str]) -> None:
     """The zip of the modules `sources` import, in the VFS of `copy`, and the Text DAT that registers its importer
     (`local/modules`, found by any DAT inside `copy`)."""
-    copy.vfs.addByteArray(archive(closure(sources, LIBRARY), LIBRARY), ZIP)
+    copy.vfs.addByteArray(archive(closure(sources, ROOT), ROOT), ZIP)
     local = copy.create(td.baseCOMP, "local").asType(td.COMP)
     dat = local.create(td.baseCOMP, "modules").asType(td.COMP).create(td.textDAT, IMPORTER).asType(td.textDAT)
     requirePar(dat, "language").val = "python"

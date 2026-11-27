@@ -1,10 +1,10 @@
 """The drivers of the menu `Driver`, the default first, and what they support (`support.py`)."""
 from __future__ import annotations
 
-import littlelib.midi.mapper.drivers.lcxl3 as lcxl3
-from littlelib.midi.mapper.drivers.generic import Generic
-from littlelib.midi.mapper.drivers.settings import Settings
-from littlelib.midi.mapper.drivers.support import Support
+import midimap.drivers.lcxl3 as lcxl3
+from midimap.drivers.generic import Generic
+from midimap.drivers.settings import Settings
+from midimap.drivers.support import Support
 
 DRIVERS = {"lcxl3": lcxl3, "generic": Generic(Settings())}
 SUPPORTS: dict[str, Support] = {name: driver.SUPPORT for name, driver in DRIVERS.items()}

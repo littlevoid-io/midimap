@@ -1,4 +1,4 @@
-<title>Mapper Data Flow</title>
+<title>midimap Data Flow</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -68,7 +68,7 @@
 
 <main>
   <header>
-    <h1>Mapper data flow</h1>
+    <h1>midimap data flow</h1>
     <p>How a knob move reaches a parameter and the panel in TouchDesigner, and how the same rules run in a browser. Both
       figures use one layout, so each box of the second figure replaces the box at the same place in the first.</p>
   </header>
@@ -196,7 +196,7 @@
 
           <rect class="host" x="450" y="190" width="300" height="140" rx="8"/>
           <text class="big" x="600" y="232" text-anchor="middle">Host</text>
-          <text class="m" x="600" y="254" text-anchor="middle">core/ · same files, as mapper.zip</text>
+          <text class="m" x="600" y="254" text-anchor="middle">core/ · same files, as midimap.zip</text>
           <text class="s" x="600" y="284" text-anchor="middle">session · map · edits · presets · clipboard</text>
           <text class="s" x="600" y="302" text-anchor="middle">panel protocol</text>
 
@@ -267,8 +267,8 @@
         every arrow that crosses the worker boundary is a <code>postMessage</code>, because Web MIDI, storage and the
         panel live on the page thread. Built 2026-11-25: the worker, Web MIDI on the page, the in-page transport, the
         adapters (plain object, little-dialkit, lil-gui; Tweakpane 2026-11-26) and the mirrored store; not yet checked with a real XL3.
-        Presets stay the mapper's own; little-dialkit is a target the mapper drives. A parameter reaches a control by a
-        row or folder dragged onto the mapper panel (its drag tab, or Alt), by Follow on the active folder or by <code>mapper.bind</code>.</figcaption>
+        Presets stay midimap's own; little-dialkit is a target midimap drives. A parameter reaches a control by a
+        row or folder dragged onto the midimap panel (its drag tab, or Alt), by Follow on the active folder or by <code>midimap.bind</code>.</figcaption>
     </figure>
   </section>
 
@@ -349,7 +349,7 @@
           <text class="m" x="115" y="92" text-anchor="middle">core/, drivers/</text>
           <text class="m" x="115" y="112" text-anchor="middle">spec/</text>
           <text class="m" x="115" y="132" text-anchor="middle">web/src</text>
-          <text class="s" x="115" y="166" text-anchor="middle">td-littlelib repo</text>
+          <text class="s" x="115" y="166" text-anchor="middle">modules/midimap</text>
 
           <rect class="box" x="340" y="30" width="220" height="70" rx="6"/>
           <text class="t" x="450" y="60" text-anchor="middle">Panel component</text>
@@ -370,12 +370,12 @@
 
           <rect class="box" x="340" y="150" width="220" height="70" rx="6"/>
           <text class="t" x="450" y="180" text-anchor="middle">Host runtime</text>
-          <text class="s" x="450" y="200" text-anchor="middle">worker, mapper.zip, Pyodide from npm</text>
+          <text class="s" x="450" y="200" text-anchor="middle">worker, midimap.zip, Pyodide from npm</text>
           <line class="flow" x1="210" y1="185" x2="334" y2="185" marker-end="url(#a4)"/>
           <text class="l" x="272" y="177" text-anchor="middle">packed</text>
           <rect class="box" x="690" y="150" width="230" height="70" rx="6"/>
           <text class="t" x="805" y="174" text-anchor="middle">npm package</text>
-          <text class="m" x="805" y="192" text-anchor="middle">createMapper · mountPanel</text>
+          <text class="m" x="805" y="192" text-anchor="middle">createMidimap · mountPanel</text>
           <text class="m" x="805" y="208" text-anchor="middle">adapters · Vite plugin</text>
           <rect class="box" x="1010" y="150" width="170" height="70" rx="6"/>
           <text class="t" x="1095" y="180" text-anchor="middle">Web app</text>
@@ -392,8 +392,8 @@
       <figcaption>The panel is one component with two shells. TouchDesigner keeps its single <code>panel.html</code>;
         a web app installs one package and mounts the panel in its own page. Pyodide is a dependency of the package,
         never committed. Adapters are subpath exports with their panel library as an optional peer. The package is
-        <code>@littlevoid/midimap</code>, packed by a CI job and not published. A standalone tox
-        for TouchDesigner can embed the same <code>mapper.zip</code>.</figcaption>
+        <code>@littlevoid/midimap</code>, packed by a CI job and not published. The standalone tox
+        for TouchDesigner (<code>midimap.tox</code>) embeds its own zip of the Python modules.</figcaption>
     </figure>
   </section>
 
@@ -420,10 +420,10 @@
       <li><strong>Spec as data (done).</strong> Actions, styles and the curve name table move into <code>spec/</code>, read by Python and TypeScript.</li>
       <li><strong>CI (done, green on GitHub 2026-11-26).</strong> The checks run on every push, plus <code>npm run fresh</code>, which fails on a stale trace, <code>core/spec.py</code>, <code>protocol.ts</code> or <code>panel.html</code>.</li>
       <li><strong>Panel component (done, TouchDesigner check pending).</strong> <code>mountPanel(element, transport, options?)</code>: a web app mounts it in a shadow root with an in-page transport to the worker; <code>panel.html</code> is a shell that mounts it as the whole page (<code>page: true</code>) with the WebSocket transport. The package bundles it (step 7).</li>
-      <li><strong>Browser host (built 2026-11-25, real XL3 check pending).</strong> <code>createMapper(options)</code>: the Python host in a Pyodide worker, Web MIDI on the page, the panel on an in-page transport; <code>npm run test:bridge</code> replays 11 of the 14 event traces through it.</li>
-      <li><strong>Adapters (built 2026-11-25).</strong> One per panel library: list parameters, read, write, watch, open a folder; rows and folders dragged onto the panel by their tab or with Alt, the active folder for Follow, assignment by <code>mapper.bind</code>. Plain object, little-dialkit, lil-gui; Tweakpane 2026-11-26.</li>
+      <li><strong>Browser host (built 2026-11-25, real XL3 check pending).</strong> <code>createMidimap(options)</code>: the Python host in a Pyodide worker, Web MIDI on the page, the panel on an in-page transport; <code>npm run test:bridge</code> replays 11 of the 14 event traces through it.</li>
+      <li><strong>Adapters (built 2026-11-25).</strong> One per panel library: list parameters, read, write, watch, open a folder; rows and folders dragged onto the panel by their tab or with Alt, the active folder for Follow, assignment by <code>midimap.bind</code>. Plain object, little-dialkit, lil-gui; Tweakpane 2026-11-26.</li>
       <li><strong>Storage (built 2026-11-25).</strong> Map and presets as the same tsv texts in a Zustand vanilla store with <code>persist</code>; localStorage by default, the app can swap the storage. The Python host is its only writer.</li>
-      <li><strong>Package (built 2026-11-25, not published).</strong> <code>@littlevoid/midimap</code>: <code>createMapper</code>, <code>mountPanel</code>, adapters as subpath exports, the Vite plugin <code>midimap()</code> that serves and emits the worker, <code>mapper.zip</code> and Pyodide. A CI job packs it.</li>
+      <li><strong>Package (built 2026-11-25, not published).</strong> <code>@littlevoid/midimap</code>: <code>createMidimap</code>, <code>mountPanel</code>, adapters as subpath exports, the Vite plugin <code>midimap()</code> that serves and emits the worker, <code>midimap.zip</code> and Pyodide. A CI job packs it.</li>
     </ol>
   </section>
 
@@ -434,7 +434,7 @@
         <thead><tr><th>Question</th><th>Decision</th><th>Date</th></tr></thead>
         <tbody>
           <tr><td>Route</td><td>Pyodide: the Python files run in the browser</td><td>2026-11-24</td></tr>
-          <tr><td>Values on the web</td><td>The mapper's own presets; little-dialkit is a target it drives</td><td>2026-11-24</td></tr>
+          <tr><td>Values on the web</td><td>midimap's own presets; little-dialkit is a target it drives</td><td>2026-11-24</td></tr>
           <tr><td>Checks</td><td>CI</td><td>2026-11-24</td></tr>
           <tr><td>Panel form</td><td>One component, thin shells per host</td><td>2026-11-25</td></tr>
           <tr><td>Stores</td><td>Zustand vanilla with <code>persist</code>; undo stays in Python</td><td>2026-11-25</td></tr>

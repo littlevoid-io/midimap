@@ -1,7 +1,7 @@
 """The loading page of the panel while its page is built (`panel/loading.py`)."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.panel.loading import REFRESH, TAIL, Loading, loadingPage
+from midimap.panel.loading import REFRESH, TAIL, Loading, loadingPage
 
 
 def test_the_building_page_reloads_itself_and_loads_nothing() -> None:

@@ -1,21 +1,22 @@
-"""Mapper pins: pinned rows keep their controls on every page, layouts skip them, and a pin moves the rows in its
+"""midimap pins: pinned rows keep their controls on every page, layouts skip them, and a pin moves the rows in its
 way (on their page, else the next page with room; a group moves as a whole)."""
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.core.automap import Group, lay, settled
-from littlelib.midi.mapper.core.edit import assign, packed, remapped, shifted
-from littlelib.midi.mapper.core.joins import Source, grown
-from littlelib.midi.mapper.core.pages import onPage
-from littlelib.midi.mapper.core.params import Param
-from littlelib.midi.mapper.core.pins import (
+
+from midimap.core.automap import Group, lay, settled
+from midimap.core.edit import assign, packed, remapped, shifted
+from midimap.core.joins import Source, grown
+from midimap.core.pages import onPage
+from midimap.core.params import Param
+from midimap.core.pins import (
     NO_ROOM,
     TOO_LARGE,
     pin,
     pinnedGroups,
     unpinned,
 )
-from littlelib.midi.mapper.core.rows import MAP_COLUMNS, Row, parseMap, toCells
+from midimap.core.rows import MAP_COLUMNS, Row, parseMap, toCells
 
 from .helpers import lcxl3
 

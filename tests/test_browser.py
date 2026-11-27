@@ -1,4 +1,4 @@
-"""The Python side of the browser host (`midi/mapper/browser`): the bridge on JSON inputs, as the worker runtime drives
+"""The Python side of the browser host (`midimap/browser`): the bridge on JSON inputs, as the worker runtime drives
 it. The traces through the whole host: `web/scripts/bridge.ts`."""
 from __future__ import annotations
 
@@ -6,7 +6,8 @@ import json
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
-from littlelib.midi.mapper.browser.bridge import Bridge
+
+from midimap.browser.bridge import Bridge
 
 FLAGS = {"Active": True, "Followselection": False, "Followclosegaps": True, "Changemarks": True,
          "Paneldriveinedit": True, "Panelhardwarepositions": True}

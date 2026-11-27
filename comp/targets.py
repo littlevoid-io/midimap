@@ -1,13 +1,13 @@
-"""TouchDesigner side of map targets (`Targets` of `core/ports.py`): finding a target's par below `Root` of the `mapper`
+"""TouchDesigner side of map targets (`Targets` of `core/ports.py`): finding a target's par below `Root` of the `midimap`
 COMP, naming, describing, reading and writing it. A handle is the `Par`. Their operators: `owners.py`."""
 from __future__ import annotations
 
 from collections.abc import Iterable
 from typing import cast
 
-import littlelib.midi.mapper.base.td as td
-from littlelib.midi.mapper.core.actions import PARAMETER
-from littlelib.midi.mapper.core.params import Param
+import midimap.base.td as td
+from midimap.core.actions import PARAMETER
+from midimap.core.params import Param
 
 # Owner path of a target on the root COMP itself.
 ROOT = "."

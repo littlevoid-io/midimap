@@ -1,21 +1,21 @@
 """A preset host on the ports in memory (`core/memory.py`, `core/registry.py`): `World` runs the core host
-(`core/host.py`) as `MapperExt` does, without a profile."""
+(`core/host.py`) as `MidimapExt` does, without a profile."""
 from __future__ import annotations
 
-from littlelib.midi.mapper.core.holds import Holds
-from littlelib.midi.mapper.core.host import Host
-from littlelib.midi.mapper.core.memory import (
+from midimap.core.holds import Holds
+from midimap.core.host import Host
+from midimap.core.memory import (
     MemoryDevice,
     MemoryFiles,
     MemoryHistory,
     MemoryStore,
 )
-from littlelib.midi.mapper.core.memorysurface import MemorySurface
-from littlelib.midi.mapper.core.ports import Ports
-from littlelib.midi.mapper.core.presets import cellsText, valueCells
-from littlelib.midi.mapper.core.registry import Registry
-from littlelib.midi.mapper.core.rows import Row, toCells
-from littlelib.midi.mapper.drivers.catalog import DRIVERS
+from midimap.core.memorysurface import MemorySurface
+from midimap.core.ports import Ports
+from midimap.core.presets import cellsText, valueCells
+from midimap.core.registry import Registry
+from midimap.core.rows import Row, toCells
+from midimap.drivers.catalog import DRIVERS
 
 
 class World:

@@ -7,12 +7,12 @@ from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.candidates import Pair
-    from littlelib.midi.mapper.core.events import Input, State
-    from littlelib.midi.mapper.core.profile import Control
-    from littlelib.midi.mapper.drivers.generic import Report
-    from littlelib.midi.mapper.drivers.settings import Message
-    from littlelib.midi.mapper.drivers.support import Support
+    from midimap.core.candidates import Pair
+    from midimap.core.events import Input, State
+    from midimap.core.profile import Control
+    from midimap.drivers.generic import Report
+    from midimap.drivers.settings import Message
+    from midimap.drivers.support import Support
 
 
 class Driver(Protocol):

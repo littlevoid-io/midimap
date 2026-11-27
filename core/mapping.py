@@ -4,20 +4,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.actions import isAction
-from littlelib.midi.mapper.core.layers import within
-from littlelib.midi.mapper.core.pages import bindings, composed, layered
-from littlelib.midi.mapper.core.rows import renamed
-from littlelib.midi.mapper.core.state import Rows
+from midimap.core.actions import isAction
+from midimap.core.layers import within
+from midimap.core.pages import bindings, composed, layered
+from midimap.core.rows import renamed
+from midimap.core.state import Rows
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from littlelib.midi.mapper.core.holds import Holds
-    from littlelib.midi.mapper.core.params import Binding, Param
-    from littlelib.midi.mapper.core.ports import Owners, Targets
-    from littlelib.midi.mapper.core.rows import Row
-    from littlelib.midi.mapper.core.storage import Store
+    from midimap.core.holds import Holds
+    from midimap.core.params import Binding, Param
+    from midimap.core.ports import Owners, Targets
+    from midimap.core.rows import Row
+    from midimap.core.storage import Store
 
 
 class Mapping(Rows):

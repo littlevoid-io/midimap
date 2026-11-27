@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.menu import assigned
-from littlelib.midi.mapper.core.plans import refused
-from littlelib.midi.mapper.core.presetrequests import recalled
+from midimap.core.menu import assigned
+from midimap.core.plans import refused
+from midimap.core.presetrequests import recalled
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.editing import Edits
-    from littlelib.midi.mapper.core.groups import Groups
-    from littlelib.midi.mapper.core.host import Host
-    from littlelib.midi.mapper.core.plans import Plan
-    from littlelib.midi.mapper.core.protocol import Act, Update
+    from midimap.core.editing import Edits
+    from midimap.core.groups import Groups
+    from midimap.core.host import Host
+    from midimap.core.plans import Plan
+    from midimap.core.protocol import Act, Update
 
 
 # Target kinds whose actions are those of bindings.

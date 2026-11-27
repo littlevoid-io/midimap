@@ -4,18 +4,18 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from littlelib.midi.mapper.core.actions import available
-from littlelib.midi.mapper.core.drops import answered, planned
-from littlelib.midi.mapper.core.hints import restorable, unpinnable, unsorted
-from littlelib.midi.mapper.core.menu import shifts
-from littlelib.midi.mapper.core.owners import driven
-from littlelib.midi.mapper.core.presetrequests import performed, stated
-from littlelib.midi.mapper.core.snapshot import bound, snapshot
+from midimap.core.actions import available
+from midimap.core.drops import answered, planned
+from midimap.core.hints import restorable, unpinnable, unsorted
+from midimap.core.menu import shifts
+from midimap.core.owners import driven
+from midimap.core.presetrequests import performed, stated
+from midimap.core.snapshot import bound, snapshot
 
 if TYPE_CHECKING:
-    from littlelib.midi.mapper.core.host import Host
-    from littlelib.midi.mapper.core.live import Live
-    from littlelib.midi.mapper.core.protocol import (
+    from midimap.core.host import Host
+    from midimap.core.live import Live
+    from midimap.core.protocol import (
         Act,
         Bindings,
         Drive,
