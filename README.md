@@ -1,126 +1,80 @@
 # midimap
 
-Maps the controls of a MIDI controller to TouchDesigner parameters: ranges, curves, pages, colors, display text and a panel.
+Maps the controls of a MIDI controller to parameters in TouchDesigner or a web app: ranges, curves, pages, layers, presets, LED and display feedback, and an editing panel.
 
-- Built: `midimap.tox` with map file, default bindings, pages, groups, Follow, pins, curves, panel, reconnect, generic driver.
-- Built: values from the panel (`Perform`, drive in `Edit`), presets and the live state, the `Actions` page.
-- Built: copy and paste of selected bindings and values across presets (Ctrl+C, Ctrl+V on the panel).
-- Built: a browser host without TouchDesigner (`createMidimap`); adapters for DialKit, lil-gui, Tweakpane.
-- Built: the npm package `@littlevoid/midimap` ([package](docs/package.md)); a standalone `midimap.tox` ([export](docs/export.md)).
-- Not done: the package is not published.
+- Built: Python core; TouchDesigner host (`midimap.tox`); browser host in Pyodide; npm package `@littlevoid/midimap` (`web/`).
+- Built: drivers for the Novation Launch Control XL 3 and for any controller set up by tables.
+- Not built: releases. PyPI, npm and a GitHub Release with the tox are planned.
 - Not checked: the browser host with a real XL3; macOS.
-- Licence: MIT ([LICENSE](LICENSE)).
+- Licence: MIT ([LICENSE](LICENSE)). Changes: [CHANGELOG.md](CHANGELOG.md). Coding agents: [AGENTS.md](AGENTS.md).
+
+```mermaid
+flowchart TD
+  device[MIDI controller] <--> td[TouchDesigner host]
+  device <--> web[Browser host]
+  td --> core[Python core]
+  web --> core
+  td <--> pars[Operator pars]
+  web <--> app[App params]
+  panel[Panel page] <--> td
+```
 
 ## Setup
 
-- Python package: `src/midimap` (import root `midimap`); no runtime dependencies; Python 3.11 or later.
-- Drop `midimap.tox` into a project; put the folder that holds `midimap/` on `sys.path` (the DATs import `midimap`).
-- Follow updates: set `externaltox` to the path of `midimap/midimap.tox` ([local development](#local-development)).
-- Then turn `reloadcustom` and `reloadbuiltin` off.
-- XL3 ports: leave `In Port` and `Out Port` empty to find them by name ([detection](docs/device.md#port-detection)).
-- `Map File` (page `Map`): default `presets/_working.map.tsv`; empty keeps the map in `table_map` only.
-- A new map (empty table or file, no header) starts with the profile's default bindings.
-- Other controllers: wire a profile table to input 0, a driver table to input 1.
-- Targets: `<owner path below Root>:<par>`, e.g. `geo1/noise1:Amp`; `.:Par` for a par of `Root`.
-- Start page `Midimap`: device, preset folder, Follow, panel.
-- Other pages: `Panel`, `Map`, `Device`, `Actions`, `Controls`, `Dev` ([component](docs/component.md#pars)).
-- Panel: turn `Panel Active` on (page `Midimap`), pulse `Open Panel`.
-- Presets: files in `Presetfolder` (default `presets`; empty = project folder); `Live` is the state without a preset.
-- Actions on buttons: drag a pulse of the `Actions` page (e.g. `Next Preset`) onto a button cell.
+In a TouchDesigner 2025 project:
+
+1. `git submodule add https://github.com/littlevoid-io/midimap.git vendor/midimap`
+2. Add `./vendor/midimap/src` to `extraPaths` of `TDPyEnvManagerContext.yaml`, or put it on `sys.path` otherwise.
+3. Add a Base COMP; set `externaltox` to `vendor/midimap/src/midimap/midimap.tox`; turn `reloadcustom`, `reloadbuiltin` off.
+4. XL3: leave `Inport`, `Outport` empty. Other controllers: a profile on input 0, a driver table on input 1 ([formats](docs/formats.md)).
+5. Turn `Panelactive` on, pulse `Panelopen`; drag parameters or operators onto the panel.
+
+- After a clone: `git submodule update --init`.
+- Update: commit and push inside `vendor/midimap`, then commit the new pointer in the project.
+- Several projects on one machine: a junction `vendor/midimap` to one local clone instead.
+- Projects that only use midimap: the release tox (planned; [export](docs/export.md)).
+- Headless Python: `uv pip install -e <clone>`.
+- Web apps: [web/README.md](web/README.md); against a clone: `npm link` ([package](docs/package.md#local-development)).
 
 ## Key commands
 
-Python, in the repo root:
+Python in the repo root, npm in `web/`:
 
 | Command | Effect |
 |---|---|
 | `uv sync` | `.venv`: the package (editable), pytest, ruff, pyright, pyrefly |
-| `uv run ruff check` | Lint |
-| `uv run pyright`, `uv run pyrefly check` | Type checks of the files that run without TouchDesigner (`include` of `pyproject.toml`) |
-| `uv run pytest` | `tests/`; cases shared with the web port in `spec/vectors/<kind>.json` |
-| `uv run --no-project python spec/record.py` | Event traces: `spec/traces` from `spec/scenarios.py` |
-| `uv run --no-project python spec/generate.py` | `src/midimap/core/spec.py` and the names of `spec/curves.json` |
-| `uv build` | `dist/midimap-<version>-py3-none-any.whl` and the sdist |
+| `uv run ruff check`, `uv run pyright`, `uv run pyrefly check` | Lint; type checks of the files that run without TouchDesigner |
+| `uv run pytest` | Python suite ([spec](docs/spec.md#suites)) |
+| `uv run --no-project python spec/generate.py`, `spec/record.py` | `core/spec.py`, `spec/curves.json`; event traces in `spec/traces` |
 | `python tools/version.py` | Fails when `web/package.json` and `src/midimap/version.py` differ |
-| Reload after a Python change | [saving](docs/saving.md#reload-after-a-python-change) |
-| Save the toxes | [saving](docs/saving.md#saving-the-toxes) |
-| Pulse `Exporttox` (page `Dev`) | Standalone `midimap.tox` in `src/midimap/dist/` (`Exportpath`; [export](docs/export.md)) |
-
-Page, in `web/`:
-
-| Command | Effect |
-|---|---|
-| `npm install` | Packages |
-| `npm run types` | `src/protocol.ts` from `spec/protocol.json`; also run by `dev`, `build`, `library` |
-| `npm run build` | Types, type check, `src/midimap/panel/panel.html`; then pulse `reloadsrc` on `panel/webrender` |
-| `npm run dev` | Dev server on port 5183; socket passed on to `ws://127.0.0.1:9981`, fixed in `vite.config.ts` (another `Panelport` is not followed) |
-| `npm run test` | vitest: the suite in `web/tests` |
-| `npm run test:python`, `npm run test:bridge` | In Node: the midimap pytest suite in Pyodide; event traces through the browser host |
-| `npm run lint`, `npm run format` | ESLint, Prettier over `web/` (with `src/weblink`) |
-| `npm run library`, `npm pack` | The package in `web/dist/`; the tarball ([package](docs/package.md#build)) |
-| `npm run library:watch` | `npm run library`, then both of its builds again on each change of `web/src` or the Python files |
-| `npm run fresh` | Fails when the traces, `core/spec.py`, `spec/curves.json`, `src/protocol.ts` or `panel/panel.html` differ from a fresh build |
-
-- Dev server page: `http://localhost:5183/panel.html?key=<Panelkey>`.
-- Dev pages, linked from `http://localhost:5183/`: demo, panel, embed, fixture.
-- Browser host demo: `http://localhost:5183/demo.html` (fake XL3; `?midi=web` for the device).
-- `Rebuildpanel` (page `Dev` of `midimap`) runs the build and reloads the page (needs Node).
-- Opening the panel without a built page starts the build and shows a loading page; a failed build shows its output there.
-
-CI: workflow `.github/workflows/midimap.yml` runs the Python checks, both pytest runs, the bridge, the panel checks, `fresh` and both packages.
-
-## Local development
-
-| Working on | Setup |
-|---|---|
-| A TouchDesigner project | `New-Item -ItemType Junction -Path <project>\modules\midimap -Target <repo>\src\midimap`; `modules` on the project's `sys.path` |
-| A web app | In `web/`: `npm link`, `npm run library:watch`; in the app: `npm link @littlevoid/midimap` |
-| Headless Python | `uv pip install -e <repo>` in the app's environment |
-
-- Git-ignore `modules/midimap` in the project.
-- Ctrl+S on the midimap COMP in a project saves the project's state into `src/midimap/midimap.tox`.
-- `Rebuildpanel` follows the junction to `web/` of this repo.
-- Link the package again after each `npm install` in the app.
-- Two copies of a peer (`lil-gui`, `tweakpane`, `dialkit`) break `instanceof`: list them in `resolve.dedupe` of the app.
+| `uv build` | Wheel and sdist in `dist/`, without the toxes |
+| `npm ci`, `npm run dev` | Packages; dev server on port 5183 ([dev pages](docs/web.md#dev-pages)) |
+| `npm run build` | `src/midimap/panel/panel.html`; then pulse `reloadsrc` on `panel/webrender` |
+| `npm test`, `npm run test:python`, `npm run test:bridge` | vitest; pytest in Pyodide; traces through the browser host |
+| `npm run lint`, `npm run format` | ESLint; Prettier |
+| `npm run library`, `npm pack`, `npm run library:watch` | The package in `web/dist/`; the tarball; the package on each change |
+| `npm run fresh` | Fails when a generated file differs from a fresh build |
+| Pulse `Rebuildpanel` (page `Dev`) | `npm run build` from TouchDesigner, then reload the page (needs Node) |
+| Pulse `Exporttox` (page `Dev`) | Standalone tox in `src/midimap/dist/` ([export](docs/export.md)) |
 
 ## Troubleshooting
 
 - vitest fails with "failed to find the current suite": run it from `C:\`, not `c:\`.
-- `Status` `device not connected`: no XL3 port found, or the MIDI operators could not open `Inport` / `Outport`.
+- `Status` `device not connected`: no port found, or the MIDI operators could not open `Inport` / `Outport`.
 - `Status` `no answer from the device`: no found pair answered; replug the device or pulse `Reload`.
-- Ports in use: `Inportused` / `Outportused` on page `Midimap`.
-- No extension after editing several `.py` files: reload the modules ([saving](docs/saving.md#reload-after-a-python-change)).
+- Stored `Inport` / `Outport` matches no port: Windows MIDI Services renamed it; empty both.
+- No extension after editing several `.py` files: [reload the modules](docs/saving.md#reload-after-a-python-change).
 - Ctrl+Z does nothing: steps from before an extension reload do nothing.
-- An edit shows only after play: no device and a paused timeline.
-- Wrong `Panelurl`: with several network adapters it takes the last address.
-- `Panelport` changed by itself: another program served the port at the start ([protocol](docs/protocol.md#port)).
-- An icon draws nothing: its name is not in `web/src/icons.ts`.
-- No mouse wheel on the panel: `Mouse Wheel` of the `panel` COMP is off.
-- Stored `Inport` / `Outport` matches no port: Windows MIDI Services can rename ports; empty both to find them by name.
+- `Panelport` changed by itself: another program served the port ([port](docs/panel-host.md#port)).
 - Other known issues: [behaviour](docs/behaviour.md#known-issues).
 
 ## Docs
 
-- [Architecture](docs/architecture.md): layers, flows, data, constraints.
-- [Code map](docs/code.md).
-- [Ports](docs/ports.md): what `core` needs of its host, implementations, remaining files.
-- [Component](docs/component.md): pars, inputs, targets.
-- [Formats](docs/formats.md): profile, map, driver table.
-- [Device](docs/device.md): value math, start, reconnect, drivers.
-- [Mapping](docs/mapping.md): drops, groups, auto group, pins, pages, copy and paste, undo.
-- [Layers](docs/layers.md): layers, holds, Shift Layer and Shift bindings, layer steps, panel toggle.
-- [Panel](docs/panel.md): display, size, selection, tab bar, curve indicator, control tab, drags.
-- [Protocol](docs/protocol.md): messages, panel server, other machines.
-- [Web page](docs/web.md): stack, mount and transport, fixture host, look, icons.
-- [Browser host](docs/browser.md): worker, ports, start, store, adapter contract.
-- [Package](docs/package.md): `@littlevoid/midimap` entries, build, run-time files, publishing.
-- [Web port](docs/web-port.md): options, shared steps, spike record, decisions.
-- [Values](docs/values.md): modes, page input, gestures.
-- [Presets](docs/presets.md): live state, files, actions, marks.
-- [Renames](docs/renames.md): target renames in preset files.
-- [Saving](docs/saving.md): stored data, project save, tox saves, reload.
-- [Export](docs/export.md): standalone `midimap.tox`, inert copy, contents, importer, limits.
-- [Terms](docs/terms.md): terms, scope, code and naming rules.
-- [Behaviour](docs/behaviour.md): known behaviour, known issues.
-- [Package README](web/README.md): install, use, entries, browser needs.
-- [XL3 protocol](src/midimap/profiles/lcxl3.md): ports, DAW mode, identity, controls, feedback.
+- Basics: [architecture](docs/architecture.md), [terms](docs/terms.md), [known behaviour](docs/behaviour.md), [data flow](docs/data-flow.html).
+- TouchDesigner: [component pars](docs/component.md), [saving and reload](docs/saving.md), [tox export](docs/export.md), [panel server and window](docs/panel-host.md).
+- Device: [start, detection, feedback](docs/device.md), [table formats](docs/formats.md), [value math](docs/values.md), [XL3 notes](src/midimap/profiles/lcxl3.md).
+- Mapping: [drops, groups, Follow, copy](docs/mapping.md), [pages and pins](docs/pages.md), [layers](docs/layers.md), [actions](docs/actions.md).
+- Presets: [model, recall, marks](docs/presets.md), [names](docs/preset-names.md), [target renames](docs/renames.md).
+- Panel: [display, selection, lights](docs/panel.md), [edit tools](docs/panel-edit.md), [perform gestures](docs/perform.md), [protocol](docs/protocol.md), [web link](src/midimap/weblink/README.md).
+- Web: [browser host](docs/browser.md), [adapters](docs/adapters.md), [web page](docs/web.md), [npm package](docs/package.md), [package README](web/README.md).
+- Code: [ports](docs/ports.md), [core modules](docs/code.md), [host modules](docs/code-hosts.md), [spec, tests, CI](docs/spec.md).
