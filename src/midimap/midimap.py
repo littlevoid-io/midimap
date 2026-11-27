@@ -3,13 +3,14 @@ from __future__ import annotations
 import midimap.base.td as td
 from midimap.comp.binder import Binder
 from midimap.comp.controls import buildControls
-from midimap.comp.devpars import exportPath
+from midimap.comp.devpars import exportPath, stampVersion
 from midimap.comp.files import collapse
 from midimap.comp.panelpars import ensureKey
 from midimap.comp.pars import buildPages
 from midimap.comp.tables import cells
 from midimap.core.profile import bindable, parseProfile
 from midimap.export.build import export
+from midimap.version import VERSION
 
 # The table of `datexec_tables` that an edit writes and binds at once.
 MAP_TABLE = "table_map"
@@ -21,10 +22,17 @@ class MidimapExt(Binder):
     `midimap.tox`. The host, its parts, `Bind`, `Drive`, `Receive`, `Poll` and `Flush`: `comp/binder.py`."""
 
     def onInitTD(self) -> None:
+        self._version()
         collapse(self.ownerComp.par.Mapfile)
         ensureKey(self.ownerComp.par.Panelkey)
         self.Load()
         self.StartPresets()
+
+    def _version(self) -> None:
+        """`Version` follows the running code; logs a COMP saved with another version."""
+        before = stampVersion(self._params)
+        if before not in ("", VERSION):
+            self._logger.warning("midimap %s runs in a COMP saved with %s", VERSION, before)
 
     def onDestroyTD(self) -> None:
         self.Host.connection.sharing.end()

@@ -11,7 +11,7 @@ from pathlib import Path
 import midimap.base.td as td
 import midimap.export.importer as importer
 from midimap.base.params import requirePar, setIfChanged
-from midimap.comp.devpars import dropDev
+from midimap.comp.devpars import dropTools, stampBuild
 from midimap.comp.ports import Ports
 from midimap.export.bundle import (
     IMPORTER,
@@ -23,6 +23,7 @@ from midimap.export.bundle import (
 )
 from midimap.export.defaults import unset
 from midimap.export.library import clear, expressions
+from midimap.export.revision import revision
 
 ROOT = Path(__file__).resolve().parents[1]
 # The temporary COMP beside the source that holds the copy; `Root` of the copy points at it, so nothing binds.
@@ -77,13 +78,14 @@ def stage(source: COMP) -> COMP:
 def neutralize(copy: COMP, source: COMP) -> None:
     """The custom pars of `source` on `copy`, at their defaults, unbound, then `NEUTRAL`; the parent shortcut, so
     `parent.Midimap` of the copied operators names the copy from their first cook (`webserver`, `webrender`), and the
-    operator viewer (the panel). Page `Dev` is removed (`dropDev`). `copy` has no operators yet."""
+    operator viewer (the panel). Page `Dev` keeps `Version` and `Build` (`devpars.py`). `copy` has no operators yet."""
     for name in ("parentshortcut", "opviewer"):
         requirePar(copy, name).val = requirePar(source, name).val
     copy.viewer = True
     copy.copyParameters(source, custom=True, builtin=False)
     copy.resetPars(includeBuiltin=False)
-    dropDev(copy)
+    dropTools(copy)
+    stampBuild(copy, revision(ROOT))
     for name, value in NEUTRAL.items():
         par = requirePar(copy, name)
         setIfChanged(par, "mode", td.ParMode.CONSTANT)

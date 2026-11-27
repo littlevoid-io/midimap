@@ -27,7 +27,7 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 | Step | What | Why |
 |---|---|---|
 | 1 | Parent shortcut `Midimap` on the empty copy | `parent.Midimap` of the panel operators names the copy from their first cook |
-| 2 | Custom pars copied, reset to defaults, page `Dev` destroyed, then `NEUTRAL` | No operator exists yet: the live values do nothing |
+| 2 | Custom pars copied, reset to defaults, `Exporttox`, `Exportpath`, `Rebuildpanel` destroyed, `Version` and `Build` (the commit) written, then `NEUTRAL` | No operator exists yet: the live values do nothing |
 | 3 | `table_device`, `table_map`, `table_state`, `table_bindings` copied alone, emptied | The MIDI operators read their ports from `table_device` |
 | 4 | The other operators copied | `midiin`: `Active` off; `midiout`: no port; `webserver`, `webrender`: `Panelactive` off |
 | 5 | `opexec_targets` watches nothing; `execute_save` off until the save | No preset file is written while staged |
@@ -78,7 +78,8 @@ The copy never opens a MIDI port or a server, and never holds the key in a saved
 - One version of `midimap.tox` per TouchDesigner session: modules are shared under `_midimap`.
 - The tox holds the built page (one HTML file with scripts, styles, fonts), not its sources in `web/`.
 - Page `Dev` is removed from the tox: its pars (`DEVELOPMENT` in `comp/devpars.py`), then the page (`dropDev`).
-- `dropDev` raises when page `Dev` holds a par not in `DEVELOPMENT`.
+- `dropTools` raises when page `Dev` holds a par not in `DEVELOPMENT`.
+- `Build` is the short git commit, with `+dirty` when tracked files are changed (`export/revision.py`).
 - The zip holds the export modules: `midimap.py` imports `export/build.py` for `Export`.
 - The copy loads `panel` from the saved `panel.tox`: save it before an export when its operators changed.
 - `Profile` default `me.fileFolder + '/profiles/lcxl3.tsv'`: cleared in the copy; `table_profile` holds the profile.

@@ -35,6 +35,7 @@ Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions` ([actions.md](actions
 | `Device` | `Profile` | Profile table, synced with its file; a table on `in_profile` replaces it |
 | `Device` | `Relativeencoders` | Encoders send ticks; only on a driver that supports it |
 | `Device` | `Ledminencoder`, `Ledminbutton` | LED level at position 0 or button off (0..1, default 0.15) |
+| `Dev` | `Version`, `Build` | Read-only: version of the running code; `source` or the commit of an exported tox |
 | `Dev` | `Exporttox`, `Exportpath` | Write the standalone tox ([export.md](export.md)) |
 | `Dev` | `Rebuildpanel` | `npm run build` in `web/`, then reload the Web Render TOP |
 
