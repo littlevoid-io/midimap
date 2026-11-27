@@ -140,7 +140,7 @@ Folders and modules. Layers: [architecture.md](architecture.md).
 
 ## base/ (TouchDesigner host helpers)
 
-- Import root `midimap`: `src/midimap` with an empty `__init__.py`; no littlelib import.
+- Import root `midimap`: `src/midimap` with an empty `__init__.py`.
 - Importable once the folder that holds `midimap/` is on `sys.path` (tests: `pythonpath` of `pyproject.toml`), or installed.
 - No stand-in package module: `import midimap` loads the real package outside TouchDesigner too.
 - `spec/record.py` puts the repo root and `src` on `sys.path` (`importable`).

@@ -19,10 +19,11 @@ dev = ["pyrefly>=1.5.0", "pyright>=1.1.414", "pytest>=9.2.0", "ruff>=0.17.6"]
 [tool.hatch.version]
 path = "src/midimap/version.py"
 
-# Every file below `src/midimap` that git tracks: the hosts read `profiles/*.tsv`, `panel/*.html` and the toxes at
-# run time.
+# Every file below `src/midimap` that git tracks, without the toxes: the hosts read `profiles/*.tsv` and
+# `panel/*.html` at run time. The tox is a release artifact (`Exporttox`).
 [tool.hatch.build.targets.wheel]
 packages = ["src/midimap"]
+exclude = ["*.tox"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src/midimap", "tests", "spec", "tools", "README.md", "LICENSE"]

@@ -24,9 +24,8 @@ Terms of the module and the design rules behind its behaviour. Layers: [architec
 ## Scope
 
 - Code in `src/midimap`, import root `midimap`.
-- No littlelib imports: TouchDesigner helpers in `base/` ([code](code.md#base-touchdesigner-host-helpers)).
+- TouchDesigner helpers in `base/` ([code](code.md#base-touchdesigner-host-helpers)).
 - No aliases or migration code for renamed pars, files or targets.
-- midimap uses no parameter of `config.defaults.json`.
 - Input: MIDI In DAT callbacks; value math in Python per event; no smoothing.
 - `Mapfile` is the working copy of the map; presets are separate files.
 - `Panelurl` and the QR code are made on this machine; the key is sent nowhere.
