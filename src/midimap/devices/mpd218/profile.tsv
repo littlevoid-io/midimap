@@ -1,0 +1,17 @@
+control	kind	row	col	source	index	width	height	join	legend	icon	size	default	encoding
+k1	encoder	1	1	ch1ctrl3	3
+k2	encoder	1	3	ch1ctrl9	9
+k3	encoder	2	1	ch1ctrl12	12
+k4	encoder	2	3	ch1ctrl13	13
+k5	encoder	3	1	ch1ctrl14	14
+k6	encoder	3	3	ch1ctrl15	15
+p[1-4]	button	1	[4-7]	ch10n[48-51]	[48-51]	-	-	pads	Pad [13-16]
+p[5-8]	button	2	[4-7]	ch10n[44-47]	[44-47]	-	-	pads	Pad [9-12]
+p[9-12]	button	3	[4-7]	ch10n[40-43]	[40-43]	-	-	pads	Pad [5-8]
+p[13-16]	button	4	[4-7]	ch10n[36-39]	[36-39]	-	-	pads	Pad [1-4]
+ctrlbank	fixed	4	1	-	-	-	-	-	Ctrl Bank
+progselect	fixed	4	2	-	-	-	-	-	Prog Select
+padbank	fixed	4	3	-	-	-	-	-	Pad Bank
+fulllevel	fixed	5	1	-	-	-	-	-	Full Level
+nrconfig	fixed	5	2	-	-	-	-	-	NR Config
+noterepeat	fixed	5	3	-	-	-	-	-	Note Repeat
