@@ -1,6 +1,7 @@
 """The inputs of the browser host (`bridge.py`), by kind: what the page sends (`ToWorker` of
 `web/src/host/messages.ts`) and what the worker runtime adds (`load`, `fire`, `frame`). Each wires an event to the core
-host, as the callbacks of the `midimap` COMP do in TouchDesigner."""
+host, as the callbacks of the `midimap` COMP do in TouchDesigner; `load` and `reconnect` choose the device first
+(`Bridge`)."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -9,25 +10,12 @@ from typing import TYPE_CHECKING, Any
 from midimap.core.drops import Dropped, planned
 from midimap.core.fields import FIELDS, changed
 from midimap.core.messages import receive
-from midimap.core.profile import bindable
 
 if TYPE_CHECKING:
     from midimap.browser.bridge import Bridge
     from midimap.core.protocol import Drop
 
 Message = dict[str, Any]
-
-
-def load(bridge: Bridge, message: Message) -> None:
-    """The start (`MidimapExt.Load`, `StartPresets`): an invalid map shows as the status and starts nothing."""
-    host = bridge.host
-    try:
-        host.load(bridge.profile, bindable(bridge.profile))
-    except ValueError as error:
-        host.connection.note(str(error))
-        return
-    host.connect(True)
-    host.presets.start()
 
 
 def scanned(bridge: Bridge, message: Message) -> None:
@@ -118,14 +106,14 @@ def flag(bridge: Bridge, message: Message) -> None:
 
 # What a handler returns is not used.
 HANDLERS: dict[str, Callable[[Bridge, Message], object]] = {
-    "load": load,
+    "load": lambda bridge, message: bridge.load(),
     "connect": lambda bridge, message: bridge.host.tells.publish(),
     "panel": lambda bridge, message: receive(bridge.host, message["message"]),
     "midi": lambda bridge, message: bridge.host.receive(tuple(message["message"]), message["time"]),
     "scanned": scanned,
     "opened": opened,
     "fire": lambda bridge, message: bridge.device.fire(message["id"]),
-    "reconnect": lambda bridge, message: bridge.host.reconnect(),
+    "reconnect": lambda bridge, message: bridge.reconnect(),
     "params": params,
     "values": values,
     "active": active,

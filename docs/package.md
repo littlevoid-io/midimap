@@ -66,6 +66,7 @@ The npm package `@littlevoid/midimap`, built from `web/`: the browser host, the 
 - `midimap()` serves `midimap/` below Vite's `base` in dev and emits it on build.
 - Files: `worker.js`, `midimap.zip` from `dist/runtime/`; `pyodide/*` from the installed `pyodide`.
 - `midimap({ devices })`: `midimap.zip` repacked once with those device folders (`build/archive.ts`).
+- `deviceFolder`: the app's folders added as `devices/<id>/` per request in dev, once in a build (`build/project.ts`).
 - Repo dev server (`build/repo.ts`): `worker.js` imports `src/host/worker/worker.ts`; `midimap.zip` packed per request.
 - The dev server, vitest and `test:bridge` pack the source tree by `BROWSER`: no `uv build`.
 - A vitest case checks that the wheel and the source tree give the same `midimap.zip` bytes.

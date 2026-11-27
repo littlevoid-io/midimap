@@ -38,13 +38,15 @@ Device start, port detection, the automatic driver, reconnect, feedback, drivers
 
 - `Driver` `auto` (Automatic, the default): the device is chosen by the port names present.
 - Rule: the first device in menu order with a port pair by its `port`, `exclude` (`core/candidates.py`, `matching`).
-- None found: `generic`. Several: the first; the log names the others.
-- Code: `Catalog.choose` (`devices/catalog.py`); TouchDesigner reads `sysinfo.MIDIInputs`, `MIDIOutputs`.
+- None found: `generic`. Several: the first; the TouchDesigner log names the others.
+- Code: `Catalog.choose` (`devices/catalog.py`), in both hosts.
+- Port names: TouchDesigner reads `sysinfo.MIDIInputs`, `MIDIOutputs`; the browser host asks the page (`Device.scan`).
 - Chosen again at start, `Reload`, a `Driver` change and after a reconnect settled.
 - Another device after a reconnect: its profile loads, the device restarts; the same: as [reconnect](#reconnect).
 - `Driverused` (read-only): the device in use, also for an explicit `Driver`.
 - `Profile`, `Ledmin<kind>` defaults and the panel's device name follow `Driverused`.
-- Browser host: not yet; `createMidimap({ device })` without `device` takes the first device shipped.
+- Browser host: `createMidimap({ device })`, default `auto` ([browser](browser.md#device)).
+- `generic` in the browser host: no profile, an empty panel; no `in_profile` there.
 
 ## Another host
 
@@ -128,4 +130,4 @@ Device start, port detection, the automatic driver, reconnect, feedback, drivers
 - Its `midimap` imports run under the package in use: `_midimap` in the exported tox ([export](export.md)).
 - Security: a `driver.py` is code of the project folder. It loads only from `Devicefolder`, never from a table, message or the network.
 - An explicit `Driver` whose folder is gone: TouchDesigner sets the menu to `auto` at the next `Reload`.
-- Browser host: the device folders `midimap({ devices })` ships only; no project folder yet.
+- Browser host: `midimap({ deviceFolder })` packs the app's folders; same rules, read when the worker starts ([browser](browser.md#device)).

@@ -57,7 +57,8 @@ export interface MidimapOptions {
   key?: string
   // Toggles of midimap; default `FLAGS`.
   flags?: Partial<Flags>
-  // The device: a folder of `devices/` that `midimap({ devices })` ships (`lcxl3`); default: the first shipped.
+  // The device: one that `midimap({ devices, deviceFolder })` ships (`lcxl3`), or `generic`; default `auto`: the
+  // first device whose ports are present, else `generic`, chosen again after a reconnect.
   device?: string
   // Encoders send ticks: they get no positions.
   relative?: boolean
@@ -79,6 +80,8 @@ export const FLAGS: Flags = {
 }
 // No port set: the host finds them, as `Inport` and `Outport` left empty on the `midimap` COMP.
 export const AUTOMATIC: Ports = ['', '']
+// The device chosen by the port names, as `Driver` `auto` on the `midimap` COMP.
+const AUTOMATIC_DEVICE = 'auto'
 
 // The worker is a file of `base` as well, not a module of the app's bundle: no bundler has to find or rewrite it.
 export function createMidimap(options: MidimapOptions = {}): Midimap {
@@ -89,7 +92,7 @@ export function createMidimap(options: MidimapOptions = {}): Midimap {
   const access = options.midi ?? requestMidi
   const client = new Client({ endpoint, store, access, events: options.events, terminate: () => worker.terminate() })
   const config = {
-    device: options.device ?? null,
+    device: options.device ?? AUTOMATIC_DEVICE,
     relative: options.relative ?? false,
     ports: options.ports ?? AUTOMATIC,
     flags: { ...FLAGS, ...options.flags },

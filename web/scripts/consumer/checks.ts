@@ -39,7 +39,8 @@ export function checkEmitted(folder: string): void {
   check(missing.length === 0, `not emitted below dist/midimap: ${missing.join(', ')}`)
 }
 
-// Pyodide from the emitted folder only, the Python files from the emitted archive; the bridge module imports.
+// Pyodide from the emitted folder only, the Python files from the emitted archive; the bridge module imports, the
+// app's device folder joins the catalog.
 export async function checkPython(folder: string): Promise<void> {
   const emitted = join(folder, 'dist', 'midimap')
   const module = (await import(pathToFileURL(join(emitted, 'pyodide', 'pyodide.mjs')).href)) as {
@@ -53,8 +54,10 @@ export async function checkPython(folder: string): Promise<void> {
 import sys
 sys.path.insert(0, ${JSON.stringify(SOURCES)})
 import midimap.browser.bridge as bridge
+import midimap.browser.devices as devices
 import midimap.devices.catalog as catalog
-catalog.profile("lcxl3").is_file() and "lcxl3" in bridge.DEVICES and callable(bridge.Bridge)
+app = catalog.merged(devices.PROJECT)
+catalog.profile("lcxl3").is_file() and "lcxl3" in catalog.DEVICES and "pad" in app.drivers and callable(bridge.Bridge)
 `) as boolean
-  check(found, 'the bridge or the XL3 device is missing from midimap.zip')
+  check(found, 'the bridge, the XL3 device or the device folder of the app is missing from midimap.zip')
 }

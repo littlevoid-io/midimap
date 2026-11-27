@@ -27,7 +27,7 @@ function hooks(plugin: Plugin): Hooks {
 
 // The middleware a dev server on `base` gets, and the path it is mounted on.
 function middleware(base: string): { path: string; handler: Handler } {
-  const plugin = hooks(runtimePlugin(FILES))
+  const plugin = hooks(runtimePlugin(() => FILES))
   plugin.configResolved({ base })
   const mounted: { path: string; handler: Handler }[] = []
   plugin.configureServer({ middlewares: { use: (path, handler) => mounted.push({ path, handler }) } })
@@ -46,7 +46,9 @@ test('every Pyodide file of the plugin is in the installed package, below `pyodi
 
 test('a build emits every file below the folder of the plugin', () => {
   const emitted: Emitted[] = []
-  hooks(runtimePlugin(FILES)).generateBundle.call({ emitFile: (file) => String(emitted.push(file)) })
+  const plugin = hooks(runtimePlugin(() => FILES))
+  plugin.configResolved({ base: '/' })
+  plugin.generateBundle.call({ emitFile: (file) => String(emitted.push(file)) })
   expect(emitted.map((file) => [file.fileName, file.source])).toEqual([
     [`${FOLDER}/worker.js`, 'worker'],
     [`${FOLDER}/midimap.zip`, new Uint8Array([1, 2])],

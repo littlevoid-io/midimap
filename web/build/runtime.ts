@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import type { ServerResponse } from 'node:http'
 import { resolve } from 'node:path'
-import type { Connect, Plugin } from 'vite'
+import type { Connect, Plugin, ResolvedConfig } from 'vite'
 
 // The folder below the app's base.
 export const FOLDER = 'midimap'
@@ -68,12 +68,15 @@ function serve(
   else next()
 }
 
-export function runtimePlugin(files: Runtime): Plugin {
+// The files are `made` once the config is resolved: they may depend on its root and log to its logger.
+export function runtimePlugin(made: (config: ResolvedConfig) => Runtime): Plugin {
   let base = '/'
+  let files: Runtime = {}
   return {
     name: 'midimap',
     configResolved(config) {
       base = config.base
+      files = made(config)
     },
     configureServer(server) {
       server.middlewares.use(`${base}${FOLDER}`, (request, response, next) => serve(files, request, response, next))

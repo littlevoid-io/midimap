@@ -1,5 +1,6 @@
 // `midimap.zip` as bytes: packed the same way each time (sorted entries, one fixed time), and repacked with the device
-// folders an app ships (`midimap({ devices })`, `build/vite.ts`). No Node file access: the Vite plugin bundles it.
+// folders an app ships (`midimap({ devices })`, `build/vite.ts`) and its own (`build/project.ts`). No Node file access:
+// the Vite plugin bundles it.
 import { unzipSync, zipSync, type Zippable } from 'fflate'
 
 // A fixed time in every entry: the same files give the same archive.
@@ -33,4 +34,10 @@ export function withDevices(archive: Uint8Array, devices: string[]): Uint8Array 
     return device === undefined || devices.includes(device)
   })
   return pack(new Map(entries))
+}
+
+// `archive` with `entries` added; none: `archive` itself.
+export function withEntries(archive: Uint8Array, entries: Entries): Uint8Array {
+  if (entries.size === 0) return archive
+  return pack(new Map([...Object.entries(unzipSync(archive)), ...entries]))
 }

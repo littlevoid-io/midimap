@@ -3,7 +3,7 @@
 Maps the controls of a MIDI controller to the params of a web app: ranges, curves, pages, layers, presets, LED feedback and an editing panel. The midimap logic is Python, run in Pyodide in a worker.
 
 - Version 0.1.0, alpha. Not on npm yet (planned: `npm install @littlevoid/midimap`).
-- Devices: the browser host drives the Novation Launch Control XL 3 (driver `lcxl3`).
+- Devices: the Novation Launch Control XL 3 (`lcxl3`), the other shipped devices and the app's own device folders.
 - Same Python core as the TouchDesigner host: [midimap](https://github.com/littlevoid-io/midimap).
 - Docs: [browser host](https://github.com/littlevoid-io/midimap/blob/main/docs/browser.md), [adapters](https://github.com/littlevoid-io/midimap/blob/main/docs/adapters.md), [package](https://github.com/littlevoid-io/midimap/blob/main/docs/package.md).
 - Licence: MIT.
@@ -65,9 +65,16 @@ midimap.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto 
 - `midimap/worker.js`, `midimap/midimap.zip`: built into the package.
 - `midimap/pyodide/`: the Pyodide runtime (13 MB) from the `pyodide` dependency.
 - No CDN: the app loads nothing from another origin.
-- Option `devices`: the device folders `midimap.zip` ships, `midimap({ devices: ['lcxl3'] })`; default all.
-- An unknown device throws at config time.
-- `createMidimap({ device: 'lcxl3' })` picks the device; default the first shipped.
+- Option `devices`: the shipped device folders `midimap.zip` keeps, `midimap({ devices: ['lcxl3'] })`; default all.
+- An unknown device in `devices` throws at config time.
+- Option `deviceFolder`: the app's device folders, from the Vite root; default `devices` where it exists.
+  - `<folder>/<id>/` with `profile.tsv`, `driver.tsv`, an optional `driver.py`, as in TouchDesigner ([device folders](https://github.com/littlevoid-io/midimap/blob/main/docs/device.md#device-folders)).
+  - Always packed, beside the shipped devices `devices` keeps; one of a shipped id wins.
+  - A broken folder is left out: a warning in the Vite log, its error in the panel status.
+  - A folder set that does not exist throws at config time.
+- `createMidimap({ device })`: default `auto`, the first device whose MIDI ports are present, else `generic` (an empty panel).
+  - Chosen at the first port scan and again after a device is plugged in or out.
+  - `device: 'lcxl3'` (or an app device's id) uses that device; an unknown id rejects `midimap.ready`.
 - Without Vite: serve those files at `midimap/` and pass `base` to `createMidimap`.
 
 ## Browser

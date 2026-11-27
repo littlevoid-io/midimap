@@ -1,7 +1,8 @@
 // Replays recorded event traces (`spec/traces`) through the browser host, to show that its ports behave as the ports
 // in memory the traces were recorded on: Pyodide in Node with the files of `midimap.zip`, the worker and page sides of
 // the host in this process (`bridge/player.ts`). Each input must change what the trace says, seen from the page
-// (`bridge/observer.ts`). Then a device of tables only (`bridge/devices.ts`). Run from `web/`: `npm run test:bridge`.
+// (`bridge/observer.ts`). Then a device of tables only (`bridge/devices.ts`) and the automatic device of an app's
+// device folder (`bridge/automatic.ts`). Run from `web/`: `npm run test:bridge`.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -9,6 +10,7 @@ import { loadPyodide } from 'pyodide'
 import { REPO } from '../build/paths.ts'
 import { archive } from '../build/sources.ts'
 import { unpack } from '../src/host/worker/python.ts'
+import { checkAutomatic } from './bridge/automatic.ts'
 import { checkDevice, writeDevice } from './bridge/devices.ts'
 import { Observer, type Observed } from './bridge/observer.ts'
 import { Player, type Setup, type Step } from './bridge/player.ts'
@@ -91,4 +93,6 @@ for (const name of TRACES) {
 process.stdout.write(`${TRACES.length - failed} of ${TRACES.length} traces pass through the browser host\n`)
 const device = checkDevice(pyodide, files)
 process.stdout.write(device ? `fail device of tables only: ${device}\n` : 'pass device of tables only\n')
-process.exitCode = failed > 0 || device ? 1 : 0
+const automatic = checkAutomatic(pyodide, files)
+process.stdout.write(automatic ? `fail automatic device: ${automatic}\n` : 'pass automatic device of the app\n')
+process.exitCode = failed > 0 || device || automatic ? 1 : 0

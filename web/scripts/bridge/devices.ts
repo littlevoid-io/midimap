@@ -16,7 +16,7 @@ const PORTS = {
   inputs: ['DESK 1 MIDI', PAIR[0]],
   outputs: ['DESK 1 MIDI', PAIR[1], 'MIDIOUT3 (DESK 1 MIDI)'],
 }
-const CONFIG: Config = {
+export const CONFIG: Config = {
   device: 'desk',
   relative: false,
   ports: AUTOMATIC,
@@ -30,18 +30,18 @@ const CONFIG: Config = {
   active: null,
 }
 
-type Output = FromWorker & Record<string, unknown>
+export type Output = FromWorker & Record<string, unknown>
 
 export function writeDevice(pyodide: PyodideAPI): void {
   pyodide.FS.mkdirTree(FOLDER)
   for (const [name, text] of Object.entries(FILES)) pyodide.FS.writeFile(`${FOLDER}/${name}`, text)
 }
 
-function run(bridge: Bridge, input: Record<string, unknown>): Output[] {
+export function run(bridge: Bridge, input: Record<string, unknown>): Output[] {
   return JSON.parse(bridge.handle(JSON.stringify({ now: 1, ...input }))) as Output[]
 }
 
-function find(outputs: Output[], kind: string): Output | undefined {
+export function find(outputs: Output[], kind: string): Output | undefined {
   return outputs.find((output) => output.kind === kind)
 }
 

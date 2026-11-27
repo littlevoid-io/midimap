@@ -36,10 +36,10 @@ export interface Described extends Param {
 // MIDI in and out port names; both empty: the host finds the ports of the device by their names.
 export type Ports = [string, string]
 
-// `device`: a folder of `devices/` in `midimap.zip` (`lcxl3`); null: the first shipped (`DEFAULT` of
-// `devices/catalog.py` where shipped).
+// `device`: `auto` (the host chooses by the port names of its first scan, `browser/bridge.py`), or a device of
+// `midimap.zip`: shipped (`lcxl3`), of the app's device folders, or `generic`.
 export interface Config {
-  device: string | null
+  device: string
   relative: boolean
   ports: Ports
   flags: Flags

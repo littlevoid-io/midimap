@@ -17,5 +17,5 @@ export function repoRuntime(): Plugin {
     'worker.js': { type: 'text/javascript', read: worker },
     'midimap.zip': { type: 'application/zip', read: archive },
   }
-  return runtimePlugin({ ...pyodideFiles(PYODIDE), ...files })
+  return runtimePlugin(() => ({ ...pyodideFiles(PYODIDE), ...files }))
 }

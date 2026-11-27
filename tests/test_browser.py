@@ -3,6 +3,7 @@ it. The traces through the whole host: `web/scripts/bridge.ts`."""
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest  # type: ignore[import-not-found]
@@ -20,14 +21,18 @@ DAW_ON = [0x9F, 12, 127]
 INPUTS = ["LCXL3 1 MIDI", "MIDIIN2 (LCXL3 1 MIDI)"]
 OUTPUTS = ["LCXL3 1 MIDI", "MIDIOUT2 (LCXL3 1 MIDI)", "MIDIOUT3 (LCXL3 1 MIDI)", "MIDIOUT4 (LCXL3 1 MIDI)"]
 DAW_PORTS = ["MIDIIN2 (LCXL3 1 MIDI)", "MIDIOUT2 (LCXL3 1 MIDI)"]
+# No device folders of the app.
+MISSING = Path(__file__).parent / "missing"
 
 
-def bridge(stored_map: str = MAP, ports: tuple[str, str] = ("", ""), device: str | None = "lcxl3") -> Bridge:
-    """A bridge of `device` on the map `stored_map`; `ports` set by the app (both empty: found by name)."""
+def bridge(stored_map: str = MAP, ports: tuple[str, str] = ("", ""), device: str = "lcxl3",
+           project: Path = MISSING) -> Bridge:
+    """A bridge of `device` on the map `stored_map`; `ports` set by the app (both empty: found by name); the app's
+    device folders in `project`."""
     stored = {"map": stored_map, "files": {}, "fields": FIELDS}
     config = {"device": device, "relative": False, "ports": ports, "flags": FLAGS, "stored": stored,
               "params": PARAMS, "active": None}
-    return Bridge(json.dumps(config))
+    return Bridge(json.dumps(config), project)
 
 
 def run(host: Bridge, kind: str, now: float = 1.0, **fields: Any) -> list[dict[str, Any]]:

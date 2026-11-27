@@ -1,6 +1,6 @@
 // The app of the tarball check (`consumer.ts`): a Vite project of its own that depends on the packed tarball and on
 // the peers the entries import, at the versions this package is developed with. `src/main.ts` imports every browser
-// entry; `vite.config.ts` the Vite plugin.
+// entry; `vite.config.ts` the Vite plugin, which packs the device folder `devices/pad` of the app.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { WEB } from '../../build/paths.ts'
@@ -70,7 +70,10 @@ export function writeProject(folder: string, tarball: string): void {
     'vite.config.ts': CONFIG,
     'index.html': '<!doctype html>\n<script type="module" src="/src/main.ts"></script>\n',
     'src/main.ts': main(browserEntries(manifest().exports)),
+    'devices/pad/profile.tsv': 'control\tkind\trow\tcol\tsource\tindex\nk1\tencoder\t1\t1\tch1ctrl1\t1\n',
+    'devices/pad/driver.tsv': 'setting\tvalue\nname\tPad\nport\tPAD\n',
   }
   mkdirSync(join(folder, 'src'), { recursive: true })
+  mkdirSync(join(folder, 'devices', 'pad'), { recursive: true })
   for (const [path, text] of Object.entries(files)) writeFileSync(join(folder, path), text)
 }
