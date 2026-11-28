@@ -67,7 +67,7 @@ DAW program, port `Minilab3`, all `probed`:
 | Mod strip | CC 1, ch 1 | 0-127, stays where left | `probed` |
 | Main encoder turn | CC 28, ch 1 | Relative: 65 per click right, 62 per click left | `probed` |
 | Main encoder press | CC 118, ch 1 | 127 / 0 | `probed` |
-| Shift + main encoder turn / press | CC 29 / CC 119, ch 1 | 65 right; 127 / 0 | `probed` |
+| Shift + main encoder turn / press | CC 29 / CC 119, ch 1 | 65 right, 62 left; 127 / 0 | `probed` |
 | Shift | CC 27, ch 1 | 127 / 0 | `probed` |
 | Pads 1-8, bank A / B | Notes 36-43 / 44-51, ch 10 | Velocity; poly aftertouch | `probed` |
 | Shift + pads 4-8 | CC 105-109, ch 1 | 127 / 0; 109 (Tap) sends the velocity | `probed` |
@@ -99,17 +99,22 @@ From the front panel figure, user manual 3.1, page 5 (`doc`; grid cells `assumed
 - Knobs 1-8: endless. The device keeps a value 0-127 and sends it: an absolute `encoder` (`probed`).
 - Knobs send 1-2 steps per message by speed; acceleration is a MIDI Control Center setting (`probed`, `doc`).
 - Main encoder: detented, relative: `encoding` `offset` in the profile; the knobs keep the table's `absolute`.
+- `driver.py` `input`: values up to 63 count from 63 (62 is one click left, 61 two); `offset` reads the rest.
 - Log, CC 28 right: 65 seven times, 66 once on a fast turn (16 ms after the last): acceleration (`probed`).
-- Log, CC 28 left: 62 three times, about 0.25 s apart; never 63. A slow click left is -2 as `offset` (`probed`).
-- So a click left moves twice as far as a click right; no other encoding fits 65 and 66 up (`probed`).
-- Host-set knob value: the FL script sends `F0 00 20 6B 7F 42 21 10 40 <07-0E> 00 <value> F7` (`doc`, not sent).
+- Log, CC 28 left: 62 three times, about 0.25 s apart; never 63 (`probed`).
+- Fast turns (2026-11-28): right 65, 65, then 66 many times; left 62, 62, then 61 many times (`probed`).
+- So 65 / 62 are one click, 66 / 61 two: the values sit around 63.5, not 64 (`probed`).
+- Host-set knob value: `F0 00 20 6B 7F 42 21 10 40 <07-0E> 00 <value> F7` (`doc`: FL script).
+- Id 07 with value 64: knob 1 then sent 65, 66 on a turn right (`probed`); ids 08-0E `doc`.
+- `driver.py` `position`: the host sets the knobs, so a bound knob goes on from the parameter's value.
 
 ## Feedback
 
 | Feedback | Message | Result | Mark |
 |---|---|---|---|
 | Pad RGB (0-127) | `F0 00 20 6B 7F 42 02 02 16 <id> <R> <G> <B> F7`, id `34`-`3B` = pads 1-8 of bank A | 34 red, 35 green, 3B blue, 34 `00 00 00` off; 34 `13 13 13` dim white, 35 `7F 7F 7F` white | `probed` |
-| Pad RGB, bank B and Shift functions | id `44`-`4B`; `54`, `57`-`5B` (metronome, loop, stop, play, record, tap) | Not sent | `doc` |
+| Pad RGB, bank B | id `44`-`4B` | All eight red in bank B | `probed` |
+| Pad RGB, Shift functions | id `57`-`5B` (loop, stop, play, record, tap); `54` (metronome) | Pads 4-8 green with Shift held; `54`: nothing seen | `probed` |
 | Display, two lines | `F0 00 20 6B 7F 42 04 02 60 1F 02 01 00 01 <text> 00 02 <text> 00 F7` | Shown when sent after the connect answer; sent with the connect, the screen kept "DAW" (`d01`, `d02`) | `probed` |
 | Display without `1F` field | `F0 00 20 6B 7F 42 04 02 60 01 <text> 00 02 <text> 00 F7` | Black screen until a control moves (not connected) | `probed` |
 | Display layouts | `1F 03 01 <value> 00 00`, `1F 04 ...` (value bars), `1F 07 01 <rec> <play> 01 00` (transport) | Not sent | `doc` |
@@ -137,10 +142,8 @@ From the front panel figure, user manual 3.1, page 5 (`doc`; grid cells `assumed
 
 ## Not tested
 
-- Host-set knob value: CC 86 with value 64, or the `21 10 40` message; then turn knob 1 one step.
-- Pad LED ids of bank B and of the Shift functions; LEDs of Shift, Hold, Oct buttons.
+- Pad LED id `54`; LEDs of Shift, Hold, Oct buttons; host-set value of knobs 2-8.
 - Display: other layouts; lines of wide characters only (`W`, `M`).
 - Forum "Arturia Disconnect" at the stop: does it restore the device's own lights at once?
-- Main encoder: Shift + turn left, fast turns.
 - Ports: roles of `MIDIIN2`, `MIDIIN4`; which `MIDIOUT` is DIN THRU; macOS names.
 - ARTURIA and User programs beyond knob 1; CC 9; a pedal.

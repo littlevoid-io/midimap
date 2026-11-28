@@ -31,6 +31,8 @@ PADS_OFF = [(*HEADER, 0x02, 0x16, pad, 0x00, 0x00, 0x00, 0xF7) for pad in range(
 # Display, two lines: `Live`, `Page 1 / 1`.
 TITLE = (0xF0, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x04, 0x02, 0x60, 0x1F, 0x02, 0x01, 0x00, 0x01, 0x4C, 0x69, 0x76, 0x65,
          0x00, 0x02, 0x50, 0x61, 0x67, 0x65, 0x20, 0x31, 0x20, 0x2F, 0x20, 0x31, 0x00, 0xF7)
+# Knob value `... 21 10 40 <id> 00 <value> F7`, knob 1 is id 07: `Amp` at 0.25 of 0..1.
+KNOB_1_SET = (0xF0, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x21, 0x10, 0x40, 0x07, 0x00, 0x20, 0xF7)
 # Knob 1 (CC 86), the main encoder turn (CC 28), pad 1 (note 36 on channel 10).
 KNOB, MAIN, PAD, PAD_OFF = (0xB0, 86), (0xB0, 28), (0x99, 36), (0x89, 36)
 FRAME = 1 / 60
@@ -73,8 +75,8 @@ def test_the_plain_pair_opens_by_name_gets_disconnect_connect_identity_and_the_b
     assert (device.tried, device.ports, device.status) == ([MINILAB], MINILAB, "ready")
 
 
-def test_a_ready_device_gets_the_pad_colours_then_the_display_text() -> None:
-    assert started().device.sent == [*STARTED, PAD_1_DIM, *PADS_OFF, TITLE]
+def test_a_ready_device_gets_the_pad_colours_the_knob_value_then_the_display_text() -> None:
+    assert started().device.sent == [*STARTED, PAD_1_DIM, *PADS_OFF, KNOB_1_SET, TITLE]
 
 
 def test_a_knob_sends_positions_and_nothing_goes_back_to_the_device() -> None:
@@ -85,12 +87,16 @@ def test_a_knob_sends_positions_and_nothing_goes_back_to_the_device() -> None:
     assert (value(rig, "Amp"), rig.device.sent[sent:]) == (1.0, [])
 
 
-def test_the_main_encoder_steps_by_offset_ticks_a_click_left_twice_as_far() -> None:
+def test_the_main_encoder_steps_alike_left_and_right_two_ticks_when_turned_fast() -> None:
     rig = started()
     receive(rig, (*MAIN, 65))
     assert value(rig, "Seed") == pytest.approx(0.5 + 1 / 127)
     receive(rig, (*MAIN, 62))
-    assert value(rig, "Seed") == pytest.approx(0.5 - 1 / 127)
+    assert value(rig, "Seed") == pytest.approx(0.5)
+    receive(rig, (*MAIN, 61))
+    assert value(rig, "Seed") == pytest.approx(0.5 - 2 / 127)
+    receive(rig, (*MAIN, 66))
+    assert value(rig, "Seed") == pytest.approx(0.5)
 
 
 def test_a_pad_press_flips_its_toggle_lights_its_pad_full_and_the_release_does_nothing() -> None:
