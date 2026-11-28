@@ -19,8 +19,12 @@ from tempfile import TemporaryDirectory
 
 REPO = Path(__file__).resolve().parents[1]
 VERSION_FILE = REPO / "src" / "midimap" / "version.py"
-INSTALLS = Path("C:/Program Files/Derivative")
-TOOL = "TouchDesigner*/bin/toeexpand.exe"
+# Where TouchDesigner installs, the folder of its programs in an install and their suffix: macOS, else Windows.
+MAC = sys.platform == "darwin"
+INSTALLS = Path("/Applications") if MAC else Path("C:/Program Files/Derivative")
+PROGRAMS = "TouchDesigner*.app/Contents/MacOS" if MAC else "TouchDesigner*/bin"
+SUFFIX = "" if MAC else ".exe"
+TOOL = f"{PROGRAMS}/toeexpand{SUFFIX}"
 # The tox whose top COMP holds `Version` and `Build` (page `Dev`); read-only pars, so their lines are always written.
 STAMPED = "midimap.tox"
 BUILD = "source"

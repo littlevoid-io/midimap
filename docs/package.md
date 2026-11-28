@@ -81,7 +81,7 @@ The npm package `@littlevoid/midimap`, built from `web/`: the browser host, the 
 
 ## Publishing
 
-- Steps, workflow and one-time setup: [release.md](release.md).
+- Steps, workflow and one-time setup: [development](development.md#release).
 
 ## Consumer check
 

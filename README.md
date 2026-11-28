@@ -81,3 +81,24 @@ With the device plugged in, the agent tests it through TouchDesigner's MCP serve
 3. Set name and ports in `driver.tsv`; `feedback value` for LEDs that take the control's own message.
 4. In a clone of this repo: `uv run python -m tools.profilecheck <project>/devices/<id>/profile.tsv`
 5. Pulse `Reload`, then pick the device in `Driver`.
+
+## Development
+
+Requires TouchDesigner, [uv](https://docs.astral.sh/uv/), Node and the [GitHub CLI](https://cli.github.com/).
+
+### Run from source
+
+1. `git submodule add https://github.com/littlevoid-io/midimap.git vendor/midimap` in your TouchDesigner project.
+2. Put `vendor/midimap/src` on the Python path of the project.
+3. Add a Base COMP and set `externaltox` to `vendor/midimap/src/midimap/midimap.tox`.
+4. In `vendor/midimap`: `uv sync`, then `npm ci`.
+5. After a change in `web/`: `npm run build -w web`.
+
+### Release
+
+1. Save the toxes from a default state ([how](docs/saving-toxes.md)) and commit them.
+2. `npm run release`
+3. Approve the publish jobs on GitHub.
+4. Publish the draft release.
+
+More: [docs/development.md](docs/development.md).

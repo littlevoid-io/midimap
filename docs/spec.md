@@ -56,7 +56,7 @@ Workflow `.github/workflows/midimap.yml`, on every push and pull request:
 | `pyodide` | `npm ci` (root), `test:python`, `test:bridge` |
 | `web` | `npm ci` (root), `types`, `lint`, `vue-tsc`, `npm test` (needs `uv`), `fresh` |
 | `package` | `npm pack` (needs `uv`), example build, `test:package`, publint, attw; artifact `midimap-package` |
-| `screenshots` | `npm run screenshots -- --check` in Chromium; artifact `screenshots` ([release](release.md#workflow)) |
+| `screenshots` | `npm run screenshots -- --check` in Chromium; artifact `screenshots` ([release](development.md#release)) |
 
 - Python 3.11 (TouchDesigner's version); Pyodide runs 3.14.
 - Artifacts: `midimap-wheel`, `midimap-package`.

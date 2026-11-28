@@ -1,4 +1,4 @@
-# Release (docs/release.md): builds the wheel, the sdist and the npm tarball from one checkout and puts them in a draft
+# Release (docs/development.md, Release): builds the wheel, the sdist and the npm tarball from one checkout and puts them in a draft
 # GitHub release. On a tag `v*`, publishes them to npm and PyPI by trusted publishing (OIDC, no tokens in secrets), each
 # job behind its own environment. Run by hand on a branch: build and draft only. `midimap.tox` is exported in
 # TouchDesigner and attached to the draft by hand; the draft keeps it when the workflow runs again. The images of the

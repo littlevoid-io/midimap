@@ -19,8 +19,8 @@ REPO = toxcheck.REPO
 TOE = REPO / "dev" / "release.toe"
 SOURCE = REPO / "src"
 EXPORT = SOURCE / "midimap" / "dist" / "midimap.tox"
-EXECUTABLE = "TouchDesigner*/bin/TouchDesigner.exe"
-# Seconds TouchDesigner gets to start, export and quit (about 10 on a desktop).
+EXECUTABLE = f"{toxcheck.PROGRAMS}/TouchDesigner{toxcheck.SUFFIX}"
+# Seconds TouchDesigner gets to start, export and quit: about 10, nearly all of it the start.
 TIMEOUT = 180
 
 

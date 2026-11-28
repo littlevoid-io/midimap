@@ -89,7 +89,7 @@ Use: [README.md](README.md). Setup of a clone, commands, checks: [docs/developme
 | `tools/tag.py`, `tools/distcheck.py` | Release tag of the version; no tox in the wheel and sdist, run-time files in the wheel |
 | `tools/toxcheck.py`, `tools/hooks` | Project state in the toxes (local only); opt-in git hooks running it ([saving-toxes](docs/saving-toxes.md#check)) |
 | `.github/workflows/midimap.yml` | CI |
-| `.github/workflows/release.yml` | Draft release, npm and PyPI by trusted publishing ([release.md](docs/release.md)) |
+| `.github/workflows/release.yml` | Draft release, npm and PyPI by trusted publishing ([release](docs/development.md#release)) |
 | `examples/` | A Vite app with the npm package; a TouchDesigner project with the tox |
 
 ## Working conventions
@@ -142,5 +142,4 @@ Building on Midimap:
 - [Browser host](docs/browser.md): worker, start, device, store, limits; [adapters](docs/adapters.md).
 - [Web page](docs/web.md): stack, mount, code, dev pages, fixture host.
 - [Package](docs/package.md): npm entries, build, bundled parts, run time; [package README](web/README.md).
-- [Release](docs/release.md): steps, workflow, one-time setup.
 - Examples: [Vite app](examples/web-vite), [TouchDesigner](examples/touchdesigner).
