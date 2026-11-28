@@ -2,7 +2,8 @@
 // host before the panel gets them (`page.ts`). `fixture`: the messages as they are. `follow`: an auto group of six
 // encoders in the third row, as Follow maps an operator. `empty`: a first start, the device not found yet, no map
 // and no presets. `actions`: the actions a button can take as the host lists them, with the flagged pulses of an
-// action owner, and three buttons bound to actions.
+// action owner, and three buttons bound to actions. `ready`: the device status `ready`, for the layout shots
+// (`layouts.ts`), whose host has no MIDI port.
 import actions from '../../../spec/actions.json'
 import { LINEAR } from '../../src/curves'
 import { LAYOUT } from '../../src/dev/layout'
@@ -76,11 +77,14 @@ const withActions: Variant = (message) =>
     ? { ...message, actions: actionsOf(message), controls: message.controls.map(actionBound) }
     : message
 
+const ready: Variant = (message) => (message.type === 'state' ? { ...message, status: 'ready' } : message)
+
 export const VARIANTS = {
   fixture: (message: ToPage) => message,
   follow,
   empty,
   actions: withActions,
+  ready,
 } satisfies Record<string, Variant>
 
 export type VariantName = keyof typeof VARIANTS

@@ -21,7 +21,7 @@ flowchart TD
 1. Version: `VERSION` in `src/midimap/version.py`.
 2. In `web/`: `npm version <version> --no-git-tag-version` (`web/package.json`, root `package-lock.json`); `python tools/version.py` passes.
 3. `CHANGELOG.md`: heading `## <version> (unreleased)` becomes `## <version> (<date>)`.
-4. Screenshots: in `web/`, `npm run screenshots`; review the changed images in `docs/screenshots`, commit them in step 6.
+4. Screenshots: in `web/`, `npm run screenshots`; review the changed images in `docs/screenshots` and `docs/screenshots/devices`, commit them in step 6.
 5. TouchDesigner: save the toxes from a default state ([saving the toxes](saving-toxes.md)); `python tools/toxcheck.py` reports them clean.
 6. Commit (`chore: release v<version>`), push; wait for workflow `midimap` to pass.
 7. Export from a clean working tree at the release commit: pulse `Exporttox` ([export](export.md)); `Build` is the commit, with `+dirty` otherwise.
@@ -53,6 +53,7 @@ flowchart TD
 
 - The tox is not built in CI: TouchDesigner exports it.
 - CI compares screenshots by name only (`--check`): Chromium rasterises text on Linux unlike on Windows or macOS.
+- Images: the shots of `shots.ts`, `hosts.png`, and one layout per device folder (`layouts.ts`, `devices/<id>.png`).
 - Same machine, same Chromium: two runs write identical bytes.
 - Package checks also run in workflow `midimap`; locally in `web/`: `npm run publint`, `npm run attw`.
 - attw runs with profile `esm-only`: the package is ESM only, no CommonJS or `node10` resolution.

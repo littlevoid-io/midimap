@@ -1,7 +1,7 @@
 /* The frames of `hosts.html`, in the tokens and fonts of the panel (`@theme` of `styles.css`). Each frame has a
    place and a width: its height follows the aspect of its panel shot (`HOSTS` of `shots.ts`). Each frame covers 40%
-   of the width of the one behind it and sits lower. Here the canvas and what the frames share; the node editor in
-   `editor.css`, the browser and the phone in `devices.css`. */
+   of the width of the one behind it and sits lower; `translate` centres the stack on the canvas. Here the canvas and
+   what the frames share; the node editor in `editor.css`, the browser and the phone in `devices.css`. */
 @import '../../src/styles.css';
 @import './editor.css';
 @import './devices.css';
@@ -20,6 +20,7 @@ body {
 }
 .frame {
   position: absolute;
+  translate: 73px 0;
   overflow: hidden;
   box-shadow:
     inset 0 0 0 1px var(--color-hair-2),

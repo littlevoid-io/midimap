@@ -2,12 +2,13 @@
 // starts the page afresh in the fixture state of `variant` (`variants.ts`) and `query` (`?editdrive=0`,
 // `?positions=0`, `?pages=<n>`, `?exposed=1`), then takes its steps. Steps: `host`, a message of the page to the
 // fixture host; `click`, `menu`: a click, a right click on the element of a selector, then the pointer rests in the
-// header; `hover`: the pointer moves onto the element and stays (a submenu opens). `area`: the whole page, or the box
+// header; `hover`: the pointer moves onto the element and stays (a submenu opens); `wait`: until an element of the
+// selector is in the page. `area`: the whole page, or the box
 // around the elements of the selectors. The panel has one theme: dark.
 import type { ToHost } from '../../src/protocol.ts'
 import type { VariantName } from './variants.ts'
 
-export type Step = { host: ToHost } | { click: string } | { menu: string } | { hover: string }
+export type Step = { host: ToHost } | { click: string } | { menu: string } | { hover: string } | { wait: string }
 
 export interface Shot {
   name: string
@@ -76,9 +77,8 @@ export interface Composition {
 
 // The image at the top of the README (`hosts.ts`): the state of `group` taken at the viewport of each frame, placed
 // in a drawn node editor (a floating panel window), a desktop browser and a phone in landscape, stacked on one canvas:
-// each frame covers 40% of the width of the one behind it and sits lower. Both address fields show a LAN address. The
-// phone panel is taken at 1320 x 550 and scaled down: below about 550 px of height the labels of the panel collide
-// with their lights and values; with the address bar the screen is near 19.5:9.
+// each frame covers 40% of the width of the one behind it and sits lower. The browser's address field shows a LAN
+// address. The phone panel is taken at the landscape viewport of a 6.3 inch phone, 874 x 402, and fills its screen.
 export const HOSTS: Composition = {
   name: 'hosts',
   shot: GROUP,
@@ -86,6 +86,6 @@ export const HOSTS: Composition = {
   frames: {
     editor: { width: 760, height: 560 },
     browser: { width: 880, height: 620 },
-    phone: { width: 1320, height: 550 },
+    phone: { width: 874, height: 402 },
   },
 }

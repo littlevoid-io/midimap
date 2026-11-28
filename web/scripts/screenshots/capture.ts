@@ -56,7 +56,7 @@ async function open(page: Page, origin: string, shot: Shot): Promise<void> {
   const query = new URLSearchParams(shot.query)
   query.set('variant', shot.variant)
   await page.goto(`${origin}${PAGE}?${query}`)
-  await page.locator('[data-control="k1"]').waitFor()
+  await page.locator('[data-control]').first().waitFor()
   await loadFonts(page)
   await page.mouse.move(REST.x, REST.y)
   await settle(page)
@@ -69,6 +69,7 @@ async function take(page: Page, step: Step): Promise<void> {
       step.host,
     )
   else if ('hover' in step) await page.hover(step.hover)
+  else if ('wait' in step) await page.locator(step.wait).waitFor({ state: 'attached' })
   else {
     if ('click' in step) await page.click(step.click)
     else await page.click(step.menu, { button: 'right', position: MENU_AT })

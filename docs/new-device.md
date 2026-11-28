@@ -394,14 +394,10 @@ Format: [profile](formats.md#profile).
 
 Required before the device is called done; no device, no TouchDesigner, no Web MIDI.
 
-1. Page messages: a scratchpad script with `Rig` (`tests/rig.py`) on `MemoryDevice(DEVICES["<id>"])`.
-2. In it: bind a few encoders with colours, `rig.start(<profile>)`, `rig.host.flush()`, `rig.surface.end()`.
-3. Keep the last `bindings` and `state` of `rig.surface.messages` as JSON.
-4. Dev server in `web/`: `node scripts/screenshots/serve.ts 127.0.0.1 <free port>` (strict port).
-5. Playwright from the repo's `node_modules`: open `/scripts/screenshots/page.html`.
-6. Route its `page.ts` to a module: `mountPanel` (`/src/panel.ts`) on a transport replaying `welcome` and the JSON.
-7. PNGs to the scratchpad: 960 x 560, and a viewport of the device's aspect.
-8. Stop the server by its PID; check that the port is free.
+1. In `web/`: `npm run screenshots -- --out <scratchpad>`; it writes `devices/<id>.png` for every device folder.
+2. The image: the browser host on the profile, six encoders and faders bound, 960 px wide (`screenshots/layouts.ts`).
+3. Height 440 px; a device that needs more: an entry in `HEIGHTS` of `layouts.ts`.
+4. Without `--out` it writes `docs/screenshots/devices/<id>.png`, the image of the README.
 
 - Look at each PNG beside the vendor figure; fix the profile until positions and proportions agree.
 - Show the user both images side by side; a layout the panel cannot match goes to the report.

@@ -83,7 +83,7 @@ Use: [README.md](README.md). Setup of a clone, commands, checks: [docs/developme
 | `tests/` | pytest suite |
 | `web/src` | Panel page, browser host (`host/`), adapters (`adapters/`), dev pages (`dev/`) |
 | `web/build`, `web/scripts`, `web/tests` | Package build, test runners and `fresh`, vitest suite |
-| `web/scripts/screenshots.ts`, `screenshots/` | `docs/screenshots` from the fixture host in Playwright; the shot list is `shots.ts` |
+| `web/scripts/screenshots.ts`, `screenshots/` | `docs/screenshots` in Playwright: shots of the fixture host (`shots.ts`), device layouts from the browser host (`layouts.ts`) |
 | `tools/version.py` | Version check |
 | `tools/profilecheck.py`, `probelog.py` | Checks of a new device's profile; summary of a probe log ([new-device.md](docs/new-device.md)) |
 | `tools/tag.py`, `tools/distcheck.py` | Release tag of the version; no tox in the wheel and sdist, run-time files in the wheel |
