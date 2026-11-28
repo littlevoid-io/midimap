@@ -13,10 +13,12 @@ const HELD = [...styles.held, 'action']
 export const ON = 0.5
 
 export type Segment = { lit: boolean; faded: boolean }
+// The last move of a menu's window: towards the end (1) or the start (-1), and how many moves there were.
+export type Shift = { direction: 1 | -1; count: number }
 export type Light =
   | { shape: 'none' }
   | { shape: 'continuous'; from: number; to: number; origin: number | null }
-  | { shape: 'segments'; segments: Segment[] }
+  | { shape: 'segments'; segments: Segment[]; shift?: Shift }
   | { shape: 'switch'; on: boolean; hollow: boolean }
 
 // The part of `count` items a window of `limit` shows, from where it started before (`start`): it moves only once
@@ -37,6 +39,16 @@ function menu(steps: number, index: number, limit: number, start: number): Segme
   }))
 }
 
+// After a move of the window, the unlit segments ahead of the lit one pulse, each by its distance from it (1 first);
+// null: no pulse.
+export function pulses(segments: Segment[], shift: Shift | undefined): (number | null)[] {
+  const lit = segments.findIndex((segment) => segment.lit)
+  return segments.map((_, index) => {
+    const ahead = (index - lit) * (shift?.direction ?? 0)
+    return lit >= 0 && ahead > 0 ? ahead : null
+  })
+}
+
 function filled(steps: number, index: number): Segment[] {
   return Array.from({ length: steps }, (_, step) => ({ lit: step <= index, faded: false }))
 }
@@ -46,8 +58,8 @@ function continuous(control: ControlState): Light {
   return { shape: 'continuous', from: control.origin ?? 0, to, origin: control.origin }
 }
 
-// `start`: where the window of a menu started before (`windowed`).
-export function lightOf(control: ControlState, start = 0): Light {
+// `start`: where the window of a menu started before (`windowed`); `shift`: its last move.
+export function lightOf(control: ControlState, start = 0, shift?: Shift): Light {
   if (!control.target) return { shape: 'none' }
   // An action has no value: it is on by its position (a press).
   const on = control.type === 'action' ? (control.position ?? 0) >= ON : control.index === 1
@@ -55,7 +67,7 @@ export function lightOf(control: ControlState, start = 0): Light {
   if (HELD.includes(control.type)) return { shape: 'switch', on, hollow: true }
   const limit = LIMITS[control.kind] ?? 0
   const index = control.index ?? 0
-  if (control.type === 'menu') return { shape: 'segments', segments: menu(control.steps, index, limit, start) }
+  if (control.type === 'menu') return { shape: 'segments', segments: menu(control.steps, index, limit, start), shift }
   if (control.type === 'int' && control.steps <= limit)
     return { shape: 'segments', segments: filled(control.steps, index) }
   return continuous(control)

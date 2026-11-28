@@ -16,16 +16,19 @@ const arcs = computed(() => arcsOf(props.light))
 const indicator = computed(() => (props.pickup ? pickupArcs(props.pickup) : null))
 // Butt ends keep the gaps between segments; a continuous light has round ends.
 const cap = computed(() => (props.light.shape === 'segments' ? 'butt' : 'round'))
+// A pulsing segment is made anew at every move of the window: its animation starts again.
+const moves = computed(() => (props.light.shape === 'segments' ? (props.light.shift?.count ?? 0) : 0))
 </script>
 
 <template>
   <svg viewBox="0 0 22 22" class="arc">
     <path
       v-for="(arc, index) in arcs.track"
-      :key="index"
+      :key="arc.pulse ? `${index}:${moves}` : index"
       :d="arc.path"
       class="track"
-      :class="{ faded: arc.faded }"
+      :class="{ faded: arc.faded, pulse: arc.pulse }"
+      :style="{ '--turn': arc.pulse ?? undefined }"
       :stroke-linecap="cap"
     />
     <path v-if="arcs.mark" :d="arcs.mark.path" class="mark" />
@@ -64,6 +67,16 @@ const cap = computed(() => (props.light.shape === 'segments' ? 'butt' : 'round')
 }
 .faded {
   opacity: 0.35;
+}
+/* After a move of the window of a menu: the segments ahead light up briefly, one after the other. */
+.pulse {
+  animation: pulse 0.45s ease-out calc((var(--turn) - 1) * 0.08s);
+}
+@keyframes pulse {
+  35% {
+    stroke: var(--lit);
+    opacity: 0.85;
+  }
 }
 /* The travel left until pickup: an outline without fill, around the ring. */
 .band {

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { lineOf } from '../cells'
 import { curveInCell } from '../curves'
 import { useFlare, useTouch } from '../flare'
 import { boxStyle, insertBar, type Placed } from '../geometry'
 import { fallsThrough } from '../layers'
-import { LIMITS, lightOf, windowed } from '../lights'
+import { lightOf } from '../lights'
+import { useMenuWindow } from '../menuWindow'
 import type { Change, ControlState } from '../protocol'
 import { SELECTION } from '../selection'
 import { dragged, press } from '../state/drag'
@@ -50,14 +51,10 @@ const style = computed(() => {
   const tones = touched.value ? TOUCH_STYLE : toneStyle(props.control.color)
   return { ...boxStyle(props.place), ...tones, '--change': change }
 })
-// Where the window of a menu with more items than segments starts: it follows the item only at its ends.
-const start = ref(0)
-watch(
-  () => [props.control.kind, props.control.steps, props.control.index ?? 0],
-  ([kind, steps, index]) => (start.value = windowed(Number(steps), Number(index), LIMITS[kind] ?? 0, start.value).start),
-  { immediate: true },
+const scroll = useMenuWindow(() => props.control)
+const light = computed(() =>
+  touched.value ? touchLight(props.control) : lightOf(props.control, scroll.start.value, scroll.shift.value),
 )
-const light = computed(() => (touched.value ? touchLight(props.control) : lightOf(props.control, start.value)))
 // A touched button is lit while it is held (`.held`), not by the glow of a touch.
 const held = computed(() => touched.value !== undefined && isHeld(props.control))
 // Too narrow for the name of its control.
@@ -96,7 +93,15 @@ const lifted = computed(() => {
 // which also takes its click. A press and click the gesture of the cell took (`defaultPrevented`) do neither, nor
 // does a press of another button than the first (a right press opens the menu, `ActionMenu`).
 function pressed(event: PointerEvent): void {
-  if (event.button !== 0 || event.defaultPrevented || performing.value || !props.control.target || props.control.pinned || under.value) return
+  if (
+    event.button !== 0 ||
+    event.defaultPrevented ||
+    performing.value ||
+    !props.control.target ||
+    props.control.pinned ||
+    under.value
+  )
+    return
   const many = props.selected && picked.value.length > 1
   press(many ? SELECTION : { kind: 'control', name: props.control.control }, event)
 }

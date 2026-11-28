@@ -1,6 +1,6 @@
 // The ring of an encoder: 270 degrees from the lower left, clockwise, in a 22 x 22 box. A light is drawn as arcs
 // along it, each its own path (no dashes).
-import type { Light, Segment } from './lights'
+import { pulses, type Light, type Segment, type Shift } from './lights'
 import type { Pickup } from './pickup'
 
 const CENTER = 11
@@ -21,7 +21,8 @@ const TICK = 3.5
 // physical position frames it, and as wide as a few degrees of the ring.
 const KNOB = { length: 9, width: 4.5, radius: 1.5 }
 
-export type Arc = { path: string; faded: boolean }
+// `pulse`: its turn in the pulse after a move of the window (1 first), absent: none.
+export type Arc = { path: string; faded: boolean; pulse?: number }
 // `track`: below, unlit; `mark`: the origin of a bound control; `lit`: the value, with the glow.
 export type Arcs = { track: Arc[]; mark: Arc | null; lit: Arc[] }
 // `tick`: the physical position; `band`: the outline of the travel left until pickup, null once picked up.
@@ -71,11 +72,12 @@ function mark(at: number): Arc {
   return arc(from, from + MARK)
 }
 
-function segments(lights: Segment[]): Arcs {
+function segments(lights: Segment[], shift: Shift | undefined): Arcs {
   const size = (1 - (lights.length - 1) * SEGMENT_GAP) / lights.length
+  const turns = pulses(lights, shift)
   const arcs = lights.map((segment, index) => {
     const from = index * (size + SEGMENT_GAP)
-    return { arc: arc(from, from + size, segment.faded), lit: segment.lit }
+    return { arc: { ...arc(from, from + size, segment.faded), pulse: turns[index] ?? undefined }, lit: segment.lit }
   })
   return {
     track: arcs.filter((one) => !one.lit).map((one) => one.arc),
@@ -86,7 +88,7 @@ function segments(lights: Segment[]): Arcs {
 
 export function arcsOf(light: Light): Arcs {
   const whole = [arc(0, 1)]
-  if (light.shape === 'segments') return segments(light.segments)
+  if (light.shape === 'segments') return segments(light.segments, light.shift)
   if (light.shape === 'switch')
     return light.on ? { track: [], mark: null, lit: whole } : { track: whole, mark: mark(0), lit: [] }
   if (light.shape === 'none') return { track: whole, mark: null, lit: [] }

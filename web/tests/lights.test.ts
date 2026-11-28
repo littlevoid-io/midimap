@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { iconLightOf, lightOf, windowed } from '../src/lights'
+import { iconLightOf, lightOf, pulses, windowed } from '../src/lights'
 import type { ControlState } from '../src/protocol'
 import { control } from './controls'
 
@@ -12,6 +12,13 @@ test('a window of segments moves only when the item reaches its ends, and says w
   expect(windowed(9, 1, 5, 1).start).toBe(0)
   expect(windowed(9, 8, 5, 1)).toEqual({ start: 4, size: 5, before: true, after: false })
   expect(windowed(9, 0, 5, 4).start).toBe(0)
+})
+
+test('after a move of the window the unlit segments ahead of the lit one pulse by their distance', () => {
+  const segments = [false, false, true, false, false].map((lit) => ({ lit, faded: false }))
+  expect(pulses(segments, { direction: 1, count: 1 })).toEqual([null, null, null, 1, 2])
+  expect(pulses(segments, { direction: -1, count: 2 })).toEqual([2, 1, null, null, null])
+  expect(pulses(segments, undefined)).toEqual([null, null, null, null, null])
 })
 
 test('a menu lights its item; beyond the limit of the kind its window fades at the cut ends', () => {

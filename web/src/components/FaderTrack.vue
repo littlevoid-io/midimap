@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Light } from '../lights'
+import { pulses, type Light } from '../lights'
 import { spanStyle, type Pickup } from '../pickup'
 
 // The track of a fader: a bar from the origin (the bottom, or zero of a range across it, with a tick there), segments
@@ -11,6 +11,8 @@ import { spanStyle, type Pickup } from '../pickup'
 // line stays above it. `data-track`: the track whose height a drag in `perform` travels (`FaderDrive`).
 const props = defineProps<{ light: Light; pickup: Pickup | null; knob: number | null }>()
 
+// The turn of each segment in the pulse after a move of the window of a menu (`pulses`).
+const turns = computed(() => (props.light.shape === 'segments' ? pulses(props.light.segments, props.light.shift) : []))
 const bar = computed(() => {
   const light = props.light
   if (light.shape === 'switch') return { from: 0, to: light.on ? 1 : 0, origin: null }
@@ -26,8 +28,9 @@ const fill = computed(() => {
   <span v-if="light.shape === 'segments'" class="track segments" data-track>
     <i
       v-for="(segment, index) in light.segments"
-      :key="index"
-      :class="{ 'lit glow': segment.lit, faded: segment.faded }"
+      :key="turns[index] ? `${index}:${light.shift?.count}` : index"
+      :class="{ 'lit glow': segment.lit, faded: segment.faded, pulse: turns[index] }"
+      :style="{ '--turn': turns[index] ?? undefined }"
     />
   </span>
   <span v-else class="track bar" data-track>
@@ -96,6 +99,15 @@ const fill = computed(() => {
 }
 .faded {
   opacity: 0.35;
+}
+.pulse {
+  animation: pulse 0.45s ease-out calc((var(--turn) - 1) * 0.08s);
+}
+@keyframes pulse {
+  35% {
+    background: var(--lit);
+    opacity: 0.85;
+  }
 }
 /* The travel left until pickup: an outline without fill, around the track. */
 .travel {
