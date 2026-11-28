@@ -3,11 +3,15 @@ import { iconLightOf, lightOf, windowed } from '../src/lights'
 import type { ControlState } from '../src/protocol'
 import { control } from './controls'
 
-test('a window of segments follows the item and says what it leaves out', () => {
+test('a window of segments moves only when the item reaches its ends, and says what it leaves out', () => {
   expect(windowed(4, 3, 5)).toEqual({ start: 0, size: 4, before: false, after: false })
   expect(windowed(9, 0, 5)).toEqual({ start: 0, size: 5, before: false, after: true })
-  expect(windowed(9, 4, 5)).toEqual({ start: 2, size: 5, before: true, after: true })
-  expect(windowed(9, 8, 5)).toEqual({ start: 4, size: 5, before: true, after: false })
+  expect(windowed(9, 3, 5).start).toBe(0)
+  expect(windowed(9, 4, 5).start).toBe(1)
+  expect(windowed(9, 3, 5, 1).start).toBe(1)
+  expect(windowed(9, 1, 5, 1).start).toBe(0)
+  expect(windowed(9, 8, 5, 1)).toEqual({ start: 4, size: 5, before: true, after: false })
+  expect(windowed(9, 0, 5, 4).start).toBe(0)
 })
 
 test('a menu lights its item; beyond the limit of the kind its window fades at the cut ends', () => {
@@ -16,7 +20,7 @@ test('a menu lights its item; beyond the limit of the kind its window fades at t
     shape: 'segments',
     segments: [0, 1, 2, 3].map((step) => ({ lit: step === 1, faded: false })),
   })
-  const large = lightOf(control('b1', { kind: 'button', target: 'a:M', type: 'menu', steps: 9, index: 4 }))
+  const large = lightOf(control('b1', { kind: 'button', target: 'a:M', type: 'menu', steps: 9, index: 4 }), 2)
   expect(large.shape === 'segments' && large.segments.map((segment) => [segment.lit, segment.faded])).toEqual([
     [false, true],
     [false, false],
@@ -29,7 +33,7 @@ test('a menu lights its item; beyond the limit of the kind its window fades at t
 test('an int fills its segments up to the value, and beyond the limit of the kind is drawn as a float', () => {
   const int = lightOf(control('k1', { target: 'a:N', type: 'int', steps: 4, index: 2, position: 0.66 }))
   expect(int.shape === 'segments' && int.segments.map((segment) => segment.lit)).toEqual([true, true, true, false])
-  const wide = lightOf(control('k1', { target: 'a:N', type: 'int', steps: 12, index: 2, position: 0.2 }))
+  const wide = lightOf(control('k1', { target: 'a:N', type: 'int', steps: 13, index: 2, position: 0.2 }))
   expect(wide).toEqual({ shape: 'continuous', from: 0, to: 0.2, origin: null })
 })
 

@@ -6,7 +6,7 @@ import styles from '../../spec/styles.json'
 import type { ControlState } from './protocol'
 
 // Segments a kind draws at most: more steps draw an int as a float and a menu as a window that follows its item.
-export const LIMITS: Record<string, number> = { encoder: 8, fader: 16, button: 5 }
+export const LIMITS: Record<string, number> = { encoder: 12, fader: 24, button: 5 }
 // Light types drawn hollow at rest: the held styles (`pulse`, `momentary`) and an action.
 const HELD = [...styles.held, 'action']
 // A position from here on is on.
@@ -19,18 +19,20 @@ export type Light =
   | { shape: 'segments'; segments: Segment[] }
   | { shape: 'switch'; on: boolean; hollow: boolean }
 
-// The part of `count` items a window of `limit` shows: it keeps `index` inside, one item from its ends where it can.
+// The part of `count` items a window of `limit` shows, from where it started before (`start`): it moves only once
+// `index` is the first or the last item shown and more lie beyond, so that the item before or after it shows too.
 // `before`, `after`: items are left out there.
-export function windowed(count: number, index: number, limit: number) {
+export function windowed(count: number, index: number, limit: number, start = 0) {
   const size = Math.min(count, limit)
-  const start = Math.min(Math.max(index - Math.floor((size - 1) / 2), 0), count - size)
-  return { start, size, before: start > 0, after: start + size < count }
+  const moved = Math.max(Math.min(start, index - 1), index - size + 2)
+  const first = Math.min(Math.max(moved, 0), count - size)
+  return { start: first, size, before: first > 0, after: first + size < count }
 }
 
-function menu(steps: number, index: number, limit: number): Segment[] {
-  const { start, size, before, after } = windowed(steps, index, limit)
+function menu(steps: number, index: number, limit: number, start: number): Segment[] {
+  const { start: first, size, before, after } = windowed(steps, index, limit, start)
   return Array.from({ length: size }, (_, offset) => ({
-    lit: start + offset === index,
+    lit: first + offset === index,
     faded: (offset === 0 && before) || (offset === size - 1 && after),
   }))
 }
@@ -44,7 +46,8 @@ function continuous(control: ControlState): Light {
   return { shape: 'continuous', from: control.origin ?? 0, to, origin: control.origin }
 }
 
-export function lightOf(control: ControlState): Light {
+// `start`: where the window of a menu started before (`windowed`).
+export function lightOf(control: ControlState, start = 0): Light {
   if (!control.target) return { shape: 'none' }
   // An action has no value: it is on by its position (a press).
   const on = control.type === 'action' ? (control.position ?? 0) >= ON : control.index === 1
@@ -52,7 +55,7 @@ export function lightOf(control: ControlState): Light {
   if (HELD.includes(control.type)) return { shape: 'switch', on, hollow: true }
   const limit = LIMITS[control.kind] ?? 0
   const index = control.index ?? 0
-  if (control.type === 'menu') return { shape: 'segments', segments: menu(control.steps, index, limit) }
+  if (control.type === 'menu') return { shape: 'segments', segments: menu(control.steps, index, limit, start) }
   if (control.type === 'int' && control.steps <= limit)
     return { shape: 'segments', segments: filled(control.steps, index) }
   return continuous(control)

@@ -9,7 +9,7 @@ const START = (135 * Math.PI) / 180
 const TURN = (270 * Math.PI) / 180
 // px along the ring.
 const LENGTH = RADIUS * TURN
-const SEGMENT_GAP = 2.4 / LENGTH
+const SEGMENT_GAP = 1.6 / LENGTH
 // The mark at the origin of a bound control: lit at every value, so a value of 0 still shows its color.
 const MARK = 2.4 / LENGTH
 

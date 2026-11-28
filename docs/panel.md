@@ -60,8 +60,8 @@ Soft takeover: `k2`, `s1` wait for pickup at their device positions, `s2` is pic
 | Type | Light |
 |---|---|
 | float | Arc or bar; from the middle when the range crosses 0 |
-| int | Segments; a float beyond the kind's limit (encoder 8, fader 16, button 5) |
-| menu | One lit segment; a window follows the item |
+| int | Segments; a float beyond the kind's limit (encoder 12, fader 24, button 5) |
+| menu | One lit segment; with more items than segments a window, moved when the item reaches its ends |
 | toggle | Solid or dim |
 | pulse, momentary, action | Hollow |
 
