@@ -11,13 +11,13 @@ test('a bound float keeps a mark at its origin, also at 0', () => {
   expect(zero.lit).toEqual([])
   expect(zero.mark?.path.startsWith('M 4.636 17.364')).toBe(true)
   const pan = arcsOf({ shape: 'continuous', from: 0.5, to: 0.25, origin: 0.5 })
-  expect(pan.lit).toEqual([{ path: arcPath(0.25, 0.5), faded: false }])
+  expect(pan.lit).toEqual([{ path: arcPath(0.25, 0.5), faded: 0 }])
   expect(pan.mark).not.toBeNull()
-  expect(arcsOf({ shape: 'none' })).toEqual({ track: [{ path: arcPath(0, 1), faded: false }], mark: null, lit: [] })
+  expect(arcsOf({ shape: 'none' })).toEqual({ track: [{ path: arcPath(0, 1), faded: 0 }], mark: null, lit: [] })
 })
 
 test('a switch on an encoder is the full ring when on, the mark alone when off', () => {
-  const whole = [{ path: arcPath(0, 1), faded: false }]
+  const whole = [{ path: arcPath(0, 1), faded: 0 }]
   expect(arcsOf({ shape: 'switch', on: true, hollow: false })).toEqual({ track: [], mark: null, lit: whole })
   const off = arcsOf({ shape: 'switch', on: false, hollow: true })
   expect([off.track, off.lit, off.mark === null]).toEqual([whole, [], false])
@@ -26,10 +26,10 @@ test('a switch on an encoder is the full ring when on, the mark alone when off',
 test('segments split the ring with gaps and light the lit ones', () => {
   const arcs = arcsOf({
     shape: 'segments',
-    segments: [0, 1, 2].map((step) => ({ lit: step === 1, faded: step === 2 })),
+    segments: [0, 1, 2].map((step) => ({ lit: step === 1, faded: step === 2 ? 2 : 0 })),
   })
   expect([arcs.track.length, arcs.lit.length, arcs.mark]).toEqual([2, 1, null])
-  expect(arcs.track[1].faded).toBe(true)
+  expect(arcs.track[1].faded).toBe(2)
 })
 
 test('the travel left until pickup is an outline of a band around the ring', () => {

@@ -21,8 +21,8 @@ const TICK = 3.5
 // physical position frames it, and as wide as a few degrees of the ring.
 const KNOB = { length: 9, width: 4.5, radius: 1.5 }
 
-// `pulse`: its turn in the pulse after a move of the window (1 first), absent: none.
-export type Arc = { path: string; faded: boolean; pulse?: number }
+// `pulse`: its turn in the pulse after a move of the window (0 first), absent: none.
+export type Arc = { path: string; faded: 0 | 1 | 2; pulse?: number }
 // `track`: below, unlit; `mark`: the origin of a bound control; `lit`: the value, with the glow.
 export type Arcs = { track: Arc[]; mark: Arc | null; lit: Arc[] }
 // `tick`: the physical position; `band`: the outline of the travel left until pickup, null once picked up.
@@ -62,7 +62,7 @@ export function knobRect(at: number) {
   return { x, y, width: length, height: width, rx: radius, transform: `rotate(${turn} ${CENTER} ${CENTER})` }
 }
 
-function arc(from: number, to: number, faded = false): Arc {
+function arc(from: number, to: number, faded: 0 | 1 | 2 = 0): Arc {
   return { path: arcPath(from, to), faded }
 }
 

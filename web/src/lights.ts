@@ -12,7 +12,10 @@ const HELD = [...styles.held, 'action']
 // A position from here on is on.
 export const ON = 0.5
 
-export type Segment = { lit: boolean; faded: boolean }
+// `faded`: how far an unlit segment is muted where the window of a menu cuts items off: 0 not, 2 the most.
+export type Segment = { lit: boolean; faded: 0 | 1 | 2 }
+// Segments kept between the lit one and a cut end of the window, each more muted towards the end.
+const AHEAD = 2
 // The last move of a menu's window: towards the end (1) or the start (-1), and how many moves there were.
 export type Shift = { direction: 1 | -1; count: number }
 export type Light =
@@ -22,35 +25,39 @@ export type Light =
   | { shape: 'switch'; on: boolean; hollow: boolean }
 
 // The part of `count` items a window of `limit` shows, from where it started before (`start`): it moves only once
-// `index` is the first or the last item shown and more lie beyond, so that the item before or after it shows too.
-// `before`, `after`: items are left out there.
+// fewer than `AHEAD` items show beyond `index` and more lie there. `before`, `after`: items are left out there.
 export function windowed(count: number, index: number, limit: number, start = 0) {
   const size = Math.min(count, limit)
-  const moved = Math.max(Math.min(start, index - 1), index - size + 2)
+  const moved = Math.max(Math.min(start, index - AHEAD), index - size + 1 + AHEAD)
   const first = Math.min(Math.max(moved, 0), count - size)
   return { start: first, size, before: first > 0, after: first + size < count }
+}
+
+// How far the segment at `offset` of a window of `size` is muted: the `AHEAD` segments at a cut end, the last the most.
+function muted(offset: number, size: number, before: boolean, after: boolean): 0 | 1 | 2 {
+  const [head, tail] = [before ? AHEAD - offset : 0, after ? AHEAD - (size - 1 - offset) : 0]
+  return Math.max(head, tail, 0) as 0 | 1 | 2
 }
 
 function menu(steps: number, index: number, limit: number, start: number): Segment[] {
   const { start: first, size, before, after } = windowed(steps, index, limit, start)
   return Array.from({ length: size }, (_, offset) => ({
     lit: first + offset === index,
-    faded: (offset === 0 && before) || (offset === size - 1 && after),
+    faded: first + offset === index ? 0 : muted(offset, size, before, after),
   }))
 }
 
-// After a move of the window, the unlit segments ahead of the lit one pulse, each by its distance from it (1 first);
-// null: no pulse.
+// After a move of the window, the unlit segments ahead of the lit one pulse in turn, the furthest first (0); null:
+// no pulse.
 export function pulses(segments: Segment[], shift: Shift | undefined): (number | null)[] {
   const lit = segments.findIndex((segment) => segment.lit)
-  return segments.map((_, index) => {
-    const ahead = (index - lit) * (shift?.direction ?? 0)
-    return lit >= 0 && ahead > 0 ? ahead : null
-  })
+  const ahead = segments.map((_, index) => (lit < 0 ? 0 : (index - lit) * (shift?.direction ?? 0)))
+  const furthest = Math.max(...ahead)
+  return ahead.map((distance) => (distance > 0 ? furthest - distance : null))
 }
 
 function filled(steps: number, index: number): Segment[] {
-  return Array.from({ length: steps }, (_, step) => ({ lit: step <= index, faded: false }))
+  return Array.from({ length: steps }, (_, step) => ({ lit: step <= index, faded: 0 }))
 }
 
 function continuous(control: ControlState): Light {

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { arcsOf, knobRect, pickupArcs } from '../arcs'
 import type { Light } from '../lights'
 import type { Pickup } from '../pickup'
+import { usePulse } from '../pulse'
 
 // The ring of an encoder: the track and the unlit segments, the mark at the origin, the lit arcs with the glow; over
 // them the pickup indicator (`pickup`): a tick at the physical position, the travel left outlined; on top the virtual
@@ -16,19 +17,20 @@ const arcs = computed(() => arcsOf(props.light))
 const indicator = computed(() => (props.pickup ? pickupArcs(props.pickup) : null))
 // Butt ends keep the gaps between segments; a continuous light has round ends.
 const cap = computed(() => (props.light.shape === 'segments' ? 'butt' : 'round'))
-// A pulsing segment is made anew at every move of the window: its animation starts again.
+// The segments ahead pulse at every move of the window of a menu (`usePulse`).
 const moves = computed(() => (props.light.shape === 'segments' ? (props.light.shift?.count ?? 0) : 0))
+usePulse(useTemplateRef<SVGElement>('ring'), () => moves.value)
 </script>
 
 <template>
-  <svg viewBox="0 0 22 22" class="arc">
+  <svg ref="ring" viewBox="0 0 22 22" class="arc">
     <path
       v-for="(arc, index) in arcs.track"
-      :key="arc.pulse ? `${index}:${moves}` : index"
+      :key="index"
       :d="arc.path"
       class="track"
-      :class="{ faded: arc.faded, pulse: arc.pulse }"
-      :style="{ '--turn': arc.pulse ?? undefined }"
+      :class="{ faded: arc.faded === 1, fainter: arc.faded === 2 }"
+      :data-turn="arc.pulse"
       :stroke-linecap="cap"
     />
     <path v-if="arcs.mark" :d="arcs.mark.path" class="mark" />
@@ -38,7 +40,7 @@ const moves = computed(() => (props.light.shape === 'segments' ? (props.light.sh
         :key="index"
         :d="arc.path"
         class="lit"
-        :class="{ faded: arc.faded }"
+        :class="{ faded: arc.faded === 1, fainter: arc.faded === 2 }"
         :stroke-linecap="cap"
       />
     </g>
@@ -65,18 +67,12 @@ const moves = computed(() => (props.light.shape === 'segments' ? (props.light.sh
 .lit {
   stroke: var(--lit);
 }
+/* Where the window of a menu cuts items off: more muted towards the end. */
 .faded {
-  opacity: 0.35;
+  opacity: 0.6;
 }
-/* After a move of the window of a menu: the segments ahead light up briefly, one after the other. */
-.pulse {
-  animation: pulse 0.45s ease-out calc((var(--turn) - 1) * 0.08s);
-}
-@keyframes pulse {
-  35% {
-    stroke: var(--lit);
-    opacity: 0.85;
-  }
+.fainter {
+  opacity: 0.3;
 }
 /* The travel left until pickup: an outline without fill, around the ring. */
 .band {

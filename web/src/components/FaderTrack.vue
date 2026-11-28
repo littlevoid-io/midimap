@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { pulses, type Light } from '../lights'
 import { spanStyle, type Pickup } from '../pickup'
+import { usePulse } from '../pulse'
 
 // The track of a fader: a bar from the origin (the bottom, or zero of a range across it, with a tick there), segments
 // stacked from the bottom, or a switch (full when on). A bound track shows a mark at its origin at every value. Over it
@@ -13,6 +14,9 @@ const props = defineProps<{ light: Light; pickup: Pickup | null; knob: number | 
 
 // The turn of each segment in the pulse after a move of the window of a menu (`pulses`).
 const turns = computed(() => (props.light.shape === 'segments' ? pulses(props.light.segments, props.light.shift) : []))
+usePulse(useTemplateRef<HTMLElement>('stack'), () =>
+  props.light.shape === 'segments' ? (props.light.shift?.count ?? 0) : 0,
+)
 const bar = computed(() => {
   const light = props.light
   if (light.shape === 'switch') return { from: 0, to: light.on ? 1 : 0, origin: null }
@@ -25,11 +29,16 @@ const fill = computed(() => {
 </script>
 
 <template>
-  <span v-if="light.shape === 'segments'" class="track segments" data-track>
+  <span v-if="light.shape === 'segments'" ref="stack" class="track segments" data-track>
     <i
       v-for="(segment, index) in light.segments"
-      :key="turns[index] ? `${index}:${light.shift?.count}` : index"
-      :class="{ 'lit glow': segment.lit, faded: segment.faded, pulse: turns[index] }"
+      :key="index"
+      :class="{
+        'lit glow': segment.lit,
+        faded: segment.faded === 1,
+        fainter: segment.faded === 2,
+        pulse: turns[index],
+      }"
       :style="{ '--turn': turns[index] ?? undefined }"
     />
   </span>
@@ -97,17 +106,12 @@ const fill = computed(() => {
 .segments i.lit {
   background: var(--lit);
 }
+/* Where the window of a menu cuts items off: more muted towards the end. */
 .faded {
-  opacity: 0.35;
+  opacity: 0.6;
 }
-.pulse {
-  animation: pulse 0.45s ease-out calc((var(--turn) - 1) * 0.08s);
-}
-@keyframes pulse {
-  35% {
-    background: var(--lit);
-    opacity: 0.85;
-  }
+.fainter {
+  opacity: 0.3;
 }
 /* The travel left until pickup: an outline without fill, around the track. */
 .travel {

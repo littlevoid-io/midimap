@@ -19,7 +19,7 @@ const fill = computed(() => {
       v-for="(segment, index) in light.segments"
       :key="index"
       class="dot"
-      :class="{ 'lit glow': segment.lit, faded: segment.faded }"
+      :class="{ 'lit glow': segment.lit, faded: segment.faded === 1, fainter: segment.faded === 2 }"
     />
   </span>
   <span
@@ -72,7 +72,11 @@ const fill = computed(() => {
 .dot.lit {
   background: var(--lit);
 }
+/* Where the window of a menu cuts items off: more muted towards the end. */
 .faded {
-  opacity: 0.35;
+  opacity: 0.6;
+}
+.fainter {
+  opacity: 0.3;
 }
 </style>

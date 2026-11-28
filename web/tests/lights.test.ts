@@ -3,21 +3,21 @@ import { iconLightOf, lightOf, pulses, windowed } from '../src/lights'
 import type { ControlState } from '../src/protocol'
 import { control } from './controls'
 
-test('a window of segments moves only when the item reaches its ends, and says what it leaves out', () => {
+test('a window of segments moves only when fewer than two items show beyond the item, and says what it leaves out', () => {
   expect(windowed(4, 3, 5)).toEqual({ start: 0, size: 4, before: false, after: false })
-  expect(windowed(9, 0, 5)).toEqual({ start: 0, size: 5, before: false, after: true })
-  expect(windowed(9, 3, 5).start).toBe(0)
-  expect(windowed(9, 4, 5).start).toBe(1)
-  expect(windowed(9, 3, 5, 1).start).toBe(1)
-  expect(windowed(9, 1, 5, 1).start).toBe(0)
-  expect(windowed(9, 8, 5, 1)).toEqual({ start: 4, size: 5, before: true, after: false })
-  expect(windowed(9, 0, 5, 4).start).toBe(0)
+  expect(windowed(12, 0, 8)).toEqual({ start: 0, size: 8, before: false, after: true })
+  expect(windowed(12, 5, 8).start).toBe(0)
+  expect(windowed(12, 6, 8).start).toBe(1)
+  expect(windowed(12, 3, 8, 1).start).toBe(1)
+  expect(windowed(12, 2, 8, 1).start).toBe(0)
+  expect(windowed(12, 11, 8, 1)).toEqual({ start: 4, size: 8, before: true, after: false })
+  expect(windowed(12, 0, 8, 4).start).toBe(0)
 })
 
-test('after a move of the window the unlit segments ahead of the lit one pulse by their distance', () => {
-  const segments = [false, false, true, false, false].map((lit) => ({ lit, faded: false }))
-  expect(pulses(segments, { direction: 1, count: 1 })).toEqual([null, null, null, 1, 2])
-  expect(pulses(segments, { direction: -1, count: 2 })).toEqual([2, 1, null, null, null])
+test('after a move of the window the unlit segments ahead of the lit one pulse in turn, the furthest first', () => {
+  const segments = [false, false, true, false, false].map((lit) => ({ lit, faded: 0 as const }))
+  expect(pulses(segments, { direction: 1, count: 1 })).toEqual([null, null, null, 1, 0])
+  expect(pulses(segments, { direction: -1, count: 2 })).toEqual([0, 1, null, null, null])
   expect(pulses(segments, undefined)).toEqual([null, null, null, null, null])
 })
 
@@ -25,15 +25,15 @@ test('a menu lights its item; beyond the limit of the kind its window fades at t
   const small = lightOf(control('b1', { kind: 'button', target: 'a:M', type: 'menu', steps: 4, index: 1 }))
   expect(small).toEqual({
     shape: 'segments',
-    segments: [0, 1, 2, 3].map((step) => ({ lit: step === 1, faded: false })),
+    segments: [0, 1, 2, 3].map((step) => ({ lit: step === 1, faded: 0 })),
   })
   const large = lightOf(control('b1', { kind: 'button', target: 'a:M', type: 'menu', steps: 9, index: 4 }), 2)
   expect(large.shape === 'segments' && large.segments.map((segment) => [segment.lit, segment.faded])).toEqual([
-    [false, true],
-    [false, false],
-    [true, false],
-    [false, false],
-    [false, true],
+    [false, 2],
+    [false, 1],
+    [true, 0],
+    [false, 1],
+    [false, 2],
   ])
 })
 
