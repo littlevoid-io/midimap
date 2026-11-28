@@ -1,18 +1,19 @@
-// The pulse of the segments ahead after a move of the window of a menu (`lights.ts`): each lights up and fades, one
+// The pulse of the segments ahead after a move of the window of a menu (`lights.ts`): each lights up in the color of the control and fades, one
 // after the other from the furthest (`data-turn`). A pulse adds to those still running (`composite: 'add'`): a move
 // never cuts an earlier one short.
 import { watch, type ShallowRef } from 'vue'
 
-// ms of one pulse, the part of it that rises, the opacity it adds at its peak, and ms between two turns.
-const DURATION = 740
-const RISE = 0.22
-const ADDED = 0.7
-const STAGGER = 100
+// ms of one pulse, the part of it that rises, and ms between two turns.
+const DURATION = 450
+const RISE = 0.36
+const STAGGER = 50
+// What a pulse adds at its peak: full opacity and the lit color, on the stroke of an arc or the fill of a bar.
+const REST = { opacity: 0, stroke: 'rgb(0 0 0 / 0)', backgroundColor: 'rgb(0 0 0 / 0)' }
+const PEAK = { opacity: 1, stroke: 'var(--lit)', backgroundColor: 'var(--lit)', offset: RISE }
 
 function pulse(element: HTMLElement | SVGElement): void {
-  const frames = [{ opacity: 0 }, { opacity: ADDED, offset: RISE }, { opacity: 0 }]
   const delay = Number(element.dataset.turn) * STAGGER
-  element.animate(frames, { duration: DURATION, delay, easing: 'ease-out', composite: 'add' })
+  element.animate([REST, PEAK, REST], { duration: DURATION, delay, easing: 'ease-out', composite: 'add' })
 }
 
 // Pulses the elements with `data-turn` below `root` whenever `moves` (the moves of the window so far) changes.
