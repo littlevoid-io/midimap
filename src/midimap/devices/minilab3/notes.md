@@ -46,7 +46,7 @@ Sources (read 2026-11-27):
 | DAW connected | `F0 00 20 6B 7F 42 02 02 40 6A 21 F7` | `... 6A 20 F7` | Connect: the bank report, one frame later; disconnect: none | `probed` |
 
 - `start` sends disconnect, then connect; `stop` sends disconnect. `ready` is the bank report.
-- Disconnect first: whether connect answers while already connected is not known (`assumed`, as the reference device).
+- Connect while connected: the bank report comes again (`probed`, 2026-11-28); `start` keeps the disconnect first.
 - The connected state allows display text; pad LEDs work without it (`probed`).
 - After the disconnect (`d03`): pads and screen dark until a control moves (`probed`).
 - Then the device's own state: screen "DAW", every pad white (`probed`).
@@ -117,8 +117,10 @@ From the front panel figure, user manual 3.1, page 5 (`doc`; grid cells `assumed
 - A program change restores the device's own pad colours (`probed`).
 - The device's own screen shows a control's value on touch, and pad id and pressure (`probed`).
 - Display text: ASCII; the FL script sends at most 31 characters per line (`doc`).
+- The screen shows 21 characters of line 1 and 16 of line 2, in larger type; the rest is cut, no scrolling (`probed`).
+- Probe text: `A`-`Z`, `1`-`5` and `a`-`z`, `6`-`0`; whether the type is proportional is not known.
 - `driver.py` `light`: pads 1-8 (index 36-43) to ids 34-3B; `Ledminbutton` 0.15; unbound pads black.
-- `driver.py` `title`: line 1 the preset, line 2 the page and its note; each cut at 31 characters.
+- `driver.py` `title`: line 1 the preset, cut at 21 characters; line 2 the page and its note, cut at 16.
 - The host sends the title after `ready` (the bank report): the order `d02` confirmed.
 
 ## Not in the profile
@@ -135,10 +137,9 @@ From the front panel figure, user manual 3.1, page 5 (`doc`; grid cells `assumed
 
 ## Not tested
 
-- Connect while already connected: does the bank report come again? Send connect twice.
 - Host-set knob value: CC 86 with value 64, or the `21 10 40` message; then turn knob 1 one step.
 - Pad LED ids of bank B and of the Shift functions; LEDs of Shift, Hold, Oct buttons.
-- Display: other layouts; whether a 31-character line fits the screen.
+- Display: other layouts; lines of wide characters only (`W`, `M`).
 - Forum "Arturia Disconnect" at the stop: does it restore the device's own lights at once?
 - Main encoder: Shift + turn left, fast turns.
 - Ports: roles of `MIDIIN2`, `MIDIIN4`; which `MIDIOUT` is DIN THRU; macOS names.

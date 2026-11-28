@@ -103,7 +103,7 @@ def test_a_pad_press_flips_its_toggle_lights_its_pad_full_and_the_release_does_n
     assert value(rig, "Flag") == 0.0
 
 
-def test_the_page_note_follows_the_page_on_line_2_cut_at_31_characters() -> None:
-    line = b"Page 1 / 2 Layer 2 Draft 123456"
+def test_the_page_note_follows_the_page_on_line_2_cut_at_16_characters() -> None:
+    line = b"Page 1 / 2 Layer"
     assert DEVICES["minilab3"].title("Live", "Page 1 / 2", "Layer 2 Draft 1234567890") == [
         (*TITLE[:20], *line, 0x00, 0xF7)]
