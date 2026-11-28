@@ -42,7 +42,7 @@ Requires Node 20.19 or 22.12+, and Chrome or Edge.
 3. Add Midimap to your app:
 	```js
 	const midimap = createMidimap();
-	midimap.add(dialkitAdapter(panel));
+	midimap.add(dialkitAdapter(panel)); // or lilgui, Tweakpane
 	mountPanel(element, midimap.transport);
 	```
 4. Allow MIDI access in the browser.
