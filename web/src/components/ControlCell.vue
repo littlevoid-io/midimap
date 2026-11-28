@@ -10,6 +10,7 @@ import type { Change, ControlState } from '../protocol'
 import { SELECTION } from '../selection'
 import { dragged, press } from '../state/drag'
 import { keysOf } from '../state/keys'
+import { box } from '../state/lasso'
 import { shown } from '../state/layers'
 import { click, controls, picked, selection } from '../state/panel'
 import { drivesInEdit, performing } from '../state/mode'
@@ -57,6 +58,9 @@ const narrow = computed(() => props.place.width < NAMED)
 const tall = computed(() => props.place.height >= TALL)
 // A binding of the base layer while another layer is shown: dimmed.
 const under = computed(() => fallsThrough(props.control, shown.value))
+// While the selection rectangle is dragged, a cell its release selects (`selected`) looks selected and hovered
+// (`swept`); the pointer hovers and presses no cell.
+const lassoing = computed(() => box.value !== null)
 const line = computed(() => lineOf(props.control, props.change, controls.value))
 const face = computed(() => FACES[props.control.kind as keyof typeof FACES] ?? ButtonFace)
 // The gesture of the cell in `perform`, and over its hit area in `edit` while `drivesInEdit`; none without a binding.
@@ -103,7 +107,7 @@ function clicked(event: MouseEvent): void {
       control.kind,
       { bound: control.target, auto: control.auto, pinned: control.pinned, selected, lifted, narrow, tall, performing },
       { held },
-      { under, curved: curveInCell(control, place.width) },
+      { under, curved: curveInCell(control, place.width), lassoing, swept: lassoing && selected },
       change?.kind,
     ]"
     :style

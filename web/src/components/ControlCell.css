@@ -1,8 +1,7 @@
-/* A control on the panel. One channel per state, so states combine: fill (bound, hover, press), ring inside the cell
-   (selected, previewed change), dashed edge (auto), marks (pin, changed), dimmed content (lifted, removed, under: a base binding on another layer).
-   Two hovers: the cell hover (fill and rim: a press selects or drags the cell) and the value hover (`--hover`: a press
-   drives the control, its drive is `aimed`); one at a time, but for the fade-out of the value hover. Timings:
-   `--hover-*` in `lights.css`. */
+/* A control on the panel. One channel per state, so states combine: fill (bound, hover, press, swept), ring inside the
+   cell (selected, previewed change), dashed edge (auto), marks (pin, changed), dimmed content (lifted, removed, under).
+   Hover and press in `:where`: a ring wins over their rim. Two hovers, one at a time but for a fade-out: the cell hover
+   (fill and rim: a press selects or drags the cell), the value hover (`--hover`: a press drives; `lights.css`). */
 .cell {
   position: absolute;
   z-index: 1;
@@ -53,17 +52,18 @@
 .bound.pinned {
   cursor: default;
 }
-/* No cell hover in `perform`: a cell is no place to select or drag from there. */
+/* Before the hover, which wins over it. A fader or an encoder that is dragged keeps the value hover: no press. */
+.cell:where(:not(.lassoing):active:is(.button, :not(:has(.drive.held)))) {
+  background: var(--color-press);
+  box-shadow: inset 0 0 0 1px var(--color-rim);
+}
+/* No cell hover in `perform`, nor while the selection rectangle is dragged: then the cells it sweeps show it. */
 @media (hover: hover) {
-  .cell:not(.performing):hover:not(:has(.drive.aimed)) {
+  .cell:where(:not(.performing, .lassoing):hover:not(:has(.drive.aimed))),
+  .swept {
     background: var(--color-raised);
     box-shadow: inset 0 0 0 1px var(--color-rim);
   }
-}
-/* A fader or an encoder that is dragged keeps the value hover: no press. */
-.cell:active:is(.button, :not(:has(.drive.held))) {
-  background: var(--color-press);
-  box-shadow: inset 0 0 0 1px var(--color-rim);
 }
 .cell:active .face {
   translate: 0 1px;
