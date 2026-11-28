@@ -7,9 +7,11 @@ import { watch, type ShallowRef } from 'vue'
 const DURATION = 450
 const RISE = 0.36
 const STAGGER = 50
-// What a pulse adds at its peak: full opacity and the lit color, on the stroke of an arc or the fill of a bar.
+// What a pulse adds at its peak, on the stroke of an arc or the fill of a bar: half the lit color, so that it stays
+// more muted than the lit segment.
+const GLOW = 'color-mix(in srgb, var(--lit) 50%, transparent)'
 const REST = { opacity: 0, stroke: 'rgb(0 0 0 / 0)', backgroundColor: 'rgb(0 0 0 / 0)' }
-const PEAK = { opacity: 1, stroke: 'var(--lit)', backgroundColor: 'var(--lit)', offset: RISE }
+const PEAK = { opacity: 0.85, stroke: GLOW, backgroundColor: GLOW, offset: RISE }
 
 function pulse(element: HTMLElement | SVGElement): void {
   const delay = Number(element.dataset.turn) * STAGGER
