@@ -11,6 +11,7 @@ The panel in `edit`, page 1 of the fixture host (`npm run screenshots`):
 - The panel draws the profile's controls with label, value, position and color of the current page.
 - Laid out like the device: `width`, `height`, `join`, `size` of the profile.
 - A run of joined controls ([formats](formats.md#profile)) is one body on the tracks, split into equal widths.
+- A control over several rows or columns raises the smallest of them first: they come out equal.
 - Header: device name, status, page maps, layer toggles ([layers](layers.md#panel)), mode toggle.
 - The status dot is green while the status is `ready`; the preset note follows the status.
 - `exposed` of `state`: a yellow warning after the note, the panel is open to the network without a key.

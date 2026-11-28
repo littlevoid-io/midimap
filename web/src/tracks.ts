@@ -1,5 +1,5 @@
 // The rows and columns of the panel. The profile gives each control a row, a column and a span; every track takes the
-// natural size of what it holds (a control that spans several tracks spreads what it lacks over them), and the
+// natural size of what it holds (a control that spans several tracks raises the smallest of them), and the
 // tracks are scaled to the panel. A run of joined controls (`runs.ts`) is one body on the tracks.
 import type { ControlState } from './protocol'
 import { run } from './runs'
@@ -17,15 +17,30 @@ const NATURAL: Record<string, Size> = {
   fixed: { width: 72, height: 40 },
 }
 
-// Sizes of `count` tracks from the spans placed on them: one-track spans first, then each wider span spreads what
-// the tracks under it lack equally over them.
+// The size the smallest of `tracks` are raised to so that together they hold `lacking` more.
+export function level(tracks: number[], lacking: number): number {
+  const sorted = [...tracks].sort((first, second) => first - second)
+  let rest = lacking
+  for (let index = 1; index < sorted.length; index++) {
+    const step = (sorted[index] - sorted[index - 1]) * index
+    if (step >= rest) return sorted[index - 1] + rest / index
+    rest -= step
+  }
+  return sorted[sorted.length - 1] + rest / sorted.length
+}
+
+// Sizes of `count` tracks from the spans placed on them: one-track spans first, then each wider span raises the
+// smallest tracks under it to one size (`level`) until it fits: the rows of half-height buttons beside a fader
+// come out as tall as each other.
 export function trackSizes(spans: Span[], count: number): number[] {
   const sizes = Array.from({ length: count }, () => 0)
   const ordered = [...spans].sort((first, second) => first.length - second.length)
   for (const { start, length, size } of ordered) {
     const tracks = sizes.slice(start, start + length)
     const lacking = size - (tracks.reduce((sum, track) => sum + track, 0) + GAP * (length - 1))
-    if (lacking > 0) tracks.forEach((track, offset) => (sizes[start + offset] = track + lacking / length))
+    if (lacking <= 0) continue
+    const top = level(tracks, lacking)
+    tracks.forEach((track, offset) => (sizes[start + offset] = Math.max(track, top)))
   }
   return sizes
 }

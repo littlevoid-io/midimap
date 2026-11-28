@@ -82,15 +82,16 @@ DAW program, port `Minilab3`, all `probed`:
 
 From the front panel figure, user manual 3.1, page 5 (`doc`; grid cells `assumed`):
 
-| Row | Columns 1-4 | Columns 5-6 | Columns 7-14 | Columns 15-38 |
+| Rows | Columns 1-4 | Columns 5-6 | Columns 7-14 | Columns 15-38 |
 |---|---|---|---|---|
-| 1 | Shift, Hold | Display | Knobs 1-4, 2 columns each | Faders 1-4, 6 columns each (rows 1-2) |
-| 2 | Oct -, Oct + | `main`, `mainpress` (join `main`) | Knobs 5-8 | |
-| 3 | Pitch, mod strip | Pads 1-8 (join `pads`), columns 5-38 | | |
+| 1-2 | Shift, Hold (row 1); Oct -, Oct + (row 2) | Display | Knobs 1-4, 2 columns each | Faders 1-4, 6 columns each (rows 1-4) |
+| 3-4 | Pitch, mod strip (rows 3-6) | `main`, `mainpress` (join `main`) | Knobs 5-8 | |
+| 5-6 | | Pads 1-8 (join `pads`), columns 5-38 | | |
 
-- The grid as the user asked on the panel: knob rows adjacent and equal, turn and press side by side in one cell.
+- Six half rows: a knob row, the display and the pads are two high, a button one, a fader and a strip four.
+- The grid as the user asked on the panel: knob rows and pad row equally high, turn and press side by side in one cell.
 - Pads: one run, drawn equally wide ([join](../../../../docs/formats.md#profile)); their `width` only sets the columns covered.
-- Device: Oct buttons sit between the knob rows; the strips start at knob row 2. The panel puts the strips in the pad row.
+- Device: the Oct buttons sit between the knob rows; the panel puts both button rows beside knob row 1.
 - Pad 4's loop symbol has no panel icon.
 
 ## Encoders

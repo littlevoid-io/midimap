@@ -8,6 +8,14 @@ test('a span spreads what its tracks lack over them', () => {
   expect(trackSizes([{ start: 0, length: 2, size: 72 }, ...spans.slice(0, 2)], 2)).toEqual([40, 40])
 })
 
+test('a span raises the smallest of its tracks first: unequal tracks under it come out equal', () => {
+  const spans = [40, 40, 24, 24, 16, 16].map((size, start) => ({ start, length: 1, size }))
+  const faders = [0, 2].map((start) => ({ start, length: 4, size: 238 }))
+  expect(trackSizes([...spans, ...faders], 6)).toEqual([53.5, 53.5, 53.5, 53.5, 53.5, 53.5])
+  expect(trackSizes([...spans, { start: 0, length: 3, size: 112 }], 3)).toEqual([40, 40, 24])
+  expect(trackSizes([...spans, { start: 0, length: 3, size: 136 }], 3)).toEqual([40, 40, 40])
+})
+
 test('tracks scale to the length with gaps between them, unrounded', () => {
   expect(scaled([1, 1, 2], 116)).toEqual({ sizes: [25, 25, 50], offsets: [0, 33, 66], gap: 8 })
   expect(scaled([1, 1], 99)).toEqual({ sizes: [45.5, 45.5], offsets: [0, 53.5], gap: 8 })
