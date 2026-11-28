@@ -25,6 +25,7 @@ TOOL = "TouchDesigner*/bin/toeexpand.exe"
 STAMPED = "midimap.tox"
 BUILD = "source"
 KEY = "Panelkey"
+PACKED = ".vfs"
 # A drive letter outside a word (`https://` is no path), or a home folder of macOS or Linux.
 ABSOLUTE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:[\\/]|/Users/|/home/")
 
@@ -47,9 +48,12 @@ def keyProblems(files: dict[str, str]) -> list[str]:
 
 
 def pathProblems(files: dict[str, str]) -> list[str]:
-    """Each line of any file that holds an absolute path; for a `.parm` file with the name of its par."""
+    """Each line of any file that holds an absolute path; for a `.parm` file with the name of its par. Not the
+    packed files (`.vfs`): compressed bytes match by chance."""
     found = []
     for path, text in files.items():
+        if path.endswith(PACKED):
+            continue
         for number, line in enumerate(text.splitlines(), start=1):
             if not ABSOLUTE.search(line):
                 continue

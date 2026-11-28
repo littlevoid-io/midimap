@@ -8,8 +8,9 @@ How a version of midimap reaches its users: the wheel and sdist on PyPI (`midima
 
 ```mermaid
 flowchart TD
-  bump[Bump version] --> tox[Export tox]
-  tox --> tag[Push tag]
+  save[Save toxes] --> bump[Bump, commit, tag]
+  bump --> tox[Export tox]
+  tox --> tag[Draft, push tag]
   tag --> build[Build, draft]
   build --> approve[Approve publish]
   approve --> registries[npm, PyPI]
@@ -18,25 +19,35 @@ flowchart TD
 
 ## Steps
 
-1. Version: `VERSION` in `src/midimap/version.py`.
-2. In `web/`: `npm version <version> --no-git-tag-version` (`web/package.json`, root `package-lock.json`); `python tools/version.py` passes.
-3. `CHANGELOG.md`: heading `## <version> (unreleased)` becomes `## <version> (<date>)`.
-4. Screenshots: in `web/`, `npm run screenshots`; review the changed images in `docs/screenshots` and `docs/screenshots/devices`, commit them in step 6.
-5. TouchDesigner: save the toxes from a default state ([saving the toxes](saving-toxes.md)); `python tools/toxcheck.py` reports them clean.
-6. Commit (`chore: release v<version>`), push; wait for workflow `midimap` to pass.
-7. Export from a clean working tree at the release commit: pulse `Exporttox` ([export](export.md)); `Build` is the commit, with `+dirty` otherwise.
-8. `python tools/toxcheck.py src/midimap/dist/midimap.tox`: one line only, `Build is <commit>, expected source`.
-9. `git tag v<version>`, `git push origin v<version>`: starts `release`.
-10. Job `release` makes the draft `v<version>` with wheel, sdist and tarball; it warns while `midimap.tox` is missing.
-11. Attach `src/midimap/dist/midimap.tox` to the draft (web page, or `gh release upload v<version> <path>`).
-12. Approve the job `npm` (Actions, the run, Review deployments); `pypi` too once PyPI is set up.
-13. Check the registries, then publish the draft release.
+1. TouchDesigner: save the toxes from a default state ([saving the toxes](saving-toxes.md)); commit them.
+2. `npm run release` at the repo root, on `main` with a clean tree; choose the version at the prompt.
+3. Approve the job `npm` (Actions, the run, Review deployments); `pypi` too once PyPI is set up.
+4. Check the registries, then publish the draft release.
 
+`npm run release` (release-it, `.release-it.js`) does, in order:
+
+| Stage | Does |
+|---|---|
+| Checks | `tools/version.py`, `tools/toxcheck.py`, ruff, pytest, vitest, `npm run fresh`, `npm run screenshots` |
+| Bump | `web/package.json`, `package-lock.json` (bumper); `version.py` and the `CHANGELOG.md` heading (`tools/bump.py`) |
+| Commit, tag | `chore: release v<version>`, tag `v<version>`; nothing pushed yet |
+| Export | `tools/exporttox.py`: TouchDesigner opens `dev/release.toe`, exports `src/midimap/dist/midimap.tox`, quits |
+| Draft | `gh release create v<version> --draft` with `midimap.tox` |
+| Push | Branch and tag: starts workflow `release`, which adds wheel, sdist and tarball to the draft |
+
+- Screenshots that changed leave the tree dirty: release-it stops; review and commit the images, run again.
+- `npm run release -- --dry-run` shows the steps without changes; `-- --no-increment` releases the version as it is.
+- The export fails unless `Build` of the exported tox is the release commit: no `+dirty`, no key, no absolute path.
+- Export failed after the commit: fix, then `npm run export`, and run the `gh release create` and `git push` lines of `.release-it.js` by hand.
+- `tools/exporttox.py` needs TouchDesigner on this machine (`TOUCHDESIGNER`: its executable; default: the install changed last); a window opens for about 10 s.
+- `dev/release.toe` holds one Execute DAT on `dev/release.py`; opened by hand it does nothing. It was built with `toeexpand` and `toecollapse`; change it in TouchDesigner.
+- The exported tox loads with `Active` and `Panelactive` set off in the frame of the load: no port opens.
+- Needs `gh auth login` and `uv`.
 - A bump outside the example's range (`^0.1.0`): set `@littlevoid/midimap` in `examples/web-vite/package.json` first.
 - PyPI waits for the approval of the Little Void organisation on PyPI: leave `pypi` unapproved until then.
 - The GitHub release and npm go first; `npm` and `pypi` are separate jobs and do not wait for each other.
 - A waiting job fails after 30 days; re-run `pypi` of that run while its artifacts exist (90 days by default).
-- A draft made by hand before step 9 keeps its `midimap.tox`; the workflow adds the built files to it.
+- The draft of `npm run release` keeps its `midimap.tox`; the workflow adds the built files to it.
 - A published release is never changed: the workflow fails for its tag.
 - Run by hand on a branch: build, checks and draft, no publishing. Run on a tag: all jobs.
 - A failed publish job: re-run it from the run page; the draft and the artifacts stay.
@@ -74,23 +85,3 @@ The owner, once, before the first release:
 - Its release run: reject the `npm` job; npm refuses a version twice.
 - Then npm, package settings, Trusted Publisher: GitHub Actions, `littlevoid-io`, `midimap`, `release.yml`, environment `npm`, allow `npm publish`.
 - Then npm, package settings: require 2FA and disallow tokens.
-
-## release-it (open)
-
-`release-it` in `web/` could do steps 1 to 3, 6 and 9 in one command; not installed. Proposed `web/.release-it.json`:
-
-```json
-{
-  "git": { "commitMessage": "chore: release v${version}", "tagName": "v${version}", "requireCleanWorkingDir": true },
-  "npm": { "publish": false },
-  "github": { "release": false },
-  "hooks": {
-    "before:init": ["python ../tools/version.py", "python ../tools/toxcheck.py"],
-    "after:bump": "python ../tools/bump.py ${version}"
-  }
-}
-```
-
-- `npm.publish`, `github.release` off: the workflow publishes and drafts.
-- `tools/bump.py` does not exist yet: it would write `VERSION` and the changelog heading.
-- Steps 5, 7, 8 stay manual: they need TouchDesigner. Step 4 needs a review of the images. The export follows the release commit, so after release-it.

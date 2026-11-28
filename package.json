@@ -4,5 +4,16 @@
   "workspaces": [
     "web",
     "examples/web-vite"
-  ]
+  ],
+  "scripts": {
+    "test": "uv run pytest -q && npm test -w web",
+    "check": "uv run ruff check && uv run pyright && npm run lint -w web && npm run fresh -w web",
+    "screenshots": "npm run screenshots -w web",
+    "export": "python tools/exporttox.py",
+    "release": "release-it"
+  },
+  "devDependencies": {
+    "@release-it/bumper": "^8.0.1",
+    "release-it": "^21.1.3"
+  }
 }

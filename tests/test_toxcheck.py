@@ -43,6 +43,7 @@ def test_absolute_paths_are_reported_by_line_and_par() -> None:
         "midimap.parm": 'Page 1 1\nMapfile 67108928 "C:/Work/presets/a.tsv"\n',
         "midimap/a.text": "x = 1\npath = 'D:\\\\data'\n",
         "panel/b.text": "/Users/someone/x\n/home/someone/y\n",
+        "midimap.vfs": "x\x00C:\\y\n",
     }
     assert pathProblems(files) == [
         "midimap.parm line 2 (Mapfile): absolute path",
