@@ -66,7 +66,7 @@ No-hardware path:
 | Device test | `tests/test_<id>.py`: one file per device, with or without a driver |
 | Probe log | `tests/probes/<id>.tsv`; case (b) `<project>/devices/<id>/probe.tsv` |
 | Driver menu | `src/midimap/devices/catalog.py`: one item per device folder, added by itself |
-| Reference devices | `devices/lcxl3/`, `devices/minilab3/` (probed, Python drivers); tables only: `devices/mft/` |
+| Reference devices | `devices/lcxl3/`, `devices/minilab3/` (probed, Python drivers); not probed: `devices/mft/` (driver), `devices/mpd218/` (tables only) |
 
 - `<id>`: lowercase letters and digits, the model's short name (`lcxl3`).
 - Other device folders may be unverified: the header of their notes says what was probed.
@@ -101,6 +101,9 @@ Read in this order; record title, version, date read and URL in the notes.
 
 Take these from documents before the first request to the user; never ask for what a figure shows.
 
+- First an inventory of the panel figure: every control and printed element, one line per group, with its count.
+- Per group, its feedback: none, single-colour LED, palette, RGB, ring, display; and the message that sets it.
+- Every inventory line ends in the profile or in "Not in the profile" with its reason.
 - Per control: position, kind, endless or end stops, detents, push click, pressure, printed legend.
 - PDF: `curl -L -o <scratch>/<folder>/<name>.pdf <url>`, a new empty folder per download.
 - Find the panel figure in the contents ("Overview", "Front panel"); open those pages with the file-read tool.
@@ -314,6 +317,7 @@ Format: [profile](formats.md#profile).
 - A `button` reads on (value above 0) or off; a pad's velocity is dropped.
 - Not a source: aftertouch, channel pressure, program change, 14-bit CC pairs, NRPN, SysEx.
 - Such controls, and keys of a keyboard, go to "Not in the profile" in the notes.
+- A physical control no source token covers is a format gap: name it in the report (item 5), never drop it silently.
 - One source per control: a second message of the same control (a Shift or bank variant) goes to the notes.
 
 ### Kinds
@@ -374,6 +378,35 @@ Format: [profile](formats.md#profile).
 - Shift: `layer.shift`; with Shift, page arrows `page.first`, `page.last` ([layers](layers.md#defaults)).
 - Targets: the actions of [actions.md](actions.md); everything else stays empty.
 
+### Layout rules
+
+- Each track takes the natural size of its controls (`web/src/tracks.ts`); the panel scales them to its window.
+- Natural sizes: encoder 108 x 56 px, button and `fixed` 72 x 40, fader 108 x 238, display 72 x 56.
+- So the grid sets positions and order; proportions follow the figure only roughly.
+- One group of equal controls (knobs, pads): one kind, equal `width` and `height`.
+- A row of equal controls: one `join` run, equally wide whatever the columns above ([formats](formats.md#profile)).
+- Rows of one group follow each other: no empty row or column between them.
+- Small controls under large ones: split the large ones over more columns (MPD218: knobs 3, buttons 2 columns).
+- Controls of other natural heights in one row (two button rows beside one pad row): follow the figure's alignment.
+- Name each mismatch with the figure in the notes' Layout section and in the report.
+
+### Panel image
+
+Required before the device is called done; no device, no TouchDesigner, no Web MIDI.
+
+1. Page messages: a scratchpad script with `Rig` (`tests/rig.py`) on `MemoryDevice(DEVICES["<id>"])`.
+2. In it: bind a few encoders with colours, `rig.start(<profile>)`, `rig.host.flush()`, `rig.surface.end()`.
+3. Keep the last `bindings` and `state` of `rig.surface.messages` as JSON.
+4. Dev server in `web/`: `node scripts/screenshots/serve.ts 127.0.0.1 <free port>` (strict port).
+5. Playwright from the repo's `node_modules`: open `/scripts/screenshots/page.html`.
+6. Route its `page.ts` to a module: `mountPanel` (`/src/panel.ts`) on a transport replaying `welcome` and the JSON.
+7. PNGs to the scratchpad: 960 x 560, and a viewport of the device's aspect.
+8. Stop the server by its PID; check that the port is free.
+
+- Look at each PNG beside the vendor figure; fix the profile until positions and proportions agree.
+- Show the user both images side by side; a layout the panel cannot match goes to the report.
+- Case (b): copy the folder into the clone's `src/midimap/devices/<id>/` for the render; the clone is deleted after.
+
 ## Step 6: driver
 
 Format: [driver table](formats.md#driver-table); port matching: [port detection](device.md#port-detection).
@@ -386,6 +419,14 @@ Format: [driver table](formats.md#driver-table); port matching: [port detection]
 | A host mode entered by fixed messages | `start`, `stop` (repeat, in order): disconnect, then connect |
 | An answer or echo to the start | `ready`: its first bytes |
 | Colours, display text, feedback on another channel, identity | Python driver |
+
+- Decide from the feedback inventory ([step 2](#layout-and-physical-properties)), before the tables.
+- `feedback value`: only LEDs that take the control's own message and show its value.
+- Palette or hue values, brightness, RGB, display text: a Python driver; `light` for the kinds in `FLOORS`.
+- One LED per control: never `feedback value` beside a `light` on the same LED.
+- `FLOORS`: the level-0 brightness stays visible on the device's brightness scale; mark it `assumed`.
+- A device that answers its connect: `ready`; lights and text go only after it (the MiniLab lost text sent before).
+- Ports: every name per OS of the documents; `exclude` each mirror port that carries the `port` token.
 
 - Numbered mirror or DIN ports (`MIDIIN3`, `MIDIOUT3`): `exclude`. Names no setting can match go in the notes.
 - `feedback value` sends the level 0-127: on a palette device that picks palette entries; note it.
@@ -438,7 +479,12 @@ Sections in this order; one without content stays, with "None found" or "Not pro
 | `## Feedback` | Table `Feedback, Message, Result, Mark`; the source of each message form; what the device shows by itself |
 | `## Not in the profile` | Controls and messages the profile cannot hold, and why; mirror ports |
 | `## Vendor document differs` | `<document statement> -> <what the probe showed>` |
-| `## Not tested` | What a later probe should check, with the gesture or message |
+| `## Not tested` | What a later probe should check, with the gesture or message; then the hardware checklist |
+
+- No-hardware path: `## Not tested` ends with a hardware checklist, at most 8 items, most important first.
+- Each item: one action and its expected result ("Press X, expect Y"), under a minute.
+- Doable with TouchDesigner or the browser demo; order: ready, inputs per group, feedback, stop.
+- Also in the notes: the device settings the profile assumes, and how the user restores them.
 
 ## Step 8: checks and done
 
@@ -455,6 +501,7 @@ Sections in this order; one without content stays, with "None found" or "Not pro
 - Device test `tests/test_<id>.py`: a driver added to a device with one updates that file.
 - A generated trace or catalog test the new driver breaks: report it; edit it only when the user agrees.
 - Notes follow the [section table](#notes); every fact has a mark.
+- [Panel image](#panel-image) shown to the user beside the figure; mismatches named.
 - Hardware path: [cleanup](#cleanup) done, probe log saved.
 
 ## Stop and report when
@@ -474,7 +521,7 @@ Your last message to the user or the lead, in this order:
 2. Controls: one row per profile line, ranges kept; columns Control, Kind, Message, Index, Mark (`k[1-8]`, `encoder`, CC 13-20 ch 16, index 13-20, `probed`).
 3. Outputs: one row per feedback message type; columns Feedback, Message, Mark (encoder LED colour, `F0 ... <index> <r> <g> <b> F7`, `probed`).
 4. Modes: start and stop messages, what the device answers.
-5. Not in the profile; vendor document differs; port names the format cannot express.
+5. Not in the profile; vendor document differs; port names, controls and layout the format cannot express; panel image paths.
 6. Open questions, numbered; each answerable by the lead or one yes/no question.
 7. Checks: `tools.profilecheck` errors and warnings; `pytest` summary, the tests the new driver breaks named.
 8. TouchDesigner state: probe COMP destroyed, nothing saved, device program restored; or "no hardware".

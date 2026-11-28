@@ -2,9 +2,9 @@
 
 Protocol notes of the Akai Professional MPD218 for its profile `profile.tsv` and driver table `driver.tsv`. Profiled: program 1 (`chroma10`), control bank A, pad bank A.
 
-Sources (read 2026-11-27):
+Sources (read 2026-11-27, again 2026-11-28):
 
-- User guide 1.0: [cdn.inmusicbrands.com](https://cdn.inmusicbrands.com/akai/attachments/MPD218/MPD218-UserGuide-v1.0.pdf), read from a copy at [library.yorku.ca](https://library.yorku.ca/ds/wp-content/uploads/2024/09/MPD218-UserGuide-v1.0.pdf).
+- User guide, Manual Version 1.0: [cdn.inmusicbrands.com](https://cdn.inmusicbrands.com/akai/attachments/MPD218/MPD218-UserGuide-v1.0.pdf), read from a copy at [library.yorku.ca](https://library.yorku.ca/ds/wp-content/uploads/2024/09/MPD218-UserGuide-v1.0.pdf).
 - Factory presets, 9 `.mpd218` files dated 2022-04-29: [MPD218-FactoryPresets.zip](https://cdn.inmusicbrands.com/akai/MPD218-FactoryPresets.zip). Values read with the community layout below: `community`.
 - Bitwig scripts "MPD2 Series v1.0.2" (`MPD218.control.js` 1.0.2, Bitwig program documentation 1.0, `MPD218-Bitwig-Preset.mpd218`): [zip on cdn.inmusicbrands.com](https://cdn.inmusicbrands.com/akai/MPD218/MPD2Seriesv1.0.2.zip_1a67b95b5f13097447d8d3a771d8a77a.zip).
 - Community: [mungewell/mpd-utils](https://github.com/mungewell/mpd-utils): preset file layout, preset dump request, global memory map.
@@ -20,7 +20,7 @@ Sources (read 2026-11-27):
 | macOS | in 1, out 1 | `MPD218 Port A` | Every control | `script` |
 | Linux | in 1, out 1 | `MPD218 MIDI 1` (ALSA) | Every control | `community` |
 
-- One USB MIDI port each way; no DIN ports (`doc`, specifications).
+- One USB MIDI port each way; no DIN ports (`doc`, Technical Specifications: "1 USB port").
 - `port` `MPD218`: the Windows name has no unit number (unit 0).
 
 ## Identity
@@ -64,17 +64,21 @@ Program 1 (`chroma10`), bank A unless named:
 
 From the Features figure, user guide page 4 (`doc`; grid cells `assumed`):
 
-| Row | Columns 1-3 | Columns 4-7 |
+| Row | Columns 1-6 | Columns 7-10 |
 |---|---|---|
-| 1 | Knob 1, -, Knob 2 | Pads 13-16 (`p13`-`p16`) |
-| 2 | Knob 3, -, Knob 4 | Pads 9-12 (`p9`-`p12`) |
-| 3 | Knob 5, -, Knob 6 | Pads 5-8 (`p5`-`p8`) |
-| 4 | Ctrl Bank, Prog Select, Pad Bank | Pads 1-4 (`p1`-`p4`) |
+| 1 | Knob 1 (1-3), Knob 2 (4-6) | Pads 13-16 (`p13`-`p16`), join `pads` |
+| 2 | Knob 3, Knob 4 | Pads 9-12 |
+| 3 | Knob 5, Knob 6 | Pads 5-8 |
+| 4 | Ctrl Bank (1-2), Prog (3-4), Pad Bank (5-6) | Pads 1-4, rows 4-5 |
 | 5 | Full Level, NR Config, Note Repeat | |
 
+- Figure: knob area about 26% of the width, pads about 62%; the panel gets about 40% to 60%.
+- Knobs 3 columns, buttons 2: both rows of three buttons sit under the two knobs, as printed.
 - Pads named by printed number, bottom-up: `p1` is Pad 1, bottom left; the legend repeats it.
-- On the device pads 1-4 sit level with both button rows; the grid gives them row 4.
-- Bank LEDs A, B, C sit above Ctrl Bank and Pad Bank; secondary pad legends (1/4 ... Tap Tempo) are NR Config functions.
+- Pads 1-4 span both button rows, as on the device; the panel draws them taller than the other pads.
+- Reason: track heights follow the natural size of their controls (button rows 40 px, knob rows 56 px).
+- Legends as printed: `Prog` (the manual's "Prog Select"); bank LEDs A, B, C are not drawn.
+- Secondary pad legends (1/4 ... Tap Tempo) are NR Config functions.
 
 ## Encoders
 
@@ -92,7 +96,7 @@ From the Features figure, user guide page 4 (`doc`; grid cells `assumed`):
 | Bank LEDs A-C, Full Level LED | None documented | Device's own | `doc` |
 
 - The vendor Bitwig script sends nothing to the MPD218; its pad SysEx (`F0 47 00 <35|36> 31 ...`) is for MPD226/MPD232 (`script`).
-- Pad LED states live in global memory, writable by SysEx (`community`): a memory write, never used.
+- No document gives a host message for any LED; a SysEx setting would be a memory write, never used.
 - Driver table: `feedback` `none`. The profile `index` only sets auto-map slots.
 
 ## Not in the profile
@@ -108,10 +112,21 @@ From the Features figure, user guide page 4 (`doc`; grid cells `assumed`):
 
 ## Not tested
 
-- Port names on this host; identity answer bytes and delay (`F0 7E 7F 06 01 F7`).
+- Port names on macOS and Linux; identity answer bytes and delay (`F0 7E 7F 06 01 F7`).
 - Program in use at power-on; whether a program change sends a message.
-- Knobs: values 0-127 per turn, detents, end at 0 and 127, steps per message by speed.
-- Pads: release as note off or velocity 0; channel pressure on ch 10; notes 36-51 per printed pad.
-- Buttons: that none sends a message, also Full Level and Note Repeat.
-- Incoming notes or CCs: whether they light pads or set knob values (send note 36 ch 10, CC 3 ch 1).
+- Knobs: detents, end at 0 and 127, steps per message by speed.
+- Pads: channel pressure on ch 10; pad LEDs on incoming notes.
 - Profile warning: CC 10 and 11 missing between 9 and 12 is the factory assignment (`community`).
+
+Settings the user keeps: program 1 selected (Prog Select + pad 1), Ctrl Bank A, Pad Bank A (LEDs at A).
+
+Hardware checklist, most important first (TouchDesigner or the browser demo, `Driver` `auto`):
+
+1. Plug in: status `ready`, device name MPD218 (Windows port `MPD218`, macOS `MPD218 Port A`).
+2. Hold Prog Select, press pad 1; Ctrl Bank and Pad Bank LEDs at A.
+3. Turn knob 1 to both ends: `k1` moves 0 to 1 on the panel; repeat for knob 6 (`k6`).
+4. Bind pad 1 (bottom left) and pad 16 (top right) as toggles; tap each: its toggle flips once per tap.
+5. Press Ctrl Bank once (LED B), turn knob 1: the panel does not move (CC 16); press twice more to A.
+6. Bind `k1` in the panel, change the parameter in the host, then turn knob 1: it jumps from its own value.
+7. Press Full Level, NR Config, Note Repeat, Ctrl Bank, Pad Bank alone: nothing moves on the panel.
+8. Bind `p1` as a toggle and tap it: the pad light stays the device's own (no host LED).

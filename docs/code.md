@@ -77,7 +77,8 @@ Modules of the core (`core/`, `drivers/`, `devices/`: no TouchDesigner), the Tou
 | `<id>/driver.py` | One subclass of `Driver` where tables cannot express the device; else `Driver` on its table |
 | `<id>/notes.md` | Protocol and probe notes |
 | `lcxl3/`, `minilab3/` | Launch Control XL 3, MiniLab 3: probed, each with a `driver.py` |
-| `mft/`, `mpd218/` | Midi Fighter Twister, MPD218: tables only, from vendor documents, not probed |
+| `mft/` | Midi Fighter Twister: a `driver.py` (RGB segments, rings), from vendor documents, not probed |
+| `mpd218/` | MPD218: tables only, from vendor documents, not probed |
 
 ## TouchDesigner host
 

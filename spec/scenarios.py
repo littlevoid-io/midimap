@@ -239,8 +239,8 @@ SCENARIOS: dict[str, dict[str, Any]] = {
         ],
     },
     "tables": {
-        "about": "A device of tables only, the Midi Fighter Twister: its port found without a unit number, the start of "
-                 "its table (bank 1), absolute encoders, a push toggle sent back as its value",
+        "about": "The Midi Fighter Twister: its port found without a unit number, the start of its table (bank 1), "
+                 "absolute encoders, a push toggle, the segment colours of its driver",
         "setup": {"device": "mft", "ports": TWISTER_PORTS, "owners": OWNERS, "defaults": True,
                   "rows": [row("k1", "noise1:Amp"), row("k1press", "geo1:Tx", mode="toggle")],
                   "flags": {"Active": True}, "answer": None},

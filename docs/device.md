@@ -79,6 +79,7 @@ Device start, port detection, the automatic driver, another host, reconnect, dri
 - Readiness: a report of the driver (`report`), ready as its `ready` says; the table's `ready` gives `ready` 1.
 - `lcxl3`: Launch Control XL 3 in DAW mode ([notes](../src/midimap/devices/lcxl3/notes.md)).
 - `minilab3`: MiniLab 3 in its DAW program ([notes](../src/midimap/devices/minilab3/notes.md)).
+- `mft`: Midi Fighter Twister, factory bank 1, not probed ([notes](../src/midimap/devices/mft/notes.md)).
 - A device is a folder `devices/<id>/`: profile, driver table, notes, an optional `driver.py`.
 - Without `driver.py`, `Driver` runs on the device's table; the menu lists it by folder.
 - Another controller: a device folder, or a profile on `in_profile` and a driver table on `in_driver` ([formats](formats.md)).

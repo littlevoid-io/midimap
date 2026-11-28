@@ -24,6 +24,7 @@ What the device shows: display text, LED levels and pulse lights. Start and port
 - A kind without a par (only a project driver lights it): the driver's floor.
 - XL3: LEDs on encoders and buttons; faders have none (`LIT`). Low button levels look dimmer.
 - MiniLab 3: the RGB LEDs of pads 1-8.
+- Midi Fighter Twister: the RGB segment of each encoder, as hue and brightness (not probed).
 - The table driver sends positions (`feedback` `value`), not levels.
 
 ## Pulse lights

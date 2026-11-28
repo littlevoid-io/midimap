@@ -3,4 +3,3 @@ name	Midi Fighter Twister
 port	Midi Fighter Twister
 start	B3 00 7F
 encoder	absolute
-feedback	value
