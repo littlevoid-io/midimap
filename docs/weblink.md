@@ -2,11 +2,11 @@
 
 A WebSocket link between a page and a TouchDesigner Web Server DAT: handshake, reconnect, roles, the page cursor and size.
 
-- One socket per page, on the host's own Web Server DAT; no server or port of its own.
+- One socket per page, on the host's Web Server DAT.
 - Link messages carry the type prefix `link.`; every other message passes to the host untouched.
 - The page of the host's Web Render TOP claims the role `panel`; only it sets the cursor and reports its size.
-- No authentication of its own: the host's `accept` check runs at open.
-- No tox: the host passes its Web Server DAT, Web Render TOP and Panel COMP.
+- Access: the host's `accept` check runs at open.
+- Use: the host passes its Web Server DAT, Web Render TOP and Panel COMP.
 - Host module in `weblink/`, page module in `web/src/weblink/`; used by the panel (`td/panel/panel.py`, `web/src/socket.ts`).
 
 ```mermaid
@@ -49,7 +49,7 @@ flowchart TD
 - `link.size`: the CSS size (`innerWidth`, `innerHeight`) and `devicePixelRatio` the page painted at.
 - Sent two animation frames after the last `resize` (the second runs after a frame at that size was painted).
 - Panel role only; the host gets device pixels: `round(width * ratio)`, `round(height * ratio)` (`painted`).
-- midimap uses it to show its live page again and to detect a stalled browser ([panel](../../../../docs/panel-host.md#size)).
+- midimap uses it to show its live page again and to detect a stalled browser ([panel](panel-host.md#size)).
 
 ## Repaint
 
@@ -91,7 +91,7 @@ flowchart TD
 - Web Server DAT callbacks: `onWebSocketOpen`, `onWebSocketReceiveText`, `onWebSocketClose`, `onServerStop` -> `open`, `receive`, `close`, `stopped`.
 - `send(message)`: every welcomed page. `sendPanel(message)`: the page holding the role.
 - `closeAll()`: e.g. after the host's key changed. `inside(over)`: from the Panel Execute value `inside`.
-- `PanelCursor` writes `panel.par.cursor` only on a change; the arrow outside the panel ([cursor](../../../../docs/panel-host.md#cursor)).
+- `PanelCursor` writes `panel.par.cursor` only on a change; the arrow outside the panel ([cursor](panel-host.md#cursor)).
 - The link logs nothing; it never reads or sends the socket address or a key.
 - Tests: `tests/test_weblink_claims.py`, `tests/test_weblink_link.py` (fake server, render and panel).
 

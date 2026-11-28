@@ -1,6 +1,6 @@
 # Panel in TouchDesigner
 
-The `panel` COMP: server, key, port, window, size, cursor and input. Page: [panel.md](panel.md). Other machines: [panel.md](panel.md#other-machines). Link: [weblink](../src/midimap/td/weblink/README.md).
+The `panel` COMP: server, key, port, window, size, cursor and input. Page: [panel.md](panel.md). Other machines: [panel.md](panel.md#other-machines). Link: [weblink](weblink.md).
 
 ## Server
 

@@ -4,7 +4,7 @@ A Vite app with `@littlevoid/midimap`: lil-gui params mapped to an XL3, the pane
 
 - `vite.config.ts`: the Vite plugin `midimap()`.
 - `src/main.ts`: lil-gui adapter, panel, one binding (`size` on knob `k1`).
-- API, browsers, plugin: [web/README.md](../../web/README.md).
+- Setup, adapters, devices: [web/README.md](../../web/README.md).
 
 ## Run
 
@@ -17,6 +17,5 @@ npm run dev -w examples/web-vite    # http://localhost:5173; /?fake without a de
 npm run build -w examples/web-vite  # tsc, then dist/ with dist/midimap/
 ```
 
-- Outside the repo, before the package is on npm: in `web/`, `npm pack`; in a copy of this folder, `npm install <path>/littlevoid-midimap-<version>.tgz`.
-- Do not commit `node_modules` or a lock file that names a local tarball.
+- Outside the repo, from a local build: in `web/`, `npm pack`; in a copy of this folder, `npm install <path>/littlevoid-midimap-<version>.tgz`.
 - `?fake`: `FakeXl3` of `@littlevoid/midimap/testing` instead of Web MIDI.

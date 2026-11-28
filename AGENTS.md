@@ -134,7 +134,7 @@ Building on Midimap:
 - [Device](docs/device.md): start, port detection, automatic driver, reconnect, device folders.
 - [Device feedback](docs/feedback.md): display text, LED levels, pulse lights.
 - [New device](docs/new-device.md): agent instruction to add a controller; [Python driver](docs/new-device-driver.md).
-- [Protocol](docs/protocol.md): page messages, version, targets; [web link](src/midimap/td/weblink/README.md).
+- [Protocol](docs/protocol.md): page messages, version, targets; [web link](docs/weblink.md).
 - [Panel in TouchDesigner](docs/panel-host.md): server, port, window, size, cursor, input.
 - [Saving](docs/saving.md): TouchDesigner storage, project save; [saving the toxes](docs/saving-toxes.md).
 - [Export](docs/export.md): the standalone tox.

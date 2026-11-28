@@ -16,7 +16,7 @@ The npm package `@littlevoid/midimap`, built from `web/`: the browser host, the 
 | `./testing` | `src/dev/xl3.ts` | `FakeXl3`, `PORTS`: no device, for tests and demos |
 | `./vite` | `build/vite.ts` | Vite plugin `midimap()` (Node) |
 
-- `dragged()`: what the drag in progress carries, for an own drop zone ([package README](../web/README.md#entries)).
+- `dragged()`: what the drag in progress carries (`{ targets, owners }` or null); an own drop zone passes it to `midimap.drop(items, u, v)`.
 - Entry list and externals: `build/entries.ts`.
 - One `.d.ts` per entry, shared types in `dist/adapter.d.ts`.
 - `sideEffects: false`; no install scripts (`prepare` removed: `npm run types` generates `src/protocol.ts`).

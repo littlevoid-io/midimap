@@ -21,5 +21,5 @@ git submodule add https://github.com/littlevoid-io/midimap.git vendor/midimap
 ## Release tox
 
 - Download `midimap.tox` from the release; drop it into the network, or set `externaltox` of a Base COMP to its path.
-- No `extraPaths`: the tox carries its modules (`_midimap` in its VFS).
-- Contents, first start, limits: [export](../../docs/export.md).
+- The tox carries its Python modules: the project needs only the file.
+- Contents and first start: [export](../../docs/export.md).

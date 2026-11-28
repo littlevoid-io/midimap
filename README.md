@@ -48,7 +48,7 @@ Requires Node 20.19 or 22.12+, and Chrome or Edge.
 4. Allow MIDI access in the browser.
 5. Drag pars from [lil-gui](https://lil-gui.georgealways.com/), [Tweakpane](https://tweakpane.github.io/docs/) or [Dialkit](https://www.dialkit.dev/) onto the panel
 
-Supported GUIs: [web/README.md](web/README.md). Params from code or a custom adapter: [docs/custom-params.md](docs/custom-params.md).
+Supported GUIs, params from code and custom adapters: [web/README.md](web/README.md).
 
 ## Supported devices
 

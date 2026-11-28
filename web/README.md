@@ -1,90 +1,106 @@
 # @littlevoid/midimap
 
-Maps the controls of a MIDI controller to the params of a web app: ranges, curves, pages, layers, presets, LED feedback and an editing panel. The midimap logic is Python, run in Pyodide in a worker.
+Map the controls of a MIDI controller to the params of a web app, and edit the map on a panel: ranges, curves, pages, layers, presets and LED feedback.
 
-- Version 0.1.0, alpha. Not on npm yet (planned: `npm install @littlevoid/midimap`).
-- Devices: the Novation Launch Control XL 3 (`lcxl3`), the other shipped devices and the app's own device folders.
-- Same Python core as the TouchDesigner host: [midimap](https://github.com/littlevoid-io/midimap).
-- Docs: [use](https://github.com/littlevoid-io/midimap#readme), [browser host](https://github.com/littlevoid-io/midimap/blob/main/docs/browser.md), [adapters](https://github.com/littlevoid-io/midimap/blob/main/docs/adapters.md), [package](https://github.com/littlevoid-io/midimap/blob/main/docs/package.md).
-- Licence: MIT.
+## Architecture
 
-## Install
+- **Host** (`createMidimap()`): talks to the controller over Web MIDI and runs the mapping core in a worker.
+- **Core**: the Python code of the [TouchDesigner host](https://github.com/littlevoid-io/midimap), run with Pyodide.
+- **Adapters**: connect the host to params, of a GUI library or of your code.
+- **Panel** (`mountPanel()`): shows the controller and edits the map.
+- **Vite plugin** (`midimap()`): serves the worker, the core and Pyodide from the app's origin.
 
-- Node `^20.19.0 || >=22.12.0`.
-- From a clone: `npm ci` in the root, then `npm pack` in `web/` (needs `uv`) writes `littlevoid-midimap-0.1.0.tgz`.
-- Or link a clone: [local development](https://github.com/littlevoid-io/midimap/blob/main/docs/package.md#local-development).
+## Principles
 
-```sh
-npm install ./littlevoid-midimap-0.1.0.tgz
-npm install lil-gui   # or tweakpane, or dialkit @littlevoid/little-dialkit, for their adapters
-```
+- A param is a target `<owner>:<name>`; the owner is a GUI or one of its folders.
+- Drag a param or a folder onto the panel to map it; Follow maps the folder in use.
+- The map and the presets are data: kept in the browser, written by `midimap.save()`.
+- A device is a folder of tables: the shipped ones, or your own in `devices/<id>/`.
 
-## Use
+## Setup
+
+Requires Node 20.19 or 22.12+, Chrome or Edge, and `https:` or `localhost`.
+
+1. `npm i @littlevoid/midimap`
+2. Add the Vite plugin:
+   ```ts
+   import { defineConfig } from 'vite';
+   import { midimap } from '@littlevoid/midimap/vite';
+   export default defineConfig({ plugins: [midimap()] });
+   ```
+3. Create the host, add an adapter, mount the panel:
+   ```ts
+   import GUI from 'lil-gui';
+   import { createMidimap, mountPanel } from '@littlevoid/midimap';
+   import { lilGuiAdapter } from '@littlevoid/midimap/lil-gui';
+
+   const gui = new GUI({ title: 'camera' });
+   gui.add({ speed: 1 }, 'speed', 0, 4, 0.01);
+
+   const midimap = createMidimap();
+   midimap.add(lilGuiAdapter(gui));
+   mountPanel(document.getElementById('panel')!, midimap.transport);
+   ```
+4. Allow MIDI access in the browser.
+5. Drag a row or folder of the GUI onto the panel, or bind in code: `midimap.bind(['camera:speed'], 'k1')`.
+
+Example app: [examples/web-vite](https://github.com/littlevoid-io/midimap/tree/main/examples/web-vite).
+
+## GUI adapters
+
+| Import | Adapter | Peer |
+|---|---|---|
+| `@littlevoid/midimap/lil-gui` | `lilGuiAdapter(gui, name?)` | `lil-gui` |
+| `@littlevoid/midimap/tweakpane` | `tweakpaneAdapter(pane, name?)` | `tweakpane` |
+| `@littlevoid/midimap/dialkit` | `dialkitAdapter(panel, { unsaved? })` | `dialkit`, `@littlevoid/little-dialkit` |
+
+## Params from code
 
 ```ts
-// vite.config.ts
-import { defineConfig } from 'vite'
-import { midimap } from '@littlevoid/midimap/vite'
-export default defineConfig({ plugins: [midimap()] })
+import { createMidimap, ObjectAdapter } from '@littlevoid/midimap';
+
+const params = new ObjectAdapter('app', {
+  speed: { style: 'float', low: 0, high: 10, value: 1 },
+  'look/mode': { style: 'menu', options: ['Soft', 'Hard'], value: 0 },
+  'look/flash': { style: 'pulse', value: 0 },
+});
+midimap.add(params);
+midimap.bind([params.target('speed')], 'k1');
+
+params.watch((change) => { /* 'values': read params.fields[path].value */ });
+params.set('speed', 2); // the app changes a value
 ```
 
-```ts
-// main.ts
-import GUI from 'lil-gui'
-import { createMidimap, mountPanel } from '@littlevoid/midimap'
-import { lilGuiAdapter } from '@littlevoid/midimap/lil-gui'
+- Key: `<folder>/<key>`; target: `<panel>/<folder>:<key>`.
+- Styles: `float`, `int`, `toggle`, `momentary`, `pulse`, `menu`.
+- Drag from your own elements: `startDrag(event, targets, owners)`, `endDrag()`.
 
-const params = { speed: 1, mode: 'orbit' }
-const gui = new GUI({ title: 'camera' })
-gui.add(params, 'speed', 0, 4, 0.01)
-gui.add(params, 'mode', ['orbit', 'fly'])
+## Custom adapter
 
-const midimap = createMidimap() // asks for Web MIDI with SysEx
-midimap.add(lilGuiAdapter(gui))
-mountPanel(document.getElementById('panel')!, midimap.transport)
-midimap.bind(['camera:speed'], 'k1') // or drag a row or folder of the GUI onto the panel: its tab, or Alt
-```
+Implement `Adapter` and pass it to `midimap.add`:
 
-## Entries
+| Member | Returns or does |
+|---|---|
+| `params()` | The params in panel order: `id` (`<owner>:<name>`), `label`, `style`, range or `options` |
+| `read(target)` | The value in the units of its style |
+| `write(target, value)` | Sets the value; a pulse fires above 0 |
+| `watch(changed)` | Reports `values`, `params` and `active` changes; returns its removal |
+| `active()` | The owner the user works in, or `null` |
+| `actions?()`, `open?(owner)` | Functions for buttons; shows the folder of a binding |
 
-| Import                          | Content                                                                                                                                                        |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@littlevoid/midimap`           | `createMidimap`, `mountPanel`, `ObjectAdapter`, `startDrag(event, targets, owners?)`, `endDrag`, `dragged`; types `Adapter`, `Transport`, `Midimap`, `Dragged` |
-| `@littlevoid/midimap/lil-gui`   | `lilGuiAdapter(gui, name?)`; peer `lil-gui` 0.21                                                                                                               |
-| `@littlevoid/midimap/tweakpane` | `tweakpaneAdapter(pane, name?)`; peer `tweakpane` 4; TypeScript: `@tweakpane/core` for Tweakpane's types                                                       |
-| `@littlevoid/midimap/dialkit`   | `dialkitAdapter(panel, { unsaved? })`; peers `@littlevoid/little-dialkit` 0.2, `dialkit` 2.2                                                                   |
-| `@littlevoid/midimap/vite`      | Vite plugin `midimap()`                                                                                                                                        |
-| `@littlevoid/midimap/testing`   | `FakeXl3`: a device stand-in for tests and demos (`createMidimap({ midi: async () => xl3.access() })`)                                                         |
+- Contract: [`src/host/adapter.ts`](https://github.com/littlevoid-io/midimap/blob/main/web/src/host/adapter.ts).
+- Smallest implementation: [`src/host/objects.ts`](https://github.com/littlevoid-io/midimap/blob/main/web/src/host/objects.ts).
+- With drag tabs on a library's rows: [`src/adapters/lilgui.ts`](https://github.com/littlevoid-io/midimap/blob/main/web/src/adapters/lilgui.ts).
 
-- `dragged()` returns what the current drag carries (`{ targets, owners }`, null without one), for an own drop zone:
-  `zone.ondrop = (event) => { const items = dragged(); if (items) midimap.drop(items, u, v) }`
+## Devices
 
-## Vite plugin
+- `createMidimap({ device })`: a device id; default `auto` picks the connected device.
+- `midimap({ devices: ['lcxl3'] })`: the shipped devices to pack; default all.
+- `midimap({ deviceFolder })`: your device folders; default `devices`.
+- Add a device: [new-device.md](https://github.com/littlevoid-io/midimap/blob/main/docs/new-device.md).
 
-- Serves `midimap/` below the app's base in dev; emits it into the build.
-- `midimap/worker.js`, `midimap/midimap.zip`: built into the package.
-- `midimap/pyodide/`: the Pyodide runtime (13 MB) from the `pyodide` dependency.
-- No CDN: the app loads nothing from another origin.
-- Option `devices`: the shipped device folders `midimap.zip` keeps, `midimap({ devices: ['lcxl3'] })`; default all.
-- An unknown device in `devices` throws at config time.
-- Option `deviceFolder`: the app's device folders, from the Vite root; default `devices` where it exists.
-  - `<folder>/<id>/` with `profile.tsv`, `driver.tsv`, an optional `driver.py`, as in TouchDesigner; always packed.
-  - A folder set that does not exist throws at config time; rules: [app device folders](https://github.com/littlevoid-io/midimap/blob/main/docs/browser.md#app-device-folders).
-- `createMidimap({ device })`: default `auto`, the first device whose MIDI ports are present, else `generic` (an empty panel).
-  - Chosen at the first port scan and again after a device is plugged in or out.
-  - `device: 'lcxl3'` (or an app device's id) uses that device; an unknown id rejects `midimap.ready`.
-- Without Vite: serve those files at `midimap/` and pass `base` to `createMidimap`.
+## Docs
 
-## Browser
-
-- Chrome or Edge; Firefox not checked; no Safari (no Web MIDI).
-- A secure context (`https:` or `localhost`) and the Web MIDI permission with SysEx.
-- One panel per page: a second `mountPanel` throws.
-- The panel renders in a shadow root; no Vue or Tailwind setup in the app.
-- A watched adapter adds `<midimap-drag>` (outline and drag tab) to `<body>` and a document sheet for `[data-midimap-drag]`.
-- A folder dragged onto the panel maps as one group per folder in it, the folder's own params included.
-- Follow maps the active folder and the folders in it, one after another, as one auto group.
-- little-dialkit: the panel's version menu and actions map too, on owner `<id>`, source `Versions` ([details](https://github.com/littlevoid-io/midimap/blob/main/docs/adapters.md#little-dialkit)).
-- Edits when midimap switches versions or resets: `unsaved: 'discard' | 'save' | 'confirm'`; default `discard`, no prompt.
-- The store keeps the map and presets in `localStorage` (key `midimap`; option `storage`).
-- `midimap.save()` writes the current preset or the live state, as a project save in TouchDesigner.
+- [Browser host](https://github.com/littlevoid-io/midimap/blob/main/docs/browser.md): options, storage, device folders
+- [Adapters](https://github.com/littlevoid-io/midimap/blob/main/docs/adapters.md): contract, drags, per-library details
+- [Package](https://github.com/littlevoid-io/midimap/blob/main/docs/package.md): entries, build, local development

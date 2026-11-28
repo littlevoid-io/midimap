@@ -146,7 +146,7 @@ Host.flush, bind, sendState ── Tells ── end of frame ── bindings, st
 
 ### weblink/, export/
 
-- `weblink/`: `WebLink`, `Codes`, `PanelCursor`, `painted` ([README](../src/midimap/td/weblink/README.md)).
+- `weblink/`: `WebLink`, `Codes`, `PanelCursor`, `painted` ([weblink](weblink.md)).
 - `export/bundle.py`: no TouchDesigner; `TOUCHDESIGNER`, `touchdesigner`, `tree`, `packed`, `rename`, `embedded`, `archive`; `PRIVATE`.
 - `export/importer.py`: standard library only; `ZipFinder`, `install`, `uninstall`.
 - `export/build.py`: `export`: the inert copy, `save`, `discard` ([export.md](export.md)).
