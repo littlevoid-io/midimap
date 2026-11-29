@@ -10,3 +10,8 @@ def onProjectPreSave() -> None:
     (`docs/saving.md`); the place of the panel window goes to its pars."""
     requireExtension(parent.Midimap, MidimapExt).Save()
     requireExtension(parent.Midimap.opex("panel"), PanelExt).View.store()
+
+
+def onExit() -> None:
+    """TouchDesigner quits (`PanelExt.Exit`)."""
+    requireExtension(parent.Midimap.opex("panel"), PanelExt).Exit()

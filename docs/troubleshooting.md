@@ -31,6 +31,7 @@ The panel without a device, a map or presets:
 - `Panelport` changed by itself: another program served the port ([port](panel-host.md#port)).
 - The panel shows only a version mismatch: page and host differ in `protocolVersion` ([protocol](protocol.md#version)).
 - A yellow warning in the header: network access is on without a key ([panel access](panel.md#other-machines)).
+- TouchDesigner freezes for 10 s or more at quit: open connections to a Web Server DAT ([quit](panel-host.md#quit)).
 - A drop does nothing: the control is pinned, or the mode is `perform`; the footer says which.
 
 ## Edits

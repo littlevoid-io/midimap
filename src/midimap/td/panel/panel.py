@@ -68,8 +68,10 @@ class PanelExt(Extension):
     def Serve(self, request: dict[str, Any], response: dict[str, Any]) -> dict[str, Any]:
         """The HTTP response (`access.py`): the page (`text_page`, the file built from `web`; the loading page while it
         is built, `rebuild.py`) for a GET of `/` with the key of the `midimap` COMP, an error page with its status
-        otherwise."""
+        otherwise. `Connection: close`: a Web Server DAT that stops (TouchDesigner quits, `Panelactive` goes off)
+        blocks the main thread for 10 s after a request whose connection is kept open (TouchDesigner 2025.33230)."""
         page = self._rebuild.loading.page() or self._page()
+        response["Connection"] = "close"
         return respond(response, answer(request, self._key(), page))
 
     def _page(self) -> str:
@@ -124,6 +126,12 @@ class PanelExt(Extension):
             self._logger.warning("Port %d of the panel is served by another program: now %d", pars.Panelport.eval(), port)
             pars.Panelport.val = port
         self.Serving = True
+
+    def Exit(self) -> None:
+        """TouchDesigner quits: the browser of `webrender` closes, and with it its connections to `webserver`. A Web
+        Server DAT that stops blocks the main thread for 10 s per open connection that sent no request; the browser
+        opens one at each page load, kept for 60 s (TouchDesigner 2025.33230)."""
+        self.ownerComp.opex("webrender").par.active = False
 
     def Rebuild(self) -> None:
         """Builds the page again and loads it into a new browser (`rebuild.py`)."""

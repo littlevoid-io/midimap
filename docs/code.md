@@ -105,6 +105,7 @@ parexec_midimap: control and setup pars ── Flush, Bind, Load, Relight ──
 parexec_midimap: store and panel fields, Actions ── fields.changed, Host.act
 parexec_midimap: Presetfolder ── StartPresets ── Presets.start
 execute_save: project pre-save ── Save ── Host.save
+execute_save: exit ── PanelExt.Exit ── webrender off
 opexec_targets: target owners ── Bind
 lfo_poll ── chopexec_poll ── Poll ── Host.poll ── Mapping.poll, Joins.check, Marks.stale
 Host.flush, bind, sendState ── Tells ── end of frame ── bindings, state ── PanelExt.Link ── page

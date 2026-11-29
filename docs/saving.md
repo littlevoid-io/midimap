@@ -67,6 +67,7 @@ sequenceDiagram
 ```
 
 - `execute_save`: Execute DAT, `projectpresave` on; `onProjectPreSave()` calls `MidimapExt.Save()`.
+- Its `exit` is on too: `onExit()` closes the browser of the panel ([quit](panel-host.md#quit)).
 - Writes `<Preset>.map.tsv` and `<Preset>.values.tsv` of the current preset.
 - Live state current: writes `_live.map.tsv` and `_live.values.tsv`; no preset is created.
 - Then `Host.save` asks for the state: the page gets the note of the save at the end of the frame.

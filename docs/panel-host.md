@@ -14,6 +14,23 @@ The `panel` COMP: server, key, port, window, size, cursor and input. Page: [pane
 - `Panelactive` off stops the server and the Web Render TOP browser.
 - Opening the panel without a built page starts the build and serves a loading page; a failed build shows there.
 
+## Quit
+
+Measured in TouchDesigner 2025.33230: a Web Server DAT that stops (quit, `active` off) blocks the main thread.
+
+| Open connection | Wait at quit |
+|---|---|
+| WebSocket | None |
+| Kept open after an HTTP request | 10 s, once per server, while the server keeps it (under 38 s) |
+| Without a request (the server keeps it 60 s) | 10 s for each |
+
+- Every response carries `Connection: close` (`PanelExt.Serve`): no connection is kept after a request.
+- The browser of `webrender` opens a connection without a request at each page load.
+- `execute_save` (`exit` on) calls `PanelExt.Exit` at quit: `webrender` goes off, its browser closes its connections.
+- Quit 3 s after a page load: 13 s before, 2.4 s with `PanelExt.Exit`.
+- A browser on another machine can hold such a connection: up to 10 s each at quit.
+- Other Web Server DATs of the project wait the same way, for example an MCP server after a request.
+
 ## Port
 
 - `Panelport` (default 9981) is checked before the server starts: `PanelExt.Claim` (`td/panel/port.py`).
