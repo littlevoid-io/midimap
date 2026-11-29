@@ -1,6 +1,6 @@
 """The driver settings of the `midimap` COMP from what the driver in use supports (`SUPPORT`): they enable from it,
 the LED pars default to its floors, the menu `Driver` starts with `auto`, and the device in use (`Driverused`) gives
-the profile. The catalog itself: `test_catalog.py`; project devices and `auto`: `test_project_devices.py`."""
+the profile; `auto` without a device is missing (`Driver.missing`). The catalog itself: `test_catalog.py`; project devices and `auto`: `test_project_devices.py`."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -10,6 +10,7 @@ import pytest  # type: ignore[import-not-found]
 
 import __main__
 from midimap.devices.catalog import AUTOMATIC, BUILTIN, DEVICES, SUPPORTS
+from midimap.drivers.settings import Settings
 from midimap.td.comp.driver import Driver
 from midimap.td.comp.help import HELP
 from midimap.td.comp.pagepars import DEVICE_PARS, FLOOR, LED_PARS, PROFILE
@@ -82,6 +83,20 @@ def test_auto_uses_the_device_whose_ports_are_present_and_the_profile_follows() 
     assert found.current() is DEVICES["minilab3"] and found.support() is SUPPORTS["minilab3"]
     assert found.profile() == BUILTIN.profile("minilab3").as_posix()
     assert used("mpd218").current() is DEVICES["mpd218"]
+
+
+def test_auto_without_a_device_is_missing_unlike_generic_chosen_or_a_table_on_in_driver(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(__main__, "sysinfo", SimpleNamespace(MIDIInputs=[], MIDIOutputs=[]), raising=False)
+    found = used(AUTOMATIC)
+    assert found.support() is SUPPORTS["generic"] and found.missing()
+    found.configure(Settings())
+    assert not found.missing() and not used("generic").missing()
+
+
+@pytest.mark.usefixtures("ports")
+def test_auto_with_a_device_is_not_missing() -> None:
+    assert not used(AUTOMATIC).missing()
 
 
 @pytest.mark.usefixtures("ports")

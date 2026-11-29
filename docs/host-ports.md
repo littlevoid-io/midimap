@@ -52,6 +52,7 @@ flowchart TD
 | `Device` | `open(ports, then)`, `close()` | Opens the pair `ports`, then `then(connected)`; closes them |
 | `Device` | `show(status)` | Shows the status text (TouchDesigner: `Status`) |
 | `Device` | `later(seconds, call)`, `now()` | One delayed call; the host clock in seconds |
+| `Device` | `missing()`, `seek()` | `auto` found no device; chooses again: a device found loads, none: `Connection.retry.failed()` |
 | `Surface` | `bound(pages, page)`, `shown(cells)` | Bindings table and controls; the state table |
 | `Surface` | `send(message)`, `sendPanel(message)` | To every page; to the panel page alone |
 | `Surface` | `frame(call)` | `call` at the end of the host frame, also while paused |
@@ -67,7 +68,7 @@ flowchart TD
 | `Owners` | `owners.NetworkOwners`: network editor, `offered` | `registry.Registry` | `targets.BrowserTargets`: active owner of the adapters |
 | `Files` | `files.FolderFiles`: `Presetfolder`, atomic writes | `memory.MemoryFiles` | `MemoryFiles`, mirrored to the page store |
 | `History` | `undo.UndoStack`: `ui.undo` blocks | `memory.MemoryHistory` (`undo`, `redo`) | `MemoryHistory` |
-| `Device` | `device.Device`: `Inport`, `Outport`, `sysinfo` port lists, `table_device`, `midiout`, `Status`, `Inportused`, `Outportused`, LED pars, frame delays, `absTime.seconds` | `memory.MemoryDevice` (`inputs`, `outputs`, `ports`, `tried`, `sent`, `status`) on `clock.Clock` | `device.BrowserDevice`: `scan` and `open` requests to Web MIDI on the page, `ports` to the page, runtime timers |
+| `Device` | `device.Device`: `Inport`, `Outport`, `sysinfo` port lists, `table_device`, `midiout`, `Status`, `Inportused`, `Outportused`, LED pars, frame delays, `absTime.seconds`, `MidimapExt` seeks | `memory.MemoryDevice` (`inputs`, `outputs`, `ports`, `tried`, `sent`, `status`, `absent`, `seeks`) on `clock.Clock` | `device.BrowserDevice`: `scan` and `open` requests to Web MIDI on the page, `ports` to the page, runtime timers, `Bridge` seeks |
 | `Surface` | `surface.CompSurface`: tables, page `Controls`, `PanelExt.Link`, `run(endFrame=True)` | `memorysurface.MemorySurface` (`end`) | `surface.BrowserSurface`: messages to the page, runtime frames |
 
 - `Registry` holds `Owner` and `Parameter` objects; tests set `driven`, `offered`, `selected`.

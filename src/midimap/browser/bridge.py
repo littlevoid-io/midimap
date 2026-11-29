@@ -7,6 +7,7 @@ from the catalog (`devices.py`)."""
 from __future__ import annotations
 
 import json
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from midimap.browser.device import BrowserDevice
@@ -22,6 +23,7 @@ from midimap.core.profile import bindable
 from midimap.devices.catalog import DRIVERS, GENERIC
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from midimap.browser.device import Out
@@ -48,7 +50,7 @@ class Bridge:
         self.targets.update(config["params"])
         self.targets.follow(config["active"])
         inport, outport = config["ports"]
-        self.device = BrowserDevice(DRIVERS[GENERIC], config["relative"], (inport, outport), self.outbox)
+        self.device = BrowserDevice(DRIVERS[GENERIC], config["relative"], (inport, outport), self.outbox, self._seek)
         self.devices = Devices(config["device"], project, self.device)
         self.surface = BrowserSurface(self.outbox)
         self.host = Host(Ports(self.store, self.targets, self.targets, self.files, self.history, self.device,
@@ -107,17 +109,22 @@ class Bridge:
     def reconnect(self) -> None:
         """A device was connected or disconnected: once the changes settled the device starts again
         (`Connection.reconnect`); `auto` chooses again first, as `MidimapExt.Reconnect`."""
-        self.host.connection.reconnect(self._reopen if self.devices.automatic else self.host.start)
+        start = self.host.start
+        self.host.connection.reconnect(partial(self._rescan, start) if self.devices.automatic else start)
 
-    def _reopen(self) -> None:
-        self.device.scan(self._rescanned)
+    def _seek(self) -> None:
+        """`auto` found no device (`Device.seek`): chosen again; still none: the next retry follows."""
+        self._rescan(self.host.connection.retry.failed)
 
-    def _rescanned(self, inputs: list[str], outputs: list[str]) -> None:
-        """Another device: its profile loads and it starts; the same: it starts again."""
+    def _rescan(self, unchanged: Callable[[], None]) -> None:
+        self.device.scan(partial(self._rescanned, unchanged))
+
+    def _rescanned(self, unchanged: Callable[[], None], inputs: list[str], outputs: list[str]) -> None:
+        """Another device: its profile loads and it starts; the same: `unchanged`."""
         if self.devices.choose(inputs, outputs):
             self._loaded()
         else:
-            self.host.start()
+            unchanged()
 
     def _settle(self) -> None:
         """The values written, the owners opened (`Owners.open`), what the page keeps and the undo steps, where they

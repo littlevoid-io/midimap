@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from midimap.core.presets import textCells
 from midimap.core.profile import parseProfile
-from midimap.devices.catalog import AUTOMATIC, merged
+from midimap.devices.catalog import AUTOMATIC, GENERIC, merged
 
 if TYPE_CHECKING:
     from midimap.browser.device import BrowserDevice
@@ -23,7 +23,8 @@ FOLDER = "devices"
 
 class Devices:
     """`choice`: the menu item of the page, `AUTOMATIC` or a device of the catalog, taken at once (raises ValueError on
-    another). `used`: the device in use, empty until one is taken; `profile`: its profile (none for `GENERIC`)."""
+    another). `used`: the device in use, empty until one is taken; `profile`: its profile (none for `GENERIC`).
+    `GENERIC` taken by `AUTOMATIC` (no device found) marks the device port `absent`."""
 
     def __init__(self, choice: str, project: Path, device: BrowserDevice):
         self.catalog = merged(project)
@@ -51,6 +52,7 @@ class Devices:
 
     def take(self, name: str) -> bool:
         """Makes `name` the device in use: its driver on the device port, its profile. True when it changed."""
+        self._device.absent = self.automatic and name == GENERIC
         if name == self.used:
             return False
         self.used = name

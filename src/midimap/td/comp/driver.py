@@ -65,6 +65,11 @@ class Driver:
         setIfChanged(used, "val", name)
         return changed, others
 
+    def missing(self) -> bool:
+        """`auto` found no device: `Driver` is `AUTOMATIC`, `Driverused` is `GENERIC` and `in_driver` is empty."""
+        pars = self._comp.par
+        return self._configured is None and pars.Driver.eval() == AUTOMATIC and pars.Driverused.eval() == GENERIC
+
     def profile(self) -> str:
         """The profile file of the device in use: the default of `Profile`."""
         return self.catalog().profile(self._comp.par.Driverused.eval()).as_posix()

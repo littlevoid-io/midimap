@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from functools import partial
 from typing import TYPE_CHECKING
 
 import midimap.td.base.td as td
@@ -15,7 +16,7 @@ from midimap.td.export.build import export
 from midimap.version import VERSION
 
 if TYPE_CHECKING:
-    from midimap.drivers.support import Support
+    from collections.abc import Callable
 
 # The table of `datexec_tables` that an edit writes and binds at once.
 MAP_TABLE = "table_map"
@@ -24,7 +25,11 @@ MAP_TABLE = "table_map"
 class MidimapExt(Binder):
     """MIDI controller mapped to parameters (`docs/code.md`). `Reload` reads the device folders, `Load` the driver in
     use, the profile, driver and map tables, and starts the device or binds (`Host.connect`); `Reconnect` and
-    `Relight` run the device; `Export` writes `midimap.tox`. `ProfileFile` and `Support` serve par expressions. The host, its parts, `Bind`, `Drive`, `Receive`, `Poll` and `Flush`: `comp/binder.py`."""
+    `Relight` run the device; `Export` writes `midimap.tox`. The host, its parts, `Bind`, `Drive`, `Receive`, `Poll`,
+    `Flush`, `DeviceName`, `ProfileFile` and `Support`: `comp/binder.py`."""
+
+    def __init__(self, ownerComp: COMP):
+        super().__init__(ownerComp, self._seek)
 
     def onInitTD(self) -> None:
         if outdated(self.ownerComp):
@@ -94,24 +99,17 @@ class MidimapExt(Binder):
         if table != MAP_TABLE or not self.Map.unchanged():
             self.Load()
 
-    def DeviceName(self) -> str:
-        """The name of the device, for the panel."""
-        return self._device.driver.current().NAME
-
-    def ProfileFile(self) -> str:
-        """The default of `Profile`: the profile of the device in use."""
-        return self._device.driver.profile()
-
-    def Support(self) -> Support:
-        """What the driver in use supports: the enable expressions and `Ledmin<kind>` defaults."""
-        return self._device.driver.support()
-
     def Reconnect(self) -> None:
         """A device was connected or disconnected (`execute_devices`): once the changes settled the device starts
         again, keeping the map (`Connection.reconnect`); another driver in use (`auto`) loads its profile first."""
-        self.Host.connection.reconnect(self._reopen)
+        self.Host.connection.reconnect(partial(self._reopen, self.Host.start))
 
-    def _reopen(self) -> None:
+    def _seek(self) -> None:
+        """`auto` found no device (`Device.seek`): chosen again; still none: the next retry follows."""
+        self._reopen(self.Host.connection.retry.failed)
+
+    def _reopen(self, unchanged: Callable[[], None]) -> None:
+        """`Driverused` again: another driver loads its profile and starts (`Load`); the same: `unchanged`."""
         try:
             changed = self._resolve()
         except ValueError as error:
@@ -120,7 +118,7 @@ class MidimapExt(Binder):
         if changed:
             self.Load(restart=True)
         else:
-            self.Host.start()
+            unchanged()
 
     def StartPresets(self) -> None:
         """At start and when `Presetfolder` changes: the folder is stored relative to the project folder and listed,

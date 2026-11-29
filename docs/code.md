@@ -115,7 +115,7 @@ Host.flush, bind, sendState ── Tells ── end of frame ── bindings, st
 
 | Module | Content |
 |---|---|
-| `binder` | `Binder`: `Host` on the TouchDesigner ports; `Bind`, `Receive`, `Drive`, `Poll`, `Flush` delegate |
+| `binder` | `Binder`: `Host` on the TouchDesigner ports; `Bind`, `Receive`, `Drive`, `Poll`, `Flush` delegate; `DeviceName`, `ProfileFile`, `Support` |
 | `surface` | `CompSurface`: `table_bindings`, `table_state`, page `Controls`, `PanelExt.Link`, frame end |
 | `device`, `driver`, `ports` | The `Device` port; the driver of `Driver` or `in_driver`; `Inport`, `Outport`, `table_device` |
 | `targets`, `owners` | `ParTargets`: the `Targets` port; `NetworkOwners`: the `Owners` port, `offered` pars |

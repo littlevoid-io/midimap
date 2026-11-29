@@ -8,7 +8,7 @@ The panel without a device, a map or presets:
 
 ## Device
 
-- `Status` `device not connected`: no port found, or the MIDI operators could not open `Inport` / `Outport`.
+- `Status` `device not connected`: no port or device found, or the MIDI operators could not open `Inport` / `Outport`.
 - `Status` `no answer from the device`: no found pair answered; replug the device or pulse `Reload`.
 - Both: `Autoreconnect` on (default) starts again, at most 30 s apart ([retry](device.md#retry)).
 - `Status` `<status>, devices/<id>: <error>`: that device folder failed to load ([device folders](device.md#device-folders)).
@@ -16,7 +16,8 @@ The panel without a device, a map or presets:
 - Stored `Inport` / `Outport` matches no port: Windows MIDI Services renamed it; empty both.
 - Windows MIDI Services (Windows 11) can rename ports by naming mode; empty ports are found by name.
 - loopMIDI ports can be missing under Windows MIDI Services ([known issues](https://devblogs.microsoft.com/windows-music-dev/windows-midi-services-rollout-known-issues-and-workarounds)).
-- Empty panel with `Driver` `auto`: no known device is plugged in, so `generic` runs without a profile ([component](component.md#pars)).
+- Empty panel with `Driver` `auto` and `Status` `device not connected`: no known device found; `generic` runs without a profile ([component](component.md#pars)).
+- A known device plugged in later is found at the next retry, at most 30 s later ([retry](device.md#retry)).
 
 ## Timeline paused
 

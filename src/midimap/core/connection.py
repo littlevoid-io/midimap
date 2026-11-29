@@ -51,15 +51,23 @@ class Connection(Status):
     def start(self, controls: list[Control], done: Callable[[], None]) -> None:
         """Opens the ports (`Detection`), then starts or releases the device (`Active`) on each pair opened, and calls
         `done` after the first. It is ready once it answered; a driver without a handshake is ready at once. A port
-        that does not open, or no pair found: `NOT_CONNECTED`; no found pair answered: `NO_ANSWER`."""
+        not open, no pair or no device found (`_missing`): `NOT_CONNECTED`; no found pair answered: `NO_ANSWER`."""
         self._controls, self._done, self._bind = controls, done, done
         self.retry.reset()
         self.detection.start()
 
     def _again(self) -> None:
-        """A start again (`Retry`): as `start`; `done` once a pair opened."""
+        """A start again (`Retry`): as `start`; `done` once a pair opened. No device found: the host chooses again
+        (`Device.seek`)."""
+        if self._missing():
+            self._device.seek()
+            return
         self._done = self._bind
         self.detection.start()
+
+    def _missing(self) -> bool:
+        """The automatic choice found no device (`Device.missing`) and no port is set by hand: the start failed."""
+        return self._device.missing() and not any(self._device.chosen())
 
     def _begin(self, connected: bool) -> None:
         device, driver = self._device, self._device.current()
@@ -68,7 +76,7 @@ class Connection(Status):
         if not self._store.flag("Active"):
             device.send(driver.stop())
             self._show("off")
-        elif connected:
+        elif connected and not self._missing():
             self._send()
         else:
             self._show(NOT_CONNECTED)

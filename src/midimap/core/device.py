@@ -58,3 +58,12 @@ class Device(Protocol):
     def now(self) -> float:
         """The clock of the host in seconds: the time of a start, against which reports are received."""
         ...
+
+    def missing(self) -> bool:
+        """True while the automatic choice of the host found no device: the generic driver runs in its place."""
+        ...
+
+    def seek(self) -> None:
+        """Chooses the device again: another device found loads its profile and starts; none: the host calls
+        `Connection.retry.failed`."""
+        ...

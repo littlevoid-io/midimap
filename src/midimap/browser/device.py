@@ -22,10 +22,11 @@ CLOSED = ("", "")
 class BrowserDevice:
     """`Device` on `driver`; `ticks`: relative encoders; `choice`: the ports the app set (both empty: found by name).
     `time` is set by the bridge for each input. `connected`: the page opened the ports at the last answer; messages
-    are sent only then."""
+    are sent only then. `absent` (set by `Devices`): `auto` found no device; `seek` chooses again (`Bridge`)."""
 
-    def __init__(self, driver: Driver, ticks: bool, choice: Pair, outbox: list[Out]):
-        self.driver, self.ticks, self.choice, self._outbox = driver, ticks, choice, outbox
+    def __init__(self, driver: Driver, ticks: bool, choice: Pair, outbox: list[Out], seek: Callable[[], None]):
+        self.driver, self.ticks, self.choice, self._outbox, self._seek = driver, ticks, choice, outbox, seek
+        self.absent = False
         self.time = 0.0
         self.status = ""
         self.connected = False
@@ -99,6 +100,12 @@ class BrowserDevice:
 
     def now(self) -> float:
         return self.time
+
+    def missing(self) -> bool:
+        return self.absent
+
+    def seek(self) -> None:
+        self._seek()
 
     def _request(self, kind: str, **fields: Any) -> int:
         """Posts a request of `kind` to the page; returns its id."""

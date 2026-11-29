@@ -98,7 +98,8 @@ class MemoryDevice(Clock):
     """`Device` on `driver`: `ticks` (relative encoders) and `connected` (a pair opens) as set, the LED floors of the
     driver; `choice` the ports set by hand (both empty: found by name), `inputs` and `outputs` the port names seen;
     `ports` the pair open (empty: closed) and `tried` every pair opened, in order; `status` the status shown, `sent`
-    the messages sent, in order; the clock of `Clock`."""
+    the messages sent, in order; `absent`: no device found (`missing`), `seeks` the times of `seek`; the clock of
+    `Clock`."""
 
     def __init__(self, driver: Driver, ticks: bool = False, connected: bool = True, choice: Pair = ("in", "out")):
         super().__init__()
@@ -109,6 +110,8 @@ class MemoryDevice(Clock):
         self.tried: list[Pair] = []
         self.status = ""
         self.sent: list[Message] = []
+        self.absent = False
+        self.seeks: list[float] = []
 
     def current(self) -> Driver:
         return self.driver
@@ -138,3 +141,9 @@ class MemoryDevice(Clock):
 
     def show(self, status: str) -> None:
         self.status = status
+
+    def missing(self) -> bool:
+        return self.absent
+
+    def seek(self) -> None:
+        self.seeks.append(self.time)

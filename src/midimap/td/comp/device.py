@@ -22,8 +22,11 @@ SYSEX = 0xF0
 
 
 class Device:
-    def __init__(self, ownerComp: COMP):
+    """`seek`: chooses the driver of `auto` again (`MidimapExt`)."""
+
+    def __init__(self, ownerComp: COMP, seek: Callable[[], None]):
         self._comp = ownerComp
+        self._seek = seek
         self.driver = Driver(ownerComp)
         self._ports = Ports(ownerComp)
         # Messages are sent while `midiout` has its port open.
@@ -63,6 +66,12 @@ class Device:
 
     def relative(self) -> bool:
         return self.driver.relative()
+
+    def missing(self) -> bool:
+        return self.driver.missing()
+
+    def seek(self) -> None:
+        self._seek()
 
     def floors(self) -> Mapping[str, float]:
         """The LED brightness at position 0 per kind: the `Ledmin<kind>` pars (default: the floor of the driver in

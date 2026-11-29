@@ -38,10 +38,11 @@ Device start, port detection, the automatic driver, another host, reconnect, ret
 
 - `Driver` `auto` (Automatic, the default): the device is chosen by the port names present.
 - Rule: the first device in menu order with a port pair by its `port`, `exclude` (`core/candidates.py`, `matching`).
-- None found: `generic`. Several: the first; the TouchDesigner log names the others.
+- None found: `generic`, `Status` `device not connected` ([retry](#retry)).
+- Several found: the first; the TouchDesigner log names the others.
 - Code: `Catalog.choose` (`devices/catalog.py`), in both hosts.
 - Port names: TouchDesigner reads `sysinfo.MIDIInputs`, `MIDIOutputs`; the browser host asks the page (`Device.scan`).
-- Chosen again at start, `Reload`, a `Driver` change and after a reconnect settled.
+- Chosen again at start, `Reload`, a `Driver` change, after a reconnect settled and at a retry while none is found.
 - Another device after a reconnect: its profile loads, the device restarts; the same: as [reconnect](#reconnect).
 - `Driverused` (read-only): the device in use, also for an explicit `Driver`.
 - `Profile`, `Ledmin<kind>` defaults and the panel's device name follow `Driverused`.
@@ -76,6 +77,10 @@ Device start, port detection, the automatic driver, another host, reconnect, ret
 - Code: `core/retry.py` (`Retry`), held by `Connection`; the clock of `Device.later`.
 - Runs while `Active` and `Autoreconnect` (default on) are on; browser host: flag `Autoreconnect`.
 - A retry is a start on the driver in use (`Driverused`): the same messages once a pair opens.
+- `Driver` `auto` without a device found: the start fails (`Device.missing`); the panel loads on `generic`.
+- A retry then chooses the device again (`Device.seek`); a device found loads its profile and starts.
+- Still none found: the next retry follows the doubled delay.
+- Never missing: an explicit `Driver` (also `generic`), a table on `in_driver`, ports set by hand.
 - The failed status stays during a retry; `ready` or the next failure replaces it.
 - A device change, `Reload`, a restart and `ready` drop the pending retry; delays begin at 1 s again.
 - `Autoreconnect` off drops the pending retry; on, while a start failed, the next follows after 1 s.

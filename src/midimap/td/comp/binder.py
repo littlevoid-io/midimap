@@ -2,6 +2,8 @@
 and the device lifecycle: `midimap.py`."""
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from midimap.core.host import Host
 from midimap.core.ports import Ports
 from midimap.drivers.midi import Message
@@ -14,16 +16,22 @@ from midimap.td.comp.surface import CompSurface
 from midimap.td.comp.targets import ParTargets
 from midimap.td.comp.undo import UndoStack
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from midimap.drivers.support import Support
+
 
 class Binder(Extension):
     """`Host` runs `core` on the ports of this COMP (`docs/host-ports.md`): `ParStore`, `ParTargets`, `NetworkOwners`,
     `FolderFiles`, `UndoStack`, `Device` and `CompSurface`. Its parts are promoted as `Map`, `Edits`, `Groups`,
     `Pages`, `Pins`, `Presets`, `Undo` and `Clipboard`. `Bind`, `Drive`, `Poll` and `Flush` run the host;
-    `Receive` takes the device messages."""
+    `Receive` takes the device messages; `DeviceName`, `ProfileFile` and `Support` serve the panel and par
+    expressions. `seek`: the device chosen again (`Device.seek`)."""
 
-    def __init__(self, ownerComp: COMP):
+    def __init__(self, ownerComp: COMP, seek: Callable[[], None]):
         super().__init__(ownerComp)
-        self._device = Device(ownerComp)
+        self._device = Device(ownerComp, seek)
         targets = ParTargets(ownerComp)
         self.Host = Host(Ports(ParStore(ownerComp), targets, NetworkOwners(ownerComp, targets),
                                FolderFiles(lambda: presetFolder(ownerComp)), UndoStack(ownerComp, self), self._device,
@@ -52,3 +60,15 @@ class Binder(Extension):
     def Flush(self) -> None:
         """Sends what changed since the last flush (`Host.flush`): `table_state` and the device."""
         self.Host.flush()
+
+    def DeviceName(self) -> str:
+        """The name of the device, for the panel."""
+        return self._device.driver.current().NAME
+
+    def ProfileFile(self) -> str:
+        """The default of `Profile`: the profile of the device in use."""
+        return self._device.driver.profile()
+
+    def Support(self) -> Support:
+        """What the driver in use supports: the enable expressions and `Ledmin<kind>` defaults."""
+        return self._device.driver.support()
