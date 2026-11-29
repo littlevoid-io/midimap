@@ -449,6 +449,8 @@
           <tr><td>Two hosts on one device</td><td>Warn in the status bar; the last sender still wins</td><td>A host cannot stop another</td></tr>
           <tr><td>Devices</td><td>One folder per device: profile and driver tables, an optional <code>driver.py</code> subclass of <code>Driver</code>; <code>Driver</code> <code>auto</code> picks one by port names</td><td>Devices as data; a project adds its own folders</td></tr>
           <tr><td>Device time</td><td>Host clock in seconds; a report carries its receive time; 0.5 s settle before a reconnect</td><td>One time model for both hosts</td></tr>
+          <tr><td>Failed device start</td><td><code>core</code> starts again after 1 s, doubling to 30 s, while <code>Autoreconnect</code> is on (par in TouchDesigner, flag of <code>createMidimap</code>)</td><td>A device plugged in late is found on both hosts</td></tr>
+          <tr><td>TouchDesigner quit</td><td>Panel responses carry <code>Connection: close</code>; at quit the Web Render TOP goes off first</td><td>A stopping Web Server DAT waits 10 s per open connection without a request</td></tr>
         </tbody>
       </table>
     </div>

@@ -62,7 +62,8 @@
 
 /* A phone in landscape at the front, in the proportions of a 6.3 inch phone of 2024 in points (`--pt`): screen
    874 x 402 with corners of 62, a black bezel of 1.5% of the body's length, a thin metal frame, corners concentric
-   with the screen, the camera island on the left edge. Its panel shot fills the screen (`HOSTS` of `shots.ts`). */
+   with the screen, the camera island on the left edge. Its panel shot starts 59 points in, right of the island
+   (`HOSTS` of `shots.ts`). */
 .phone {
   --pt: 0.5px;
   --bezel: calc(13.5 * var(--pt));
@@ -86,6 +87,10 @@
   overflow: hidden;
   border-radius: var(--corner);
   background: var(--color-ground);
+}
+.screen img {
+  width: calc(815 * var(--pt));
+  margin-left: calc(59 * var(--pt));
 }
 .island {
   position: absolute;

@@ -78,7 +78,8 @@ export interface Composition {
 // The image at the top of the README (`hosts.ts`): the state of `group` taken at the viewport of each frame, placed
 // in a drawn node editor (a floating panel window), a desktop browser and a phone in landscape, stacked on one canvas:
 // each frame covers 40% of the width of the one behind it and sits lower. The browser's address field shows a LAN
-// address. The phone panel is taken at the landscape viewport of a 6.3 inch phone, 874 x 402, and fills its screen.
+// address. The phone panel is taken at the landscape viewport of a 6.3 inch phone, 874 x 402, less the 59 points the
+// camera island keeps free on the left (`.screen img` of `devices.css`).
 export const HOSTS: Composition = {
   name: 'hosts',
   shot: GROUP,
@@ -86,6 +87,6 @@ export const HOSTS: Composition = {
   frames: {
     editor: { width: 760, height: 560 },
     browser: { width: 880, height: 620 },
-    phone: { width: 874, height: 402 },
+    phone: { width: 815, height: 402 },
   },
 }
