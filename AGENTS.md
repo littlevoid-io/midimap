@@ -131,7 +131,7 @@ Building on Midimap:
 - [Host ports](docs/host-ports.md): the seven ports of `core`, implementations, seams.
 - [Formats](docs/formats.md): profile, map, values, driver table.
 - [Values](docs/values.md): value math, write path, page input, rate.
-- [Device](docs/device.md): start, port detection, automatic driver, reconnect, device folders.
+- [Device](docs/device.md): start, port detection, automatic driver, reconnect, retry, device folders.
 - [Device feedback](docs/feedback.md): display text, LED levels, pulse lights.
 - [New device](docs/new-device.md): agent instruction to add a controller; [Python driver](docs/new-device-driver.md).
 - [Protocol](docs/protocol.md): page messages, version, targets; [web link](docs/weblink.md).

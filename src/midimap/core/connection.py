@@ -1,6 +1,7 @@
-"""The life of the device on its port (`device.py`): start, readiness, reconnect and the status text; the ports of a
-start: `detection.py`. Time is the host clock in seconds (`Device.now`): each report carries the time it was received,
-delays are requests to the host (`Device.later`). This file is the one place of that time model."""
+"""The life of the device on its port (`device.py`): start, readiness, reconnect and the status text (`status.py`); the
+ports of a start: `detection.py`; starts again after a failed one: `retry.py`. Time is the host clock in seconds
+(`Device.now`): each report carries the time it was received, delays are requests to the host (`Device.later`). This
+file is the one place of that time model."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -8,7 +9,9 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from midimap.core.detection import Detection
-from midimap.core.sharing import SHARED, Sharing
+from midimap.core.retry import Retry
+from midimap.core.sharing import Sharing
+from midimap.core.status import Status
 from midimap.drivers.identity import IDENTITY
 
 if TYPE_CHECKING:
@@ -19,37 +22,43 @@ if TYPE_CHECKING:
 
 # Seconds without another device change before the ports open again: a device that is plugged in changes several times.
 SETTLE = 0.5
-# The status once every pair found was tried and none answered (`detection.py`).
+# The status once no pair was found or a port did not open, and once every pair found was tried and none answered
+# (`detection.py`): the starts that failed.
+NOT_CONNECTED = "device not connected"
 NO_ANSWER = "no answer from the device"
+FAILED = (NOT_CONNECTED, NO_ANSWER)
 
 
-class Connection:
-    """`ready`: feedback reaches the device and its input counts. `status`: the text shown (`Device.show`): a note of
-    the host in place of the device status while it lasts, then a remark of the host, then `SHARED` while another
-    host uses the device (`sharing`). `changed` is called when the status changes."""
+class Connection(Status):
+    """`ready`: feedback reaches the device and its input counts. `status`: the text shown (`Status`); `changed` is
+    called when it changes. A failed start is tried again (`retry`), its status kept until the device is ready."""
 
     def __init__(self, device: Device, store: Store, changed: Callable[[], None]):
-        self._device = device
+        super().__init__(device, changed)
         self._store = store
-        self._changed = changed
         self.ready = False
-        self.status = ""
         self.sharing = Sharing(device, self._update)
         self.detection = Detection(device, self._begin, self._failed)
-        # The status of the device, shown again after a note; the note of the host, until the next device status; its
-        # remark, until the next; the time of the last start; device changes so far.
-        self._state = self._note = self._remark = ""
+        self.retry = Retry(device, store, self._again)
+        # The time of the last start; device changes so far.
         self._started = float("-inf")
         self._changes = 0
-        # The controls of the start, and what it calls after the first pair opened.
+        # The controls of the start, what it calls after the first pair opened, and what each start calls.
         self._controls: list[Control] = []
         self._done: Callable[[], None] | None = None
+        self._bind: Callable[[], None] | None = None
 
     def start(self, controls: list[Control], done: Callable[[], None]) -> None:
         """Opens the ports (`Detection`), then starts or releases the device (`Active`) on each pair opened, and calls
         `done` after the first. It is ready once it answered; a driver without a handshake is ready at once. A port
-        that does not open, or no pair found: `device not connected`; no found pair answered: `NO_ANSWER`."""
-        self._controls, self._done = controls, done
+        that does not open, or no pair found: `NOT_CONNECTED`; no found pair answered: `NO_ANSWER`."""
+        self._controls, self._done, self._bind = controls, done, done
+        self.retry.reset()
+        self.detection.start()
+
+    def _again(self) -> None:
+        """A start again (`Retry`): as `start`; `done` once a pair opened."""
+        self._done = self._bind
         self.detection.start()
 
     def _begin(self, connected: bool) -> None:
@@ -62,26 +71,33 @@ class Connection:
         elif connected:
             self._send()
         else:
-            self._show("device not connected")
-            self.detection.wait()
-        done, self._done = self._done, None
-        if done is not None:
+            self._show(NOT_CONNECTED)
+            if not self.detection.wait():
+                self.retry.failed()
+        done = self._done
+        if done is not None and (connected or not self.retry.running):
+            self._done = None
             done()
 
     def _send(self) -> None:
-        """Sends the start; a found pair waits for the answer (`Detection.wait`)."""
+        """Sends the start; a found pair waits for the answer (`Detection.wait`). A start again keeps the status until
+        the device is ready."""
         device, driver = self._device, self._device.current()
         device.send(driver.start(self._controls, device.relative()))
         if driver.IDENTIFY:
             self.sharing.start()
         self.ready = not driver.HANDSHAKE
-        self._show("waiting for the device" if driver.HANDSHAKE else "ready")
+        if self.ready:
+            self.retry.reset()
+        if self.ready or not self.retry.running:
+            self._show("ready" if self.ready else "waiting for the device")
         self.detection.wait()
 
     def _failed(self) -> None:
         """No found pair answered the start: the ports are closed."""
         self.sharing.stop()
         self._show(NO_ANSWER)
+        self.retry.failed()
 
     def report(self, report: Report, time: float) -> bool:
         """Applies a device report received at `time`; True when readiness changed. `identity`: to `sharing`; any
@@ -98,6 +114,7 @@ class Connection:
         self.ready = ready
         if ready:
             self.detection.keep()
+            self.retry.reset()
         self._show("ready" if ready else "device left host mode")
         return True
 
@@ -107,6 +124,7 @@ class Connection:
         self.ready = False
         self.sharing.stop()
         self.detection.stop()
+        self.retry.reset()
         self._device.close()
         self._changes += 1
         self._show("reconnecting")
@@ -116,35 +134,9 @@ class Connection:
         if change == self._changes:
             reopen()
 
-    def note(self, text: str) -> None:
-        """Shows `text` of the host (an invalid table) in place of the device status."""
-        self._note = text
-        self._render()
-        self._changed()
-
-    def remark(self, text: str) -> None:
-        """Shows `text` of the host (device folders left out) after the status until the next remark; empty: none."""
-        self._remark = text
-        self._update()
-
-    def clear(self) -> None:
-        """Shows the device status again, in place of a note."""
-        self._show(self._state)
-
-    def _show(self, text: str) -> None:
-        self._state, self._note = text, ""
-        self._update()
-
-    def _update(self) -> None:
-        if self._render():
-            self._changed()
-
-    def _render(self) -> bool:
-        """Shows the note or the device status, the remark, and `SHARED` while another host uses the device; True when
-        the text changed."""
-        shared = SHARED if self.sharing.shared else ""
-        text = ", ".join(part for part in (self._note or self._state, self._remark, shared) if part)
-        changed = text != self.status
-        self.status = text
-        self._device.show(text)
-        return changed
+    def toggled(self) -> None:
+        """`Reconnect` changed: the start again pending does nothing; on, a failed start is tried again from the first
+        delay."""
+        self.retry.reset()
+        if self._state in FAILED:
+            self.retry.failed()

@@ -55,10 +55,13 @@ class Detection:
         """The device answered: the pair open stays."""
         self._run += 1
 
-    def wait(self) -> None:
-        """A start went to the ports open: a found pair gets `TRY` seconds to answer (`keep`)."""
-        if self.automatic and self._tried and self._device.current().HANDSHAKE:
+    def wait(self) -> bool:
+        """A start went to the ports open: a found pair gets `TRY` seconds to answer (`keep`). True when it waits: the
+        next pair or `failed` follows."""
+        waits = self.automatic and self._tried > 0 and self._device.current().HANDSHAKE
+        if waits:
             self._device.later(TRY, partial(self._timeout, self._run))
+        return waits
 
     def _scanned(self, run: int, naming: Naming, inputs: list[str], outputs: list[str]) -> None:
         if run == self._run:

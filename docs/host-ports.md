@@ -28,7 +28,7 @@ flowchart TD
 | `Store` | `page`, `pages`, `layer`, `preset` | Properties with setters; `page`, `layer` not limited |
 | `Store` | `cells()`, `fill(cells)` | The map table: header and one line per row |
 | `Store` | `mode`, `selected` | Properties with setters: `Panelmode`, `Selected` of the panel |
-| `Store` | `flag(name)` | `Followclosegaps`, `Followselection`, `Builtinpars`, `Changemarks`, `Panel*` toggles |
+| `Store` | `flag(name)` | `Active`, `Reconnect`, `Followclosegaps`, `Followselection`, `Builtinpars`, `Changemarks`, `Panel*` toggles |
 | `Targets` | `find(names)` | Handle per found name |
 | `Targets` | `valid(handle)` | False once the par is gone |
 | `Targets` | `names(handles)` | Current name per handle (rename, move); None when gone |

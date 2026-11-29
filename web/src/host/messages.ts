@@ -7,7 +7,13 @@ import type { Dragged } from './drags.ts'
 
 // The toggles of midimap the app sets (TouchDesigner: pars of the `midimap` COMP).
 export type Flag =
-  'Active' | 'Followselection' | 'Followclosegaps' | 'Changemarks' | 'Paneldriveinedit' | 'Panelhardwarepositions'
+  | 'Active'
+  | 'Reconnect'
+  | 'Followselection'
+  | 'Followclosegaps'
+  | 'Changemarks'
+  | 'Paneldriveinedit'
+  | 'Panelhardwarepositions'
 export type Flags = Record<Flag, boolean>
 
 // The fields of the store the page keeps, as TouchDesigner saves its pars.

@@ -47,7 +47,8 @@ Modules of the core (`core/`, `drivers/`, `devices/`: no TouchDesigner), the Tou
 | `ports`, `storage`, `device`, `surface` | The seven ports ([host-ports.md](host-ports.md)) |
 | `memory`, `memorysurface`, `registry`, `clock` | In-memory ports for tests and the browser; `Clock` moved by `advance` |
 | `live`, `host` | `Live`: `bind`, `flush`, `relight`, `sendState`; `Host(Live)`: the entries ([seams](host-ports.md#seams)) |
-| `connection`, `sharing` | Start, readiness, reconnect, status; another host on the device ([device](device.md)) |
+| `connection`, `sharing` | Start, readiness, reconnect; another host on the device ([device](device.md)) |
+| `status`, `retry` | `Status`: the status text, base of `Connection`; `Retry`: a failed start again ([retry](device.md#retry)) |
 | `detection`, `candidates` | Port pairs tried in turn (`TRY`); `pairs` ranked by `Naming`; `matching` devices for `auto` |
 | `fields` | `FIELDS`, `changed`: a store field the host program set |
 | `feedback`, `writes` | States, positions, title to the device; `applied`: the write loop of `Host.apply` |

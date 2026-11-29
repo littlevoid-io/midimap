@@ -10,7 +10,7 @@ import pytest  # type: ignore[import-not-found]
 
 from midimap.browser.bridge import Bridge
 
-FLAGS = {"Active": True, "Followselection": False, "Followclosegaps": True, "Changemarks": True,
+FLAGS = {"Active": True, "Reconnect": True, "Followselection": False, "Followclosegaps": True, "Changemarks": True,
          "Paneldriveinedit": True, "Panelhardwarepositions": True}
 FIELDS = {"page": 1, "layer": 1, "preset": "", "mode": "edit"}
 PARAMS = [{"id": "synth/osc:pitch", "label": "Pitch", "style": "float", "value": 0.25},

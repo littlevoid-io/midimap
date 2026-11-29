@@ -1,12 +1,12 @@
 # Device
 
-Device start, port detection, the automatic driver, another host, reconnect, drivers and device folders. Feedback: [feedback.md](feedback.md). Value math: [values.md](values.md). Driver table: [formats.md](formats.md#driver-table).
+Device start, port detection, the automatic driver, another host, reconnect, retry, drivers and device folders. Feedback: [feedback.md](feedback.md). Value math: [values.md](values.md). Driver table: [formats.md](formats.md#driver-table).
 
 ## Start and ready
 
 - Input counts once the device answered the start message (`Status` `ready`).
 - A driver without a handshake (generic without `ready`) is ready at once.
-- Start, readiness, reconnect and status text: `core/connection.py` (`Connection`), on the `Device` port.
+- Start, readiness, reconnect: `core/connection.py` (`Connection`), on the `Device` port; status text: `core/status.py`.
 - The start ends with an identity request ([another host](#another-host)).
 - Time: the host clock in seconds (`Device.now`); delays are `Device.later` requests.
 - A report carries its receive time; one received at or before the start is a leftover.
@@ -29,7 +29,7 @@ Device start, port detection, the automatic driver, another host, reconnect, dri
 - Each pair gets the start; an answer within `TRY` (1 s) keeps it; else the next pair opens.
 - A driver without a handshake (generic without `ready`): the best pair opens and stays.
 - After the last pair: ports closed, `Status` `no answer from the device`. No candidate: `device not connected`.
-- Detection starts again at load, `Reload`, a port par change and a reconnect.
+- Detection starts again at load, `Reload`, a port par change, a reconnect and a [retry](#retry).
 - `Active` off: the stop goes to the best pair; no other pair is tried.
 - A driver without naming (no `port`): no automatic pick.
 - Ports in use: `Inportused`, `Outportused`; browser event `ports`. Detection never writes `Inport`, `Outport`.
@@ -68,6 +68,17 @@ Device start, port detection, the automatic driver, another host, reconnect, dri
 - The device starts again `SETTLE` (0.5 s) after the last change; detection from the best pair.
 - The tables are not read again; map, pages, auto group, fader and button positions stay.
 - `Reload` also restarts the device.
+
+## Retry
+
+- A failed start (`device not connected`, `no answer from the device`) runs again after a delay.
+- Delays: `FIRST` (1 s), then twice the one before, at most `LAST` (30 s).
+- Code: `core/retry.py` (`Retry`), held by `Connection`; the clock of `Device.later`.
+- Runs while `Active` and `Reconnect` (default on) are on; browser host: flag `Reconnect`.
+- A retry is a start on the driver in use (`Driverused`): the same messages once a pair opens.
+- The failed status stays during a retry; `ready` or the next failure replaces it.
+- A device change, `Reload`, a restart and `ready` drop the pending retry; delays begin at 1 s again.
+- `Reconnect` off drops the pending retry; on, while a start failed, the next follows after 1 s.
 
 ## Drivers
 

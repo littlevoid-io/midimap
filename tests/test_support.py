@@ -89,11 +89,12 @@ def test_relative_encoders_count_only_on_a_driver_that_supports_them() -> None:
     assert (used("lcxl3", True).relative(), used("generic", True).relative()) == (True, False)
 
 
-def test_a_comp_saved_before_the_device_folder_or_auto_builds_its_pages_at_start() -> None:
+def test_a_comp_saved_before_the_device_folder_reconnect_or_auto_builds_its_pages_at_start() -> None:
     menu = SimpleNamespace(menuNames=[AUTOMATIC, "lcxl3"])
-    current = SimpleNamespace(par=SimpleNamespace(Driver=menu, Devicefolder=Value(""), Driverused=Value("")))
+    pars = SimpleNamespace(Driver=menu, Devicefolder=Value(""), Driverused=Value(""), Reconnect=Value(""))
+    current = SimpleNamespace(par=pars)
     assert not outdated(cast("COMP", current))
-    for missing in ("Devicefolder", "Driverused"):
+    for missing in ("Devicefolder", "Driverused", "Reconnect"):
         delattr(current.par, missing)
         assert outdated(cast("COMP", current))
         setattr(current.par, missing, Value(""))

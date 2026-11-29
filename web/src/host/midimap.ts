@@ -72,6 +72,7 @@ export interface MidimapOptions {
 // The defaults of the toggles, as on the `midimap` COMP.
 export const FLAGS: Flags = {
   Active: true,
+  Reconnect: true,
   Followselection: false,
   Followclosegaps: true,
   Changemarks: true,

@@ -10,6 +10,7 @@ The panel without a device, a map or presets:
 
 - `Status` `device not connected`: no port found, or the MIDI operators could not open `Inport` / `Outport`.
 - `Status` `no answer from the device`: no found pair answered; replug the device or pulse `Reload`.
+- Both: `Reconnect` on (default) starts again, at most 30 s apart ([retry](device.md#retry)).
 - `Status` `<status>, devices/<id>: <error>`: that device folder failed to load ([device folders](device.md#device-folders)).
 - `Status` `<status>, another host uses the device`: a browser tab or a second TouchDesigner talks to it ([another host](device.md#another-host)).
 - Stored `Inport` / `Outport` matches no port: Windows MIDI Services renamed it; empty both.
@@ -23,6 +24,7 @@ The panel without a device, a map or presets:
 - Cause: `Load` binds through `Host.start` one frame later while the device is not ready.
 - A delayed `run` does not fire while the timeline is paused. A map edit binds at once.
 - A paused timeline stops the identity requests: another host loses its note after 5 s.
+- A paused timeline holds the retries of a failed start until play.
 
 ## Panel
 

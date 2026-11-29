@@ -9,6 +9,7 @@ Page order: `Midimap`, `Panel`, `Map`, `Device`, `Actions` ([actions.md](actions
 | Page | Par | Purpose |
 |---|---|---|
 | `Midimap` | `Active` | Off: the device is released (the XL3 leaves DAW mode) |
+| `Midimap` | `Reconnect` | Default on: a failed start runs again, 1 s to 30 s apart ([retry](device.md#retry)) |
 | `Midimap` | `Driver` | Device protocol; `auto` (default): by the ports present ([auto](device.md#automatic-driver)); a table on `in_driver` replaces it |
 | `Midimap` | `Inport`, `Outport` | MIDI port names; both empty (default): found by name ([detection](device.md#port-detection)) |
 | `Midimap` | `Reload` | Read the device folders and tables again and restart the device |
