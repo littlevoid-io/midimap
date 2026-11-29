@@ -11,6 +11,6 @@ const style = computed(() => boxStyle(props.place))
 
 <template>
   <div class="pointer-events-none absolute inset-ring inset-ring-hair" :style>
-    <span class="absolute top-1.25 left-2.25 text-legend text-ink-4">{{ control.legend }}</span>
+    <span class="absolute top-1.25 right-2.25 left-2.25 truncate text-legend text-ink-4">{{ control.legend }}</span>
   </div>
 </template>

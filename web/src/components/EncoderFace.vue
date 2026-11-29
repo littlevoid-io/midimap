@@ -12,7 +12,7 @@ defineProps<{ control: ControlState; line: Line; light: Light }>()
 
 <template>
   <span
-    class="absolute top-1.25 left-2.25 truncate text-label font-medium"
+    class="label absolute top-1.25 left-2.25 truncate text-label font-medium"
     :class="control.pinned ? 'right-6' : 'right-2.25'"
   >
     {{ control.label }}
@@ -58,6 +58,19 @@ defineProps<{ control: ControlState; line: Line; light: Light }>()
   .dial {
     --dial: min(100cqw - 12px, 100cqh - 52px);
     bottom: 27px;
+  }
+}
+/* A cell too short for the value line below the label line (under 42 px) shows the label only, ended before the
+   ring and the curve. */
+@container face (max-height: 41.99px) {
+  .value {
+    display: none;
+  }
+  .label {
+    right: 36px;
+  }
+  .curved .label {
+    right: 58px;
   }
 }
 </style>

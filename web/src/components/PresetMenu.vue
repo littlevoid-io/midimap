@@ -9,7 +9,8 @@ import PresetRow from './PresetRow.vue'
 import SymbolIcon from './SymbolIcon.vue'
 
 // The top line of the preset cell: the name and the button of the list, as wide as the line leaves beside the buttons
-// of the slot. The list is a popover (as `ColorMenu`) below
+// of the slot; a cell too narrow for both puts the slot on a second line, cut at its end. The list is a popover (as
+// `ColorMenu`) below
 // `anchor`, the cell: the live state, a divider, then the presets in the folder. It closes on a recall and on New; a
 // duplicate or a delete keeps it open.
 defineProps<{ anchor: HTMLElement | null }>()
@@ -24,8 +25,8 @@ function closeFocus(event: Event): void {
 <template>
   <PopoverRoot v-model:open="open">
     <PopoverAnchor :reference="anchor ?? undefined" as-child>
-      <span class="absolute top-px right-0.75 left-0.5 flex items-center gap-1">
-        <span class="flex min-w-0 grow items-center">
+      <span class="absolute top-px right-0.75 left-0.5 flex flex-wrap items-center gap-1">
+        <span class="flex min-w-5 flex-1 items-center">
           <PresetName />
           <PopoverTrigger as-child>
             <IconButton label="Recall a preset" class="ml-auto h-6 w-5 shrink-0"><SymbolIcon name="expand" /></IconButton>

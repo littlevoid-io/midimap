@@ -1,7 +1,7 @@
 // The panels of the device profiles. `panels.json`: the places and page-map marks of the Launch Control XL 3 as laid
 // out before runs (`runs.ts`) existed; its joins are runs of equal tracks or hold a `size`, so they stay as they were.
 import { expect, test } from 'vitest'
-import { place } from '../src/geometry'
+import { place, span } from '../src/geometry'
 import { dotsOf } from '../src/overview'
 import { grid } from '../src/tracks'
 import recorded from './panels.json'
@@ -18,6 +18,13 @@ test('the Launch Control XL 3 sits where it sat before runs, on the panel and in
   expect(
     Object.fromEntries(dots.map(({ control, x, y, width, height }) => [control, { x, y, width, height }])),
   ).toEqual(recorded.dots)
+})
+
+test('the sixteen MPD218 pads are equally tall, also pads 1-4 over the two button rows', () => {
+  const controls = profile('mpd218')
+  const layout = grid(controls, { width: 960, height: 400 })
+  const heights = controls.filter((one) => one.join === 'pads').map((pad) => span(pad, controls, layout).height)
+  expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1)
 })
 
 test('the eight MiniLab 3 pads are equally wide over the tracks of their row, on the panel and in the page maps', () => {

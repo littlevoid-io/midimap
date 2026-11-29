@@ -41,8 +41,8 @@
   overflow: hidden;
   border-radius: inherit;
 }
-/* The encoder face places its ring by the size of the cell (`EncoderFace`). */
-.encoder .face {
+/* Faces laid out by the size of the cell: the encoder ring, one line in a short cell (`EncoderFace`, `ButtonFace`). */
+:is(.encoder, .button) .face {
   container: face / size;
 }
 .bound {

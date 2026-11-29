@@ -17,9 +17,9 @@ const cell = useTemplateRef<HTMLElement>('cell')
 </script>
 
 <template>
-  <div ref="cell" class="absolute inset-ring inset-ring-hair-2" :style>
+  <div ref="cell" class="preset absolute overflow-hidden inset-ring inset-ring-hair-2" :style>
     <PresetMenu :anchor="cell">
-      <span class="flex shrink-0 items-center gap-px">
+      <span class="flex min-w-0 items-center gap-px overflow-hidden">
         <IconButton label="Save preset" class="h-6 w-6.5" :disabled="!actions.save" @click="savePreset">
           <SymbolIcon name="save" />
         </IconButton>
@@ -29,8 +29,21 @@ const cell = useTemplateRef<HTMLElement>('cell')
       </span>
     </PresetMenu>
     <i v-if="differs" class="absolute top-1 right-1 size-1.25 rounded-full bg-accent" aria-label="Differs from the preset" />
-    <span v-if="snapshot" class="absolute right-2.25 bottom-0.75 left-2.25 flex h-6 items-center truncate text-value text-ink-3">
+    <span v-if="snapshot" class="page absolute right-2.25 bottom-0.75 left-2.25 flex h-6 items-center truncate text-value text-ink-3">
       Page&nbsp;<span class="text-ink-2">{{ snapshot.page }} / {{ snapshot.pages }}</span>
     </span>
   </div>
 </template>
+
+<style scoped>
+/* A cell too short for the page line below the name line (under 40 px) shows the name line only; `PresetName` queries
+   the width. */
+.preset {
+  container: preset / size;
+}
+@container preset (max-height: 39.99px) {
+  .page {
+    display: none;
+  }
+}
+</style>

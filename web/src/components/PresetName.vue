@@ -59,6 +59,16 @@ watch(current, (name) => {
     </span>
   </PanelTooltip>
   <span v-else class="flex h-6 min-w-0 grow items-center gap-1 px-1.75 text-label font-medium text-ink-2">
-    <SymbolIcon name="live" :size="16" class="text-ink-3" />{{ LIVE }}
+    <SymbolIcon name="live" :size="16" class="text-ink-3" /><span class="word">{{ LIVE }}</span>
   </span>
 </template>
+
+<style scoped>
+/* `Live` leaves its icon alone in a preset cell too narrow for both beside the buttons (`preset` container,
+   `PresetCell`: under 125 px). */
+@container preset (max-width: 124.99px) {
+  .word {
+    display: none;
+  }
+}
+</style>

@@ -75,8 +75,8 @@ From the Features figure, user guide page 4 (`doc`; grid cells `assumed`):
 - Figure: knob area about 26% of the width, pads about 62%; the panel gets about 40% to 60%.
 - Knobs 3 columns, buttons 2: both rows of three buttons sit under the two knobs, as printed.
 - Pads named by printed number, bottom-up: `p1` is Pad 1, bottom left; the legend repeats it.
-- Pads 1-4 span both button rows, as on the device; the panel draws them taller than the other pads.
-- Reason: track heights follow the natural size of their controls (button rows 40 px, knob rows 56 px).
+- Pads 1-4 span both button rows, as on the device.
+- All 16 pads are equally tall: one join and kind; the knob rows grow to the height of the two button rows.
 - Legends as printed: `Prog` (the manual's "Prog Select"); bank LEDs A, B, C are not drawn.
 - Secondary pad legends (1/4 ... Tap Tempo) are NR Config functions.
 

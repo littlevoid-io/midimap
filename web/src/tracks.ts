@@ -1,6 +1,7 @@
 // The rows and columns of the panel. The profile gives each control a row, a column and a span; every track takes the
 // natural size of what it holds (a control that spans several tracks raises the smallest of them), and the
-// tracks are scaled to the panel. A run of joined controls (`runs.ts`) is one body on the tracks.
+// tracks are scaled to the panel. A run of joined controls (`runs.ts`) is one body on the tracks; the controls of one
+// join and kind are equally tall.
 import type { ControlState } from './protocol'
 import { run } from './runs'
 
@@ -73,15 +74,38 @@ function across(control: ControlState, controls: ControlState[]): Span {
   }
 }
 
-// The rows and columns of the panel, scaled to `bounds`.
-export function grid(controls: ControlState[], bounds: Size) {
-  const columns = Math.max(1, ...controls.map((control) => control.column + control.width - 1))
-  const rows = Math.max(1, ...controls.map((control) => control.row + control.height - 1))
+// The block of `control`: its join and kind; none without a join.
+function block(control: ControlState): string {
+  return control.join && `${control.join}:${control.kind}`
+}
+
+// The length of the tracks of `span` in `sizes`, with the gaps between them.
+function reach(sizes: number[], { start, length }: Span): number {
+  return sizes.slice(start, start + length).reduce((sum, size) => sum + size, GAP * (length - 1))
+}
+
+// Sizes of `count` rows: the natural heights first, then each control of a block of one join and kind (the pads of
+// the MPD218, some of them spanning two rows) raised to the tallest of its block, so the block is equally tall.
+function rowSizes(controls: ControlState[], count: number): number[] {
   const down = controls.map((control) => ({
     start: control.row - 1,
     length: control.height,
     size: natural(control).height,
   }))
+  const sizes = trackSizes(down, count)
+  const tallest = new Map<string, number>()
+  for (const [i, control] of controls.entries())
+    tallest.set(block(control), Math.max(tallest.get(block(control)) ?? 0, reach(sizes, down[i])))
+  const raised = down.map((span, i) =>
+    block(controls[i]) ? { ...span, size: tallest.get(block(controls[i]))! } : span,
+  )
+  return trackSizes(raised, count)
+}
+
+// The rows and columns of the panel, scaled to `bounds`.
+export function grid(controls: ControlState[], bounds: Size) {
+  const columns = Math.max(1, ...controls.map((control) => control.column + control.width - 1))
+  const rows = Math.max(1, ...controls.map((control) => control.row + control.height - 1))
   return {
     columns: scaled(
       trackSizes(
@@ -90,7 +114,7 @@ export function grid(controls: ControlState[], bounds: Size) {
       ),
       bounds.width,
     ),
-    rows: scaled(trackSizes(down, rows), bounds.height),
+    rows: scaled(rowSizes(controls, rows), bounds.height),
   }
 }
 
