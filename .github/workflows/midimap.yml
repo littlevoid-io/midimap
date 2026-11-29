@@ -30,7 +30,7 @@ jobs:
       - run: uv run pytest
       - run: python tools/version.py
       # Not here: `tools/toxcheck.py` reads the toxes with `toeexpand` of a TouchDesigner install, so it runs locally
-      # only (`docs/saving-toxes.md#check`); pytest covers its rules (`tests/test_toxcheck.py`).
+      # only (`docs/dev/release.md#tox-check`); pytest covers its rules (`tests/test_toxcheck.py`).
       - run: uv build
       # No tox in the wheel or the sdist; the device folders (`devices/<id>/`) and the panel pages in the wheel.
       - run: python tools/distcheck.py

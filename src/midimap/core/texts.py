@@ -1,4 +1,5 @@
-"""The texts of preset files through the `Files` port (`docs/presets.md`): parsed, and renamed (`docs/renames.md`)."""
+"""The texts of preset files through the `Files` port (`docs/presets.md`): parsed, and renamed
+(`docs/presets.md#target-renames`)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

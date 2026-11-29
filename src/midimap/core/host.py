@@ -1,5 +1,5 @@
-"""`Host`: `core` on the ports of its program (`docs/host-ports.md`): its parts and entries. What the device and the
-pages show: `live.py`; the messages of the pages: `messages.py`."""
+"""`Host`: `core` on the ports of its program (`docs/dev/architecture.md#host-ports`): its parts and entries. What the
+device and the pages show: `live.py`; the messages of the pages: `messages.py`."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -95,7 +95,7 @@ class Host(Live):
         return self._run(self.session.input(event, self.read))
 
     def drive(self, control: str, value: float) -> list[str]:
-        """A control input from the page (`docs/values.md`), also without a device; as `input`."""
+        """A control input from the page (`docs/dev/architecture.md#write-path`), also without a device; as `input`."""
         return self._run(self.session.drive(Input(control, value), self.read))
 
     def act(self, name: str) -> list[str]:
@@ -103,9 +103,9 @@ class Host(Live):
         return self._run([Action(name)])
 
     def apply(self, results: list[Result]) -> list[str]:
-        """The one write entry (`docs/values.md`): values in par units to the targets of the current map, actions
-        through `Undo.commit`; no undo step for values and layer steps. Returns the targets skipped. A pulse written and
-        an action run flash (`Flashes`)."""
+        """The one write entry (`docs/dev/architecture.md#write-path`): values in par units to the targets of the
+        current map, actions through `Undo.commit`; no undo step for values and layer steps. Returns the targets
+        skipped. A pulse written and an action run flash (`Flashes`)."""
         skipped = applied(results, self._pressed | self.map.found, self.map.targets, self._act)
         self.flashes.fire(fired(results))
         self.flush()

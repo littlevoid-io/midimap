@@ -1,6 +1,8 @@
-"""The Python package of `midimap.tox` (`docs/export.md`): the wheel's files of the TouchDesigner host
-(`TOUCHDESIGNER`), under the private name `PRIVATE`, zipped. No TouchDesigner: the export script (`build.py`) hands in
-the DAT texts. The wheel (`uv build`) holds every file below `src/midimap` but the toxes; `tree` lists the same files
+"""The Python package of `midimap.tox` (`docs/dev/touchdesigner-host.md#export`): the wheel's files of the TouchDesigner
+host (`TOUCHDESIGNER`), under the private name `PRIVATE`, zipped. No TouchDesigner: the export script (`build.py`)
+hands in the DAT texts.
+
+The wheel (`uv build`) holds every file below `src/midimap` but the toxes; `tree` lists the same files
 from the source tree, and a test holds both to one list (`tests/test_export.py`)."""
 from __future__ import annotations
 

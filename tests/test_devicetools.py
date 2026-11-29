@@ -1,6 +1,6 @@
-"""The profile check of a new device (`docs/new-device.md`): `tools/profilecheck.py` with `tools/profilefindings.py`.
-Every device folder in `devices/` passes the check, with its probe log where one exists. The probe log tool:
-`test_probelog.py`."""
+"""The profile check of a new device (`docs/agents/new-device.md`): `tools/profilecheck.py` with
+`tools/profilefindings.py`. Every device folder in `devices/` passes the check, with its probe log where one exists. The
+probe log tool: `test_probelog.py`."""
 from __future__ import annotations
 
 import shutil

@@ -1,120 +1,70 @@
 # Formats
 
-Tab-separated tables with a header line: profile, map, values, driver table. `-` or a missing trailing cell = default.
+Everything Midimap stores is a small tab-separated text file: what a controller looks like, how to talk to it, what is mapped and which values a preset holds. The panel writes the map and the presets for you; you open them to read a diff, to fix something in bulk or to describe a new controller. Each file starts with a header line, and `-` or a missing trailing cell means "default".
+
+| File | Holds | Who writes it |
+|---|---|---|
+| `devices/<id>/profile.tsv` | The controls of a controller and their panel layout | You, once per device |
+| `devices/<id>/driver.tsv` | Device name, port names, start messages | You, once per device |
+| `Mapfile`, `<name>.map.tsv` | Bindings: control to target | The panel, on every edit |
+| `<name>.values.tsv` | The values of a preset | The panel, on save |
+
+- A file that fails to parse is not loaded; `Status` names the line and the reason.
+- Shipped devices to copy from, each with a `notes.md`: [src/midimap/devices](../src/midimap/devices).
 
 ## Profile
 
-`devices/<id>/profile.tsv`: one line per control, in the order auto-map fills them.
+One line per control, in the order Follow fills them. Example: [lcxl3/profile.tsv](../src/midimap/devices/lcxl3/profile.tsv); columns and rules: [profile.py](../src/midimap/core/profile.py).
 
 ```
 control	kind	row	col	source	index	width	height	join	legend	icon	size	default
 k[1-8]	encoder	1	[3-10]	ch16ctrl[13-20]	[13-20]
 pageup	button	2	1	ch1ctrl106	106	-	-	page	Page	chevron-up	-	page.previous 2=page.first
-display	display	1	1	-	-	2	1
 ```
 
-| Column | Content |
-|---|---|
-| `kind` | `encoder`, `fader`, `button`; panel only: `display`, `fixed`, `space` |
-| `row`, `col` | Grid position on the panel |
-| `source` | MIDI In channel name (`ch16ctrl13`, `ch10n37`, pitch bend `ch1pitch`); `-` for panel-only kinds |
-| `index` | Address of the LED and display; `-` = no feedback |
-| `width`, `height` | Grid tracks the control spans (default 1) |
-| `join` | Controls with the same name draw as one shape; a run of them is equally wide (below) |
-| `legend` | Printed label; shown unbound, and on an icon button bound to an action |
-| `icon` | Printed symbol: a name in `web/src/icons.ts`; another name draws nothing |
-| `size` | Width in px where narrower than its tracks (XL3 Novation button: 40) |
-| `default` | Default bindings: `<target>` on layer 1, `<n>=<target>` on layer `n`, `shift=<target>` a Shift binding; `-` for a fixed kind |
-| `encoding` | An encoder's own encoding (choices of `encoder`, [driver table](#driver-table)); `-` = the driver's |
-
-- `display`: the page number. `fixed`: a printed control that sends nothing (`Mode`).
-- `space`: an empty place; with a `size`, the control joined before it reaches it.
-- A `size` control sits at the end of its tracks.
-- Run: controls of one `join` side by side on one row and height, none with a `size`.
-- A run's controls are equally wide over its columns; their `width` only sets those columns.
-- `default`: entries separated by spaces, one per layer at most (`page.previous shift=page.first`); [defaults](layers.md#defaults).
-- XL3 profile notes: [devices/lcxl3/notes.md](../src/midimap/devices/lcxl3/notes.md).
-- The columns after `index` are optional.
-- `encoding` on another kind than `encoder` is a parse error.
-- `encoding` is read by every driver; a driver module may decode other messages first (`input`).
-- MiniLab 3: main encoder `offset`, knobs absolute ([notes](../src/midimap/devices/minilab3/notes.md)).
-- A pitch bend source reads its 14 bits as 0..1; for a `fader` (a pitch strip or wheel).
-- `[a-b]` expands the line; every range of a line has the same length.
-
-## Map
-
-One row binds a control to a target.
-
-```
-control	target	page	mode	min	max	curve	label	color	group	pin	layer
-k1	noise1:Amp
-k2	geo1:Size	2	-	0.1	0.6	Quadratic.In	Size	ff8000
-pagedown	page.next	-	-	-	-	-	-	-	-	1
-pagedown	page.last	-	-	-	-	-	-	-	-	-	shift
-```
-
-| Column | Default | Content |
-|---|---|---|
-| `target` | | `<owner>:<parameter>`, or an action: `page.*`, `preset.*`, `layer.*` ([actions](actions.md)) |
-| `page` | every page | Page from 1; replaces the every-page rows of its control there, except pinned |
-| `mode` | by parameter | `range`, `toggle` (press flips `min` / `max`), `pulse` (`max` while pressed) |
-| `min`, `max` | parameter range | Output range; `min` above `max` inverts |
-| `curve` | `Linear.None` | `core/easing` name `<Family>.<In, Out, InOut, OutIn>` |
-| `label` | parameter label; action name | Display name (`Next page`, `Save preset`) |
-| `color` | white; auto rows blue | `rrggbb` |
-| `group` | none | Name of the group of the row |
-| `pin` | not pinned | `1`: on every page, no `page`; every layout skips its control |
-| `layer` | 1 (base) | Layer of the row, from 1; `shift`: a Shift binding ([layers.md](layers.md)) |
-
-- Several rows of one control drive several targets; the first one is shown.
-- Rows of the map win over auto rows on their pages, by control and by target.
-- A file may lack the columns after `target`: the next edit writes them.
-- A `pin` with a `page` is a parse error.
-
-## Values
-
-`<name>.values.tsv` in `Presetfolder`: the values of a preset, beside its map `<name>.map.tsv`.
-
-```
-target	value
-noise1:Amp	0.25
-noise1:Mode	2
-```
-
-- `value`: par units; a menu as its index, a toggle 0 or 1.
-- Written: whole numbers without a point, else the shortest text that reads back; a read text is kept while it still matches.
-- Parse errors: another header, no target or finite number, a target twice.
-- A file with errors is left out of the current preset; the status line names the error.
+- The first six columns say what the control is and where it sits; the rest only shape the drawing.
+- `[a-b]` expands a line into several controls; every range of a line has the same length.
+- `source` is the name TouchDesigner's MIDI In gives the message: `ch16ctrl13`, `ch10n37`, `ch1pitch`.
+- `index` is where feedback goes; without one the control has no LED and Follow skips it.
+- Kinds `display`, `fixed` and `space` are only drawn, so the panel looks like the device.
+- `join`: controls sharing a name draw as one shape; `icon` takes a name from [icons.ts](../web/src/icons.ts).
 
 ## Driver table
 
-`devices/<id>/driver.tsv`, or a table on input 1 (`in_driver`): the device name, its ports, the generic driver setup.
+How to find and start the device, for controllers that need no code. As a file, or a table on input 1 (`in_driver`). Settings and defaults: [settings.py](../src/midimap/drivers/settings.py).
 
 ```
 setting	value
 name	Desk Controller
 port	DESK
 role	MIDIIN2 MIDIOUT2
-exclude	MIDIOUT3
 start	F0 7E 7F 06 01 F7
 ready	F0 7E
 encoder	twos
 feedback	value
 ```
 
-| Setting | Default | Content |
-|---|---|---|
-| `name` | `MIDI controller` | Device name in the header of the panel |
-| `start`, `stop` | none | Hex messages to start and release the device; repeat, in order |
-| `ready` | ready at start | First bytes of the answer that makes the device ready |
-| `encoder` | `absolute` | Encoders without an `encoding`: `absolute`, or ticks: `offset` (64 + ticks), `twos` (127 = -1), `signed` (65 = -1) |
-| `feedback` | `none` | `value`: each control with an `index` gets its position (0-127) |
-| `port` | not found by name | Device text in its port names, a whole word, before a unit number if any (`DESK 1`, `Minilab3`) |
-| `role`, `exclude` | none | In and out text of a preferred port, in order; text of ports never tried; repeat |
+- `port`, `role` and `exclude` describe the port names ([port detection](device.md#port-detection)); without `port` you set the ports by hand.
+- `encoder` says how the encoders count: positions, or one of three tick encodings; one encoder can differ (`encoding` in the profile).
+- `feedback` `value` sends each control its position back, addressed by its `index`.
+- A device with a `driver.py` still reads this table; the code adds to it.
 
-- SysEx runs from `F0` to `F7`.
-- A device with a driver module (`driver.py`) reads every setting; the module adds to them ([driver](new-device-driver.md)).
-- `role` and `exclude` need a `port`. XL3 table: [driver.tsv](../src/midimap/devices/lcxl3/driver.tsv).
-- Port detection: [device](device.md#port-detection).
-- `feedback` `value` sends on the source message type, number `index`; nothing to a pitch bend source.
-- Profile sources: channel 1-16, number 0-127; `pitch` without a number. Errors show in `Status`, like map errors.
+## Map
+
+One row binds one control to one target, optionally on one page and layer. Columns and rules: [rows.py](../src/midimap/core/rows.py).
+
+```
+control	target	page	mode	min	max	curve	label	color	group	pin	layer
+k1	noise1:Amp
+k2	geo1:Size	2	-	0.1	0.6	Quadratic.In	Size	ff8000
+pagedown	page.last	-	-	-	-	-	-	-	-	-	shift
+```
+
+- A target is `<owner>:<parameter>` or an action name ([layers](layers.md#button-menu)).
+- Only `control` and `target` are needed; an empty cell follows the parameter.
+- A row without a `page` is on every page; a row with one replaces it there.
+- `min` above `max` inverts; curve names: [curves.json](../spec/curves.json).
+
+## Values
+
+`<name>.values.tsv` sits beside its `<name>.map.tsv` in `Presetfolder`: two columns, `target` and `value`, in the parameter's own units (a menu as its index). A file with errors is left out of the preset ([presets](presets.md)).

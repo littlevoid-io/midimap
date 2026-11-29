@@ -1,4 +1,4 @@
-"""Plans applied as undo steps of a `History` (`docs/host-ports.md`)."""
+"""Plans applied as undo steps of a `History` (`docs/dev/architecture.md#host-ports`)."""
 from __future__ import annotations
 
 from collections.abc import Callable

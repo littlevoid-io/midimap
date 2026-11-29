@@ -1,4 +1,4 @@
-"""What the device shows (`docs/feedback.md`): states, encoder positions and the title, sent through the `Device` port
+"""What the device shows (`docs/device.md`): states, encoder positions and the title, sent through the `Device` port
 as messages of its driver, each only when it changed."""
 from __future__ import annotations
 

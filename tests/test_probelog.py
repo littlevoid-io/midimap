@@ -1,5 +1,5 @@
-"""The probe log tool of a new device (`docs/new-device.md`): `tools/probelog.py` with `tools/probekinds.py`: the kind
-and encoding guessed from logged values, a log summarised per label, bad logs refused."""
+"""The probe log tool of a new device (`docs/agents/new-device.md`): `tools/probelog.py` with `tools/probekinds.py`: the
+kind and encoding guessed from logged values, a log summarised per label, bad logs refused."""
 from __future__ import annotations
 
 import pytest  # type: ignore[import-not-found]

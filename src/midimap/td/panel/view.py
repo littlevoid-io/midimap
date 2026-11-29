@@ -1,9 +1,9 @@
-"""What `panel` shows while its size changes (`docs/panel-host.md#size`). A new size of the page (`Resize`) first holds
-the last frame: `cache_hold` takes the live frame in this frame (only one with a frame of the page), `Held` switches
-the panel to it (blurred), and the size reaches `webrender` one frame later, when the texture goes black. The live page
-shows again once the page reported that size and `webrender` holds a frame (`stall.py`); until then a look runs once
-per frame and asks the page to repaint (`repaint`) when it stalls. `write(name, value)` sets the dependable properties
-`Resolution` and `Held` of `PanelExt`, which the expressions of `webrender` and `switch_view` read."""
+"""What `panel` shows while its size changes (`docs/dev/touchdesigner-host.md#size`). A new size of the page (`Resize`)
+first holds the last frame: `cache_hold` takes the live frame in this frame (only one with a frame of the page), `Held`
+switches the panel to it (blurred), and the size reaches `webrender` one frame later, when the texture goes black. The
+live page shows again once the page reported that size and `webrender` holds a frame (`stall.py`); until then a look
+runs once per frame and asks the page to repaint (`repaint`) when it stalls. `write(name, value)` sets the dependable
+properties `Resolution` and `Held` of `PanelExt`, which the expressions of `webrender` and `switch_view` read."""
 from __future__ import annotations
 
 from collections.abc import Callable

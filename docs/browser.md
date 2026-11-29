@@ -1,112 +1,77 @@
-# Browser host
+# Midimap in a web app
 
-Midimap without TouchDesigner: `core` runs in Pyodide in a worker; Web MIDI, adapters, store and panel run on the page. Package: [package.md](package.md). Adapters: [adapters.md](adapters.md).
+Midimap runs in the browser without TouchDesigner: you plug in a controller, drag the sliders of your GUI onto the Midimap panel, and the knobs drive your app. Under the hood it is the same Python core as in TouchDesigner, run by Pyodide in a worker; the page talks to the controller over Web MIDI and keeps the map and presets in browser storage. Adapters are the bridge to your app: one per GUI library, or a plain object for params of your own.
 
-## Parts
+Setup: [web/README.md](../web/README.md). Internals: [dev/browser-host.md](dev/browser-host.md).
 
-Figure: [architecture](architecture.md#flows).
+## What you can do
 
-- Page: `createMidimap`, `Client`, `Midi`, adapters, `Targets`, store, `WorkerTransport`, the panel.
-- Worker: `Server`, `Runtime` (TypeScript) around `Bridge` and `Host` (Python in Pyodide).
-- Page and worker pass JSON messages: `ToWorker`, `FromWorker` (`web/src/host/messages.ts`).
-- Panel messages pass unchanged (`spec/protocol.json`).
-- Each input kind wires one event to `core`, as the COMP callbacks do (`browser/inputs.py`).
-- Code: [code.md](code.md#browser-host).
+- Map a lil-gui, Tweakpane or DialKit panel without touching its code: add its adapter, then drag.
+- Map values that have no GUI: describe them as a plain object (`ObjectAdapter`).
+- Let Follow map whichever folder you are working in, as it follows the selected operator in TouchDesigner.
+- Bind from code, for a default map: `midimap.bind(targets, control)`.
+- Ship your own controller with the app, as a device folder.
+- Build and demo without hardware: `FakeXl3` from `@littlevoid/midimap/testing`.
 
-## Ports
+Mapping, layers and presets work as in TouchDesigner: [mapping](mapping.md), [layers](layers.md), [presets](presets.md).
 
-| Port | Python class | Runs in | Why |
-|---|---|---|---|
-| `Store` | `MemoryStore` | Worker; mirrored to the page store | Python holds the truth; the page persists it |
-| `Files` | `MemoryFiles` | Worker; mirrored to the page store | Preset texts by file name |
-| `History` | `MemoryHistory` | Worker | Steps are Python restore closures |
-| `Targets`, `Owners` | `BrowserTargets` (`Registry`) | Worker copy of the adapters' params | Values live in the app's panel library |
-| `Device` | `BrowserDevice` | Requests to the page; `Midi` opens the ports | No Web MIDI in workers |
-| `Surface` | `BrowserSurface` | Messages to the page; frame ends of the runtime | The panel renders in the page |
+## How it works
 
-- Host writes go to the page as `write`, then to the adapter of each target; they are not sent back.
-- `Owners.current`: the active owner of the adapters. `Owners.open`: the page calls `Adapter.open`.
-- No 4 Hz poll: the host polls after the inputs `params`, `values`, `active`.
+1. `createMidimap()` starts the worker; `midimap.ready` resolves once the core runs, and rejects on a failed boot.
+2. The page asks for Web MIDI, scans the ports and picks the first known device that is plugged in ([rule](device.md)).
+3. Each adapter you `add` lists its params; they become the targets of the map.
+4. `mountPanel(element, midimap.transport)` draws the panel; the same element is the drop zone.
+5. A knob turn goes page, worker, page: the core computes the value and the adapter writes it into your GUI.
+6. Map edits and preset files land in the store, `localStorage` unless you pass another.
 
-## Start
+The Vite plugin `midimap()` serves the worker, the core and Pyodide from your own origin, below Vite's `base`.
 
-1. `createMidimap(options)` starts the module worker `<base>worker.js`; once the store is hydrated, the client posts `start`.
-2. `start` carries the config, the stored data, the params and the active owner.
-3. The worker fetches `midimap.zip` and loads Pyodide from `<base>pyodide/` in parallel ([run time](package.md#run-time)).
-4. `bridgeOf` unpacks the zip to `/home/pyodide/midimap`, puts it on `sys.path`, builds `Bridge(config)`.
-5. Input `load`: the device ([below](#device)), then `Host.load`, `connect`, `presets.start`; an invalid map shows as the status.
-6. The worker posts `ready` with `Times` (ms): `midimap.ready` resolves; a failed boot rejects it.
-7. The device asks the page to scan (`Midi.scan`) and open a pair ([detection](device.md#port-detection)).
-8. The worker posts `ports` with the pair open, `["", ""]` once closed: the event `ports`.
-9. `mountPanel(element, midimap.transport)`: on `connect` the worker sends `welcome`, `bindings`, then `state` ([version](protocol.md#version)).
+## Entry points
 
-- Option `ports`: the pair set by the app, opened without a scan; default `AUTOMATIC` (`["", ""]`).
-- No Web MIDI: the note shows as the status.
-- Ready about 2.3 s after navigation, of which Pyodide takes about 1.3 s; a reload about 1.6 s.
-
-## Device
-
-- Option `device`: `auto` (default), a device of `midimap.zip`, or `generic`. Rule: [automatic driver](device.md#automatic-driver).
-- Another value: `Bridge` raises, `midimap.ready` rejects.
-- `auto`: `load` asks the page for a scan; its answer chooses the device (`Catalog.choose`), then the start runs.
-- Until that answer every other input waits in `Bridge.held`, then runs in order (`bind`, `params`, `connect`).
-- So the panel gets no `welcome` before the device is known: it shows its waiting state.
-- `midimap.ready` resolves at `load`, before the choice; a `bind` sent then still applies.
-- The detection then scans again for the pair ([detection](device.md#port-detection)).
-- A reconnect settled: scan, choose; another device loads its profile and restarts, the same restarts.
-- Flag `Autoreconnect` (default on): a failed start runs again ([retry](device.md#retry)).
-- No match, no Web MIDI: `generic`, no profile; the panel loads empty, the status shows why.
-- The page learns the device in use from `state` (`device`: its name), the profile from `bindings`.
-- Code: `browser/bridge.py`, `browser/devices.py` (`Devices`).
-
-## App device folders
-
-- Vite option `deviceFolder` (from the Vite root; default `devices` where it exists): the app's devices.
-- `<deviceFolder>/<id>/`: `profile.tsv`, `driver.tsv`, `driver.py` packed as `devices/<id>/` in `midimap.zip`.
-- Packed beside the package, not in `midimap/devices/`: the catalog imports those at once; one broken would stop the host.
-- The bridge merges them as TouchDesigner merges `Devicefolder` (`merged`, [device folders](device.md#device-folders)).
-- Same id as a shipped device: the app's wins; a broken one leaves the shipped one in use.
-- A broken folder is left out; its error follows the status: `<status>, devices/<id>: <error>`.
-- The plugin warns in the Vite log about what it can see: the id, a missing `driver.tsv`.
-- Parse and import errors show in the status only (they need Python).
-- When they are read and packed: [package](package.md#run-time).
-- `devices` selects shipped devices only; the app's folders are always packed. A name in `devices` must be shipped.
-
-## Clock
-
-- Seconds since the epoch: `(performance.timeOrigin + performance.now()) / 1000`.
-- Each input carries `now`; `Device.now` returns it. MIDI input carries `clockOf(event.timeStamp)`.
-- `Device.later`: a timeout in the runtime; input `fire` with its `id` calls it.
-- `Surface.frame`: the runtime answers with input `frame` one frame (1000/60 ms) later.
-- At that input the host sends `bindings`, `state` when they changed (`core/tells.py`).
-- A failed input posts `error`; the host takes the next one.
-
-## Store
-
-| Key | Content |
+| To | Start at |
 |---|---|
-| `map` | The map as tsv text, as TouchDesigner writes `Mapfile`; empty: a new map |
-| `files` | Preset texts by file name: `<name>.map.tsv`, `<name>.values.tsv`, `_live.*` |
-| `fields` | `page`, `layer`, `preset`, `mode` |
+| Create the host, see every option and method | [web/src/host/midimap.ts](../web/src/host/midimap.ts) |
+| Configure the plugin (shipped devices, device folder) | [web/build/vite.ts](../web/build/vite.ts) |
+| Use a GUI library | `lilGuiAdapter`, `tweakpaneAdapter`, `dialkitAdapter` in [web/src/adapters/](../web/src/adapters) |
+| Expose own values | `ObjectAdapter`: [objects.ts](../web/src/host/objects.ts) |
+| Write an adapter | The `Adapter` contract: [adapter.ts](../web/src/host/adapter.ts) |
+| See it all in one app | [examples/web-vite](../examples/web-vite) |
 
-- Zustand vanilla store with `persist`; storage key `midimap` (option `key`), version 1.
-- Writer: the Python host only, through `stored` messages (`Mirror.changes`); the worker reads it once, at `start`.
-- Persists on each `stored` message: an input changed the map, a file or a field.
-- The app reads `midimap.store` (`getState`, `subscribe`); `flags` are options, not stored.
-- Other storage: a Zustand `StateStorage` as option `storage`; `start` waits for its hydration.
+## Adapters
 
-## Performance
+An adapter tells Midimap which params exist, reads and writes their values, and reports changes. That is all it takes to make a GUI draggable onto the panel.
 
-- `receive` at 1 kHz: p99 about 60 µs; a flush per frame about 1.3 ms, so the session runs in a worker.
-- Runtime about 13 MB (5.4 MB brotli); the Python zip about 136 KB ([build](package.md#build)).
-- `file://` fails: a server is needed, with `application/wasm` for `.wasm` and a JS type for `.mjs`.
+- A target is `<owner>:<name>`; the owner is a panel or one of its folders, joined by `/`.
+- Hover a row or a folder header: a drag tab appears at its edge. With Alt, the whole row drags.
+- A row binds one control. A folder binds as groups, one per folder with params, laid out from the control you drop on.
+- A press or focus in a folder makes it the active owner; Follow maps it and every folder below.
+- Functions of a GUI (a lil-gui function, a Tweakpane button, a DialKit action) bind to buttons only ([actions](layers.md#button-menu)).
+- While you hold such a button in the GUI, the device button bound to it lights.
+- To write your own, start from [objects.ts](../web/src/host/objects.ts); for drag tabs on a library's rows, from [lilgui.ts](../web/src/adapters/lilgui.ts).
+- Own rows and drop zones: `startDrag`, `endDrag`, `dragged`, `midimap.drop` ([drags.ts](../web/src/host/drags.ts)).
 
-## Limits
+Per library:
 
-- Devices: those of `midimap.zip`, shipped and the app's; a device of tables only runs on the generic driver.
-- `auto`: no log names the other devices found, as TouchDesigner's does.
-- Ports found by name, checked on the Windows names only.
-- Web MIDI needs a secure context and SysEx permission; Chrome and Edge; no Safari.
-- Not verified: the browser host with a real XL3, `auto` on real port lists, other browsers, `relative: true`.
-- No save trigger: the app calls `midimap.save()`.
-- One panel per page: the state modules of `web/src` are singletons.
+- Tweakpane: numbers without `min` and `max`, strings, colours, points, monitors and `addBlade` blades are left out.
+- Tweakpane: each folder and tab page is an owner; a TypeScript app also installs `@tweakpane/core`.
+- DialKit: the version controls map too, as `<id>:version.<key>` (select, save, save as, reset, previous, next).
+- DialKit: `dialkitAdapter(panel, { unsaved })` decides what a version switch from the controller does with unsaved edits.
+
+## Own devices
+
+- Put a folder `devices/<id>/` in the Vite root: `profile.tsv`, `driver.tsv`, optional `driver.py` ([formats](formats.md), [device folders](device.md#device-folders)).
+- Same id as a shipped device: yours wins. A broken folder is left out and the shipped one stays in use.
+- Add a controller with an agent: [agents/new-device.md](agents/new-device.md).
+
+## Gotchas
+
+- Web MIDI needs `https:` or `localhost`, and the SysEx permission: Chrome and Edge, not Safari.
+- Without Web MIDI or a device the panel still loads; the status line says why.
+- Nothing saves presets for you: call `midimap.save()` when the app should keep the current preset or live state.
+- `midimap.store` is for reading; only the host writes it.
+- Two copies of `lil-gui`, `tweakpane` or `dialkit` in the bundle break the adapters: list them in Vite's `resolve.dedupe`.
+- Two params with one `id` throw on `midimap.add`.
+- The adapters lean on internals of Tweakpane (checked with 4.0.5) and little-dialkit (0.2.0): a library update can break them.
+- Another server than Vite: serve `.wasm` as `application/wasm` and `.mjs` as JavaScript; `file://` fails.
+- The host is ready about 2.3 s after navigation; Pyodide adds about 13 MB (5.4 MB with brotli).
+- Port names are checked on Windows only; a real XL3 in the browser is not yet verified.

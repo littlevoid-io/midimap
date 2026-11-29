@@ -1,6 +1,6 @@
 """Checks a device profile and, optionally, its driver table: parses both as the hosts do, prints every control with
-its MIDI message and encoding, and lists errors (parse errors, grid cells or feedback addresses taken twice) and warnings (numbers
-missing in a run, unknown icons, controls without an index). Method: `docs/new-device.md`.
+its MIDI message and encoding, and lists errors (parse errors, grid cells or feedback addresses taken twice) and
+warnings (numbers missing in a run, unknown icons, controls without an index). Method: `docs/agents/new-device.md`.
 
 Run from the repo root: `uv run python -m tools.profilecheck <profile.tsv> [--driver <driver.tsv>] [--log <probe.tsv>]`;
 the profile may be in any folder (a project device). Exit code 1 on an error."""

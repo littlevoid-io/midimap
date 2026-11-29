@@ -23,11 +23,11 @@ if TYPE_CHECKING:
 
 
 class Binder(Extension):
-    """`Host` runs `core` on the ports of this COMP (`docs/host-ports.md`): `ParStore`, `ParTargets`, `NetworkOwners`,
-    `FolderFiles`, `UndoStack`, `Device` and `CompSurface`. Its parts are promoted as `Map`, `Edits`, `Groups`,
-    `Pages`, `Pins`, `Presets`, `Undo` and `Clipboard`. `Bind`, `Drive`, `Poll` and `Flush` run the host;
-    `Receive` takes the device messages; `DeviceName`, `ProfileFile` and `Support` serve the panel and par
-    expressions. `seek`: the device chosen again (`Device.seek`)."""
+    """`Host` runs `core` on the ports of this COMP (`docs/dev/architecture.md#host-ports`): `ParStore`, `ParTargets`,
+    `NetworkOwners`, `FolderFiles`, `UndoStack`, `Device` and `CompSurface`. Its parts are promoted as `Map`, `Edits`,
+    `Groups`, `Pages`, `Pins`, `Presets`, `Undo` and `Clipboard`. `Bind`, `Drive`, `Poll` and `Flush` run the host;
+    `Receive` takes the device messages; `DeviceName`, `ProfileFile` and `Support` serve the panel and par expressions.
+    `seek`: the device chosen again (`Device.seek`)."""
 
     def __init__(self, ownerComp: COMP, seek: Callable[[], None]):
         super().__init__(ownerComp)

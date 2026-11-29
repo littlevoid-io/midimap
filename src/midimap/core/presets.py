@@ -1,5 +1,5 @@
 """Preset files without TouchDesigner (`docs/presets.md`): the values file (`target`, `value`), what a preset captures,
-and the renames the live map followed, applied to both files of a preset (`docs/renames.md`)."""
+and the renames the live map followed, applied to both files of a preset (`docs/presets.md#target-renames`)."""
 from __future__ import annotations
 
 import math

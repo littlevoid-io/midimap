@@ -1,5 +1,5 @@
 """Fails when a tox holds project state: a panel key, an absolute path, a `Version` other than
-`src/midimap/version.py` or a `Build` other than `source` ([saving](../docs/saving-toxes.md#check)).
+`src/midimap/version.py` or a `Build` other than `source` ([saving](../docs/dev/release.md#tox-check)).
 
 Local only: a tox is read with `toeexpand` of a TouchDesigner install, which CI has not. The tox container is not
 readable with the standard library (no known header, no zlib, lzma or bz2 stream, uniform bytes).
@@ -128,14 +128,14 @@ def report(found: dict[str, list[str]]) -> int:
     for name, lines in bad.items():
         print("\n".join(f"{name}: {line}" for line in lines))
     if bad:
-        print("Project state in a tox: save it from a default state (docs/saving-toxes.md).")
+        print("Project state in a tox: save it from a default state (docs/agents/saving-toxes.md).")
         return 1
     print(f"Toxes clean: {', '.join(found) or 'none to check'}")
     return 0
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Fails when a tox holds project state (docs/saving-toxes.md).")
+    parser = argparse.ArgumentParser(description="Fails when a tox holds project state (docs/agents/saving-toxes.md).")
     parser.add_argument("--staged", action="store_true", help="the staged content of the toxes changed in the index")
     parser.add_argument("files", nargs="*", type=Path, help="tox files to check instead of the tracked ones")
     args = parser.parse_args(argv)

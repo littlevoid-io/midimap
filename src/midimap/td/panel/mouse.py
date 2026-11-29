@@ -1,7 +1,7 @@
 """The mouse over the panel COMP, for the page in `webrender` (`interactMouse`); the right button is a right click
-(`menu`). The moves of a held left button also reach the page as `pointer` messages: the panel tracks them beyond its edges, the page gets no point
-outside it. In `perform` they reach it only so (`docs/protocol.md`). `pointer` and `keys` go to that page only, not to
-the pages of other machines."""
+(`menu`). The moves of a held left button also reach the page as `pointer` messages: the panel tracks them beyond its
+edges, the page gets no point outside it. In `perform` they reach it only so (`docs/dev/panel-page.md`). `pointer` and
+`keys` go to that page only, not to the pages of other machines."""
 from __future__ import annotations
 
 from collections.abc import Callable

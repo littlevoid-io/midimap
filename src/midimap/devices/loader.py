@@ -1,7 +1,7 @@
 """A device folder read from its files (`docs/device.md#device-folders`): one of the project's `Devicefolder`, or any
 folder `tools.profilecheck` and the conformance tests are given. Its tables are parsed; its `driver.py` runs from its
 file, with its `midimap` imports under the name of the running package: `_midimap` in the exported `midimap.tox`
-(`docs/export.md`), so `Driver` there is the class the catalog knows."""
+(`docs/dev/touchdesigner-host.md#export`), so `Driver` there is the class the catalog knows."""
 from __future__ import annotations
 
 import importlib.util

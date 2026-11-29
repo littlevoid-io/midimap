@@ -6,10 +6,11 @@ Interactive GUI to quickly map and edit MIDI controls with drag-and-drop OP, par
 
 ## Features
 
-- Drag entire sets of parameters directly onto MIDI controls
-- TD and web support via a shared [`pyodide`](https://github.com/pyodide/pyodide) core
+- Visual representation of bound parameters and values
+- Drag parameters directly onto MIDI controls
 - Assign colors, groups and mapping curves to controls
 - Soft takeover, pagination, presets
+- TD and web support via a shared [`pyodide`](https://github.com/pyodide/pyodide) core
 
 ![Curve](docs/screenshots/curve.png)
 
@@ -52,6 +53,10 @@ Supported GUIs, params from code and custom adapters: [web/README.md](web/README
 
 ## Supported devices
 
+MIDI devices are configured via profiles and drivers, which includes layouts, controls, LEDs, and status displays. 
+
+Midimap supports these devices out of the box:
+
 | Novation Launch Control XL 3 | Arturia MiniLab 3 |
 |---|---|
 | ![Novation Launch Control XL 3](docs/screenshots/devices/lcxl3.png) | ![Arturia MiniLab 3](docs/screenshots/devices/minilab3.png) |
@@ -69,7 +74,7 @@ From vendor documents, not tested on hardware:
 Paste into a coding agent in your project:
 
 ```md
-Add my <device> to Midimap: follow https://github.com/littlevoid-io/midimap/blob/main/docs/new-device.md and write the device to devices/<id>/ in this project.
+Add my <device> to Midimap: follow https://github.com/littlevoid-io/midimap/blob/main/docs/agents/new-device.md and write the device to devices/<id>/ in this project.
 ```
 
 With the device plugged in, the agent tests it through TouchDesigner's MCP server.
@@ -96,9 +101,9 @@ Requires TouchDesigner, [uv](https://docs.astral.sh/uv/), Node and the [GitHub C
 
 ### Release
 
-1. Save the toxes from a default state ([how](docs/saving-toxes.md)) and commit them.
+1. Save the toxes from a default state ([how](docs/agents/saving-toxes.md)) and commit them.
 2. `npm run release`
 3. Approve the publish jobs on GitHub.
 4. Publish the draft release.
 
-More: [docs/development.md](docs/development.md).
+More: [docs/dev/development.md](docs/dev/development.md). All docs: [docs/README.md](docs/README.md).

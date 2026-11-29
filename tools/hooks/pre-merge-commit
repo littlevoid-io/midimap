@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Opt-in git hook: `tools/toxcheck.py --staged` before a merge commit (docs/saving-toxes.md#hook)."""
+"""Opt-in git hook: `tools/toxcheck.py --staged` before a merge commit (docs/dev/release.md#hook)."""
 import runpy
 import sys
 

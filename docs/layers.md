@@ -1,107 +1,76 @@
-# Layers
+# Layers and actions
 
-More than one mapping per page: a layer is a set of rows laid over the base rows while it is shown. Actions: [actions.md](actions.md).
+Layers give one control several jobs: a layer is a second set of bindings laid over the base one while it is shown. Actions are what buttons do besides setting values: turn the page, hold a layer, recall a preset, fire a pulse of your project. Together they let you run a whole set from the controller without touching the screen.
 
-## Summary
+See also: [mapping](mapping.md), [presets](presets.md), [profile defaults](formats.md).
 
-- Layers are numbered from 1, like pages; layer 1 is the base. Map cell `layer`: `-` is 1, `shift` a Shift binding.
-- A row on a higher layer replaces the base binding of its control; other controls keep theirs (fall through).
-- `Layer` holds the current layer; the layer shown is that of the active hold, else the current layer.
-- Shift bindings are live while Shift Layer is held, on whatever layer it lands.
-- A layer change changes no value and writes nothing; edits act on the rows of the layer shown.
+## Layers
 
-## Flow
-
-```mermaid
-flowchart TD
-  pick[Panel pick] --> current[Current layer]
-  step[Layer step] --> current
-  current --> shown[Layer shown]
-  hold[Held hold] --> shown
-  shown --> over[Layer over base]
-```
-
-## Numbers
-
-- Layer count: the highest layer a row is on; 1 without rows on other layers. Shift bindings make no layer.
-- One past the last layer is a new layer to fill, as the draft page; it is kept once it gets a binding.
-- The last layer goes with its last row; an empty layer below it stays, as an empty page.
-- The auto group (Follow) is on layer 1 only; it falls through.
+- Layer 1 is the base. A row on a higher layer replaces the base binding of its control only.
+- Controls without a row on the layer shown fall through to the base; the panel dims them.
+- A Shift binding is a row that applies only while Shift Layer is held, on whatever layer that lands.
+- One past the last layer is an empty layer to fill; it stays once it has a binding.
+- Edits, copy and paste touch the layer shown only. A drop on a dimmed control makes a row on that layer.
+- Changing the layer writes no value and is no undo step; soft takeover and LEDs follow as on a page turn.
+- Pages are shared: moving or removing a page does so on every layer.
 
 ## Shown layer
 
-- One source per part: `Layer` holds the current layer, `Holds` (`core/holds.py`) the holds of the session.
-- `Rows.layer()` computes the layer shown from both, on demand: no per-frame work.
-- Active hold: the hold pressed last that is still held. Between holds the last press wins.
-- Shift Layer: current + 1, up to one past the last layer. `layer.<n>`: layer `n`, any layer.
-- A release shows the active hold left, else the current layer.
-- Steps (`layer.previous`, `layer.next`): current - 1 / + 1, from 1 to one past the last layer.
-- A step while Shift Layer is held moves the current layer and the layer shown; the release shows the new current layer.
-- Pick on the panel (a number or `+`): sets the current layer and pauses the holds until the next hold event.
-- So a pick shows at once, also while a hold is held (a latched Shift); Shift bindings are off while paused.
-- The next hold event (a press or release of any hold) ends the pause; a step does not.
-- Layer events are no undo step and change no row; the page binds again, like a page turn.
-- Page `Perform` drives the same session: a page press of a hold holds, a page press of a step steps.
-- `state` carries the layer shown (`layer`) and the layer count (`layers`).
-
-## Binding on a layer
-
-- Per control: its live rows on the layer shown, else its live Shift bindings while shifted, else its base rows.
-- Shifted: Shift Layer is the active hold and not paused.
-- Page rules hold inside each layer and inside the Shift bindings: a page row replaces its every-page rows.
-- Pins hold inside each layer; a layer row covers a pinned base control.
-- Soft takeover, LEDs and display texts follow the bindings of the layer shown, as on a page turn.
-- Device display at rest, third line: `Layer <n>` above layer 1 ([feedback](feedback.md#display-text)).
-- Pages count rows of every layer: a layer row on page 3 makes page 3.
+- `Layer` is the current layer. A held button can show another one for as long as it is held.
+- The layer shown is that of the hold pressed last and still held, else the current layer.
+- `layer.shift` holds the layer above the current one; `layer.<n>` holds layer `n`.
+- `layer.previous` and `layer.next` move the current layer, up to the empty one past the last.
+- A pick on the panel sets the current layer and shows it at once, also while a hold is held.
+- Holds, and with them Shift bindings, come back at the next press or release of a hold.
 
 ## Held buttons
 
-- A press belongs to the bindings it reached (`core/presses.py`).
-- A layer change, a shift or a page turn writes nothing for held buttons.
-- The physical release acts on the bindings of the press: a momentary one writes its off value there.
-- The binding the control has at release gets no release: it never saw a press.
-- Target removed from the map while held: the release still writes its off value to the par.
-- Toggles act on press only. A release without a recorded press (a new session) writes nothing.
-- Holds: each release ends its own hold, whatever the control is bound to by then, in any order.
-- Holds live in the session: a new session (profile load) forgets them; `Layer` stays.
+- A press belongs to the binding it reached: its release goes there, also after a layer or page change.
+- So a momentary button always gets its off value, even when its target left the map meanwhile.
+- The binding the control has at release gets no release.
+- Holds end one by one, in any order. A profile load forgets them; `Layer` stays.
+
+## Actions
+
+![Buttons bound to actions](screenshots/actions.png)
+
+| Target | Effect |
+|---|---|
+| `page.next`, `page.previous`, `page.first`, `page.last` | Change the page |
+| `layer.next`, `layer.previous`, `layer.shift`, `layer.<n>` | Step or hold a layer |
+| `preset.next`, `preset.previous`, `preset.<name>` | Recall a preset; a named one is lit while current |
+| `preset.new`, `preset.save`, `preset.reset` | New preset; save or reset the current one (lit while it differs) |
+
+- An action binds on buttons only; on a fader or encoder the row binds nothing and `Unbound` lists it.
+- Pin your `preset.*` buttons: a recalled map without them loses the button.
+- Names and labels: [spec/actions.json](../spec/actions.json).
+
+## Button menu
+
+![The action menu of a button](screenshots/action-menu.png)
+
+- Right click a button in `edit` and pick an action: it binds on every page of the layer shown.
+- `With Shift` binds it as a Shift binding; `Clear` removes the binding of the layer shown.
+- Below the built-in actions the menu lists the pulses your project offers (next section).
+
+## Your own pulses as actions
+
+- TouchDesigner: name operators in `Actionowners`; their pulses show in the button menu.
+- Browser: the actions of an adapter ([browser](browser.md)).
+- They behave as actions: buttons only, and Follow leaves them out.
+- A source that is gone leaves its rows in the map; they show as missing.
+- Any other pulse still binds by drop, anywhere; on a fader or encoder it fires when crossing the middle.
+
+## Actions from TouchDesigner
+
+- Page `Actions` of the midimap COMP has one pulse per built-in action: pulse it from a script or another COMP.
+- A pulse from a script runs after that script, not inside it.
+- Drag such a par onto a panel button to bind the action itself, independent of the COMP's path.
+- Holds have no par: type `layer.shift` or `layer.<n>` as a map target or a profile default.
 
 ## Defaults
 
-- Profile `default` cell: entries separated by spaces; `<target>` on layer 1, `<n>=<target>` on layer `n`.
-- `shift=<target>`: a Shift binding (map cell `shift`).
-- One entry per layer and control; a fixed kind has none (`-`).
-- A new or empty map gets one every-page row per entry, in its layer: real rows of the map.
-- `Restore default` binds the defaults of the layer shown; Shift bindings only from the map file.
-
-| XL3 control | Layer 1 | Shift binding |
-|---|---|---|
-| `shift` | `layer.shift` (Shift Layer) | none |
-| `pageup` | `page.previous` | `page.first` |
-| `pagedown` | `page.next` | `page.last` |
-| `trackleft`, `trackright` | none | `layer.previous`, `layer.next` |
-| `solo`, `mute` | none | none |
-
-- New map: 7 rows (3 on layer 1, 4 Shift bindings).
-
-## Panel
-
-- Header: one toggle per layer, numbered from 1. A click sends `layer` (a pick).
-- Layer shown: full opacity, rounded outline. Other layers: dimmed (45%), full on hover and focus.
-- `+` after the toggles (in `edit`) picks a new layer past the last one; its outline is dashed while shown.
-- The look per toggle: `lookOf` (`web/src/layers.ts`).
-- Cells whose binding falls through are dimmed: base bindings, and Shift bindings while shifted (`layer` 0).
-- A drop or bind on a dimmed cell makes a row on the layer shown; it covers the Shift binding there.
-- The tab bar offers only actions that change something on the layer shown (`web/src/tools.ts`).
-- A dimmed binding: name, `Reset to preset` (its value), `Restore default`; no group part.
-- A button's menu binds an action on the layer shown, or with `With Shift` on the Shift layer.
-
-## Edits
-
-- Every edit is one undo step; it changes the rows of the layer shown only.
-- Copy takes the rows of the layer shown; paste writes onto the layer shown and keeps other layers.
-- A page move or remove renumbers the rows of every layer, Shift bindings included.
-- Undo and redo restore the rows; they do not change the layer shown.
-- A recall replaces the rows of every layer.
-- A par an operator gets while another layer is shown does not join its group.
-- A dimmed binding does not drag (cell or name); Delete and cut leave it.
-- `+` during a hold picks the new layer; the release then shows it, as the current layer.
+- A device profile can name default bindings per control and layer ([formats](formats.md)).
+- A new or empty map gets them as normal rows on every page.
+- `Restore default` brings back those of the layer shown; Shift bindings come from the map file only.
+- XL3: `shift` holds the layer above, the page buttons turn pages (with Shift: first, last), the track buttons with Shift step layers.

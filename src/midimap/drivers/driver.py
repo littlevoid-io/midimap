@@ -1,6 +1,6 @@
 """The driver of a device: everything its driver table (`settings.py`) sets up, and the hooks a device's `driver.py`
-overrides in one subclass where the table cannot express the device (`docs/new-device-driver.md`). Without a table:
-no start, absolute encoders, no feedback, no display."""
+overrides in one subclass where the table cannot express the device (`docs/agents/new-device-driver.md`). Without a
+table: no start, absolute encoders, no feedback, no display."""
 from __future__ import annotations
 
 from collections.abc import Mapping

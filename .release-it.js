@@ -1,6 +1,6 @@
 // `npm run release`: checks, version prompt, bump, commit and tag, tox export, draft GitHub release with the tox, push.
 // The pushed tag starts `.github/workflows/release.yml`, which adds the built files and publishes after approval.
-// Steps and what stays manual: docs/development.md, Release.
+// Steps and what stays manual: docs/dev/release.md.
 const TOX = 'src/midimap/dist/midimap.tox';
 const NOTES = 'Changes: [CHANGELOG.md](https://github.com/littlevoid-io/midimap/blob/v${version}/CHANGELOG.md)';
 

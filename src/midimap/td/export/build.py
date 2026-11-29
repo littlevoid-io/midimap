@@ -1,5 +1,5 @@
-"""Export of `midimap.tox` (`docs/export.md`): a copy of the midimap COMP without files. Run in TouchDesigner: pulse
-`Exporttox` (`MidimapExt.Export`).
+"""Export of `midimap.tox` (`docs/dev/touchdesigner-host.md#export`): a copy of the midimap COMP without
+files. Run in TouchDesigner: pulse `Exporttox` (`MidimapExt.Export`).
 
 The copy is inert: its pars are made neutral (no ports, `Active` and `Panelactive` off, no key) before any of its
 operators exists, and the tables it opens ports or files from are emptied before the operators that read them are

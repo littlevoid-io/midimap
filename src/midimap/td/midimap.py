@@ -23,10 +23,10 @@ MAP_TABLE = "table_map"
 
 
 class MidimapExt(Binder):
-    """MIDI controller mapped to parameters (`docs/code.md`). `Reload` reads the device folders, `Load` the driver in
-    use, the profile, driver and map tables, and starts the device or binds (`Host.connect`); `Reconnect` and
-    `Relight` run the device; `Export` writes `midimap.tox`. The host, its parts, `Bind`, `Drive`, `Receive`, `Poll`,
-    `Flush`, `DeviceName`, `ProfileFile` and `Support`: `comp/binder.py`."""
+    """MIDI controller mapped to parameters (`docs/dev/touchdesigner-host.md`). `Reload` reads the device folders,
+    `Load` the driver in use, the profile, driver and map tables, and starts the device or binds (`Host.connect`);
+    `Reconnect` and `Relight` run the device; `Export` writes `midimap.tox`. The host, its parts, `Bind`, `Drive`,
+    `Receive`, `Poll`, `Flush`, `DeviceName`, `ProfileFile` and `Support`: `comp/binder.py`."""
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp, self._seek)

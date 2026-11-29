@@ -1,7 +1,7 @@
-"""Imports a package from zip bytes held in memory (`docs/export.md`): the modules of `midimap.tox` from the zip in
-its VFS. `zipimport` takes no `vfs:` path, so a finder first in `sys.meta_path` serves the names under the private
-name. Files the modules read next to themselves are written once to a cache folder, where `__file__` points.
-Standard library only: the tox copies this file into a Text DAT."""
+"""Imports a package from zip bytes held in memory (`docs/dev/touchdesigner-host.md#export`): the modules of
+`midimap.tox` from the zip in its VFS. `zipimport` takes no `vfs:` path, so a finder first in `sys.meta_path` serves
+the names under the private name. Files the modules read next to themselves are written once to a cache folder,
+where `__file__` points. Standard library only: the tox copies this file into a Text DAT."""
 from __future__ import annotations
 
 import hashlib

@@ -1,5 +1,5 @@
-"""Every device folder of `devices/` against the driver contract (`docs/new-device-driver.md`): its tables parse, its
-driver loads, start and stop are well-formed MIDI, every control decodes from its own source message, feedback of a
+"""Every device folder of `devices/` against the driver contract (`docs/agents/new-device-driver.md`): its tables parse,
+its driver loads, start and stop are well-formed MIDI, every control decodes from its own source message, feedback of a
 changed state is well-formed MIDI, and nothing is sent when nothing changed. The probe logs: `test_probes.py`.
 
 `--devices <folder>`: the device folders of `<folder>` (a project's `devices`) in place of the built-in ones, each loaded

@@ -1,109 +1,91 @@
 # Mapping
 
-Rules of drops, colors, groups, the auto group (Follow), copy and paste, and undo. Pages and pins: [pages.md](pages.md). Panel tools: [panel-edit.md](panel-edit.md). Button actions: [actions.md](actions.md).
+You map by dragging: drop a parameter or a whole operator onto a control in the panel, and that knob, fader or button drives it. Every binding is a row of the map, a text file you can read and version. The parameter keeps owning its value; Midimap only translates control positions into writes.
+
+See also: [layers and actions](layers.md), [presets](presets.md), [map file](formats.md).
+
+![The panel in edit mode](screenshots/edit.png)
+
+## What you can do
+
+- Drop one parameter on a control: it binds there, on the current page.
+- Drop an operator: all its usable pars are laid out as a group, spilling onto further pages.
+- Turn on Follow: the controller always shows the operator you have selected.
+- Spread a large map over pages, and pin the controls that should stay put on every page.
+- Switch the panel to `perform`: it still drives, and no edit can happen by accident.
 
 ## Drops
 
-- A parameter dropped on a control binds on the current page, replacing what is there.
-- The pars of a par group (`Tint` r, g, b) fill that control and the next of its kind.
-- Left quarter of a control, or the gap before it: insert; bindings shift to the next free control.
-- An operator dropped on a control writes its enabled, writable, constant custom pars from there, as a group.
-- Dropped off a control, the layout starts at the first one.
-- Layout: toggles, pulses on buttons; the rest on encoders, then faders; bound controls skipped.
-- Pars without a control on the page go to the pages after.
-- `Builtinpars` on: built-in pars too, after custom ones, without the common pages (`Common`; COMPs also `Extensions`).
-- A dropped par with a row on the page keeps its group and color: the row moves.
-- An `Actions` par of the midimap COMP binds its action ([actions](actions.md#page-actions)); on an encoder or fader nothing.
-- A pinned control refuses every drop: footer `Pinned: unpin to change`.
-- A dragged par arrives as `ParGroup` or `Par`; both bind the same.
-- Mode `Perform`: every drop is refused, footer `Perform: switch to Edit to map`.
-- A refused drop changes nothing and shows no insert bar ([protocol](protocol.md#to-the-page)).
-- A new row carries the current page; it replaces rows of that page on its control or target; rows without a page stay covered.
-
-## Colors
-
-- A dropped par or operator gets the palette color of lowest weight.
-- Weight: 1 per map row with that color, 3 more per row on a neighbor control.
-- Ties: colors tried in an order that keeps each far from the one before.
-- Pars of one drop share a color; a group with a color keeps it.
-- A saved auto group gets a color. Palette: `spec/palette.json` (`PALETTE` of `core/spec.py`).
+- A drop on a control replaces what is bound there.
+- A drop on the left quarter of a control inserts: later bindings shift to the next free control.
+- Toggles and pulses land on buttons; everything else on encoders, then faders.
+- A par group (`Tint` r, g, b) fills the control and the next ones of its kind.
+- A refused drop says why in the footer: a pinned control, `perform`, an action on a fader or encoder.
 
 ## Groups
 
-The group `noise` selected: plate and tab bar ([panel tools](panel-edit.md#tab-bar)):
-
 ![A group selected](screenshots/group.png)
 
-- A group: rows with the same `group` cell.
-- A dropped operator names its group by owner path (`geo1/noise1`); renames are followed.
-- Existing rows of its pars move into the group, keeping curve, range, label, color.
-- The group is laid out in the order of the operator's pars.
-- Dropping the operator again lays the group out from the new control.
-- A group move or drop pulls every row of the group's targets into it.
-- A group is an operator's group while all rows target it and it carries its owner path.
-- A par the operator gets later joins its group: next free control after its last row.
-- A join takes the group color, is an undo step, and needs the poll.
-- A par cleared from the group stays out; a change of `Builtinpars` adds none.
-- A par that is only enabled (a mode shows it) is not new.
-- Ungroup: rows stay, each with a color of its own; the first keeps the group color.
-- Several groups' rows sort by owner path, then by each parameter dialog.
-- Several operators dropped at once: one group each, in drop order, from the control hit on.
-- Each group skips the controls the groups before took; what finds no control goes to the pages after.
-- `Remove` on a group deletes its rows, also those the map had before the operator was dropped.
-- A new group from a selection gets one color; its name is `group<n>` until renamed.
-- A sort or move of a group made from a selection needs the pars of its rows.
-- Sort and a group move give rows without a page the page shown.
-- Sort starts at the first control the group has on its earliest page; a group spanning pages is laid out from there.
-- A row that moves into a group keeps its color.
-- A color set on a control with only an auto row does nothing; the bar offers no color there.
-- A page with its own row for a target leaves an every-page row of it on another control live: both drive it.
-- Pars added while the extension was not running do not join their group.
+- A dropped operator becomes a group, named by its path; renames of the operator are followed.
+- Drag the group name, or drop the operator again, to lay the group out from another control.
+- A par the operator gets later joins its group; a par you cleared from it stays out.
+- Ungroup keeps the rows; `Remove` deletes them.
 
-## Auto group
-
-The auto group of a followed operator, selected: blue, dashed edge.
+## Follow
 
 ![The auto group](screenshots/follow.png)
 
-- `Followselection` auto-maps the current operator of the network editor: the auto group.
-- Then the operators nested in it (`Owners.nested`): none in TouchDesigner; the folders below a folder in the browser.
-- Start: the selected control on the page shown, or the next free; no selection: where it started before.
-- The next selection replaces it; operators without usable pars, the midimap COMP and its content are skipped.
-- Memory only: gone with the project or an extension reload. Blue with a dashed edge.
-- Tab bar: sort, `Save to map` (rows become a map group), remove; no color, no pin.
-- With `Followselection` on, a removed auto group returns while its operator is current.
-- A map row wins over an auto row on its page, by control and target; the auto row hides.
-- Clear on an auto control removes that binding for good; the other auto rows stay.
-- An added par gets the next free control after the last row; a removed par frees its control.
-- Found by the poll, 4 times a second, about 0.1 ms: TouchDesigner has no event.
-- Layout: switches on buttons; the rest on encoders, then faders; controls with feedback only, profile order.
-- `Followclosegaps` on: the auto group is laid out again when a mode shows or hides pars, or a control is cleared or taken.
+- Follow maps the operator you select (browser: the active folder and those below) as the auto group, blue and dashed.
+- It lives in memory only and is replaced by the next selection. `Save to map` makes it a normal group.
+- Your own map rows win: an auto row hides where a map row uses its control or target.
+- It fills only controls with feedback, and only on layer 1.
+
+## Pages and pins
+
+- A row belongs to one page, or to every page when it has none.
+- The page after the last one is an empty draft; it stays once you drop something on it.
+- Drag a page to move it, `-` to remove it; the pages after close the gap. Pages change on the panel only.
+- A pinned row keeps its control on every page; rows of other pages on that control move away.
+- Pinning is refused when no control is free on every page.
 
 ## Copy and paste
 
-- Ctrl+C (Cmd+C) copies the live rows of the selected controls on the page shown.
-- Copied: every cell of a row (group, color, range, curve, label, pin) and the values of its targets.
-- Values: as a preset holds them (`capture`); an auto row is copied without its group.
-- The clipboard is the host's, in memory: one for every page, kept across recalls.
-- A copy of controls without a binding keeps the clipboard before. Gone with an extension reload.
-- Ctrl+X (Cmd+X) cuts: a copy, then a clear of the selected controls (the clear is one undo step). Not in `Perform`.
-- Ctrl+V (Cmd+V) pastes on the page shown, one undo step: rows and values, as a recall.
-- With a selection: from its first control in profile order.
-- From there the copied controls keep their places within a kind; the kinds follow one another.
-- They land on the kind of that control, as a move of a selection; beyond the last control: left out.
-- Without a selection: onto the controls they were copied from.
-- The rows of the page shown on those controls are replaced; rows without a page stay covered.
-- Auto rows there are cleared. Pinned controls are skipped; a paste from a pinned control does nothing.
-- A copied pin is pinned again; rows in its way move ([pins](pages.md#pins)).
-- The values of the rows that land are written; undo writes the values before.
-- Refused with a footer note: in `Perform`, before any copy, a pin that does not fit.
-- Layout rule: `core/clipboard.py` (`landing`); cases in `spec/vectors/paste.json`.
+- Ctrl+C copies the selected bindings with the current values of their targets; Ctrl+X also clears them.
+- Ctrl+V pastes on the page shown: from the first selected control, or without a selection onto the original controls.
+- Pasted rows replace what is there; pinned controls are skipped. Rows beyond the last control are left out.
+- The clipboard survives page changes and preset recalls, not an extension reload.
 
 ## Undo
 
-- Every edit is a step of the host's undo stack: TouchDesigner's (Ctrl+Z, Ctrl+Y), or `MemoryHistory` in the browser.
-- A step brings back the map rows and the auto group; page edits also the page.
-- Steps from before an extension reload do nothing.
-- In TouchDesigner the steps sit between its other steps (par edits, MCP calls); Ctrl+Z undoes the top one.
-- A par that joins a group is a step of its own; an undo removes it for good.
-- An undo of a page edit shows the page from before; any other undo leaves the page.
+- Every map edit, paste, recall, reset and preset delete is one undo step: Ctrl+Z in TouchDesigner, the host's own stack in the browser.
+- Moving a value is no undo step. Steps from before an extension reload do nothing.
+
+## Keys and gestures
+
+What tooltips and the `?` of the footer do not show:
+
+| Input | Effect |
+|---|---|
+| Ctrl click, Shift click | Toggle a control; select the range from the last click |
+| Delete, Backspace | Clear the selected bindings |
+| Right click on a button | [Button menu](layers.md#button-menu) |
+| Drag or wheel on a fader or encoder | Drive the parameter; Shift makes it 10 times finer |
+| Double click | Reset the control to its preset value |
+
+- A selection dragged onto another control moves there; outlines preview the result.
+- In `edit` the panel still drives while `Paneldriveinedit` is on.
+- A dimmed cell falls through from another [layer](layers.md); an accent dot differs from the [preset](presets.md).
+
+## How a value reaches a parameter
+
+![Pickup](screenshots/pickup.png)
+
+1. The control sends a position from 0 to 1.
+2. The row's curve shapes it, then `min`..`max` scales it; `min` above `max` inverts.
+3. Midimap writes the result to the parameter. Nothing is smoothed.
+
+- Soft takeover: a fader is ignored until it reaches or crosses the parameter's value. The white line is the fader; the outline the travel left.
+- An encoder the host can set (XL3) simply follows the parameter; an absolute encoder without feedback jumps.
+- A button on a menu or int steps to the next value on each press, wrapping.
+- A toggle or pulse on a fader or encoder switches when the control crosses the middle.
+- Parameters driven by an expression or an export are never written.

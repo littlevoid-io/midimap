@@ -1,7 +1,7 @@
-"""The target ports of `core` (`docs/host-ports.md`): its parameters and their operators in the host it runs in,
-TouchDesigner or a browser. A handle of a target or of an operator is opaque to `core`: it only passes back what a port
-returned. A target handle is never tested for truth or compared: a par of TouchDesigner is truthy and equal by its
-value. Operator handles are equal when they are the same operator. What the host keeps: `storage.py`; the device:
+"""The target ports of `core` (`docs/dev/architecture.md#host-ports`): its parameters and their operators in the host it
+runs in, TouchDesigner or a browser. A handle of a target or of an operator is opaque to `core`: it only passes back
+what a port returned. A target handle is never tested for truth or compared: a par of TouchDesigner is truthy and equal
+by its value. Operator handles are equal when they are the same operator. What the host keeps: `storage.py`; the device:
 `device.py`; the surface: `surface.py`."""
 from __future__ import annotations
 

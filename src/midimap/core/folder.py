@@ -35,8 +35,8 @@ class Folder:
 
     def retarget(self, pairs: dict[str, str]) -> list[str]:
         """Applies the renames (old to new) the live map followed to both files of every preset in the folder and of
-        the live state (`docs/renames.md`); returns the presets written. One with a collision or an invalid file is
-        skipped and stays unchanged."""
+        the live state (`docs/presets.md#target-renames`); returns the presets written. One with a collision or an
+        invalid file is skipped and stays unchanged."""
         if not pairs:
             return []
         self.scan()

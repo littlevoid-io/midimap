@@ -1,4 +1,4 @@
-"""An action a button takes from its menu on the panel (`update` with `action`, `docs/actions.md#button-menu`): one
+"""An action a button takes from its menu on the panel (`update` with `action`, `docs/layers.md#button-menu`): one
 row on every page of the layer shown, or of the Shift layer, in place of the rows of that control there; and the Shift
 action of each control (`state.shifts`)."""
 from __future__ import annotations
