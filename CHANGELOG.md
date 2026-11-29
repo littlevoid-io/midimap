@@ -6,6 +6,8 @@
 - Devices as folders (`devices/<id>/`: profile, driver table, notes, optional driver module), found by the catalog; port naming in the driver table; option `device` of `createMidimap` and `devices` of `midimap()`.
 - Mapping: drops, groups, Follow, pages, pins, layers with holds and Shift bindings, copy and paste, undo.
 - A failed device start runs again, 1 s to 30 s apart; toggle `Autoreconnect` (par and browser flag, default on).
+- `Driver` `auto` without a device found chooses again at each retry.
+- TouchDesigner quit: the panel closes its connections first (a stopping Web Server DAT waits 10 s per open one).
 - Presets with a live state, change marks and target renames in preset files.
 - TouchDesigner host: `midimap.tox` with an editing and performing panel, served locally with a key.
 - Browser host in Pyodide and the npm package `@littlevoid/midimap` with adapters for lil-gui, Tweakpane and little-dialkit.
