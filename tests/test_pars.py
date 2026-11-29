@@ -127,7 +127,7 @@ def test_the_window_place_follows_the_port_under_a_separator_and_greys_out_with_
 
 def test_the_start_page_holds_the_primary_setup_in_sections() -> None:
     params = builtPages()
-    assert SETUP_PARS == ("Devicehead", "Active", "Reconnect", "Driver", "Inport", "Outport", "Reload", "Status", "Driverused",
+    assert SETUP_PARS == ("Devicehead", "Active", "Autoreconnect", "Driver", "Inport", "Outport", "Reload", "Status", "Driverused",
                           "Inportused", "Outportused", "Presetshead", "Presetfolder",
                           "Followhead", "Followselection", "Followedoperator",
                           "Panelhead", *START_PARS)

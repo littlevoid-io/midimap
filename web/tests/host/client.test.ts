@@ -9,7 +9,7 @@ import type { ToPage } from '../../src/protocol.ts'
 
 const FLAGS = {
   Active: true,
-  Reconnect: true,
+  Autoreconnect: true,
   Followselection: false,
   Followclosegaps: true,
   Changemarks: true,

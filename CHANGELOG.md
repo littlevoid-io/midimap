@@ -5,7 +5,7 @@
 - Python core with drivers for the Launch Control XL 3 and for any controller set up by a driver table.
 - Devices as folders (`devices/<id>/`: profile, driver table, notes, optional driver module), found by the catalog; port naming in the driver table; option `device` of `createMidimap` and `devices` of `midimap()`.
 - Mapping: drops, groups, Follow, pages, pins, layers with holds and Shift bindings, copy and paste, undo.
-- A failed device start runs again, 1 s to 30 s apart; toggle `Reconnect` (par and browser flag, default on).
+- A failed device start runs again, 1 s to 30 s apart; toggle `Autoreconnect` (par and browser flag, default on).
 - Presets with a live state, change marks and target renames in preset files.
 - TouchDesigner host: `midimap.tox` with an editing and performing panel, served locally with a key.
 - Browser host in Pyodide and the npm package `@littlevoid/midimap` with adapters for lil-gui, Tweakpane and little-dialkit.

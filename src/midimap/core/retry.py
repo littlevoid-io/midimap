@@ -16,7 +16,7 @@ LAST = 30.0
 
 
 class Retry:
-    """`failed`: a start failed; while `Active` and `Reconnect` are on, `again` is called after the delay: `FIRST`
+    """`failed`: a start failed; while `Active` and `Autoreconnect` are on, `again` is called after the delay: `FIRST`
     seconds, then twice the one before, at most `LAST`. `reset`: the delays begin at `FIRST` again and the call
     pending does nothing. `running`: the start in progress is one of `again`."""
 
@@ -30,7 +30,7 @@ class Retry:
         self._runs = 0
 
     def failed(self) -> None:
-        if self._store.flag("Active") and self._store.flag("Reconnect"):
+        if self._store.flag("Active") and self._store.flag("Autoreconnect"):
             self._runs += 1
             self._device.later(self._delay, partial(self._fire, self._runs))
 

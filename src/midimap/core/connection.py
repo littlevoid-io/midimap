@@ -135,7 +135,7 @@ class Connection(Status):
             reopen()
 
     def toggled(self) -> None:
-        """`Reconnect` changed: the start again pending does nothing; on, a failed start is tried again from the first
+        """`Autoreconnect` changed: the start again pending does nothing; on, a failed start is tried again from the first
         delay."""
         self.retry.reset()
         if self._state in FAILED:

@@ -54,7 +54,7 @@ Figure: [architecture](architecture.md#flows).
 - `midimap.ready` resolves at `load`, before the choice; a `bind` sent then still applies.
 - The detection then scans again for the pair ([detection](device.md#port-detection)).
 - A reconnect settled: scan, choose; another device loads its profile and restarts, the same restarts.
-- Flag `Reconnect` (default on): a failed start runs again ([retry](device.md#retry)).
+- Flag `Autoreconnect` (default on): a failed start runs again ([retry](device.md#retry)).
 - No match, no Web MIDI: `generic`, no profile; the panel loads empty, the status shows why.
 - The page learns the device in use from `state` (`device`: its name), the profile from `bindings`.
 - Code: `browser/bridge.py`, `browser/devices.py` (`Devices`).

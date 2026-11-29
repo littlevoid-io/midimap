@@ -41,7 +41,7 @@ MIDIMAP_PAGE = "Midimap"
 USED = {"Inportused": "In Port Used", "Outportused": "Out Port Used"}
 # Header par of each section of the `Midimap` page: its label and its pars, in order.
 SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
-    "Devicehead": ("Device", ("Active", "Reconnect", "Driver", "Inport", "Outport", "Reload", "Status", "Driverused",
+    "Devicehead": ("Device", ("Active", "Autoreconnect", "Driver", "Inport", "Outport", "Reload", "Status", "Driverused",
                               *USED)),
     "Presetshead": ("Presets", ("Presetfolder",)),
     "Followhead": ("Follow", ("Followselection", "Followedoperator")),
@@ -97,9 +97,10 @@ def buildPages(params: ParamManager) -> Page:
 
 def outdated(comp: COMP) -> bool:
     """Whether a par the extension reads at start is missing (a COMP saved before it existed): `Devicefolder`,
-    `Driverused`, `Reconnect`, or `auto` in the menu `Driver`. `MidimapExt.onInitTD` then builds the pages first."""
+    `Driverused`, `Autoreconnect`, or `auto` in the menu `Driver`. `MidimapExt.onInitTD` then builds the pages first."""
     driver = getattr(comp.par, "Driver", None)
-    missing = any(getattr(comp.par, name, None) is None for name in ("Devicefolder", "Driverused", "Reconnect"))
+    read = ("Devicefolder", "Driverused", "Autoreconnect")
+    missing = any(getattr(comp.par, name, None) is None for name in read)
     return missing or driver is None or AUTOMATIC not in driver.menuNames
 
 
@@ -126,7 +127,7 @@ def _actions(params: ParamManager) -> None:
 def _setup(page: Page, ensure: Ensure) -> None:
     """The sections `Device`, `Presets` and `Follow` of page `Midimap`."""
     ensure(page, "Active", "Toggle", True, help=HELP["Active"])
-    ensure(page, "Reconnect", "Toggle", True, help=HELP["Reconnect"])
+    ensure(page, "Autoreconnect", "Toggle", True, label="Auto Reconnect", help=HELP["Autoreconnect"])
     driver = ensure(page, "Driver", "Menu", AUTOMATIC, help=HELP["Driver"])
     setMenu(driver, BUILTIN)
     setIfChanged(driver, "default", AUTOMATIC)

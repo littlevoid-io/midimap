@@ -9,8 +9,10 @@ LED_MIN = ("On supported devices only. LED brightness at the lowest value, or of
            "of the driver in use.")
 HELP = {
     "Active": "Off: the device is released (it leaves its host mode) and input is ignored.",
-    "Reconnect": "On (default): while the device is not connected or does not answer, midimap looks for it again after "
-                 "1 s, then twice as long each time, at most every 30 s.",
+    "Autoreconnect": "On (default): while the device is not connected or does not answer, midimap looks for it "
+                     "again after 1 s, then twice as long each time, at most every 30 s. Each try reads the MIDI "
+                     "port list and, with the ports present, opens them and sends the start message. Turn off to "
+                     "run the project without a MIDI controller: no tries, no load from them.",
     "Driver": "How midimap talks to the device. Automatic (default): the first device whose ports are present, else "
               "Generic. Then one item per device folder, built in or in `Devicefolder`. Generic: any controller its "
               "profile describes, without LEDs. A table on `in_driver` replaces it.",

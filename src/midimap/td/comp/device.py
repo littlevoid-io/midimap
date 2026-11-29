@@ -82,10 +82,14 @@ class Device:
         return td.absTime.seconds
 
     def send(self, messages: list[Message]) -> None:
-        """Sends while the port is open: `midiout` raises on a port it could not open."""
+        """Sends while the port is open. `midiout` raises once its port is gone (the device was unplugged; the device
+        change follows about 2 s later): nothing more is sent until the ports open again."""
         out = self._comp.opex("midiout").asType(td.midioutCHOP)
-        for message in messages if self._open else []:
-            if message[0] == SYSEX:
-                out.sendExclusive(*message[1:-1])
-            else:
-                out.send(*message)
+        try:
+            for message in messages if self._open else []:
+                if message[0] == SYSEX:
+                    out.sendExclusive(*message[1:-1])
+                else:
+                    out.send(*message)
+        except td.tdError:
+            self._open = False

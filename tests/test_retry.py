@@ -1,5 +1,5 @@
 """Starts again after a failed start (`core/retry.py`, `core/connection.py`) on the XL3 in memory: the delays, their
-reset, the retry pending dropped, `Reconnect` and `Active`, the status kept, and what a retry sends."""
+reset, the retry pending dropped, `Autoreconnect` and `Active`, the status kept, and what a retry sends."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -39,7 +39,7 @@ class Watched(MemoryDevice):
 def started(device: Watched, listed: bool = False, reconnect: bool = True) -> Rig:
     """A host on `device`, which sees the XL3 ports when `listed`, started at time 0."""
     device.inputs, device.outputs = (INPUTS, OUTPUTS) if listed else ([], [])
-    rig = Rig(MemoryStore(Active=True, Reconnect=reconnect), device)
+    rig = Rig(MemoryStore(Active=True, Autoreconnect=reconnect), device)
     rig.start()
     return rig
 
@@ -118,12 +118,12 @@ def test_reconnect_off_stops_the_retries_and_on_starts_them_from_the_first_delay
     device = Watched()
     rig = started(device)
     run(device, 4)
-    rig.store.flags["Reconnect"] = False
-    changed(rig.host, "Reconnect")
+    rig.store.flags["Autoreconnect"] = False
+    changed(rig.host, "Autoreconnect")
     run(device, 20)
     assert device.scans == [0, 1, 3]
-    rig.store.flags["Reconnect"] = True
-    changed(rig.host, "Reconnect")
+    rig.store.flags["Autoreconnect"] = True
+    changed(rig.host, "Autoreconnect")
     run(device, 24)
     assert device.scans == [0, 1, 3, 21, 23]
 

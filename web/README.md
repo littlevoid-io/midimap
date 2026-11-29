@@ -95,7 +95,7 @@ Implement `Adapter` and pass it to `midimap.add`:
 ## Devices
 
 - `createMidimap({ device })`: a device id; default `auto` picks the connected device.
-- `flags: { Reconnect }`: search again while the device is not connected, 1 s to 30 s apart; default on.
+- `flags: { Autoreconnect }`: search again while the device is not connected, 1 s to 30 s apart; default on.
 - `midimap({ devices: ['lcxl3'] })`: the shipped devices to pack; default all.
 - `midimap({ deviceFolder })`: your device folders; default `devices`.
 - Add a device: [new-device.md](https://github.com/littlevoid-io/midimap/blob/main/docs/new-device.md).

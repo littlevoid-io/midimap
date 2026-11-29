@@ -8,7 +8,7 @@ import type { Dragged } from './drags.ts'
 // The toggles of midimap the app sets (TouchDesigner: pars of the `midimap` COMP).
 export type Flag =
   | 'Active'
-  | 'Reconnect'
+  | 'Autoreconnect'
   | 'Followselection'
   | 'Followclosegaps'
   | 'Changemarks'

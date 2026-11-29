@@ -74,11 +74,11 @@ Device start, port detection, the automatic driver, another host, reconnect, ret
 - A failed start (`device not connected`, `no answer from the device`) runs again after a delay.
 - Delays: `FIRST` (1 s), then twice the one before, at most `LAST` (30 s).
 - Code: `core/retry.py` (`Retry`), held by `Connection`; the clock of `Device.later`.
-- Runs while `Active` and `Reconnect` (default on) are on; browser host: flag `Reconnect`.
+- Runs while `Active` and `Autoreconnect` (default on) are on; browser host: flag `Autoreconnect`.
 - A retry is a start on the driver in use (`Driverused`): the same messages once a pair opens.
 - The failed status stays during a retry; `ready` or the next failure replaces it.
 - A device change, `Reload`, a restart and `ready` drop the pending retry; delays begin at 1 s again.
-- `Reconnect` off drops the pending retry; on, while a start failed, the next follows after 1 s.
+- `Autoreconnect` off drops the pending retry; on, while a start failed, the next follows after 1 s.
 
 ## Drivers
 
