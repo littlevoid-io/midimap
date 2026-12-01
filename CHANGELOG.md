@@ -8,7 +8,7 @@
 - Group on bindings of one group and of none: those join the group (`Add to <group>`). Ungroup on the tab of one control of a group.
 - A failed device start runs again, 1 s to 30 s apart; toggle `Autoreconnect` (par and browser flag, default on).
 - `Driver` `auto` without a device found chooses again at each retry.
-- TouchDesigner start: the device and presets start a frame after the extension, so the profile table is loaded (no `header []` error).
+- TouchDesigner start: the device and presets start a frame after the extension, so the profile table is loaded (no `header []` error). `Load` sets `active` of `midiin` from `Active`: no load error from its expression, shown on `/local`.
 - TouchDesigner quit: the panel closes its connections first (a stopping Web Server DAT waits 10 s per open one).
 - Presets with a live state, change marks and target renames in preset files.
 - TouchDesigner host: `midimap.tox` with an editing and performing panel, served locally with a key.

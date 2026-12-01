@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import midimap.td.base.td as td
 from midimap.core.profile import bindable, parseProfile
 from midimap.td.base.extension import getExtension
+from midimap.td.base.params import setIfChanged
 from midimap.td.comp.binder import Binder
 from midimap.td.comp.controls import buildControls
 from midimap.td.comp.devpars import exportPath, stampVersion
@@ -79,7 +80,10 @@ class MidimapExt(Binder):
     def Load(self, restart: bool = False) -> None:
         """Takes the driver in use (`Driverused`) and reads the tables (an invalid one: `Status`, no change); starts the
         device if needed, else binds the page. The profile (`switch_profile`) becomes current: its controls get their
-        pars and a new session."""
+        pars and a new session. `midiin` listens while `Active` is on."""
+        # Set here, not by expression: TouchDesigner evaluates `active` of a MIDI In DAT while the COMP loads, before
+        # it has a parent, and the error lands on another COMP (`/local`).
+        setIfChanged(self.ownerComp.opex("midiin").par.active, "val", self.ownerComp.par.Active.eval())
         device = self._device
         try:
             changed = self._resolve()
