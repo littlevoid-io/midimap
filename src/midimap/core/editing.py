@@ -12,6 +12,7 @@ from midimap.core.edit import (
     colored,
     curved,
     grouped,
+    joined,
     live,
     packed,
     remapped,
@@ -104,9 +105,13 @@ class Edits:
         return plan(self._map, "Curve binding", before, curved(self._map.rows, self._live(controls), curve))
 
     def gather(self, controls: list[str]) -> Plan:
-        """Makes the rows the map has for `controls` a new group (`group1`, `group2`, ...) with one color."""
+        """Makes the rows the map has for `controls` a new group (`group1`, `group2`, ...) with one color. Rows of one
+        group with rows of no group: those join the group (`edit.joined`)."""
         before, page = self._map.state(), self._map.page()
         picked = self._live(controls)
+        rows = joined(self._map.rows, picked)
+        if rows is not None:
+            return plan(self._map, "Join group", before, rows)
         rows = grouped(self._map.rows, picked, unused(self._map.rows))
         members = [row for row in rows if row not in self._map.rows]
         others = [row for row in rows if row not in members]

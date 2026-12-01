@@ -59,7 +59,11 @@ const place = computed(() => {
       <span v-if="tools.group" class="mx-1 h-4 w-px bg-white/16" />
       <BindingName />
       <template v-if="tools.manual.length">
-        <IconButton label="Group bindings" class="h-6 w-6.5" @click="act('group', SELECTION)">
+        <IconButton
+          :label="tools.join ? `Add to ${tools.join}` : 'Group bindings'"
+          class="h-6 w-6.5"
+          @click="act('group', SELECTION)"
+        >
           <SymbolIcon name="group" />
         </IconButton>
         <IconButton v-if="tools.ungroup" label="Ungroup bindings" class="h-6 w-6.5" @click="act('ungroup', SELECTION)">

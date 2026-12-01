@@ -246,7 +246,8 @@ class Act(TypedDict):
     any page, loses its rows and the pages after it move one back (the page shown stays; the page before it when it
     was shown). `sort`:
     a group is laid out again in parameter order from its first control. `keep`: the auto group is saved to the map.
-    `group`: the bindings of a selection become a new group. `ungroup`: the rows of a group, or of a selection, are
+    `group`: the bindings of a selection become a new group; bindings of one group with bindings of none: those join
+    the group, in its color. `ungroup`: the rows of a group, or of a selection, are
     in no group. `restore`: a control, or each selected control, that has a default binding (profile) is bound to it
     on every page in place of its rows; pinned ones stay. `recall`: the map rows of a preset, then its values; it
     becomes the current preset. `reset`: a recall of the current preset; on a control, a selection or a group: the

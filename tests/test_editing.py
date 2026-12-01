@@ -57,6 +57,18 @@ def test_colors_curves_and_groups_of_bindings() -> None:
                                                          "Ungroup bindings"]
 
 
+def test_bindings_grouped_with_one_group_join_it_in_its_color() -> None:
+    rows = [Row("k1", "geo1:Tx", 1, group="g", color="00ff00"), Row("k2", "geo1:Ty", 1, color="0000ff"),
+            Row("k3", "noise1:Amp", 1, group="h")]
+    desk = Desk(rows, noise1=NOISE, geo1=GEO)
+    edits = Edits(desk.map)
+    desk.undo.commit(edits.gather(["k1", "k2"]))
+    assert cells(desk)[:2] == [("k1", "geo1:Tx", "g", "00ff00"), ("k2", "geo1:Ty", "g", "00ff00")]
+    assert desk.history.steps[-1][0] == "Join group"
+    desk.undo.commit(edits.gather(["k2", "k3"]))
+    assert {row.group for row in desk.map.all if row.control in ("k2", "k3")} == {"group1"}
+
+
 def test_a_restore_binds_the_default_of_the_profile_on_every_page() -> None:
     desk = Desk([Row("pageup", "geo1:Tx", 2)], geo1=GEO)
     desk.undo.commit(Edits(desk.map).restore(["pageup", "pagedown"]))

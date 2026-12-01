@@ -5,6 +5,7 @@
 - Python core with drivers for the Launch Control XL 3 and for any controller set up by a driver table.
 - Devices as folders (`devices/<id>/`: profile, driver table, notes, optional driver module), found by the catalog; port naming in the driver table; option `device` of `createMidimap` and `devices` of `midimap()`.
 - Mapping: drops, groups, Follow, pages, pins, layers with holds and Shift bindings, copy and paste, undo.
+- Group on bindings of one group and of none: those join the group (`Add to <group>`).
 - A failed device start runs again, 1 s to 30 s apart; toggle `Autoreconnect` (par and browser flag, default on).
 - `Driver` `auto` without a device found chooses again at each retry.
 - TouchDesigner quit: the panel closes its connections first (a stopping Web Server DAT waits 10 s per open one).

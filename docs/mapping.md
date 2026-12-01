@@ -29,6 +29,7 @@ See also: [layers and actions](layers.md), [presets](presets.md), [map file](for
 - A dropped operator becomes a group, named by its path; renames of the operator are followed.
 - Drag the group name, or drop the operator again, to lay the group out from another control.
 - A par the operator gets later joins its group; a par you cleared from it stays out.
+- Select bindings with one member of a group, then Group: they join that group, in its color.
 - Ungroup keeps the rows; `Remove` deletes them.
 
 ## Follow

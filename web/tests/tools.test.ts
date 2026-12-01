@@ -50,3 +50,9 @@ test('on another layer its own bindings keep their edits beside those that fall 
 test('restore shows while the host names a selected control a restore would change', () => {
   expect(tools([], { restorable: [FIRE] }).restore).toBe(true)
 })
+
+test('the group button adds bindings of no group to the one group selected with them', () => {
+  expect(tools([X, FIRE]).join).toBe('a')
+  expect(tools([X, Y]).join).toBeNull()
+  expect(tools([FIRE]).join).toBeNull()
+})

@@ -34,6 +34,8 @@ export interface Tools {
   // Those of `manual` whose value a curve shapes: what the curve menu changes.
   curving: ControlState[]
   ungroup: boolean
+  // The group the group button adds `manual` to: they hold bindings of this group and of none. null: a new group.
+  join: string | null
   // A selected value differs from the preset.
   reset: boolean
   restore: boolean
@@ -51,11 +53,18 @@ export function toolsOf(selection: Selection, context: Context): Tools {
     manual,
     curving: manual.filter(shaped),
     ungroup: manual.some((control) => control.group),
+    join: joinOf(manual),
     reset: selection.bound.some((control) => control.changed),
     restore: context.restorable.length > 0,
     clear: live.length > 0,
     parameters: live.some((control) => control.type !== 'action') ? parametersOf(selection) : null,
   }
+}
+
+function joinOf(manual: ControlState[]): string | null {
+  const groups = new Set(manual.map((control) => control.group).filter(Boolean))
+  const loose = manual.some((control) => !control.group)
+  return groups.size === 1 && loose ? ([...groups][0] ?? null) : null
 }
 
 // The group part: none for a group that falls through from layer 1 (the auto group too, on another layer).

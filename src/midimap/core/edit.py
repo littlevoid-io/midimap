@@ -77,6 +77,18 @@ def grouped(rows: list[Row], picked: list[Row], group: str | None) -> list[Row]:
     return [row._replace(group=group) if row in picked else row for row in rows]
 
 
+def joined(rows: list[Row], picked: list[Row]) -> list[Row] | None:
+    """`rows` with the rows of `picked` in no group in the one group the others of `picked` are in, in the color of
+    its first row with one. None when `picked` has no row in no group, or rows of no group or of several."""
+    names = {row.group for row in picked if row.group}
+    loose = [row for row in picked if not row.group]
+    if len(names) != 1 or not loose:
+        return None
+    name = names.pop()
+    color = next((row.color for row in rows if row.group == name and row.color), None)
+    return [row._replace(group=name, color=color or row.color) if row in loose else row for row in rows]
+
+
 def unused(rows: list[Row], stem: str = "group") -> str:
     """A group name no row has: `stem` with the lowest number from 1."""
     names = {row.group for row in rows}
