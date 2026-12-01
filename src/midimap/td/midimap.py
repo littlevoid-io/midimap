@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import midimap.td.base.td as td
 from midimap.core.profile import bindable, parseProfile
+from midimap.td.base.extension import getExtension
 from midimap.td.comp.binder import Binder
 from midimap.td.comp.controls import buildControls
 from midimap.td.comp.devpars import exportPath, stampVersion
@@ -37,6 +38,14 @@ class MidimapExt(Binder):
         self._version()
         collapse(self.ownerComp.par.Mapfile)
         ensureKey(self.ownerComp.par.Panelkey)
+        # A frame later: while the COMP loads, its tables are not cooked yet and a forced cook leaves them empty, so
+        # `Load` would read an empty profile; no table change follows to load it again.
+        td.run("args[0].Start()", self, delayFrames=1, delayRef=self.ownerComp)
+
+    def Start(self) -> None:
+        """`Reload` and `StartPresets`, a frame after `onInitTD`. An extension a reinit replaced does nothing."""
+        if getExtension(self.ownerComp, MidimapExt) is not self:
+            return
         self.Reload()
         self.StartPresets()
 
