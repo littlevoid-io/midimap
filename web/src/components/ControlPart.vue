@@ -15,7 +15,8 @@ import SymbolIcon from './SymbolIcon.vue'
 
 // The actions on the one selected bound control, on its tab (`ControlTab` in a group, the tab of the plate outside
 // one): the name of the control, which drags its binding; color and pin outside a group (in one, the group holds
-// them); the curve while its cell is too narrow to show it (`curveInCell`); reset, restore, clear; after a divider its
+// them); the curve while its cell is too narrow to show it (`curveInCell`); ungroup in a group of the map, which takes
+// this binding alone out of it; reset, restore, clear; after a divider its
 // parameters. Which of them show: `tools` (`tools.ts`), for the layer shown.
 const free = computed(() => tools.value.manual.length > 0 && !selection.value.group)
 const curved = computed(() => {
@@ -30,6 +31,9 @@ const curved = computed(() => {
     <ColorMenu v-if="free" label="Color of the binding" :color="selected.color" @pick="recolor(binding, $event)" />
     <CurveIndicator v-if="curved" :control="selected" class="h-6 w-6.5" />
     <PinButton v-if="free" :target="binding" :pinned="selected.pinned" noun="binding" />
+    <IconButton v-if="tools.ungroup" label="Ungroup binding" class="h-6 w-6.5" @click="act('ungroup', binding)">
+      <SymbolIcon name="ungroup" />
+    </IconButton>
     <ResetButton v-if="tools.reset" :target="binding" />
     <RestoreButton v-if="tools.restore" />
     <IconButton
