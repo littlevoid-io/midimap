@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest  # type: ignore[import-not-found]
 
 from midimap.core.events import Input
-from midimap.core.gestures import GAP
+from midimap.core.gestures import GAP, SPAN
 from midimap.core.registry import Parameter
 from midimap.core.rows import Row
 
@@ -28,17 +28,34 @@ def test_writes_less_than_the_gap_apart_are_one_step_that_undo_and_redo_bring_ba
     for value in (0.25, 0.5):
         desk.host.input(Input("k1", value))
         desk.device.advance(GAP / 2)
-    desk.host.input(Input("k2", 1.0))
     assert [name for name, _ in desk.history.steps] == ["Set noise1:Amp"]
     desk.history.undo()
-    assert (pars(desk)["Amp"].value, pars(desk)["Seed"].value) == (0.0, 0.5)
+    assert pars(desk)["Amp"].value == 0.0
     desk.history.redo()
-    assert (pars(desk)["Amp"].value, pars(desk)["Seed"].value) == (0.5, 1.0)
+    assert pars(desk)["Amp"].value == 0.5
+
+
+def test_another_target_has_its_own_step_and_does_not_end_the_first(desk: Desk) -> None:
+    for value in (0.25, 0.5):
+        desk.host.input(Input("k1", value))
+        desk.host.input(Input("k2", value + 0.25))
+    assert [name for name, _ in desk.history.steps] == ["Set noise1:Amp", "Set noise1:Seed"]
+    desk.history.undo()
+    assert (pars(desk)["Amp"].value, pars(desk)["Seed"].value) == (0.5, 0.5)
+
+
+def test_a_gesture_longer_than_the_span_is_more_than_one_step(desk: Desk) -> None:
+    for index in range(8):
+        desk.host.input(Input("k1", (index + 1) / 8))
+        desk.device.advance(SPAN / 6)
+    assert len(desk.history.steps) == 2
+    desk.history.undo()
+    assert pars(desk)["Amp"].value == 6 / 8
 
 
 def test_a_write_after_the_gap_an_undo_or_an_action_starts_a_step(desk: Desk) -> None:
     desk.host.input(Input("k1", 0.25))
-    desk.device.advance(GAP)
+    desk.device.advance(GAP + 0.1)
     desk.host.input(Input("k1", 0.5))
     desk.history.undo()
     assert pars(desk)["Amp"].value == 0.25

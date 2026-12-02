@@ -66,7 +66,7 @@ See also: [layers and actions](layers.md), [presets](presets.md), [map file](for
 ## Undo
 
 - Every map edit, paste, recall, reset and preset delete is one undo step: Ctrl+Z in TouchDesigner, the host's own stack in the browser.
-- Moving a value with a control is one undo step per gesture (writes less than 0.5 s apart), while `Undovalues` is on. A pulse or a momentary button makes none.
+- Moving a value with a control is one undo step per parameter and gesture (writes less than 1 s apart, 3 s at most), while `Undovalues` is on. A pulse or a momentary button makes none.
 - Steps from before an extension reload do nothing.
 
 ## Keys and gestures

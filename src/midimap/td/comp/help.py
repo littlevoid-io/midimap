@@ -58,8 +58,8 @@ HELP = {
               "Live: no preset.",
     "Changemarks": "On: the panel marks controls that differ from the current preset. Off: no marks; recall warnings "
                    "still show.",
-    "Undovalues": "On: a value change by a control is an undo step, one per gesture (writes less than 0.5 s apart). "
-                  "Off: values are not undone.",
+    "Undovalues": "On: a value change by a control is an undo step, one per parameter and gesture (writes less than 1 s "
+                  "apart, 3 s at most). Off: values are not undone.",
     "Followselection": "On: the operator selected in the network editor is mapped (blue), starting at the control "
                        "selected on the panel. Off: removes what was not saved to the map.",
     "Followedoperator": "The operator that is followed: its pars fill free controls.",
