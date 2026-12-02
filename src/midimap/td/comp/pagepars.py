@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import midimap.td.base.td as td
+from midimap.core.sections import ALL, MODES
 from midimap.devices.catalog import LIT
 from midimap.td.base.params import setIfChanged, sortPage
 from midimap.td.comp.help import HELP
@@ -15,7 +16,7 @@ MAP_PAGE = "Map"
 DEVICE_PAGE = "Device"
 # The par of the LED brightness at position 0 of each kind with an LED on any built-in driver (`Ledminencoder`).
 LED_PARS = {kind: f"Ledmin{kind}" for kind in LIT}
-MAP_PARS = ("Mapfile", "Root", "Page", "Pages", "Layer", "Unbound", "Preset", "Changemarks", "Builtinpars", "Grouppages",
+MAP_PARS = ("Mapfile", "Root", "Page", "Pages", "Layer", "Unbound", "Preset", "Changemarks", "Builtinpars", "Dropoperator",
             "Pollalways", "Followclosegaps")
 DEVICE_PARS = ("Devicefolder", "Profile", "Relativeencoders", *LED_PARS.values())
 # The default map file, relative to the project folder: the working copy of the map, beside the stored states.
@@ -46,7 +47,8 @@ def buildMap(params: ParamManager) -> None:
     ensure(page, "Changemarks", "Toggle", True, label="Change Marks", help=HELP["Changemarks"])
     builtin = ensure(page, "Builtinpars", "Toggle", True, label="Built-in Pars", startSection=True,
                      help=HELP["Builtinpars"])
-    ensure(page, "Grouppages", "Toggle", False, label="Group per Page", help=HELP["Grouppages"])
+    ensure(page, "Dropoperator", "Menu", ALL, label="Operator Drop", menuNames=list(MODES),
+           menuLabels=["All Pars as One Group", "Grouped by Page", "Current Page Only"], help=HELP["Dropoperator"])
     ensure(page, "Pollalways", "Toggle", False, label="Poll Always", help=HELP["Pollalways"])
     gaps = ensure(page, "Followclosegaps", "Toggle", True, label="Follow Close Gaps", help=HELP["Followclosegaps"])
     for par in (builtin, gaps):

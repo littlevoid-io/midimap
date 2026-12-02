@@ -74,6 +74,9 @@ class ParStore:
     def flag(self, name: str) -> bool:
         return bool(getattr(self._comp.par, name).eval())
 
+    def choice(self, name: str) -> str:
+        return str(getattr(self._comp.par, name).eval())
+
     def _table(self) -> tableDAT:
         return self._comp.opex("table_map").asType(td.tableDAT)
 

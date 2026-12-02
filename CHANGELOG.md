@@ -6,7 +6,7 @@
 - Devices as folders (`devices/<id>/`: profile, driver table, notes, optional driver module), found by the catalog; port naming in the driver table; option `device` of `createMidimap` and `devices` of `midimap()`.
 - Mapping: drops, groups, Follow, pages, pins, layers with holds and Shift bindings, copy and paste, undo.
 - Group on bindings of one group and of none: those join the group (`Add to <group>`). Ungroup on the tab of one control of a group.
-- Page groups (`<operator>:<page>`): toggle `Grouppages` maps a dropped operator as one group per parameter page. TouchDesigner: Alt + drop of an operator maps the page its dialog shows, Alt + drop of a par the page it sits on.
+- Page groups (`<operator>:<page>`): menu `Dropoperator` maps a dropped operator as one group, one group per parameter page, or the page its dialog shows. TouchDesigner: Alt + drop of an operator takes another mode (the page shown, or all pars), Alt + Shift the remaining one, Alt + drop of a par maps the page it sits on.
 - A failed device start runs again, 1 s to 30 s apart; toggle `Autoreconnect` (par and browser flag, default on).
 - `Driver` `auto` without a device found chooses again at each retry.
 - TouchDesigner start: the device and presets start a frame after the extension, so the profile table is loaded (no `header []` error). `Load` sets `active` of `midiin` from `Active`: no load error from its expression, shown on `/local`.

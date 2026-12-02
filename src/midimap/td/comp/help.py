@@ -44,9 +44,11 @@ HELP = {
     "Unbound": "Map targets that bind nothing: not found below `Root`, or an action on an encoder or a fader.",
     "Builtinpars": "On: followed and dropped operators also map built-in pars, except the pages every operator of the "
                    "family has.",
-    "Grouppages": "On: a dropped operator maps as one group per parameter page, named `<operator>:<page>`. Off: as "
-                  "one group. Alt held at the drop maps one page alone: of an operator the page its parameter dialog "
-                  "shows, of a par the page it sits on.",
+    "Dropoperator": "What a dropped operator maps. All Pars as One Group: one group, named by the operator. Grouped by "
+                    "Page: one group per parameter page, named `<operator>:<page>`. Current Page Only: the page its "
+                    "parameter dialog shows. Alt held at the drop takes another item: Current Page Only from the "
+                    "first, All Pars as One Group from the other two. Alt and Shift take the remaining one. Alt with "
+                    "a dropped par maps the page it sits on.",
     "Pollalways": "On: check for new pars 4 times a second, so pars an operator gains join its group. Off: check only "
                   "while an operator is followed.",
     "Presetfolder": "Folder of the presets: a map and a values file each, and those of the live state (`_live`). A "

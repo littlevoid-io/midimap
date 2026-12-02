@@ -56,8 +56,12 @@ class Store(Protocol):
 
     def flag(self, name: str) -> bool:
         """A toggle of midimap by its par name: `Active`, `Autoreconnect`, `Followclosegaps`, `Followselection`,
-        `Builtinpars`, `Grouppages`, `Changemarks`, `Paneldriveinedit`, `Panelhardwarepositions`, `Panelnetworkaccess`,
+        `Builtinpars`, `Changemarks`, `Paneldriveinedit`, `Panelhardwarepositions`, `Panelnetworkaccess`,
         `Panelkeyrequired`."""
+        ...
+
+    def choice(self, name: str) -> str:
+        """The item of a menu of midimap by its par name: `Dropoperator` (`core/sections.py`). Empty: not set."""
         ...
 
 

@@ -35,8 +35,8 @@ See also: [layers and actions](layers.md), [presets](presets.md), [map file](for
 ### Page groups
 
 - A page group holds the pars of one parameter page of an operator, named `<operator>:<page>`.
-- `Grouppages` on: a dropped operator becomes one group per page, each in its own color.
-- Alt + drop (TouchDesigner only): of an operator the page its parameter dialog shows, of a par the page it sits on.
+- `Dropoperator` chooses what a dropped operator maps: all pars as one group, one group per page, or the page its parameter dialog shows.
+- Alt + drop (TouchDesigner only): an operator in another mode (the page shown from `all`, else all pars; with Shift the remaining one); a par as the page it sits on.
 - A new par joins the group of its page; a rename of the operator renames its page groups.
 
 ## Follow

@@ -1,6 +1,6 @@
-"""midimap sections (`core/sections.py`) on the ports in memory (`edit_world.py`): an operator dropped as one group per
-page, Alt as the page its dialog shows or the page of a dropped par, and what follows the name `<owner path>:<page>`:
-joins and renames."""
+"""midimap sections (`core/sections.py`) on the ports in memory (`edit_world.py`): an operator dropped as one group, one
+per page or the page its dialog shows (`Dropoperator`), Alt as the other way or the page of a dropped par, and what
+follows the name `<owner path>:<page>`: joins and renames."""
 from __future__ import annotations
 
 from midimap.core.drops import Dropped, planned, refusal
@@ -10,6 +10,7 @@ from midimap.core.params import Param
 from midimap.core.protocol import Drop
 from midimap.core.registry import Owner
 from midimap.core.rows import Row, renamed
+from midimap.core.sections import chosen
 
 from .edit_world import Desk
 
@@ -31,11 +32,11 @@ def dropped(desk: Desk, items: Dropped) -> list[tuple[str, str, int | None, str 
     return desk.targets()
 
 
-def test_an_operator_maps_as_one_group_or_with_the_toggle_as_one_per_page() -> None:
+def test_an_operator_maps_as_one_group_or_by_the_menu_as_one_per_page() -> None:
     desk, owner = paged()
     assert {row[3] for row in dropped(desk, Dropped([], [owner]))} == {"noise1"}
     desk, owner = paged()
-    desk.store.flags["Grouppages"] = True
+    desk.store.choices["Dropoperator"] = "pages"
     assert dropped(desk, Dropped([], [owner])) == [
         ("k3", "noise1:Amp", 1, "noise1:Noise"), ("k4", "noise1:Seed", 1, "noise1:Noise"),
         ("k5", "noise1:Tx", 1, "noise1:Transform"), ("b1", "noise1:Go", 1, "noise1:Transform")]
@@ -51,6 +52,18 @@ def test_alt_maps_the_page_the_dialog_shows_or_the_page_of_a_par() -> None:
         ("k4", "noise1:Amp", 1, "noise1:Noise"), ("k5", "noise1:Seed", 1, "noise1:Noise")]
     assert [row[:2] for row in dropped(desk, Dropped([owner.pars["Seed"]], []))] == [
         ("b1", "noise1:Go"), ("k4", "noise1:Amp"), ("k3", "noise1:Seed")]
+
+
+def test_the_menu_maps_the_page_shown_and_alt_is_the_other_way() -> None:
+    desk, owner = paged()
+    owner.shown = "Noise"
+    assert [chosen(desk.map, held) for held in (0, 1, 2)] == ["all", "current", "pages"]
+    for mode, other in (("pages", "current"), ("current", "pages")):
+        desk.store.choices["Dropoperator"] = mode
+        assert [chosen(desk.map, held) for held in (0, 1, 2)] == [mode, "all", other]
+    assert dropped(desk, Dropped([], [owner])) == [
+        ("k3", "noise1:Amp", 1, "noise1:Noise"), ("k4", "noise1:Seed", 1, "noise1:Noise")]
+    assert {row[3] for row in dropped(desk, Dropped([], [owner], True))} == {"noise1"}
 
 
 def test_alt_on_a_page_that_offers_nothing_is_refused() -> None:
@@ -90,6 +103,6 @@ def test_alt_held_marks_what_is_dragged_and_what_is_dropped_next() -> None:
     assert drags.hovered == Dropped([], [owner], True)
     drags.drop(Dropped([], [owner]), 0.5, 0.5)
     assert drags.landed({"type": "hit", "id": 1, "control": "k3", "insert": False})[1] == Dropped([], [owner], True)
-    drags.switch(False)
+    drags.switch(0)
     drags.hover(Dropped([], [owner]))
     assert drags.hovered == Dropped([], [owner])

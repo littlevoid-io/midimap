@@ -28,11 +28,12 @@ if TYPE_CHECKING:
 
 class Dropped(NamedTuple):
     """Items dragged over or dropped on the panel: pars (`Targets` handles) and operators (`Owners` handles).
-    `alternate`: Alt is held, the drop maps one page as a group (`sections`)."""
+    `alternate`: 1 while Alt is held, 2 with Shift too, else 0. Held, operators map in another mode and pars map
+    the page they sit on (`sections`)."""
 
     pars: list[object]
     sources: list[object]
-    alternate: bool = False
+    alternate: int = 0
 
 
 def answered(host: Host, preview: Preview, items: Dropped | None, selected: list[str]) -> Changes:
@@ -64,17 +65,17 @@ def planned(host: Host, edit: Edit, items: Dropped | None, selected: list[str]) 
 
 def refusal(host: Host, items: Dropped) -> str:
     """Why a drop of `items` binds nothing wherever it lands: the mode `perform`, pars of midimap none of which
-    is an action, operators that offer no par, or a page (`alternate`) that offers none. Empty when it may bind."""
+    is an action, operators that offer no par, or pages (`sections`) that offer none. Empty when it may bind."""
     owners = host.map.owners
     if host.map.store.mode == "perform":
         return PERFORM
     actions = actionsOf(owners, items.pars)
-    page = items.alternate and not actions
-    if items.sources and not items.pars and not page:
-        return "" if any(owners.drivable(source) for source in items.sources) else NO_PARS
+    if items.sources and not items.pars and not any(owners.drivable(source) for source in items.sources):
+        return NO_PARS
     if all(owners.inside(par) for par in items.pars) and not actions and not items.sources:
         return MIDIMAP_PARS
-    return NO_PAGE_PARS if page and not sections(host.map, items) else ""
+    paged = bool(items.sources) or (items.alternate and not actions)
+    return NO_PAGE_PARS if paged and not sections(host.map, items) else ""
 
 
 def actionsOf(owners: Owners, pars: list[object]) -> list[str]:

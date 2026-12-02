@@ -1,5 +1,5 @@
-"""Sections: what a drop maps as groups (`Groups.add`). An operator is one section, or one per page of its pars; a
-group of one page is named `<owner path>:<page>`."""
+"""Sections: what a drop maps as groups (`Groups.add`). An operator is one section, one per page of its pars, or
+the page its parameter dialog shows (`Dropoperator`); a group of one page is named `<owner path>:<page>`."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, NamedTuple
@@ -11,8 +11,12 @@ if TYPE_CHECKING:
     from midimap.core.mapping import Mapping
     from midimap.core.params import Param
 
-# The toggle of midimap: a dropped operator maps as one group per page.
-PAGES = "Grouppages"
+# The menu of midimap: what a dropped operator maps, one of `MODES`.
+MODE = "Dropoperator"
+# All pars as one group; one group per page; the page the parameter dialog shows.
+ALL, PAGES, CURRENT = MODES = ("all", "pages", "current")
+# The two other modes of each: with Alt held, with Alt and Shift held.
+OTHERS = {ALL: (CURRENT, PAGES), PAGES: (ALL, CURRENT), CURRENT: (ALL, PAGES)}
 
 
 class Section(NamedTuple):
@@ -45,25 +49,33 @@ def offers(mapping: Mapping, source: object, page: str = "") -> list[Param]:
 
 
 def sections(mapping: Mapping, items: Dropped) -> list[Section]:
-    """The groups a drop of `items` maps. Operators: each as one group, with `Grouppages` on as one per page.
-    `alternate` (Alt held) maps one page alone: of an operator the page its parameter dialog shows, of a par the page
-    it sits on. Pars without `alternate`: none. A page that offers nothing is left out."""
+    """The groups a drop of `items` maps. Operators: each as `chosen` says. Pars with `alternate` (Alt held): the
+    page each sits on; without: none. A page that offers nothing is left out."""
     if not items.sources:
         return _homes(mapping, items.pars) if items.alternate else []
-    return [section for source in items.sources for section in _split(mapping, source, items.alternate)]
+    mode = chosen(mapping, items.alternate)
+    return [section for source in items.sources for section in _split(mapping, source, mode)]
 
 
-def _split(mapping: Mapping, source: object, alternate: bool) -> list[Section]:
+def chosen(mapping: Mapping, alternate: int) -> str:
+    """What a dropped operator maps (`MODES`): the choice of `Dropoperator`; with `alternate` one of its two other
+    modes (`OTHERS`): 1 (Alt held) the first, 2 (Alt and Shift held) the second."""
+    mode = mapping.store.choice(MODE)
+    mode = mode if mode in MODES else ALL
+    return OTHERS[mode][alternate - 1] if alternate else mode
+
+
+def _split(mapping: Mapping, source: object, mode: str) -> list[Section]:
     owners = mapping.owners
     key = owners.key(source)
     if key is None:
         return []
-    if alternate:
+    if mode == CURRENT:
         page = owners.shown(source)
         params = offers(mapping, source, page)
         return [Section(named(key, page), params)] if params else []
     params = offers(mapping, source)
-    if not mapping.store.flag(PAGES):
+    if mode == ALL:
         return [Section(key, params)]
     pages = dict.fromkeys(param.group for param in params)
     return [Section(named(key, page), [param for param in params if param.group == page]) for page in pages]

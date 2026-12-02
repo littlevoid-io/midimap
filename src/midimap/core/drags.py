@@ -22,8 +22,8 @@ class Drags:
         self._drop = 0
         # What is dragged over the panel.
         self.hovered: Dropped | None = None
-        # Alt is held: what is dragged or dropped maps one page (`Dropped.alternate`).
-        self.alternate = False
+        # 1 while Alt is held, 2 with Shift too, else 0 (`Dropped.alternate`).
+        self.alternate = 0
 
     def drop(self, found: Dropped | None, u: float, v: float) -> None:
         """Asks the page for the control at (u, v) of the panel; its `hit` answer binds the dropped pars and maps the
@@ -47,8 +47,9 @@ class Drags:
             self._send({"type": "leave"})
         return self.hovered is not None
 
-    def switch(self, alternate: bool) -> None:
-        """Alt went down or up: what is dragged over the panel and what is dropped next follow it."""
+    def switch(self, alternate: int) -> None:
+        """Alt or Shift went down or up (`Dropped.alternate`): what is dragged over the panel and what is dropped
+        next follow it."""
         self.alternate = alternate
         if self.hovered is not None:
             self.hovered = self.hovered._replace(alternate=alternate)

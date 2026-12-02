@@ -17,11 +17,13 @@ if TYPE_CHECKING:
 
 
 class MemoryStore:
-    """`Store`: `table` is the map table; `flags` the toggles by par name (missing: off)."""
+    """`Store`: `table` is the map table; `flags` the toggles by par name (missing: off); `choices` the menus by
+    par name (missing: not set)."""
 
     def __init__(self, cells: list[list[str]] | None = None, **flags: bool):
         self.table = [list(line) for line in cells or []]
         self.flags = flags
+        self.choices: dict[str, str] = {}
         self.page, self.pages, self.layer, self.preset = 1, 0, 1, ""
         self.mode: Mode = "edit"
         self.selected: list[str] = []
@@ -34,6 +36,9 @@ class MemoryStore:
 
     def flag(self, name: str) -> bool:
         return self.flags.get(name, False)
+
+    def choice(self, name: str) -> str:
+        return self.choices.get(name, "")
 
 
 class MemoryFiles:
