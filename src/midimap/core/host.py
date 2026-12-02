@@ -9,6 +9,7 @@ from midimap.core.drags import Drags
 from midimap.core.drops import refusal
 from midimap.core.editing import Edits
 from midimap.core.events import Action, Input
+from midimap.core.gestures import Gestures
 from midimap.core.groups import Groups
 from midimap.core.joins import Joins
 from midimap.core.live import Live
@@ -33,7 +34,7 @@ class Host(Live):
     """`load` makes a profile and the map current, `connect` makes it live on the device (`start`, `reconnect`:
     `Connection`), `apply` writes values and runs actions; `receive`, `drive`, `act` and `poll` are the entries of the
     device, the page, the program and the poll. `map` holds the map; `edits`, `groups`, `pages`, `pins` and
-    `clipboard` plan edits, `undo` commits them; `presets`; `drags`: what is dragged over the panel; `tells`: what the
+    `clipboard` plan edits, `undo` commits them; `gestures`: undo of values; `presets`; `drags`: what is dragged over the panel; `tells`: what the
     pages are told. Binding and feedback: `Live`."""
 
     def __init__(self, ports: Ports):
@@ -45,6 +46,7 @@ class Host(Live):
         self.pins, self.clipboard, self.joins = Pins(self.map, self.groups), Clipboard(self.map), Joins(self.map)
         self.presets = Presets(self.map, self.ports.files, self.apply, self.flush)
         self.undo = Undo(self.map, self.ports.history, self.presets.settle, self._send, self.flush)
+        self.gestures = Gestures(self, self._run)
 
     def load(self, profile: list[Control], controls: list[Control]) -> None:
         """Reads the map table (raises ValueError on an invalid one; a new map gets the default rows of `controls`)
@@ -91,12 +93,12 @@ class Host(Live):
             self.input(event)
 
     def input(self, event: Input) -> list[str]:
-        """Control input of the device; returns the targets skipped."""
-        return self._run(self.session.input(event, self.read))
+        """Control input of the device, its values an undo step (`Gestures`); returns the targets skipped."""
+        return self.gestures.run(self.session.input(event, self.read))
 
     def drive(self, control: str, value: float) -> list[str]:
         """A control input from the page (`docs/dev/architecture.md#write-path`), also without a device; as `input`."""
-        return self._run(self.session.drive(Input(control, value), self.read))
+        return self.gestures.run(self.session.drive(Input(control, value), self.read))
 
     def act(self, name: str) -> list[str]:
         """An action the program of the host runs (TouchDesigner: a par of page `Actions`), as a device button does."""
@@ -104,7 +106,7 @@ class Host(Live):
 
     def apply(self, results: list[Result]) -> list[str]:
         """The one write entry (`docs/dev/architecture.md#write-path`): values in par units to the targets of the
-        current map, actions through `Undo.commit`; no undo step for values and layer steps. Returns the targets
+        current map, actions through `Undo.commit`; no undo step for values (`Gestures` makes them) and layer steps. Returns the targets
         skipped. A pulse written and an action run flash (`Flashes`)."""
         skipped = applied(results, self._pressed | self.map.found, self.map.targets, self._act)
         self.flashes.fire(fired(results))
@@ -137,6 +139,7 @@ class Host(Live):
         self.bind()
 
     def _act(self, name: str) -> None:
+        self.gestures.close()
         self.undo.commit(acted(name, self.pages, self.presets, self.map))
 
 

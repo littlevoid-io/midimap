@@ -7,6 +7,7 @@
 - Mapping: drops, groups, Follow, pages, pins, layers with holds and Shift bindings, copy and paste, undo.
 - Group on bindings of one group and of none: those join the group (`Add to <group>`). Ungroup on the tab of one control of a group.
 - Page groups (`<operator>:<page>`): menu `Dropoperator` maps a dropped operator as one group, one group per parameter page, or the page its dialog shows. TouchDesigner: Alt + drop of an operator takes another mode (the page shown, or all pars), Alt + Shift the remaining one, Alt + drop of a par maps the page it sits on.
+- Undo of values: a value change by a control is one undo step per gesture (writes less than 0.5 s apart); toggle `Undovalues` (par, default on; browser flag, default off).
 - A failed device start runs again, 1 s to 30 s apart; toggle `Autoreconnect` (par and browser flag, default on).
 - `Driver` `auto` without a device found chooses again at each retry.
 - TouchDesigner start: the device and presets start a frame after the extension, so the profile table is loaded (no `header []` error). `Load` sets `active` of `midiin` from `Active`: no load error from its expression, shown on `/local`.

@@ -57,7 +57,7 @@ class Store(Protocol):
     def flag(self, name: str) -> bool:
         """A toggle of midimap by its par name: `Active`, `Autoreconnect`, `Followclosegaps`, `Followselection`,
         `Builtinpars`, `Changemarks`, `Paneldriveinedit`, `Panelhardwarepositions`, `Panelnetworkaccess`,
-        `Panelkeyrequired`."""
+        `Panelkeyrequired`, `Undovalues`."""
         ...
 
     def choice(self, name: str) -> str:

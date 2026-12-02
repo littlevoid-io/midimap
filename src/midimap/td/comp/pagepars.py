@@ -16,8 +16,8 @@ MAP_PAGE = "Map"
 DEVICE_PAGE = "Device"
 # The par of the LED brightness at position 0 of each kind with an LED on any built-in driver (`Ledminencoder`).
 LED_PARS = {kind: f"Ledmin{kind}" for kind in LIT}
-MAP_PARS = ("Mapfile", "Root", "Page", "Pages", "Layer", "Unbound", "Preset", "Changemarks", "Builtinpars", "Dropoperator",
-            "Pollalways", "Followclosegaps")
+MAP_PARS = ("Mapfile", "Root", "Page", "Pages", "Layer", "Unbound", "Preset", "Changemarks", "Undovalues", "Builtinpars",
+            "Dropoperator", "Pollalways", "Followclosegaps")
 DEVICE_PARS = ("Devicefolder", "Profile", "Relativeencoders", *LED_PARS.values())
 # The default map file, relative to the project folder: the working copy of the map, beside the stored states.
 MAP_FILE = "presets/_working.map.tsv"
@@ -45,6 +45,7 @@ def buildMap(params: ParamManager) -> None:
     ensure(page, "Unbound", "String", "", readOnly=True, help=HELP["Unbound"])
     ensure(page, "Preset", "String[]", "", menuSource=PRESETS, startSection=True, help=HELP["Preset"])
     ensure(page, "Changemarks", "Toggle", True, label="Change Marks", help=HELP["Changemarks"])
+    ensure(page, "Undovalues", "Toggle", True, label="Undo Values", help=HELP["Undovalues"])
     builtin = ensure(page, "Builtinpars", "Toggle", True, label="Built-in Pars", startSection=True,
                      help=HELP["Builtinpars"])
     ensure(page, "Dropoperator", "Menu", ALL, label="Operator Drop", menuNames=list(MODES),

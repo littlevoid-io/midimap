@@ -95,5 +95,6 @@ flowchart TD
 
 - `Host.apply(results)` is the one place that writes target pars, in par units.
 - It writes targets of the current map only; missing and driven targets are skipped and returned.
-- Value writes make no undo step; actions go through `Undo.commit`.
+- `Host.apply` makes no undo step for values; actions go through `Undo.commit`.
+- Control input (`input`, `drive`) runs through `Gestures` ([gestures.py](../../src/midimap/core/gestures.py)): with `Undovalues` on, its value changes are one undo step per gesture.
 - Page input (`drive`) goes through `Session.drive` like device input, without pickup: value math stays in `core`.
