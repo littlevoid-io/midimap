@@ -2,8 +2,10 @@
 as undo steps, its layout in dialog order, and the auto group moved, sorted and saved to the map."""
 from __future__ import annotations
 
+from midimap.core.drops import Dropped
 from midimap.core.groups import Groups
 from midimap.core.rows import Row
+from midimap.core.sections import Section, sections
 
 from .edit_world import Desk
 
@@ -15,10 +17,15 @@ def cells(desk: Desk) -> list[tuple[str, str, str | None, str | None]]:
     return [(row.control, row.target, row.group, row.color) for row in desk.map.all]
 
 
+def whole(desk: Desk, owners: list[object]) -> list[Section]:
+    """The sections of a drop of `owners`."""
+    return sections(desk.map, Dropped([], owners))
+
+
 def test_an_operator_maps_as_a_group_in_one_color_and_its_edits_are_undo_steps() -> None:
     desk = Desk([Row("k1", "geo1:Tx", 1)], noise1=NOISE, geo1={"Tx": 0.0})
     groups = Groups(desk.map)
-    desk.undo.commit(groups.add([desk.registry.owners[0]], "k3"))
+    desk.undo.commit(groups.add(whole(desk, [desk.registry.owners[0]]), "k3"))
     assert cells(desk)[1:] == [("k3", "noise1:Amp", "noise1", "ff0000"), ("k4", "noise1:Seed", "noise1", "ff0000")]
     desk.undo.commit(groups.move("noise1", "k9"))
     desk.undo.commit(groups.rename("noise1", "fx"))
@@ -35,7 +42,7 @@ def test_a_mapped_operator_takes_its_rows_along_and_midimap_is_left_out() -> Non
     desk = Desk([Row("k1", "geo1:Tx", 1)], noise1=NOISE, geo1={"Tx": 0.0}, midimap={"Page": 1.0})
     desk.registry.owners[-1].inside = True
     desk.store.page = 2
-    planned = Groups(desk.map).add(desk.registry.owners, "k3")
+    planned = Groups(desk.map).add(whole(desk, list(desk.registry.owners)), "k3")
     assert [(row.control, row.target, row.page, row.group) for row in planned.after[0]] == [
         ("k3", "noise1:Amp", 2, "noise1"), ("k4", "noise1:Seed", 2, "noise1"), ("k5", "geo1:Tx", 2, "geo1")]
     assert planned.page is None

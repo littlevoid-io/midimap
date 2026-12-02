@@ -32,6 +32,13 @@ See also: [layers and actions](layers.md), [presets](presets.md), [map file](for
 - Select bindings with one member of a group, then Group: they join that group, in its color.
 - Ungroup keeps the rows; `Remove` deletes them.
 
+### Page groups
+
+- A page group holds the pars of one parameter page of an operator, named `<operator>:<page>`.
+- `Grouppages` on: a dropped operator becomes one group per page, each in its own color.
+- Alt + drop (TouchDesigner only): of an operator the page its parameter dialog shows, of a par the page it sits on.
+- A new par joins the group of its page; a rename of the operator renames its page groups.
+
 ## Follow
 
 ![The auto group](screenshots/follow.png)

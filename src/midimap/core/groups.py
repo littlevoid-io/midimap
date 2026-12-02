@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from midimap.core.mapping import Mapping
     from midimap.core.params import Param
     from midimap.core.rows import Row
+    from midimap.core.sections import Section
 
 
 class Groups:
@@ -24,20 +25,17 @@ class Groups:
     def __init__(self, mapping: Mapping):
         self._map = mapping
 
-    def add(self, sources: Sequence[object], start: str = "") -> Plan:
-        """Writes the pars each of `sources` (`Owners` handles) offers to the map from `start` on, as a group named by
-        the owner path of the operator, in the order of its pars. Rows the map has for these pars move there too. Rows
+    def add(self, sections: Sequence[Section], start: str = "") -> Plan:
+        """Writes the parameters of each of `sections` (`sections.py`: an operator, or a page of it) to the map from
+        `start` on, as a group named by its key, in their order. Rows the map has for these pars move there too. Rows
         of the group without a color get the color of the group (`colors`). The content of midimap is left out.
         With no row of these groups on the page shown, the plan shows the first page they have."""
-        before, page, owners = self._map.state(), self._map.page(), self._map.owners
-        keyed = [(key, source) for source in sources if (key := owners.key(source)) is not None]
+        before, page = self._map.state(), self._map.page()
         rows = self._map.rows
-        for key, source in keyed:
-            offers = owners.offers(source).items()
-            params = [param for name, par in offers if (param := self._map.targets.describe(name, par)) is not None]
+        for key, params in sections:
             rows = settled(rows, Group(key, start, page), params, self._map.controls)
             rows = self._tinted(rows, key, page)
-        names = {key for key, _ in keyed}
+        names = {key for key, _ in sections}
         pages = {row.page or page for row in rows if row.group in names}
         return plan(self._map, "Map operator", before, rows, None if page in pages or not pages else min(pages))
 

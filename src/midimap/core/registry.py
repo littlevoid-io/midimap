@@ -15,10 +15,10 @@ FLOAT = Param("", "", "float")
 
 class Owner:
     """An operator: its owner path below the root (`.`: the root itself) and its pars in dialog order. `inside`: part
-    of midimap, whose pars no drop binds."""
+    of midimap, whose pars no drop binds. `shown`: the page its parameter dialog shows (the group of a shape)."""
 
     def __init__(self, path: str, values: dict[str, float] | None = None, inside: bool = False):
-        self.path, self.inside = path, inside
+        self.path, self.inside, self.shown = path, inside, ""
         self.pars = {name: Parameter(self, name, value) for name, value in (values or {}).items()}
 
 
@@ -121,6 +121,13 @@ class Registry:
     def own(self, handle: object) -> str | None:
         par = cast("Parameter", handle)
         return par.name if self.midimap is not None and par.owner is self.midimap else None
+
+    def shown(self, owner: object) -> str:
+        return cast("Owner", owner).shown
+
+    def home(self, handle: object) -> tuple[object, str] | None:
+        par = cast("Parameter", handle)
+        return None if par.owner.inside else (par.owner, "" if par.shape is None else par.shape.group)
 
     def order(self, handle: object) -> Order:
         par = cast("Parameter", handle)

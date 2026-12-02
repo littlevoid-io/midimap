@@ -14,6 +14,7 @@ from midimap.core.messages import receive, stateOf
 from midimap.core.notes import BUTTONS, PINNED
 from midimap.core.params import Param
 from midimap.core.rows import Row
+from midimap.core.sections import sections
 
 from .edit_world import Desk
 
@@ -122,6 +123,6 @@ def test_a_dropped_action_binds_on_a_button_and_is_refused_on_an_encoder(desk: D
 
 
 def test_a_dropped_operator_puts_its_actions_on_buttons(desk: Desk) -> None:
-    desk.undo.commit(desk.host.groups.add([desk.registry.owners[0]], "k1"))
+    desk.undo.commit(desk.host.groups.add(sections(desk.map, Dropped([], [desk.registry.owners[0]])), "k1"))
     kinds = {control.name: control.kind for control in desk.map.controls}
     assert {kinds[row.control] for row in desk.map.all if row.target == "noise1:Fire"} == {"button"}

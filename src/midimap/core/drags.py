@@ -22,6 +22,8 @@ class Drags:
         self._drop = 0
         # What is dragged over the panel.
         self.hovered: Dropped | None = None
+        # Alt is held: what is dragged or dropped maps one page (`Dropped.alternate`).
+        self.alternate = False
 
     def drop(self, found: Dropped | None, u: float, v: float) -> None:
         """Asks the page for the control at (u, v) of the panel; its `hit` answer binds the dropped pars and maps the
@@ -29,7 +31,7 @@ class Drags:
         if found is None:
             return
         self._drop += 1
-        self._drops = {self._drop: found}
+        self._drops = {self._drop: found._replace(alternate=self.alternate)}
         self._send({"type": "locate", "id": self._drop, "u": u, "v": v})
 
     def landed(self, hit: Hit) -> tuple[Drop, Dropped | None]:
@@ -40,15 +42,22 @@ class Drags:
     def hover(self, found: Dropped | None) -> bool:
         """Items are dragged over the panel (None: no longer, or no pars or operators). True when a drop of them does
         something."""
-        self.hovered = found
+        self.hovered = None if found is None else found._replace(alternate=self.alternate)
         if self.hovered is None:
             self._send({"type": "leave"})
         return self.hovered is not None
 
+    def switch(self, alternate: bool) -> None:
+        """Alt went down or up: what is dragged over the panel and what is dropped next follow it."""
+        self.alternate = alternate
+        if self.hovered is not None:
+            self.hovered = self.hovered._replace(alternate=alternate)
+
     def point(self, u: float, v: float) -> None:
-        """The cursor of a drag over the panel: the page marks what a drop there does. Pars insert; operators and a
-        drop that is refused (`refusal`) do not."""
+        """The cursor of a drag over the panel: the page marks what a drop there does. Pars insert; operators, a
+        page (`alternate`) and a drop that is refused (`refusal`) do not."""
         if self.hovered is None:
             return
-        insert = not self.hovered.sources and not self._refusal(self.hovered)
+        grouped = bool(self.hovered.sources) or self.hovered.alternate
+        insert = not grouped and not self._refusal(self.hovered)
         self._send({"type": "hover", "u": u, "v": v, "insert": insert})

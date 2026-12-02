@@ -61,10 +61,19 @@ def toCells(rows: list[Row]) -> list[list[str]]:
 
 
 def renamed(rows: Iterable[Row], moved: dict[str, str]) -> list[Row]:
-    """`rows` with the targets of `moved` (old to new) renamed. A group named by an owner that moved follows it."""
+    """`rows` with the targets of `moved` (old to new) renamed. A group named by an owner that moved follows it, also
+    the group of one of its pages (`<owner path>:<page>`)."""
     owners = {old.rpartition(PARAMETER)[0]: new.rpartition(PARAMETER)[0] for old, new in moved.items()}
     targeted = [row._replace(target=moved.get(row.target, row.target)) for row in rows]
-    return [row._replace(group=owners.get(row.group, row.group)) if row.group else row for row in targeted]
+    return [row._replace(group=_followed(row.group, owners)) if row.group else row for row in targeted]
+
+
+def _followed(group: str, owners: dict[str, str]) -> str:
+    """The name of `group` after the owners of `owners` (old to new) moved."""
+    if group in owners:
+        return owners[group]
+    pages = (new + group[len(old):] for old, new in owners.items() if group.startswith(old + PARAMETER))
+    return next(pages, group)
 
 
 def pinned(rows: Iterable[Row]) -> set[str]:

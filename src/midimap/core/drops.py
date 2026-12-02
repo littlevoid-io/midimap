@@ -8,6 +8,7 @@ from midimap.core.actions import ACTION_PARS
 from midimap.core.notes import (
     BUTTONS,
     MIDIMAP_PARS,
+    NO_PAGE_PARS,
     NO_PARS,
     PERFORM,
     PINNED,
@@ -16,6 +17,7 @@ from midimap.core.notes import (
 )
 from midimap.core.plans import changed, refused
 from midimap.core.requests import acted, updated
+from midimap.core.sections import sections
 
 if TYPE_CHECKING:
     from midimap.core.host import Host
@@ -25,10 +27,12 @@ if TYPE_CHECKING:
 
 
 class Dropped(NamedTuple):
-    """Items dragged over or dropped on the panel: pars (`Targets` handles) and operators (`Owners` handles)."""
+    """Items dragged over or dropped on the panel: pars (`Targets` handles) and operators (`Owners` handles).
+    `alternate`: Alt is held, the drop maps one page as a group (`sections`)."""
 
     pars: list[object]
     sources: list[object]
+    alternate: bool = False
 
 
 def answered(host: Host, preview: Preview, items: Dropped | None, selected: list[str]) -> Changes:
@@ -60,14 +64,17 @@ def planned(host: Host, edit: Edit, items: Dropped | None, selected: list[str]) 
 
 def refusal(host: Host, items: Dropped) -> str:
     """Why a drop of `items` binds nothing wherever it lands: the mode `perform`, pars of midimap none of which
-    is an action, or operators that offer no par. Empty when it may bind."""
+    is an action, operators that offer no par, or a page (`alternate`) that offers none. Empty when it may bind."""
     owners = host.map.owners
     if host.map.store.mode == "perform":
         return PERFORM
-    own = all(owners.inside(par) for par in items.pars) and not actionsOf(owners, items.pars)
-    if items.sources and not items.pars:
+    actions = actionsOf(owners, items.pars)
+    page = items.alternate and not actions
+    if items.sources and not items.pars and not page:
         return "" if any(owners.drivable(source) for source in items.sources) else NO_PARS
-    return MIDIMAP_PARS if own and not items.sources else ""
+    if all(owners.inside(par) for par in items.pars) and not actions and not items.sources:
+        return MIDIMAP_PARS
+    return NO_PAGE_PARS if page and not sections(host.map, items) else ""
 
 
 def actionsOf(owners: Owners, pars: list[object]) -> list[str]:
@@ -76,14 +83,14 @@ def actionsOf(owners: Owners, pars: list[object]) -> list[str]:
 
 
 def land(host: Host, items: Dropped, control: str, insert: bool) -> Plan | None:
-    """Operators are written to the map as groups from `control` on (none: the first control). Action pars of
-    midimap bind their actions (`placed`); other pars are bound to the control, which is a button if one of them is an
-    action of its source (`Param.action`)."""
-    if items.sources:
-        return host.groups.add(items.sources, control)
+    """Operators, and with `alternate` the pages of pars, are written to the map as groups from `control` on (none:
+    the first control; `sections`). Action pars of midimap bind their actions (`placed`); other pars are bound to the
+    control, which is a button if one of them is an action of its source (`Param.action`)."""
+    actions = actionsOf(host.map.owners, items.pars)
+    if items.sources or (items.alternate and not actions):
+        return host.groups.add(sections(host.map, items), control)
     if not control:
         return None
-    actions = actionsOf(host.map.owners, items.pars)
     if actions:
         return placed(host, actions, control, insert)
     if _flagged(host, items.pars) and _kind(host, control) != "button":

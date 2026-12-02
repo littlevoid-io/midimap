@@ -110,6 +110,15 @@ class Owners(Protocol):
         """The name of a par of midimap itself (its action pars bind actions); None for a par of another operator."""
         ...
 
+    def shown(self, owner: object) -> str:
+        """The name of the page of an operator that its parameter dialog shows; empty for one without pages."""
+        ...
+
+    def home(self, handle: object) -> tuple[object, str] | None:
+        """The operator of a par and the name of the page it sits on (empty: none); None for a par of midimap or of
+        an operator inside it."""
+        ...
+
     def order(self, handle: object) -> Order:
         ...
 

@@ -85,6 +85,16 @@ class NetworkOwners:
         par = cast("Par", handle)
         return par.name if par.owner == self._comp else None
 
+    def shown(self, owner: object) -> str:
+        page = cast("OP", owner).currentPage
+        return "" if page is None else str(page.name)
+
+    def home(self, handle: object) -> tuple[object, str] | None:
+        par = cast("Par", handle)
+        if within(self._comp, par.owner):
+            return None
+        return par.owner, "" if par.page is None else str(par.page.name)
+
     def order(self, handle: object) -> Order:
         return dialogOrder(cast("Par", handle))
 

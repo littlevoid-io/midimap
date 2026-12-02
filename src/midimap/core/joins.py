@@ -11,6 +11,7 @@ from midimap.core.pins import pin, pinnedGroups
 from midimap.core.plans import Plan, plan
 from midimap.core.profile import Control
 from midimap.core.rows import Row
+from midimap.core.sections import offers, paged
 
 if TYPE_CHECKING:
     from midimap.core.mapping import Mapping
@@ -53,7 +54,8 @@ def _pinned(before: list[Row], after: list[Row], controls: list[Control], page: 
 
 
 class Joins:
-    """The group of an operator is a group whose rows all target that operator, named by its owner path. A par is new
+    """The group of an operator is a group whose rows all target that operator, named by its owner path; named
+    `<owner path>:<page>` it is the group of that page and gets the new pars of the page alone. A par is new
     when the operator did not have it at the check before (`grown`); a par cleared from the group by hand stays out.
     Checked 4 times a second: TouchDesigner has no event for a new par."""
 
@@ -64,20 +66,22 @@ class Joins:
     def check(self) -> Plan | None:
         """The plan that adds the new pars of the operators with a group to their groups; None without any."""
         before = self._map.state()
-        sources = {name: self._source(source) for name, source in self._sources().items()}
+        sources = self._sources()
         rows, self._known = grown(self._map.rows, self._known, sources, self._map.controls, self._map.page())
         return None if rows == self._map.rows else plan(self._map, "Add parameter to group", before, rows)
 
-    def _source(self, source: object) -> Source:
-        owners, targets = self._map.owners, self._map.targets
-        offers = [param for name, par in owners.offers(source).items() if (param := targets.describe(name, par)) is not None]
-        return Source(owners.present(source), offers)
-
-    def _sources(self) -> dict[str, object]:
-        """The operators with a group (`Owners` handles), by its name. The content of midimap is left out."""
-        owners = dict[str, set[str]]()
+    def _sources(self) -> dict[str, Source]:
+        """The operators with a group, by its name, each with the pars its group takes. The content of midimap is left
+        out."""
+        owners, held = self._map.owners, dict[str, set[str]]()
         for row in self._map.rows:
             if row.group:
-                owners.setdefault(row.group, set()).add(row.target.rpartition(PARAMETER)[0])
-        found = {name: self._map.owners.owner(name) for name, held in owners.items() if held == {name}}
-        return {name: source for name, source in found.items() if source is not None}
+                held.setdefault(row.group, set()).add(row.target.rpartition(PARAMETER)[0])
+        found: dict[str, Source] = {}
+        for name, paths in held.items():
+            path = next(iter(paths))
+            page = paged(name, path) if len(paths) == 1 else None
+            source = None if page is None else owners.owner(path)
+            if source is not None and page is not None:
+                found[name] = Source(owners.present(source), offers(self._map, source, page))
+        return found
