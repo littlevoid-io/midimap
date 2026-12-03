@@ -13,7 +13,7 @@ const FLAGS = {
   Followselection: false,
   Followclosegaps: true,
   Dropinsequence: false,
-  Toggleonturn: false,
+  Encodersteps: false,
   Changemarks: true,
   Paneldriveinedit: true,
   Panelhardwarepositions: true,

@@ -7,7 +7,6 @@ from collections.abc import Mapping
 
 from midimap.core.actions import heldLayer
 from midimap.core.drive import (
-    REST,
     Read,
     acted,
     based,
@@ -15,8 +14,6 @@ from midimap.core.drive import (
     picked,
     pressed,
     switched,
-    turned,
-    turns,
     written,
 )
 from midimap.core.events import Action, Input, Result, State
@@ -25,6 +22,7 @@ from midimap.core.params import ACTION, Binding
 from midimap.core.presses import Presses
 from midimap.core.profile import Control
 from midimap.core.shown import TAKEOVER, Held, shown
+from midimap.core.turns import Per, Steps, Turns, stepped, turns
 from midimap.core.values import nearest
 
 # Travel per relative tick, and the 7-bit resolution of a device position.
@@ -41,8 +39,9 @@ class Session:
         self._kinds = {control.name: control.kind for control in controls}
         self._step = step
         self._bindings: dict[str, list[Binding]] = {}
-        # Toggles on encoders switch by direction (`Toggleonturn`).
-        self._turn = False
+        # The encoder steps per step of a toggle and of a stepped value (`turns.py`); None: they move by position.
+        self._turn: Per | None = None
+        self._turned = Turns()
         # Position per (control, target), and the last position each control had at the device.
         self._positions: dict[tuple[str, str], float] = {}
         self._physical = {name: at for name, at in (physical or {}).items() if self._kinds.get(name) in KEPT}
@@ -59,9 +58,9 @@ class Session:
         """The targets of the buttons held down (`Presses.targets`)."""
         return self._presses.targets()
 
-    def bind(self, bindings: list[Binding], turn: bool = False) -> None:
-        """Sets the live bindings (one page). Bindings of unknown controls are dropped. `turn`: toggles on encoders
-        switch by direction (`drive.turned`)."""
+    def bind(self, bindings: list[Binding], turn: Per | None = None) -> None:
+        """Sets the live bindings (one page). Bindings of unknown controls are dropped. `turn`: toggles and stepped
+        values on encoders move by steps of the encoder (`turns.stepped`); None: by position."""
         self._bindings, self._turn = {}, turn
         for binding in bindings:
             if binding.control in self._kinds:
@@ -84,10 +83,10 @@ class Session:
         return [self._state(control.name, read) for control in self._controls]
 
     def syncs(self, states: list[State]) -> list[tuple[str, float]]:
-        """Encoders whose device position differs from their state, as (control, position); they count as sent. The
-        encoder of a toggle that switches by direction goes back to `REST`."""
-        encoders = [(state.control, REST if self._turns(state.control) else state.position) for state in states
-                    if state.position is not None and self._kinds[state.control] == "encoder"]
+        """Encoders whose device position differs from their state, as (control, position); they count as sent. An
+        encoder that moves by steps stays where it is, or goes back to the middle (`Turns.aim`)."""
+        encoders = [(name, self._turned.aim(name, self._physical.get(name)) if self._turns(name) else state.position)
+                    for state in states if state.position is not None and self._kinds[name := state.control] == "encoder"]
         moves = [(name, at) for name, at in encoders if nearest(at / STEP) != nearest(self._physical.get(name, -1.0) / STEP)]
         self._physical.update(moves)
         return moves
@@ -97,21 +96,24 @@ class Session:
         self._physical = {name: at for name, at in self._physical.items() if self._kinds.get(name) in KEPT}
 
     def _results(self, event: Input, read: Read, takeover: bool) -> list[Result]:
-        """What every binding of the control does with `event`; `takeover`: a fader away from its value waits. A
+        """What every binding of the control does with `event`; `takeover` (device input): a fader away from its
+        value waits, and an encoder counts its steps (`Turns.steps`; None from the page: it sends a position). A
         button release acts on the bindings its press reached (`Presses.take`)."""
         bound = self._bindings.get(event.control, [])
-        if self._kinds.get(event.control) == "button":
+        kind = self._kinds.get(event.control)
+        if kind == "button":
             bound = self._presses.take(event, bound)
-        results = [self._apply(event, binding, read, takeover) for binding in bound]
+        steps = self._turned.steps(event, self._turn or Per()) if takeover and kind == "encoder" else None
+        results = [self._apply(event, binding, read, takeover, steps) for binding in bound]
         return [result for result in results if result is not None]
 
-    def _apply(self, event: Input, binding: Binding, read: Read, takeover: bool) -> Result | None:
+    def _apply(self, event: Input, binding: Binding, read: Read, takeover: bool, steps: Steps | None) -> Result | None:
         if binding.mode == ACTION:
             return self._acted(event, binding)
         if self._kinds[event.control] == "button":
             return pressed(event, binding, read)
-        if self._turn and turns(self._kinds[event.control], binding):
-            return turned(event, binding, read)
+        if steps is not None and self._turn and turns("encoder", binding):
+            return stepped(steps, binding, read)
         key = (event.control, binding.target)
         base = based(self._positions.get(key), read(binding.target), binding)
         switch = binding.mode != "range"
@@ -136,13 +138,13 @@ class Session:
         return not event.relative and self._kinds[event.control] in TAKEOVER and not picked(event.value, base, previous)
 
     def _turns(self, control: str) -> bool:
-        """True when the first binding of `control` is a toggle that switches by direction."""
-        bound = self._bindings.get(control)
-        return self._turn and bool(bound) and turns(self._kinds[control], bound[0])
+        """True when the first binding of `control` moves by steps of its encoder."""
+        bound = self._bindings.get(control, [])
+        return bool(self._turn and bound) and turns(self._kinds[control], bound[0])
 
     def _state(self, control: str, read: Read) -> State:
         binding = next(iter(self._bindings.get(control, [])), None)
         kind = self._kinds[control]
         stored = None if binding is None else self._positions.get((control, binding.target))
-        held = Held(kind, stored, self._physical.get(control), kind == "button" or self._turns(control))
+        held = Held(kind, stored, self._physical.get(control), self._turn is not None)
         return shown(control, binding, held, read)

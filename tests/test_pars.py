@@ -154,10 +154,10 @@ def test_the_pages_come_in_order_and_each_par_sits_on_one_page() -> None:
     assert len(made) == len(set(made))
 
 
-def test_map_page_separates_the_preset_and_the_offer() -> None:
+def test_map_page_separates_its_sections() -> None:
     params = builtPages()
     separated = [name for name in MAP_PARS if params.made[name][1].get("startSection")]
-    assert separated == ["Preset", "Builtinpars"]
+    assert separated == ["Page", "Preset", "Encodersteps", "Builtinpars", "Pollalways"]
     assert params.made["Followclosegaps"][1]["label"] == "Follow Close Gaps"
 
 

@@ -8,7 +8,7 @@
 - Group on bindings of one group and of none: those join the group (`Add to <group>`). Ungroup on the tab of one control of a group.
 - Page groups (`<operator>:<page>`): menu `Dropoperator` maps a dropped operator as one group, one group per parameter page, or the page its dialog shows. TouchDesigner: Alt + drop of an operator takes another mode (the page shown, or all pars), Alt + Shift the remaining one, Alt + drop of a par maps the page it sits on.
 - Toggle `Dropinsequence` (par and browser flag, default on): a dropped operator or page fills the controls from the drop on in parameter order, not by type; moves, sorts and new pars of a group follow it.
-- Toggle `Toggleonturn` (par and browser flag, default on): a toggle on an encoder switches with the first step, on clockwise and off counter-clockwise; an absolute encoder is put back to the middle.
+- Toggle `Encodersteps` (par and browser flag, default on): a toggle on an encoder switches after `Encodertogglethreshold` steps of the encoder (par, default 1; on clockwise, off counter-clockwise), an int or menu moves one value per `Encoderstepthreshold` steps (par, default 4); an absolute encoder is put back to the middle when its travel runs out.
 - Undo of values: a value change by a control is one undo step per parameter and gesture (writes less than 1 s apart, 3 s at most); toggle `Undovalues` (par, default on; browser flag, default off).
 - A failed device start runs again, 1 s to 30 s apart; toggle `Autoreconnect` (par and browser flag, default on).
 - `Driver` `auto` without a device found chooses again at each retry.

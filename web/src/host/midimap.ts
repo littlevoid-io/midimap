@@ -76,7 +76,7 @@ export const FLAGS: Flags = {
   Followselection: false,
   Followclosegaps: true,
   Dropinsequence: true,
-  Toggleonturn: true,
+  Encodersteps: true,
   Changemarks: true,
   Paneldriveinedit: true,
   Panelhardwarepositions: true,

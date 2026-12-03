@@ -108,7 +108,8 @@ def test_a_comp_saved_before_the_device_folder_reconnect_or_auto_builds_its_page
     menu = SimpleNamespace(menuNames=[AUTOMATIC, "lcxl3"])
     pars = SimpleNamespace(Driver=menu, Devicefolder=Value(""), Driverused=Value(""), Autoreconnect=Value(""),
                            Dropoperator=Value(""), Undovalues=Value(""),
-                           Dropinsequence=Value(""), Toggleonturn=Value(""))
+                           Dropinsequence=Value(""), Encodersteps=Value(""),
+                           Encoderstepthreshold=Value(""), Encodertogglethreshold=Value(""))
     current = SimpleNamespace(par=pars)
     assert not outdated(cast("COMP", current))
     for missing in ("Devicefolder", "Driverused", "Autoreconnect", "Dropoperator"):

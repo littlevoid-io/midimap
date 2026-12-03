@@ -12,7 +12,7 @@ export type Flag =
   | 'Followselection'
   | 'Followclosegaps'
   | 'Dropinsequence'
-  | 'Toggleonturn'
+  | 'Encodersteps'
   | 'Changemarks'
   | 'Paneldriveinedit'
   | 'Panelhardwarepositions'

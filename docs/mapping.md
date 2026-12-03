@@ -97,6 +97,9 @@ What tooltips and the `?` of the footer do not show:
 - Soft takeover: a fader is ignored until it reaches or crosses the parameter's value. The white line is the fader; the outline the travel left.
 - An encoder the host can set (XL3) simply follows the parameter; an absolute encoder without feedback jumps.
 - A button on a menu or int steps to the next value on each press, wrapping.
-- A toggle on an encoder switches with the first step, on clockwise and off counter-clockwise. Relative encoders turn without an end; else the host puts the encoder back to the middle.
-- A pulse on an encoder, a toggle or pulse on a fader, and with `Toggleonturn` off a toggle on an encoder switch when the control crosses the middle.
+- A toggle on an encoder switches after `Encodertogglethreshold` steps of the encoder (default 1): on clockwise, off counter-clockwise.
+- An int or menu on an encoder moves one value per `Encoderstepthreshold` steps (default 4) and stops at the ends of its range.
+- Relative encoders turn without an end; an absolute one is put back to the middle when its travel runs out.
+- `Encodersteps` off: the travel of the encoder covers the range of an int or menu, and a toggle switches at the middle.
+- A pulse on an encoder and a toggle or pulse on a fader switch when the control crosses the middle.
 - Parameters driven by an expression or an export are never written.

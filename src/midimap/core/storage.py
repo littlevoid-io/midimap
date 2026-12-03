@@ -57,7 +57,12 @@ class Store(Protocol):
     def flag(self, name: str) -> bool:
         """A toggle of midimap by its par name: `Active`, `Autoreconnect`, `Followclosegaps`, `Followselection`,
         `Builtinpars`, `Changemarks`, `Paneldriveinedit`, `Panelhardwarepositions`, `Panelnetworkaccess`,
-        `Panelkeyrequired`, `Undovalues`, `Dropinsequence`, `Toggleonturn`."""
+        `Panelkeyrequired`, `Undovalues`, `Dropinsequence`, `Encodersteps`."""
+        ...
+
+    def number(self, name: str) -> int:
+        """A whole number of midimap by its par name: `Encodertogglethreshold`, `Encoderstepthreshold`
+        (`core/turns.py`). 0: not set."""
         ...
 
     def choice(self, name: str) -> str:

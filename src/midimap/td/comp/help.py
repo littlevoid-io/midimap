@@ -53,9 +53,16 @@ HELP = {
                       "new par. Off: by type, toggles and pulses on buttons, everything else on encoders, then "
                       "faders. On (default): in parameter order on the control it is dropped on and those after it, of "
                       "any kind.",
-    "Toggleonturn": "A toggle on an encoder. On (default): it switches with the first step, on clockwise and off "
-                    "counter-clockwise; with `Relativeencoders` without an end, else midimap puts the encoder back "
-                    "to the middle. Off: it switches when the encoder crosses the middle.",
+    "Encoderstepthreshold": "While `Encodersteps` is on: the steps of the encoder that make one step of an int or a "
+                            "menu (default 4). Steps the other way take back those not used yet. 1: every step of "
+                            "the encoder counts.",
+    "Encodertogglethreshold": "While `Encodersteps` is on: the steps of the encoder one way that switch a toggle "
+                              "(default 1). Steps the other way start the count again.",
+    "Encodersteps": "Toggles, ints and menus on an encoder. On (default): the value moves by steps of the encoder. A "
+                    "toggle is on after `Encodertogglethreshold` steps clockwise and off after as many counter-clockwise; an int or a menu "
+                    "moves one value per `Encoderstepthreshold` steps and stops at the ends of its range. With `Relativeencoders` the "
+                    "encoder turns without an end; else midimap puts it back to the middle when its travel runs "
+                    "out. Off: the travel of the encoder covers the range, and a toggle switches at the middle.",
     "Pollalways": "On: check for new pars 4 times a second, so pars an operator gains join its group. Off: check only "
                   "while an operator is followed.",
     "Presetfolder": "Folder of the presets: a map and a values file each, and those of the live state (`_live`). A "

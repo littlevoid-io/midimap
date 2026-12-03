@@ -14,10 +14,6 @@ Read = Callable[[str], float]
 PICKUP = 0.03
 # A switch on an encoder or a fader is on from this position up.
 MIDDLE = 0.5
-# The toggle of midimap: a toggle on an encoder switches by the direction of a move (`turned`).
-TURN = "Toggleonturn"
-# Where the host keeps the encoder of such a toggle: the 7-bit position at the middle, with travel both ways.
-REST = 64 / 127
 
 
 def acted(event: Input, binding: Binding) -> Action | None:
@@ -63,21 +59,6 @@ def switched(base: float, position: float, binding: Binding) -> Write | None:
     if on == (base >= MIDDLE):
         return None
     return Write(binding.target, binding.high if on else binding.low)
-
-
-def turns(kind: str, binding: Binding) -> bool:
-    """True for a toggle on an encoder: while `Toggleonturn` is on it switches by direction (`turned`)."""
-    return kind == "encoder" and binding.mode == "toggle"
-
-
-def turned(event: Input, binding: Binding, read: Read) -> Write | None:
-    """A toggle that switches by direction: on with a move clockwise, off with one counter-clockwise, at the first
-    step. Relative: the sign of the ticks, without an end. A position: its side of `REST`, where the host puts the
-    encoder back (`Session.syncs`); one the host cannot set is on above it. No write while the toggle is there."""
-    turn = event.value if event.relative else event.value - REST
-    if turn == 0 or (turn > 0) == isOn(read(binding.target), binding):
-        return None
-    return Write(binding.target, binding.high if turn > 0 else binding.low)
 
 
 def picked(value: float, base: float, previous: float | None) -> bool:
