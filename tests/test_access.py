@@ -30,7 +30,7 @@ def request(uri: str = "/", method: str = "GET", **pars: str) -> dict[str, Any]:
 def test_the_page_with_the_key() -> None:
     found = answer(request(key=KEY), KEY, PAGE)
     assert (found.status, found.reason, found.data) == (200, "OK", PAGE)
-    assert found.headers == {"content-type": "text/html"}
+    assert found.headers == {"content-type": "text/html", "Cache-Control": "no-store"}
 
 
 @pytest.mark.parametrize(("sent", "error"), [

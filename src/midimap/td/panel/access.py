@@ -22,6 +22,9 @@ ERROR_HEADERS = {
     "Cache-Control": "no-store",
     "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
 }
+# No browser keeps a copy of the page: a kept one opens under an address the panel no longer serves (http after HTTPS
+# went on, or the reverse), and its socket then fails without a reason shown.
+PAGE_HEADERS = {"content-type": "text/html", "Cache-Control": "no-store"}
 OPEN = ("Open the panel from its midimap COMP, page Panel: Open (Panelopen) on this machine; on another machine, "
         "with Network Access (Panelnetworkaccess) on, the address in URL (Panelurl) or its QR code (Show QR Code, "
         "Panelshowqrcode).")
@@ -87,7 +90,7 @@ def answer(request: Mapping[str, Any], key: str | None, page: str) -> Answer:
         return failed(WRONG_KEY)
     if not page:
         return failed(NOT_BUILT)
-    return Answer(200, "OK", page, {"content-type": "text/html"})
+    return Answer(200, "OK", page, PAGE_HEADERS)
 
 
 def failed(error: Error) -> Answer:

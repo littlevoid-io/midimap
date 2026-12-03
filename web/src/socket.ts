@@ -5,7 +5,9 @@ import { PageLink } from './weblink/weblink'
 import type { ToHost, ToPage } from './protocol'
 import type { Transport, TransportEvents } from './transport'
 
-const CLOSED = 'not connected: the panel is off, or the address lacks ?key= with the key of this session'
+const CLOSED =
+  'not connected: the panel is off, the address lacks ?key= with the key of this session, ' +
+  'or it says http or https where the panel serves the other (HTTPS)'
 
 export class SocketTransport implements Transport {
   private link: PageLink<ToPage, ToHost> | null = null

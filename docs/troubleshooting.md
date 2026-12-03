@@ -25,6 +25,7 @@ A paused TouchDesigner timeline delays loads and retries until play.
 - A drop does nothing: the control is pinned or the mode is `perform`; the footer says which.
 - Only a version mismatch shows: page and host differ in protocol version ([panel page](dev/panel-page.md)).
 - A yellow warning in the header: network access is on without a key ([panel](touchdesigner.md)).
+- `not connected` on another machine while the panel runs: its address says `https` with `HTTPS` off, or `http` with it on; browsers remember `https` for an address, so type the scheme.
 - `Panelport` changed by itself: another program already served that port.
 - TouchDesigner hangs for 10 s or more at quit: open connections to a Web Server DAT ([panel server](dev/touchdesigner-host.md)).
 
