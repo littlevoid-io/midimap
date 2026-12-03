@@ -12,6 +12,7 @@ from midimap.core.plans import Plan, plan
 from midimap.core.profile import Control
 from midimap.core.rows import Row
 from midimap.core.sections import offers, paged
+from midimap.core.slots import SEQUENCE
 
 if TYPE_CHECKING:
     from midimap.core.mapping import Mapping
@@ -30,7 +31,7 @@ class Source(NamedTuple):
 
 
 def grown(manual: list[Row], known: Known, sources: dict[str, Source], controls: list[Control],
-          page: int) -> tuple[list[Row], Known]:
+          page: int, sequence: bool = False) -> tuple[list[Row], Known]:
     """`manual` with the offered pars each of `sources` did not have at the check before (`known`) in its group
     (`joined`), and what is known now. A par it had is not new, also one it did not offer then: a par that gets
     enabled, or a built-in par when `Builtinpars` goes on, joins no group. A source new to `known` adds none. A par
@@ -42,7 +43,7 @@ def grown(manual: list[Row], known: Known, sources: dict[str, Source], controls:
         if arrived:
             members = {row.target for row in rows if row.group == name}
             wanted = [param for param in source.offers if param.target in members | arrived]
-            added = joined(rows, name, wanted, controls, page)
+            added = joined(rows, name, wanted, controls, page, sequence)
             rows = _pinned(rows, added, controls, page) if name in pinnedGroups(rows) else added
     return rows, {name: source.present for name, source in sources.items()}
 
@@ -67,7 +68,8 @@ class Joins:
         """The plan that adds the new pars of the operators with a group to their groups; None without any."""
         before = self._map.state()
         sources = self._sources()
-        rows, self._known = grown(self._map.rows, self._known, sources, self._map.controls, self._map.page())
+        sequence = self._map.store.flag(SEQUENCE)
+        rows, self._known = grown(self._map.rows, self._known, sources, self._map.controls, self._map.page(), sequence)
         return None if rows == self._map.rows else plan(self._map, "Add parameter to group", before, rows)
 
     def _sources(self) -> dict[str, Source]:

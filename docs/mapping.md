@@ -18,7 +18,8 @@ See also: [layers and actions](layers.md), [presets](presets.md), [map file](for
 
 - A drop on a control replaces what is bound there.
 - A drop on the left quarter of a control inserts: later bindings shift to the next free control.
-- Toggles and pulses land on buttons; everything else on encoders, then faders.
+- An operator or a page fills the control it is dropped on and those after it, in parameter order, whatever their kind.
+- `Dropinsequence` off: toggles and pulses land on buttons; everything else on encoders, then faders. Follow always maps this way.
 - A par group (`Tint` r, g, b) fills the control and the next ones of its kind.
 - A refused drop says why in the footer: a pinned control, `perform`, an action on a fader or encoder.
 
@@ -96,5 +97,6 @@ What tooltips and the `?` of the footer do not show:
 - Soft takeover: a fader is ignored until it reaches or crosses the parameter's value. The white line is the fader; the outline the travel left.
 - An encoder the host can set (XL3) simply follows the parameter; an absolute encoder without feedback jumps.
 - A button on a menu or int steps to the next value on each press, wrapping.
-- A toggle or pulse on a fader or encoder switches when the control crosses the middle.
+- A toggle on an encoder switches with the first step, on clockwise and off counter-clockwise. Relative encoders turn without an end; else the host puts the encoder back to the middle.
+- A pulse on an encoder, a toggle or pulse on a fader, and with `Toggleonturn` off a toggle on an encoder switch when the control crosses the middle.
 - Parameters driven by an expression or an export are never written.

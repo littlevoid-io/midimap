@@ -106,3 +106,20 @@ def test_alt_held_marks_what_is_dragged_and_what_is_dropped_next() -> None:
     drags.switch(0)
     drags.hover(Dropped([], [owner]))
     assert drags.hovered == Dropped([], [owner])
+
+
+def test_a_drop_in_sequence_fills_the_controls_from_the_drop_on_whatever_their_kind() -> None:
+    desk, owner = paged()
+    assert [row[:2] for row in dropped(desk, Dropped([], [owner]))] == [
+        ("k3", "noise1:Amp"), ("k4", "noise1:Seed"), ("k5", "noise1:Tx"), ("b1", "noise1:Go")]
+    desk, owner = paged()
+    desk.store.flags["Dropinsequence"] = True
+    assert [row[:2] for row in dropped(desk, Dropped([], [owner]))] == [
+        ("k3", "noise1:Amp"), ("k4", "noise1:Seed"), ("k5", "noise1:Tx"), ("k6", "noise1:Go")]
+    joins = Joins(desk.map)
+    assert joins.check() is None
+    desk.grow("noise1", "Late").shape = Param("", "", "toggle")
+    desk.undo.commit(joins.check())
+    assert desk.targets()[-1][:2] == ("k7", "noise1:Late")
+    desk.undo.commit(desk.host.groups.move("noise1", "b1"))
+    assert [row[0] for row in desk.targets()] == ["b1", "b2", "b3", "b4", "b5"]

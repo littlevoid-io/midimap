@@ -4,7 +4,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import midimap.td.base.td as td
+from midimap.core.drive import TURN
 from midimap.core.sections import ALL, MODES
+from midimap.core.slots import SEQUENCE
 from midimap.devices.catalog import LIT
 from midimap.td.base.params import setIfChanged, sortPage
 from midimap.td.comp.help import HELP
@@ -16,8 +18,8 @@ MAP_PAGE = "Map"
 DEVICE_PAGE = "Device"
 # The par of the LED brightness at position 0 of each kind with an LED on any built-in driver (`Ledminencoder`).
 LED_PARS = {kind: f"Ledmin{kind}" for kind in LIT}
-MAP_PARS = ("Mapfile", "Root", "Page", "Pages", "Layer", "Unbound", "Preset", "Changemarks", "Undovalues", "Builtinpars",
-            "Dropoperator", "Pollalways", "Followclosegaps")
+MAP_PARS = ("Mapfile", "Root", "Page", "Pages", "Layer", "Unbound", "Preset", "Changemarks", "Undovalues", "Toggleonturn",
+            "Builtinpars", "Dropoperator", "Dropinsequence", "Pollalways", "Followclosegaps")
 DEVICE_PARS = ("Devicefolder", "Profile", "Relativeencoders", *LED_PARS.values())
 # The default map file, relative to the project folder: the working copy of the map, beside the stored states.
 MAP_FILE = "presets/_working.map.tsv"
@@ -46,13 +48,15 @@ def buildMap(params: ParamManager) -> None:
     ensure(page, "Preset", "String[]", "", menuSource=PRESETS, startSection=True, help=HELP["Preset"])
     ensure(page, "Changemarks", "Toggle", True, label="Change Marks", help=HELP["Changemarks"])
     ensure(page, "Undovalues", "Toggle", True, label="Undo Values", help=HELP["Undovalues"])
+    turn = ensure(page, TURN, "Toggle", True, label="Toggle on Turn", help=HELP[TURN])
     builtin = ensure(page, "Builtinpars", "Toggle", True, label="Built-in Pars", startSection=True,
                      help=HELP["Builtinpars"])
     ensure(page, "Dropoperator", "Menu", ALL, label="Operator Drop", menuNames=list(MODES),
            menuLabels=["All Pars as One Group", "Grouped by Page", "Current Page Only"], help=HELP["Dropoperator"])
+    sequence = ensure(page, SEQUENCE, "Toggle", True, label="Drop in Sequence", help=HELP[SEQUENCE])
     ensure(page, "Pollalways", "Toggle", False, label="Poll Always", help=HELP["Pollalways"])
     gaps = ensure(page, "Followclosegaps", "Toggle", True, label="Follow Close Gaps", help=HELP["Followclosegaps"])
-    for par in (builtin, gaps):
+    for par in (builtin, gaps, turn, sequence):
         setIfChanged(par, "default", True)
     sortPage(page, *MAP_PARS)
 

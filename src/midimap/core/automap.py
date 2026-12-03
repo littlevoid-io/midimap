@@ -13,11 +13,7 @@ from midimap.core.rows import (
     withoutPage,
     withPageMoved,
 )
-from midimap.core.spec import SWITCHES
-
-# Control kinds a parameter takes, in order of preference: everything but switches, and switches (toggle, pulse).
-CONTINUOUS = ("encoder", "fader")
-SWITCH = ("button",)
+from midimap.core.slots import batches
 
 
 class Group(NamedTuple):
@@ -33,9 +29,11 @@ class Group(NamedTuple):
     cleared: frozenset[str] = frozenset()
 
 
-def lay(group: Group, params: list[Param], controls: list[Control], blocked: list[Row], compact: bool = False) -> Group:
+def lay(group: Group, params: list[Param], controls: list[Control], blocked: list[Row], compact: bool = False,
+        sequence: bool = False) -> Group:
     """`group` with a row for each of `params` (in parameter order): switches on buttons, everything else on encoders,
-    then faders, from `start` on and on the pages after. Only controls with feedback are used. A control of `blocked`
+    then faders (`sequence`: all on the controls in profile order; `batches`), from `start` on and on the pages
+    after. Only controls with feedback are used. A control of `blocked`
     (the manual rows) is skipped on the pages of that row; a parameter `blocked` targets or that
     was cleared gets no row. Rows the group has stay where they are, except on a control another row pins, and new
     parameters follow the last one; `compact` lays all of them out again from the start, in parameter order: gaps
@@ -47,49 +45,49 @@ def lay(group: Group, params: list[Param], controls: list[Control], blocked: lis
     skipped = {row.target for row in taken} | group.cleared
     pending = [param for param in params if param.target not in skipped]
     rows = list(kept)
-    for kinds, switch in ((CONTINUOUS, False), (SWITCH, True)):
-        slots = kindSlots(controls, kinds)
-        batch = [param for param in pending if (param.style in SWITCHES) == switch]
+    for batch, slots in batches(pending, controls, sequence):
         rows += _place(batch, slots, _origin(group, kept, slots), taken)
     return group._replace(rows=tuple(rows))
 
 
-def settled(manual: list[Row], group: Group, params: list[Param], controls: list[Control]) -> list[Row]:
-    """`manual` with `params` written from the start of `group` on, in their order, as rows of the group (named by
-    its key). Rows that `manual` or the group have for them move there and the rows of `manual` keep their other
+def settled(manual: list[Row], group: Group, params: list[Param], controls: list[Control],
+            sequence: bool = False) -> list[Row]:
+    """`manual` with `params` written from the start of `group` on, in their order (`lay`), as rows of the group (named
+    by its key). Rows that `manual` or the group have for them move there and the rows of `manual` keep their other
     cells; the other parameters get new rows. Pinned rows stay, and their parameters get no row. With the
     parameters of the rows of a group, it moves that group."""
     targets = {param.target for param in params}
     old = [row for row in manual if row.target in targets and not row.pin]
     rest = [row for row in manual if row.target not in targets or row.pin]
-    laid = lay(group._replace(rows=(*group.rows, *old)), params, controls, rest, compact=True)
+    laid = lay(group._replace(rows=(*group.rows, *old)), params, controls, rest, True, sequence)
     first = {row.target: row for row in reversed(old)}
     placed = [first.get(row.target, row)._replace(control=row.control, page=row.page) for row in laid.rows]
     return rest + [row._replace(group=group.key) for row in placed]
 
 
-def gathered(manual: list[Row], key: str, params: list[Param], controls: list[Control], page: int) -> list[Row]:
+def gathered(manual: list[Row], key: str, params: list[Param], controls: list[Control], page: int,
+             sequence: bool = False) -> list[Row]:
     """`manual` with the group `key` laid out again in the order of `params`, where it is: everything but switches
     from the first encoder or fader the group has, switches from its first button (a row without a page counts as on
-    `page`; a kind the group has no control of: from the first one of `page`). Rows that strayed are back in line."""
+    `page`; a kind the group has no control of: from the first one of `page`). `sequence`: all from the first control
+    the group has. Rows that strayed are back in line."""
     rows = manual
-    for kinds, switch in ((CONTINUOUS, False), (SWITCH, True)):
-        slots = kindSlots(controls, kinds)
-        batch = [param for param in params if (param.style in SWITCHES) == switch]
+    for batch, slots in batches(params, controls, sequence):
         held = [(row.page or page, slots.index(row.control)) for row in manual if row.group == key and row.control in slots]
         first, slot = min(held, default=(page, 0))
         if batch and slots:
-            rows = settled(rows, Group(key, slots[slot], first), batch, controls)
+            rows = settled(rows, Group(key, slots[slot], first), batch, controls, sequence)
     return rows
 
 
-def joined(manual: list[Row], key: str, params: list[Param], controls: list[Control], page: int) -> list[Row]:
+def joined(manual: list[Row], key: str, params: list[Param], controls: list[Control], page: int,
+           sequence: bool = False) -> list[Row]:
     """`manual` with a row in the group `key` for each of `params` that has no row in the map, after the last row the
-    group has on the controls of its kind (none there: from the first one of `page`), in the color of its first row
+    group has on the controls of its kind (`sequence`: on any control; none there: from the first one of `page`), in the color of its first row
     with one. `params` holds the parameters of the rows of the group too, in parameter order."""
     members = tuple(row for row in manual if row.group == key)
     color = next((row.color for row in members if row.color), None)
-    laid = lay(Group(key, "", page, members), params, controls, manual)
+    laid = lay(Group(key, "", page, members), params, controls, manual, sequence=sequence)
     return manual + [row._replace(group=key, color=color) for row in laid.rows if row not in members]
 
 
@@ -116,11 +114,6 @@ def cleared(group: Group, control: str, page: int | None) -> Group:
     hit = [row for row in group.rows if row.control == control and page in (None, row.page)]
     rows = tuple(row for row in group.rows if row not in hit)
     return group._replace(rows=rows, cleared=group.cleared | {row.target for row in hit})
-
-
-def kindSlots(controls: list[Control], kinds: tuple[str, ...]) -> list[str]:
-    """Controls of `kinds` with feedback: by kind, then in profile order."""
-    return [control.name for kind in kinds for control in controls if control.kind == kind and control.index is not None]
 
 
 def _origin(group: Group, kept: list[Row], slots: list[str]) -> tuple[int, int]:

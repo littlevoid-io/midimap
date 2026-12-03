@@ -49,6 +49,13 @@ HELP = {
                     "parameter dialog shows. Alt held at the drop takes another item: Current Page Only from the "
                     "first, All Pars as One Group from the other two. Alt and Shift take the remaining one. Alt with "
                     "a dropped par maps the page it sits on.",
+    "Dropinsequence": "How a dropped operator or page is laid out, and its group when it is moved, sorted or gets a "
+                      "new par. Off: by type, toggles and pulses on buttons, everything else on encoders, then "
+                      "faders. On (default): in parameter order on the control it is dropped on and those after it, of "
+                      "any kind.",
+    "Toggleonturn": "A toggle on an encoder. On (default): it switches with the first step, on clockwise and off "
+                    "counter-clockwise; with `Relativeencoders` without an end, else midimap puts the encoder back "
+                    "to the middle. Off: it switches when the encoder crosses the middle.",
     "Pollalways": "On: check for new pars 4 times a second, so pars an operator gains join its group. Off: check only "
                   "while an operator is followed.",
     "Presetfolder": "Folder of the presets: a map and a values file each, and those of the live state (`_live`). A "

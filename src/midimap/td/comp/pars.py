@@ -97,10 +97,11 @@ def buildPages(params: ParamManager) -> Page:
 
 def outdated(comp: COMP) -> bool:
     """Whether a par the extension reads at start is missing (a COMP saved before it existed): `Devicefolder`,
-    `Driverused`, `Autoreconnect`, `Dropoperator`, `Undovalues`, or `auto` in the menu `Driver`. `MidimapExt.onInitTD`
-    then builds the pages first."""
+    `Driverused`, `Autoreconnect`, `Dropoperator`, `Undovalues`, `Dropinsequence`, `Toggleonturn`, or `auto` in the
+    menu `Driver`. `MidimapExt.onInitTD` then builds the pages first."""
     driver = getattr(comp.par, "Driver", None)
-    read = ("Devicefolder", "Driverused", "Autoreconnect", "Dropoperator", "Undovalues")
+    read = ("Devicefolder", "Driverused", "Autoreconnect", "Dropoperator", "Undovalues", "Dropinsequence",
+            "Toggleonturn")
     missing = any(getattr(comp.par, name, None) is None for name in read)
     return missing or driver is None or AUTOMATIC not in driver.menuNames
 

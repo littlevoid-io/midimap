@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from midimap.core.connection import Connection
 from midimap.core.display import titleLines
+from midimap.core.drive import TURN
 from midimap.core.feedback import Feedback, placed
 from midimap.core.flashes import Flashes
 from midimap.core.mapping import Mapping
@@ -54,7 +55,7 @@ class Live:
         self._lens = self.map.lens()
         self.presets.bound()
         self.table = bindingCells(paged)
-        self.session.bind(paged[page - 1])
+        self.session.bind(paged[page - 1], self.ports.store.flag(TURN))
         self.ports.surface.bound(paged, page)
         self._show()
 

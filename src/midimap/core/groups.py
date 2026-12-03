@@ -8,6 +8,7 @@ from midimap.core.colors import loosened, tinted
 from midimap.core.edit import colored, grouped
 from midimap.core.pages import shown
 from midimap.core.plans import Plan, plan
+from midimap.core.slots import SEQUENCE
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -19,8 +20,8 @@ if TYPE_CHECKING:
 
 
 class Groups:
-    """A group of the map is named by the `group` cell of its rows. The auto group lives in memory: `restart`,
-    `resort` and `release`."""
+    """A group of the map is named by the `group` cell of its rows; it is laid out by type, or in sequence while
+    `Dropinsequence` is on (`slots.batches`). The auto group lives in memory: `restart`, `resort` and `release`."""
 
     def __init__(self, mapping: Mapping):
         self._map = mapping
@@ -33,7 +34,7 @@ class Groups:
         before, page = self._map.state(), self._map.page()
         rows = self._map.rows
         for key, params in sections:
-            rows = settled(rows, Group(key, start, page), params, self._map.controls)
+            rows = settled(rows, Group(key, start, page), params, self._map.controls, self._sequence())
             rows = self._tinted(rows, key, page)
         names = {key for key, _ in sections}
         pages = {row.page or page for row in rows if row.group in names}
@@ -44,13 +45,14 @@ class Groups:
         dialog of their operator (rows moved by hand are back in that order). Rows whose target is missing stay."""
         before = self._map.state()
         group = Group(name, start, self._map.page())
-        return plan(self._map, "Move group", before, settled(self._map.rows, group, self.params(name), self._map.controls))
+        rows = settled(self._map.rows, group, self.params(name), self._map.controls, self._sequence())
+        return plan(self._map, "Move group", before, rows)
 
     def sort(self, name: str) -> Plan:
         """Lays the group `name` out again where it is, in the order of the parameter dialog of its operator: gaps
         close and rows that strayed are back in line."""
         before = self._map.state()
-        rows = gathered(self._map.rows, name, self.params(name), self._map.controls, self._map.page())
+        rows = gathered(self._map.rows, name, self.params(name), self._map.controls, self._map.page(), self._sequence())
         return plan(self._map, "Sort group", before, rows)
 
     def remove(self, name: str) -> Plan:
@@ -101,6 +103,9 @@ class Groups:
             rows = self._tinted(rows + shown(rows, group), group.key, group.page) if keep else rows
         self._map.auto.remove()
         return plan(self._map, "Save auto-map" if keep else "Remove auto-map", before, rows)
+
+    def _sequence(self) -> bool:
+        return self._map.store.flag(SEQUENCE)
 
     def _tinted(self, rows: list[Row], name: str, page: int) -> list[Row]:
         """`rows` with the color of the group `name` on its rows that have none."""

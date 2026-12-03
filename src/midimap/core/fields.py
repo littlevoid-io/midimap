@@ -9,13 +9,14 @@ if TYPE_CHECKING:
 
 # Fields of the panel that only the `state` message shows.
 PANEL = ("Panelmode", "Paneldriveinedit", "Panelhardwarepositions", "Panelnetworkaccess", "Panelkeyrequired")
-FIELDS = ("Page", "Layer", "Preset", "Changemarks", "Followselection", "Followclosegaps", "Autoreconnect", *PANEL)
+FIELDS = ("Page", "Layer", "Preset", "Changemarks", "Followselection", "Followclosegaps", "Toggleonturn", "Autoreconnect",
+          *PANEL)
 
 
 def changed(host: Host, name: str) -> None:
     """`Page` and `Layer` bind the page shown (`Host.flush`); `Preset` recalls the preset (`Presets.pick`);
     `Changemarks` shows or hides the change marks; `Followselection` off ends Follow: what was not saved to the map is
-    gone; `Followclosegaps` lays out the auto group again; `Autoreconnect`: `Connection.toggled`; `PANEL`: the state."""
+    gone; `Followclosegaps` lays out the auto group again; `Toggleonturn` binds again; `Autoreconnect`: `Connection.toggled`; `PANEL`: the state."""
     store = host.map.store
     if name in ("Page", "Layer"):
         host.flush()
@@ -26,7 +27,7 @@ def changed(host: Host, name: str) -> None:
         host.sendState()
     elif name == "Followselection" and not store.flag(name):
         host.undo.commit(host.groups.release())
-    elif name == "Followclosegaps":
+    elif name in ("Followclosegaps", "Toggleonturn"):
         host.bind()
     elif name == "Autoreconnect":
         host.connection.toggled()

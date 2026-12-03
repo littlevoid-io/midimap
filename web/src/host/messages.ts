@@ -11,6 +11,8 @@ export type Flag =
   | 'Autoreconnect'
   | 'Followselection'
   | 'Followclosegaps'
+  | 'Dropinsequence'
+  | 'Toggleonturn'
   | 'Changemarks'
   | 'Paneldriveinedit'
   | 'Panelhardwarepositions'

@@ -75,6 +75,8 @@ export const FLAGS: Flags = {
   Autoreconnect: true,
   Followselection: false,
   Followclosegaps: true,
+  Dropinsequence: true,
+  Toggleonturn: true,
   Changemarks: true,
   Paneldriveinedit: true,
   Panelhardwarepositions: true,

@@ -7,6 +7,7 @@ from collections.abc import Mapping
 
 from midimap.core.actions import heldLayer
 from midimap.core.drive import (
+    REST,
     Read,
     acted,
     based,
@@ -14,21 +15,20 @@ from midimap.core.drive import (
     picked,
     pressed,
     switched,
-    waits,
+    turned,
+    turns,
     written,
 )
 from midimap.core.events import Action, Input, Result, State
 from midimap.core.holds import Holds
-from midimap.core.lights import light
-from midimap.core.params import ACTION, Binding, tint
+from midimap.core.params import ACTION, Binding
 from midimap.core.presses import Presses
 from midimap.core.profile import Control
-from midimap.core.values import isOn, nearest, valueText
+from midimap.core.shown import TAKEOVER, Held, shown
+from midimap.core.values import nearest
 
 # Travel per relative tick, and the 7-bit resolution of a device position.
 STEP = 1 / 127
-# The kinds whose position the host cannot set: they write only after pickup.
-TAKEOVER = ("fader",)
 # The kinds whose position a new session keeps: the host sets an encoder again.
 KEPT = ("fader", "button")
 
@@ -41,6 +41,8 @@ class Session:
         self._kinds = {control.name: control.kind for control in controls}
         self._step = step
         self._bindings: dict[str, list[Binding]] = {}
+        # Toggles on encoders switch by direction (`Toggleonturn`).
+        self._turn = False
         # Position per (control, target), and the last position each control had at the device.
         self._positions: dict[tuple[str, str], float] = {}
         self._physical = {name: at for name, at in (physical or {}).items() if self._kinds.get(name) in KEPT}
@@ -57,9 +59,10 @@ class Session:
         """The targets of the buttons held down (`Presses.targets`)."""
         return self._presses.targets()
 
-    def bind(self, bindings: list[Binding]) -> None:
-        """Sets the live bindings (one page). Bindings of unknown controls are dropped."""
-        self._bindings = {}
+    def bind(self, bindings: list[Binding], turn: bool = False) -> None:
+        """Sets the live bindings (one page). Bindings of unknown controls are dropped. `turn`: toggles on encoders
+        switch by direction (`drive.turned`)."""
+        self._bindings, self._turn = {}, turn
         for binding in bindings:
             if binding.control in self._kinds:
                 self._bindings.setdefault(binding.control, []).append(binding)
@@ -81,8 +84,9 @@ class Session:
         return [self._state(control.name, read) for control in self._controls]
 
     def syncs(self, states: list[State]) -> list[tuple[str, float]]:
-        """Encoders whose device position differs from their state, as (control, position); they count as sent."""
-        encoders = [(state.control, state.position) for state in states
+        """Encoders whose device position differs from their state, as (control, position); they count as sent. The
+        encoder of a toggle that switches by direction goes back to `REST`."""
+        encoders = [(state.control, REST if self._turns(state.control) else state.position) for state in states
                     if state.position is not None and self._kinds[state.control] == "encoder"]
         moves = [(name, at) for name, at in encoders if nearest(at / STEP) != nearest(self._physical.get(name, -1.0) / STEP)]
         self._physical.update(moves)
@@ -106,6 +110,8 @@ class Session:
             return self._acted(event, binding)
         if self._kinds[event.control] == "button":
             return pressed(event, binding, read)
+        if self._turn and turns(self._kinds[event.control], binding):
+            return turned(event, binding, read)
         key = (event.control, binding.target)
         base = based(self._positions.get(key), read(binding.target), binding)
         switch = binding.mode != "range"
@@ -129,21 +135,14 @@ class Session:
         previous = self._physical.get(event.control)
         return not event.relative and self._kinds[event.control] in TAKEOVER and not picked(event.value, base, previous)
 
-    def _state(self, control: str, read: Read) -> State:
-        physical = self._physical.get(control)
+    def _turns(self, control: str) -> bool:
+        """True when the first binding of `control` is a toggle that switches by direction."""
         bound = self._bindings.get(control)
-        if not bound:
-            return State(control, "", "", None, None, "", physical=physical)
-        binding = bound[0]
-        color = tint(binding.color, binding.auto)
-        if binding.mode == ACTION:
-            return State(control, binding.label, "", None, color, binding.group, binding.target, False, binding.pinned,
-                         light(binding, 0.0), physical=physical, layer=binding.layer)
-        value = read(binding.target)
-        switch = binding.mode != "range"
-        base = based(self._positions.get((control, binding.target)), value, binding)
-        position = (1.0 if isOn(value, binding) else 0.0) if switch and self._kinds[control] == "button" else base
-        text = valueText(value, binding)
-        pickup = self._kinds[control] in TAKEOVER and not switch and waits(physical, base)
-        return State(control, binding.label, text, position, color, binding.group, binding.target, binding.auto,
-                     binding.pinned, light(binding, value), binding.curve, physical, pickup, binding.layer)
+        return self._turn and bool(bound) and turns(self._kinds[control], bound[0])
+
+    def _state(self, control: str, read: Read) -> State:
+        binding = next(iter(self._bindings.get(control, [])), None)
+        kind = self._kinds[control]
+        stored = None if binding is None else self._positions.get((control, binding.target))
+        held = Held(kind, stored, self._physical.get(control), kind == "button" or self._turns(control))
+        return shown(control, binding, held, read)

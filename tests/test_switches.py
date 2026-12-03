@@ -9,8 +9,10 @@ from midimap.core.events import Write
 from .helpers import Host, binding
 
 
-def toggle(control: str) -> Host:
-    return Host([binding(control, "a:On", "toggle", stepped=True, style="toggle")], On=0.0)
+def toggle(control: str, turn: bool = False) -> Host:
+    host = Host([], On=0.0)
+    host.session.bind([binding(control, "a:On", "toggle", stepped=True, style="toggle")], turn)
+    return host
 
 
 def pulse(control: str, style: str = "pulse") -> Host:
@@ -60,3 +62,27 @@ def test_a_switch_on_a_fader_needs_no_pickup() -> None:
     assert host.state("s1").pickup is False
     momentary = pulse("s2", "momentary")
     assert [momentary.send("s2", value) for value in (0.8, 0.2)] == [[Write("a:Fire", 1.0)], [Write("a:Fire", 0.0)]]
+
+
+def test_a_toggle_that_switches_by_direction_follows_relative_ticks_without_an_end() -> None:
+    host = toggle("k1", turn=True)
+    steps = [host.send("k1", ticks, relative=True) for ticks in (1, 3, -1, -1, 1)]
+    assert steps == [[Write("a:On", 1.0)], [], [Write("a:On", 0.0)], [], [Write("a:On", 1.0)]]
+    assert host.state("k1").position == 1.0
+
+
+def test_a_toggle_that_switches_by_direction_keeps_an_absolute_encoder_at_rest() -> None:
+    host = toggle("k1", turn=True)
+    assert host.session.syncs(host.session.states(host.read)) == [("k1", 64 / 127)]
+    steps = [host.send("k1", value / 127) for value in (65, 66, 64, 63, 62)]
+    assert steps == [[Write("a:On", 1.0)], [], [], [Write("a:On", 0.0)], []]
+    assert host.state("k1").position == 0.0
+    assert host.session.syncs(host.session.states(host.read)) == [("k1", 64 / 127)]
+
+
+def test_only_toggles_on_encoders_switch_by_direction() -> None:
+    fader = toggle("s1", turn=True)
+    assert [fader.send("s1", value) for value in (0.2, 0.3, 0.6)] == [[], [], [Write("a:On", 1.0)]]
+    host = Host([], Fire=0.0)
+    host.session.bind([binding("k1", "a:Fire", "pulse", stepped=True, style="pulse")], True)
+    assert [fired(host, "k1", value) for value in (0.3, 0.4, 0.6)] == [[], [], [1.0]]
