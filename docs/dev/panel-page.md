@@ -30,6 +30,7 @@ See also: commands ([development.md](development.md)), the TouchDesigner side ([
 - `page: true` (TouchDesigner's `panel.html`): no shadow root, keys of the whole window.
 - Reason: TouchDesigner finds the cursor and sends Ctrl keys through the document.
 - A second mount on one page throws.
+- `panel.html` holds a screen wake lock while visible ([wake.ts](../../web/src/wake.ts)); browsers offer it only on https or localhost (`Panelsecure`).
 
 ## The build for TouchDesigner
 
@@ -62,6 +63,7 @@ TouchDesigner serves the panel from a Web Server DAT, and any browser may open i
 | `/demo.html` | Try the browser host with a fake XL3 and every adapter; `?midi=web` for a real device |
 | `/embed.html` | Check the embedded panel against hostile page styles and remounts |
 
+- The dev server's socket proxy speaks plain `ws`: turn `Panelsecure` off for `/panel.html?key=`.
 - The fixture logs every page message with `console.debug`; fake a device move with `device('<control>', <position>)`.
 - The doc screenshots are taken from the fixture (`npm run screenshots`).
 

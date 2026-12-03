@@ -6,6 +6,7 @@ See also: [tox check and git hook](../dev/release.md#tox-check), [TouchDesigner 
 
 ## What a clean tox holds
 
+- Off: `Panelsecure` (`secure` of `webserver` then evaluates off).
 - Defaults: `Mapfile`, `Presetfolder`, `Driver`, `Profile`, `Ledmin<kind>`, `Panelport` (9981), `Page` and `Layer` 1.
 - Empty: `Panelkey`, `Preset`, `Inport`, `Outport`, `Actionowners`, `Status`, `Versionnote`, `Inportused`, `Outportused`, `table_device`.
 - `table_map` is saved empty; `Load` fills it with the profile's default rows a frame later.
@@ -22,10 +23,10 @@ See also: [tox check and git hook](../dev/release.md#tox-check), [TouchDesigner 
 
 Run each step in its own script call:
 
-1. Copy the map file. Note `Mapfile`, `Followselection`, `Page`, `Layer`, `Panelnetworkaccess`, `Panelmode`, `Paneldriveinedit`, `Presetfolder`, `Preset`, `Changemarks`, `Panelkey`, `Panelkeyrequired`, `Inport`, `Outport`, `Panelport`, `Actionowners`, `Selected` of `panel`, whether `window_panel` is open.
+1. Copy the map file. Note `Mapfile`, `Followselection`, `Page`, `Layer`, `Panelnetworkaccess`, `Panelsecure`, `Panelmode`, `Paneldriveinedit`, `Presetfolder`, `Preset`, `Changemarks`, `Panelkey`, `Panelkeyrequired`, `Inport`, `Outport`, `Panelport`, `Actionowners`, `Selected` of `panel`, whether `window_panel` is open.
 2. Close `window_panel`; set `w`, `h` of `panel` and `winw`, `winh` of `window_panel` to 1100 x 600, `winoffsetx`, `winoffsety` to 410, 240, and `Panelx`, `Panely`, `Panelwidth`, `Panelheight` to their defaults. Set `Panelmode` `edit`, `Paneldriveinedit` on, `Presetfolder` to a folder without presets (empty is the project folder). Set `Inport`, `Outport` empty (the device restarts; the XL3 is found by name).
 3. Set `Preset` empty (the live state; the pick recalls nothing).
-4. Turn `Followselection` off: this ends the auto group, its rows not saved to the map are gone (`core/fields.py`). `Followedoperator` still set: `Host.undo.commit(Host.groups.release())` of `MidimapExt`. Turn `Panelnetworkaccess` off, set `Page` 1, `Layer` 1, `Selected` empty.
+4. Turn `Followselection` off: this ends the auto group, its rows not saved to the map are gone (`core/fields.py`). `Followedoperator` still set: `Host.undo.commit(Host.groups.release())` of `MidimapExt`. Turn `Panelnetworkaccess` and `Panelsecure` off, set `Page` 1, `Layer` 1, `Selected` empty.
 5. Turn `Panelkeyrequired` on; set `Panelkey` empty and `Mapfile` empty (detaches `table_map`).
 6. Clear `table_map`: `Load` fills it with the default rows of the profile.
 7. Set `Presetfolder` to its default `presets`; `Preset` stays empty.

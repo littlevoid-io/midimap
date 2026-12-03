@@ -5,3 +5,5 @@ generated/
 # The package (`npm run library`, `npm pack`)
 dist/
 *.tgz
+# The TLS key and certificate of the panel server (`npm run certificate`): private to the machine
+certificate/

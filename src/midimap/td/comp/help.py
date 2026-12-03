@@ -104,8 +104,11 @@ HELP |= {
                         "the panel.",
     "Panelkey": "Key of the panel, saved with the project. Letters, digits, - and _. Empty at start: a new one is "
                 "made. A change closes the open pages.",
-    "Panelnetworkaccess": "On: other machines can open the panel at `URL`. Not encrypted: trusted networks only. Off: "
-                          "also closes the QR window.",
+    "Panelnetworkaccess": "On: other machines can open the panel at `URL`. Not encrypted unless `HTTPS` is on: "
+                          "trusted networks only. Off: also closes the QR window.",
+    "Panelsecure": "On: the panel is served over HTTPS with a certificate of this machine, made at the first use "
+                   "(needs Node). A browser on another machine warns once: accept it there. Lets a phone keep its "
+                   "screen on. Open pages must load the new `URL`.",
     "Panelwarning": "Set while `Network Access` is on and `Key Required` off: anyone who reaches the port can open "
                     "and drive the panel. The panel page shows it too.",
     "Panelurl": "Address of the panel for other machines, with the key while `Key Required` is on.",

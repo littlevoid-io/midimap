@@ -13,7 +13,7 @@ export class SocketTransport implements Transport {
   // The host closed the socket, or never opened it: it is gone, or the address lacks the key. The link tries again.
   connect(events: TransportEvents): void {
     this.link = new PageLink({
-      url: `ws://${location.host}/${location.search}`,
+      url: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/${location.search}`,
       receive: (message) => events.receive(message),
       closed: () => events.closed(CLOSED),
     })

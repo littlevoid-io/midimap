@@ -40,13 +40,20 @@ Use the panel from a phone or another machine:
 1. Turn `Panelnetworkaccess` on.
 2. Open `Panelurl`, or scan the QR code of `Panelshowqrcode`.
 
+Keep the phone's screen on, and encrypt the connection:
+
+1. Turn `Panelsecure` on. The first time it makes a certificate (needs Node and the `web` folder of the repo).
+2. Open the new `Panelurl`; accept the browser's certificate warning once.
+
 ## Gotchas
 
 - Pars driven by an expression or an export are not written.
 - Several midimap COMPs share one preset folder and map file unless `Presetfolder` and `Mapfile` differ.
 - Each COMP serves its own panel; the second takes the next free port after 9981.
 - The panel address carries `Panelkey`; without it, page and socket are refused.
-- There is no TLS: key and edits cross the network in plain text. Trusted networks only.
+- Without `Panelsecure`, key and edits cross the network in plain text. Trusted networks only.
+- The certificate is self-signed: the browser cannot tell this machine from another until you accept it.
+- Browsers keep the screen on only over https; a phone in battery saver may still refuse.
 - Changing the key closes every open panel.
 - A `driver.py` runs only from a device folder on disk, never from a table or the network.
 - Something not working: [troubleshooting](troubleshooting.md).

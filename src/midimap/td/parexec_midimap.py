@@ -37,6 +37,8 @@ def onValueChange(par: Par, prev) -> None:
         midimap.Load(restart=True)
     elif par.name in ACCESS:
         access(par)
+    elif par.name == "Panelsecure":
+        requireExtension(par.owner.opex("panel"), PanelExt).Certificate.apply()
     elif par.name in FIELDS:
         changed(midimap.Host, par.name)
     elif par.name == "Root":

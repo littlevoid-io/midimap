@@ -9,6 +9,7 @@ from midimap.core.messages import receive
 from midimap.td.base.extension import Extension, requireExtension
 from midimap.td.midimap import MidimapExt
 from midimap.td.panel.access import answer, keyed, respond, socketKey
+from midimap.td.panel.certificate import Certificate
 from midimap.td.panel.keys import chord
 from midimap.td.panel.mouse import Mouse
 from midimap.td.panel.port import free
@@ -35,7 +36,7 @@ class PanelExt(Extension):
     dragged over the panel and dropped on it, held by the host. `Mouse` hands the page of `webrender` the mouse and
     the wheel of the panel. `Share` shows, opens and copies the address for another machine (`share.py`). `View` keeps
     the page at the size of this COMP, holds the last frame while it changes and opens and stores the window
-    (`view.py`)."""
+    (`view.py`). `Certificate` makes the files of HTTPS and sets `Secure` (`certificate.py`)."""
 
     def __init__(self, ownerComp: COMP):
         super().__init__(ownerComp)
@@ -52,13 +53,17 @@ class PanelExt(Extension):
         # Read by expressions: the size of `webrender`; the held frame shown (`switch_view`).
         tdf.createProperty(self, "Resolution", self.View.size, dependable=True)
         tdf.createProperty(self, "Held", False, dependable=True)
+        # Read by `webserver`, `webrender` and `Panelurl`: the panel is served over TLS.
+        tdf.createProperty(self, "Secure", False, dependable=True)
+        self.Certificate = Certificate(self._logger, lambda: bool(parent.Midimap.par.Panelsecure.eval()),
+                                       lambda secure: setattr(self, "Secure", secure))
         # Read by `webserver` (`active`): the server starts once its port is known to be free (`Claim`).
         tdf.createProperty(self, "Serving", False, dependable=True)
 
     def onInitTD(self) -> None:
         self.Build()
         # A frame later: `webserver` (`active`) reads `Serving`, which no cook can read while this extension starts.
-        td.run("args[0].Claim()", self, delayFrames=1, delayRef=self.ownerComp)
+        td.run("args[0].Certificate.apply(); args[0].Claim()", self, delayFrames=1, delayRef=self.ownerComp)
         self.View.changed()
 
     def Build(self) -> None:

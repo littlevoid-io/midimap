@@ -65,6 +65,10 @@ sequenceDiagram
 - Opening the panel without a built page starts the build and shows a loading page.
 - Port: a Web Server DAT on a taken port shows no error and takes the port.
 - So `PanelExt.Claim` checks `Panelport` first and moves it to the next free one.
+- TLS: `Panelsecure` sets `PanelExt.Secure` once `web/certificate` holds key and certificate ([certificate.py](../../src/midimap/td/panel/certificate.py)).
+- Missing, `npm run certificate` makes them in a worker thread ([certificate.ts](../../web/build/certificate.ts)); a current one is kept.
+- `Secure` drives `secure` of `webserver`, the scheme of `Panelurl` and of `webrender`, by expression.
+- The browser of `webrender` rejects the self-signed certificate: it runs with `--ignore-certificate-errors` while `Secure` is set.
 - Window: its place is written back to the `Panel*` pars when a resize settles and before a project save.
 
 ## Quit

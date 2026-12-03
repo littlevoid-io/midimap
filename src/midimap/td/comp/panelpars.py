@@ -18,7 +18,7 @@ PANEL_PAGE = "Panel"
 START_PARS = ("Panelactive", "Panelopen", "Panelshowqrcode")
 # The pars of page `Panel` in order: the panel, the place of its window, the section `Access` (key and network) under
 # its header. The rebuild of the page is on page `Dev` (`devpars.py`).
-ACCESS_PARS = ("Panelkeyrequired", "Panelkey", "Panelnetworkaccess", "Panelwarning", "Panelurl")
+ACCESS_PARS = ("Panelkeyrequired", "Panelkey", "Panelnetworkaccess", "Panelsecure", "Panelwarning", "Panelurl")
 PANEL_PARS = ("Panelmode", "Paneldriveinedit", "Panelhardwarepositions", "Panelport", "Panelwidth", "Panelheight",
               "Panelx", "Panely", "Accesshead", *ACCESS_PARS)
 # The place of the panel window, in panel units from the bottom left of the primary display: size, least size, position
@@ -31,7 +31,7 @@ ACTIVE = "me.par.Panelactive"
 NETWORK = f"{ACTIVE} and me.par.Panelnetworkaccess"
 PANEL_ENABLED = {
     **dict.fromkeys(("Panelmode", "Panelhardwarepositions", "Panelopen", "Panelwidth", "Panelheight", "Panelx", "Panely",
-                     "Panelkeyrequired", "Panelnetworkaccess", "Rebuildpanel"), ACTIVE),
+                     "Panelkeyrequired", "Panelnetworkaccess", "Panelsecure", "Rebuildpanel"), ACTIVE),
     "Paneldriveinedit": f"{ACTIVE} and me.par.Panelmode == 'edit'",
     "Panelkey": f"{ACTIVE} and me.par.Panelkeyrequired",
     "Panelurl": NETWORK,
@@ -40,12 +40,14 @@ PANEL_ENABLED = {
 # The modes of the panel, `edit` (the default) first.
 MODES: tuple[Mode, ...] = get_args(Mode)
 # The query of an address of the panel: the key while one is required. The host is the last address the Web Server
-# DAT of the panel offers: a network address when the machine has one.
+# DAT of the panel offers: a network address when the machine has one. https while the panel serves TLS
+# (`PanelExt.Secure`).
 QUERY = "('?key=' + me.par.Panelkey.eval() if me.par.Panelkeyrequired else '')"
 # The warning while other machines reach the panel without a key; access stays allowed.
 EXPOSED = "Open to the network without a key: anyone who reaches the port drives the panel."
 PANEL_WARNING = f"{EXPOSED!r} if {NETWORK} and not me.par.Panelkeyrequired else ''"
-PANEL_URL = ("'http://%s:%d/' % (me.op('panel').op('webserver').par.localaddress.menuNames[-1], "
+PANEL_URL = ("('https' if me.op('panel').Secure else 'http') + "
+             "'://%s:%d/' % (me.op('panel').op('webserver').par.localaddress.menuNames[-1], "
              f"int(me.par.Panelport)) + {QUERY} if {NETWORK} else ''")
 Ensure = Callable[..., Any]
 
@@ -91,12 +93,13 @@ def ensureKey(key: Par) -> None:
 
 
 def _access(page: Page, ensure: Ensure) -> None:
-    """The section `Access`: its header, the key, the network access and its warning; a missing key is made."""
+    """The section `Access`: its header, the key, the network access, HTTPS and the warning; a missing key is made."""
     ensure(page, "Accesshead", "Header", label="Access", startSection=True)
     ensure(page, "Panelkeyrequired", "Toggle", True, label="Key Required", startSection=False,
            help=HELP["Panelkeyrequired"])
     ensureKey(ensure(page, "Panelkey", "String", "", label="Key", help=HELP["Panelkey"]))
     ensure(page, "Panelnetworkaccess", "Toggle", False, label="Network Access", help=HELP["Panelnetworkaccess"])
+    ensure(page, "Panelsecure", "Toggle", False, label="HTTPS", help=HELP["Panelsecure"])
     ensure(page, "Panelwarning", "String", defaultExpr=PANEL_WARNING, readOnly=True, label="Warning",
            help=HELP["Panelwarning"])
     ensure(page, "Panelurl", "String", defaultExpr=PANEL_URL, readOnly=True, label="URL", help=HELP["Panelurl"])

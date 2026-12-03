@@ -24,6 +24,7 @@ Scripts are listed in [package.json](../../package.json) and [web/package.json](
 | After a Python change | `uv run ruff check`, `uv run pyright`, `uv run pyrefly check`, `uv run pytest` |
 | After a web change | `npm run lint`, `npx vue-tsc --noEmit`, `npm test`, `npm run fresh` |
 | To work on the panel | `npm run dev` ([dev pages](panel-page.md#dev-pages)) |
+| To make or renew the panel's TLS certificate | `npm run certificate` (`Panelsecure` runs it when none is there) |
 | To put the panel into TouchDesigner | `npm run build`, or pulse `Rebuildpanel` (page `Dev`) |
 | After a change of a spec or scenario | `uv run --no-project python spec/generate.py`, `spec/record.py` |
 | For a new device profile | `uv run python -m tools.profilecheck <profile>` |
