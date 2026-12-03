@@ -56,6 +56,8 @@ See also: [layers and actions](layers.md), [presets](presets.md), [map file](for
 - Drag a page to move it, `-` to remove it; the pages after close the gap. Pages change on the panel only.
 - A pinned row keeps its control on every page; rows of other pages on that control move away.
 - Pinning is refused when no control is free on every page.
+- A binding added to a pinned group is pinned too; without room it joins unpinned.
+- Pinning a group keeps its controls unless two of its parameters share one across pages.
 
 ## Copy and paste
 

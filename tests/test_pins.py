@@ -144,3 +144,8 @@ def test_a_pinned_group_does_not_grow_beyond_the_controls_of_its_kind() -> None:
     _, known = grown(manual, {}, {"a": Source(present, floats(32))}, CONTROLS, 1)
     rows, _ = grown(manual, known, {"a": Source(present | {"a:P33"}, floats(33))}, CONTROLS, 1)
     assert rows == manual
+
+
+def test_a_target_on_one_control_on_several_pages_is_pinned_in_place() -> None:
+    rows = [Row("b1", "g:A", group="g", pin=True), Row("b2", "g:B", 1, group="g"), Row("b2", "g:B", 2, group="g")]
+    assert pin(rows, rows, CONTROLS, ["g:B", "g:A"], 2) == [rows[0], Row("b2", "g:B", group="g", pin=True)]

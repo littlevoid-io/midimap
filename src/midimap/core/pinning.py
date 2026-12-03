@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from midimap.core.edit import live
-from midimap.core.pins import pin, unpinned
+from midimap.core.pins import adopted, pin, unpinned
 from midimap.core.plans import Plan, plan, refused
 
 if TYPE_CHECKING:
@@ -43,7 +43,19 @@ class Pins:
         rows = pin(self._map.rows, picked, self._map.controls, order, page)
         if isinstance(rows, str):
             return refused(self._map, rows)
-        for row in rows:
-            if row.page is not None and row not in self._map.rows:
-                self._map.auto.clear(row.control, row.page)
-        return plan(self._map, name, before, rows)
+        return plan(self._map, name, before, _landed(self._map, rows))
+
+
+def joining(mapping: Mapping, rows: list[Row]) -> list[Row]:
+    """`rows` with those new to the map that joined a pinned group pinned too (`pins.adopted`), the rows in the way
+    moved; `rows` as they are where that does not fit: the group then has rows that are not pinned."""
+    pinned = adopted(mapping.rows, rows, mapping.controls, mapping.page())
+    return rows if pinned is None else _landed(mapping, pinned)
+
+
+def _landed(mapping: Mapping, rows: list[Row]) -> list[Row]:
+    """`rows`, the auto rows cleared where a row new to the map lands on a page."""
+    for row in rows:
+        if row.page is not None and row not in mapping.rows:
+            mapping.auto.clear(row.control, row.page)
+    return rows

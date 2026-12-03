@@ -37,6 +37,15 @@ def pin(rows: list[Row], picked: list[Row], controls: list[Control], order: list
     return NO_ROOM if moved is None else moved
 
 
+def adopted(before: list[Row], after: list[Row], controls: list[Control], page: int) -> list[Row] | None:
+    """`after` with its rows that `before` lacks and that are in a group pinned in `before` pinned too: they joined
+    it. `after` without any; None when they do not fit."""
+    groups = pinnedGroups(before)
+    picked = [row for row in after if row not in before and row.group in groups]
+    result = pin(after, picked, controls, [], page) if picked else after
+    return None if isinstance(result, str) else result
+
+
 def unpinned(rows: list[Row], picked: list[Row], page: int) -> list[Row]:
     """`rows` with the pinned rows of `picked` on `page` only."""
     return [row._replace(page=page, pin=False) if row.pin and row in picked else row for row in rows]
@@ -130,11 +139,11 @@ def _firsts(rows: list[Row]) -> list[Row]:
 
 
 def _kept(picked: list[Row], pins: set[str]) -> dict[Row, Row] | None:
-    """`picked` (by row), one per target, pinned on their own controls; None when two of them share a control across
-    pages or one is on a control of `pins`."""
-    pages: dict[str, set[int | None]] = {}
+    """`picked` (by row), one per target, pinned on their own controls; None when two targets share a control across
+    pages or one is on a control of `pins`. One target on one control on several pages shares nothing."""
+    targets: dict[str, set[str]] = {}
     for row in picked:
-        pages.setdefault(row.control, set()).add(row.page)
-    if pins & pages.keys() or any(len(held) > 1 for held in pages.values()):
+        targets.setdefault(row.control, set()).add(row.target)
+    if pins & targets.keys() or any(len(held) > 1 for held in targets.values()):
         return None
     return {row: row._replace(page=None, pin=True) for row in _firsts(picked)}

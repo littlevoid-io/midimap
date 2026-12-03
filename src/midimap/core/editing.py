@@ -19,6 +19,7 @@ from midimap.core.edit import (
     shifted,
     unused,
 )
+from midimap.core.pinning import joining
 from midimap.core.plans import Plan, plan
 from midimap.core.rows import pinned
 
@@ -106,12 +107,12 @@ class Edits:
 
     def gather(self, controls: list[str]) -> Plan:
         """Makes the rows the map has for `controls` a new group (`group1`, `group2`, ...) with one color. Rows of one
-        group with rows of no group: those join the group (`edit.joined`)."""
+        group with rows of no group: those join the group (`edit.joined`), pinned where it is pinned and they fit."""
         before, page = self._map.state(), self._map.page()
         picked = self._live(controls)
         rows = joined(self._map.rows, picked)
         if rows is not None:
-            return plan(self._map, "Join group", before, rows)
+            return plan(self._map, "Join group", before, joining(self._map, rows))
         rows = grouped(self._map.rows, picked, unused(self._map.rows))
         members = [row for row in rows if row not in self._map.rows]
         others = [row for row in rows if row not in members]

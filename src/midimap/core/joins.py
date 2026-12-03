@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from midimap.core.actions import PARAMETER
 from midimap.core.automap import joined
 from midimap.core.params import Param
-from midimap.core.pins import pin, pinnedGroups
+from midimap.core.pins import adopted
 from midimap.core.plans import Plan, plan
 from midimap.core.profile import Control
 from midimap.core.rows import Row
@@ -44,14 +44,9 @@ def grown(manual: list[Row], known: Known, sources: dict[str, Source], controls:
             members = {row.target for row in rows if row.group == name}
             wanted = [param for param in source.offers if param.target in members | arrived]
             added = joined(rows, name, wanted, controls, page, sequence)
-            rows = _pinned(rows, added, controls, page) if name in pinnedGroups(rows) else added
+            pinned = adopted(rows, added, controls, page)
+            rows = rows if pinned is None else pinned
     return rows, {name: source.present for name, source in sources.items()}
-
-
-def _pinned(before: list[Row], after: list[Row], controls: list[Control], page: int) -> list[Row]:
-    """`after` with its rows that `before` lacks pinned: they joined a pinned group. `before` when they do not fit."""
-    result = pin(after, [row for row in after if row not in before], controls, [], page)
-    return before if isinstance(result, str) else result
 
 
 class Joins:

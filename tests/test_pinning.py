@@ -2,6 +2,7 @@
 unpinned, a pin that does not fit, and the auto rows where the rows in the way land."""
 from __future__ import annotations
 
+from midimap.core.editing import Edits
 from midimap.core.groups import Groups
 from midimap.core.pinning import Pins
 from midimap.core.pins import TOO_LARGE
@@ -57,3 +58,22 @@ def test_an_auto_row_where_a_row_in_the_way_lands_is_cleared() -> None:
     desk.undo.commit(pins(desk).bindings(["k2"], True))
     assert cells(desk) == [("k2", "geo1:Tx", None, True), ("k3", "geo1:Ty", 2, False)]
     assert [(row.control, row.target) for row in desk.map.followed.groups()[0].rows] == [("k4", "noise1:Seed")]
+
+
+def test_a_binding_that_joins_a_pinned_group_is_pinned_and_moves_the_row_in_its_way() -> None:
+    rows = [Row("k1", "noise1:Amp", group="g", pin=True), Row("k2", "noise1:Seed", 1), Row("k2", "geo1:Tx", 2)]
+    desk = Desk(rows, noise1=NOISE, geo1=GEO)
+    desk.undo.commit(Edits(desk.map).gather(["k1", "k2"]))
+    assert cells(desk) == [("k1", "noise1:Amp", None, True), ("k2", "noise1:Seed", None, True), ("k3", "geo1:Tx", 2, False)]
+    assert desk.map.all[1].group == "g"
+
+
+def test_a_binding_that_does_not_fit_joins_unpinned_and_an_unpin_keeps_every_control() -> None:
+    controls = [f"k{index}" for index in range(2, 25)] + [f"s{index}" for index in range(1, 9)]
+    full = [Row(control, f"big:P{index}", 2) for index, control in enumerate(controls)]
+    rows = [Row("k1", "noise1:Amp", group="g", pin=True), Row("k2", "noise1:Seed", 1), Row("k2", "geo1:Tx"), *full[1:]]
+    desk = Desk(rows, noise1=NOISE, geo1=GEO, big={f"P{index}": 0.0 for index in range(31)})
+    desk.undo.commit(Edits(desk.map).gather(["k1", "k2"]))
+    assert cells(desk)[:2] == [("k1", "noise1:Amp", None, True), ("k2", "noise1:Seed", 1, False)]
+    desk.undo.commit(pins(desk).group("g", False))
+    assert cells(desk)[:3] == [("k1", "noise1:Amp", 1, False), ("k2", "noise1:Seed", 1, False), ("k2", "geo1:Tx", None, False)]
