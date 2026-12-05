@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from tools.bump import dated, versioned
+from tools.bump import dated, ranged, versioned
 from tools.exporttox import unexpected
 
 STAMP = "Build is abc1234, expected source"
@@ -23,6 +23,13 @@ def test_the_unreleased_heading_gets_the_version_and_the_date() -> None:
     assert dated(text, "0.1.1", date(2026, 11, 28)).splitlines()[2] == "## 0.1.1 (2026-11-28)"
     with pytest.raises(ValueError, match="unreleased"):
         dated("# Changelog\n\n## 0.1.0 (2026-01-01)\n", "0.1.1", date(2026, 11, 28))
+
+
+def test_the_range_of_the_package_follows_the_version() -> None:
+    text = '{\n  "dependencies": {\n    "@littlevoid/midimap": "^0.1.0",\n    "lil-gui": "^0.21.0"\n  }\n}\n'
+    assert ranged(text, "1.0.0") == text.replace("^0.1.0", "^1.0.0")
+    with pytest.raises(ValueError, match="caret range"):
+        ranged('{"node_modules/@littlevoid/midimap": {"link": true}}', "1.0.0")
 
 
 def test_an_export_passes_with_the_stamp_of_the_commit_only() -> None:

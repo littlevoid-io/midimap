@@ -9,6 +9,8 @@ export default {
   plugins: {
     '@release-it/bumper': {
       in: 'web/package.json',
+      // One entry per file: the entries are written in parallel, so two on one file lose a write. The example's range
+      // is written by `tools/bump.py`.
       out: ['web/package.json', { file: 'package-lock.json', path: 'packages.web.version' }],
     },
   },
@@ -27,7 +29,8 @@ export default {
     // Not `after:git:release`: with `git.push` off the git plugin's release returns false and skips its after hooks.
     'after:release': [
       'python tools/exporttox.py',
-      `gh release create v\${version} ${TOX} --draft --title v\${version} --notes "${NOTES}"`,
+      // `--target`: the tag is not pushed yet; a draft creates no tag, and the pushed one wins.
+      `gh release create v\${version} ${TOX} --draft --target main --title v\${version} --notes "${NOTES}"`,
       'git push origin HEAD v${version}',
     ],
   },

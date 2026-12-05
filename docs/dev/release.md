@@ -7,7 +7,7 @@ See also: the steps ([README](../../README.md#release)), saving the toxes ([agen
 ## Flow
 
 1. Checks: versions agree, toxes are clean, lint, tests, generated files and screenshots are fresh.
-2. Bump: `web/package.json`, `src/midimap/version.py`, the `CHANGELOG.md` heading.
+2. Bump: `web/package.json`, `src/midimap/version.py`, the `CHANGELOG.md` heading, the example's range.
 3. Commit and tag `v<version>`, not pushed yet.
 4. Export: TouchDesigner opens `dev/release.toe`, writes `src/midimap/dist/midimap.tox` and quits (about 10 s).
 5. Draft release on GitHub with `midimap.tox`.
@@ -21,9 +21,8 @@ See also: the steps ([README](../../README.md#release)), saving the toxes ([agen
 
 - Changed screenshots leave the tree dirty and stop the release: review and commit the images, run again.
 - The export passes only from the clean release commit: no `+dirty` build, no key, no absolute path.
-- Export failed after the commit: fix it, `npm run export`, then run the `gh` and `git push` lines of `.release-it.js` by hand.
+- A failed hook after the commit (export, draft): release-it deletes the tag, keeps the commit. Drop it unpushed (`git reset --hard HEAD~1`), fix, run again.
 - TouchDesigner not found: set `TOUCHDESIGNER` to its path.
-- A bump outside the example's range: set `@littlevoid/midimap` in `examples/web-vite/package.json` first.
 - A failed publish job: re-run it from the run page. A published release is never changed.
 - A publish job waiting for approval fails after 30 days.
 - The `screenshots` job compares names only and gates nothing: Chromium draws text differently on Linux.
