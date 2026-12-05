@@ -6,6 +6,7 @@
 // PNGs in `docs/screenshots` are not those of the shots (a shot without its image, an image without its shot).
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve, sep } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
 import { chromium, type Browser } from 'playwright'
 import { REPO } from '../build/paths.ts'
@@ -18,6 +19,9 @@ import { HOSTS, SHOTS } from './screenshots/shots.ts'
 const DOCS = resolve(REPO, 'docs/screenshots')
 // The colour profile of the output, whatever the display of the machine.
 const ARGUMENTS = ['--force-color-profile=srgb', '--disable-lcd-text']
+// ms the browser idles after its launch. Chromium on Windows rasterises text with vertical hinting in the pages it
+// opens in about its first second, unhinted after: without the wait the first shots of a run differ in text edges.
+const WARM_MS = 3000
 // Each image by name and how it is taken.
 type Take = [name: string, take: (browser: Browser) => Promise<Buffer>]
 const TAKES: Take[] = [
@@ -65,6 +69,7 @@ mkdirSync(folder, { recursive: true })
 const server = await startServer(PAGE)
 try {
   const browser = await chromium.launch({ args: ARGUMENTS })
+  await delay(WARM_MS)
   await shootAll(browser, folder).finally(() => browser.close())
 } finally {
   await stopServer(server)
