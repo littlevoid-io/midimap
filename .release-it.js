@@ -24,7 +24,8 @@ export default {
       'npm run screenshots -w web',
     ],
     'after:bump': 'python tools/bump.py ${version}',
-    'after:git:release': [
+    // Not `after:git:release`: with `git.push` off the git plugin's release returns false and skips its after hooks.
+    'after:release': [
       'python tools/exporttox.py',
       `gh release create v\${version} ${TOX} --draft --title v\${version} --notes "${NOTES}"`,
       'git push origin HEAD v${version}',
