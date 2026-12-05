@@ -1,5 +1,7 @@
 # midimap.tox, written by the export script (src/midimap/td/export/build.py); the wheel and sdist of `uv build`
 dist/
+# The live state the COMP of `dev/release.toe` writes during the export
+dev/presets/
 node_modules/
 .venv/
 __pycache__/
