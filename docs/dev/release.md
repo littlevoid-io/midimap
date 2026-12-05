@@ -26,7 +26,6 @@ See also: the steps ([README](../../README.md#release)), saving the toxes ([agen
 - A bump outside the example's range: set `@littlevoid/midimap` in `examples/web-vite/package.json` first.
 - A failed publish job: re-run it from the run page. A published release is never changed.
 - A publish job waiting for approval fails after 30 days.
-- PyPI waits for the organisation's approval there: leave `pypi` unapproved until then.
 - The `screenshots` job compares names only and gates nothing: Chromium draws text differently on Linux.
 - PyPI readme: links are made absolute at the tag; check with `uv build`, `uvx twine check --strict dist/*`.
 
