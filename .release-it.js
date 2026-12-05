@@ -22,8 +22,9 @@ export default {
       'uv run pytest -q',
       'npm test -w web',
       'npm run fresh -w web',
-      // Changed images leave the tree dirty: release-it stops, review and commit them, run again.
-      'npm run screenshots -w web',
+      // Every shot taken, its image named in `docs/screenshots`; written to the ignored `dist/`, as CI does: Chromium
+      // rasterises text differently from run to run, so images taken into `docs/` would leave the tree dirty.
+      'npm run screenshots -w web -- --check --out ../dist/screenshots',
     ],
     'after:bump': 'python tools/bump.py ${version}',
     // Not `after:git:release`: with `git.push` off the git plugin's release returns false and skips its after hooks.

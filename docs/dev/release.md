@@ -6,7 +6,7 @@ See also: the steps ([README](../../README.md#release)), saving the toxes ([agen
 
 ## Flow
 
-1. Checks: versions agree, toxes are clean, lint, tests, generated files and screenshots are fresh.
+1. Checks: versions agree, toxes are clean, lint, tests, generated files are fresh, every screenshot can be taken.
 2. Bump: `web/package.json`, `src/midimap/version.py`, the `CHANGELOG.md` heading, the example's range.
 3. Commit and tag `v<version>`, not pushed yet.
 4. Export: TouchDesigner opens `dev/release.toe`, writes `src/midimap/dist/midimap.tox` and quits (about 10 s).
@@ -19,7 +19,7 @@ See also: the steps ([README](../../README.md#release)), saving the toxes ([agen
 
 ## Where it breaks
 
-- Changed screenshots leave the tree dirty and stop the release: review and commit the images, run again.
+- Screenshots are not retaken into `docs/`: Chromium rasterises text differently from run to run. After a UI change: `npm run screenshots -w web`, review, commit.
 - The export passes only from the clean release commit: no `+dirty` build, no key, no absolute path.
 - A failed hook after the commit (export, draft): release-it deletes the tag, keeps the commit. Drop it unpushed (`git reset --hard HEAD~1`), fix, run again.
 - TouchDesigner not found: set `TOUCHDESIGNER` to its path.
