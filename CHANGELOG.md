@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 1.0.0 (2026-12-05)
 
 - Python core with drivers for the Launch Control XL 3 and for any controller set up by a driver table.
 - Devices as folders (`devices/<id>/`: profile, driver table, notes, optional driver module), found by the catalog; port naming in the driver table; option `device` of `createMidimap` and `devices` of `midimap()`.

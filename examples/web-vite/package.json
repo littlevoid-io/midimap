@@ -8,7 +8,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@littlevoid/midimap": "^0.1.0",
+    "@littlevoid/midimap": "^1.0.0",
     "lil-gui": "^0.21.0"
   },
   "devDependencies": {

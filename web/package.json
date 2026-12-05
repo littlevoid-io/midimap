@@ -1,6 +1,6 @@
 {
   "name": "@littlevoid/midimap",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "MIDI controller mapping for web apps: the Python core in Pyodide, Web MIDI, a panel, adapters for DialKit, lil-gui and Tweakpane",
   "keywords": [
     "midi",
